@@ -1,0 +1,318 @@
+'use client'
+
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import { useActionState, useMemo, useState } from 'react'
+import { fmt } from '@/lib/format'
+import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
+import { submitReport, type SubmitResult } from './actions'
+import { AMOUNT_BASIS, EVIDENCE_KINDS } from '@/lib/model/report'
+import { GROUPS, categoriesIn, categoryById, lossesFor, type CategoryGroup } from '@/lib/registry/categories'
+import { DIVISIONS, districtsIn, type DivisionId } from '@/lib/registry/geography'
+import { BRANCHES, COMMON_OFFICES, OFFICES, officeById } from '@/lib/registry/offices'
+import EvidencePicker from '@/components/EvidencePicker'
+
+export default function ReportPage() {
+  const [result, action, pending] = useActionState<SubmitResult | null, FormData>(submitReport, null)
+  const [division, setDivision] = useState<DivisionId>('dhaka')
+  const [cats, setCats] = useState<string[]>([])
+  // Two-step selection: pick a group, then only that group's kinds are shown.
+  // All 41 at once made the form four screens tall before the first real question.
+  const [group, setGroup] = useState<CategoryGroup>('service')
+  const raw = String(useParams()?.lang ?? 'bn')
+  const lang: Lang = isLang(raw) ? raw : 'bn'
+  const s = strings(lang)
+
+  // Which money/time/people inputs to show is derived from the chosen categories,
+  // never asked separately. A form that shows every field to everyone is the
+  // reason broad-scope reporting sites get shallow submissions.
+  const losses = useMemo(() => lossesFor(cats), [cats])
+  const districts = useMemo(() => districtsIn(division), [division])
+
+  if (result?.ok) return <Success id={result.id} mailed={result.mailed} evidence={result.evidence} evidenceErrors={result.evidenceErrors} lang={lang} />
+
+  const err = (k: string) => (result && !result.ok ? result.errors[k]?.[0] : undefined)
+
+  return (
+    <main className="mx-auto max-w-3xl px-5 py-14 sm:px-6">
+      <h1 className="text-3xl">{s.form.title}</h1>
+      <p className="mt-3 max-w-2xl text-ink-soft">{s.form.lead}</p>
+
+      <form action={action} encType="multipart/form-data" className="mt-10 space-y-12">
+        <Field label={s.form.qKind} hint={s.form.qKindHint} error={err('categories')}>
+          <select
+            value={group}
+            onChange={e => setGroup(e.target.value as CategoryGroup)}
+            className={`${inputCls} max-w-md`}
+            aria-label={s.form.qKindGroup}
+          >
+            {GROUPS.map(g => (
+              <option key={g.id} value={g.id}>{pick(g, lang)}</option>
+            ))}
+          </select>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {categoriesIn(group).map(c => {
+              const on = cats.includes(c.id)
+              return (
+                <label
+                  key={c.id}
+                  title={c.hint}
+                  className={`cursor-pointer rounded-full border px-3.5 py-2 text-sm transition ${
+                    on ? 'border-brand bg-brand text-white' : 'border-line text-ink-soft hover:border-brand'
+                  }`}
+                >
+                  <input
+                    type="checkbox" value={c.id} checked={on}
+                    onChange={e => setCats(p => e.target.checked ? [...p, c.id] : p.filter(x => x !== c.id))}
+                    className="sr-only"
+                  />
+                  {pick(c, lang)}
+                </label>
+              )
+            })}
+          </div>
+
+          {/* Picks survive a group change, and stay visible so nothing is lost
+              off-screen when the reporter moves to another group. */}
+          {cats.length > 0 && (
+            <div className="mt-5 rounded-lg border border-line bg-paper-dim px-4 py-3">
+              <p className="mb-2 text-xs tracking-wide text-ink-mute uppercase">{s.form.selected}</p>
+              <ul className="flex flex-wrap gap-2">
+                {cats.map(id => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => setCats(p => p.filter(x => x !== id))}
+                      className="flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-sm text-white"
+                    >
+                      {pick(categoryById(id), lang) || id}
+                      <span aria-hidden className="text-white/70">&times;</span>
+                      <span className="sr-only">{s.ev.remove}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* The real payload: hidden inputs so the action still receives a plain
+              multi-value field regardless of which group is on screen. */}
+          {cats.map(id => <input key={id} type="hidden" name="categories" value={id} />)}
+        </Field>
+
+        <Field label={s.form.qOffice} error={err('officeId')}>
+          <select name="officeId" required defaultValue="land_office" className={selectCls}>
+            <optgroup label={s.form.officeCommon}>
+              {COMMON_OFFICES.map(id => (
+                <option key={id} value={id}>{pick(officeById(id), lang)}</option>
+              ))}
+            </optgroup>
+            {BRANCHES.map(b => (
+              <optgroup key={b.id} label={pick(b, lang)}>
+                {OFFICES.filter(o => o.branch === b.id).map(o => (
+                  <option key={o.id} value={o.id}>{pick(o, lang)}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <input name="officeDetail" placeholder={s.form.officeDetail} className={inputCls} />
+            <input name="role" placeholder={s.form.role} maxLength={60} className={inputCls} />
+          </div>
+        </Field>
+
+        <Field label={s.form.qWhere} error={err('district')}>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <select
+              name="division" value={division} required className={selectCls}
+              onChange={e => setDivision(e.target.value as DivisionId)}
+            >
+              {DIVISIONS.map(d => <option key={d.id} value={d.id}>{pick(d, lang)}</option>)}
+            </select>
+            <select name="district" required className={selectCls} key={division}>
+              {districts.map(d => <option key={d.id} value={d.id}>{pick(d, lang)}</option>)}
+            </select>
+            <input name="upazila" placeholder={s.form.upazila} maxLength={60} className={inputCls} />
+          </div>
+        </Field>
+
+        <Field label={s.form.qWhat} error={err('subject') ?? err('narrative')}>
+          <input name="subject" required minLength={4} maxLength={140}
+                 placeholder={s.form.subjectPlaceholder}
+                 className={inputCls} />
+          <textarea name="narrative" required minLength={40} maxLength={6000} rows={7}
+                    placeholder={s.form.narrativePlaceholder}
+                    className={`${inputCls} mt-3 resize-y`} />
+        </Field>
+
+        <Field label={s.form.qWhen} error={err('occurredOn')}>
+          <div className="flex flex-wrap items-center gap-4">
+            <input type="date" name="occurredOn" required max={new Date().toISOString().slice(0, 10)} className={inputCls + ' max-w-56'} />
+            <label className="flex items-center gap-2 text-sm text-ink-soft">
+              <input type="checkbox" name="ongoing" className="h-4 w-4 accent-[#ff3d00]" />
+              {s.form.ongoing}
+            </label>
+          </div>
+        </Field>
+
+        {/* Everything below is conditional on the categories chosen above. */}
+        {cats.length === 0 && (
+          <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-ink-mute">{s.form.pickKindFirst}</p>
+        )}
+
+        {losses.has('citizen_money') && (
+          <Field label={s.form.money} hint={s.form.moneyHint} error={err('amountPaid')}>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Num name="officialFee" label={s.form.officialFee} />
+              <Num name="amountAsked" label={s.form.amountAsked} />
+              <Num name="amountPaid"  label={s.form.amountPaid} />
+            </div>
+          </Field>
+        )}
+
+        {losses.has('citizen_time') && (
+          <Field label={s.form.time}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Num name="trips"    label={s.form.trips} />
+              <Num name="daysLost" label={s.form.daysLost} />
+            </div>
+          </Field>
+        )}
+
+        {losses.has('public_money') && (
+          <Field label={s.form.publicMoney}
+                 hint={s.form.publicMoneyHint}
+                 error={err('publicBasis')}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Num name="publicAmount" label={s.form.amount} />
+              <label className="block">
+                <span className="mb-1 block text-sm text-ink-soft">{s.form.basis}</span>
+                <select name="publicBasis" className={selectCls}>
+                  <option value="">{s.form.choose}</option>
+                  {AMOUNT_BASIS.map(b => <option key={b.id} value={b.id}>{pick(b, lang)}</option>)}
+                </select>
+              </label>
+            </div>
+            <input name="projectRef" placeholder={s.form.projectRef} className={`${inputCls} mt-3`} />
+          </Field>
+        )}
+
+        {losses.has('people') && (
+          <Field label={s.form.peopleAffected} hint={s.form.peopleHint}>
+            <Num name="peopleAffected" label={s.form.approxCount} />
+          </Field>
+        )}
+
+        <Field label={s.form.outcome}>
+          <div className="flex flex-wrap gap-4 text-sm">
+            {([['paid', s.form.outPaid], ['refused', s.form.outRefused], ['pending', s.form.outPending], ['na', s.form.outNa]] as const).map(([v, bn]) => (
+              <label key={v} className="flex items-center gap-2 text-ink-soft">
+                <input type="radio" name="outcome" value={v} required className="h-4 w-4 accent-[#ff3d00]" />
+                {bn}
+              </label>
+            ))}
+          </div>
+        </Field>
+
+        <Field label={s.form.qEvidence} error={err('evidenceKinds')}>
+          <div className="flex flex-wrap gap-2">
+            {EVIDENCE_KINDS.map(e => (
+              <label key={e.id} className="cursor-pointer rounded-full border border-line px-3 py-1.5 text-sm text-ink-soft transition has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
+                <input type="checkbox" name="evidenceKinds" value={e.id} className="sr-only" />
+                {pick(e, lang)}
+              </label>
+            ))}
+          </div>
+          <div className="mt-4">
+            <EvidencePicker />
+          </div>
+        </Field>
+
+        <Field label={s.form.qEmail}
+               hint={s.form.emailHint}
+               error={err('contactEmail')}>
+          <input type="email" name="contactEmail" placeholder="you@example.com" maxLength={160} className={inputCls + ' max-w-md'} />
+          <p className="mt-2 text-xs leading-relaxed text-ink-mute">{s.form.emailNote}</p>
+        </Field>
+
+        {result && !result.ok && Object.keys(result.errors).length > 0 && (
+          <p className="rounded-md border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
+        )}
+
+        <button
+          type="submit" disabled={pending}
+          className="rounded-md bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+        >
+          {pending ? s.form.submitting : s.form.submit}
+        </button>
+      </form>
+    </main>
+  )
+}
+
+const inputCls  = 'w-full rounded-md border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand'
+const selectCls = inputCls
+
+function Field({
+  label, hint, error, children,
+}: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="text-lg font-semibold tracking-tight">{label}</legend>
+      {hint && <p className="mt-1.5 mb-4 text-sm text-ink-mute">{hint}</p>}
+      <div className={hint ? '' : 'mt-4'}>{children}</div>
+      {error && <p className="mt-2.5 mb-0 text-sm text-brand">{error}</p>}
+    </fieldset>
+  )
+}
+
+function Num({ name, label }: { name: string; label: string }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm text-ink-soft">{label}</span>
+      {/* inputMode numeric rather than type=number: the action accepts Bengali
+          numerals, and type=number silently discards them on some keyboards. */}
+      <input name={name} inputMode="numeric" autoComplete="off" className={inputCls} />
+    </label>
+  )
+}
+
+function Success({
+  id, mailed, evidence, evidenceErrors, lang,
+}: { id: string; mailed: boolean; evidence: number; evidenceErrors: string[]; lang: Lang }) {
+  const s = strings(lang)
+  const f = fmt(lang)
+  return (
+    <main className="mx-auto max-w-2xl px-5 py-20">
+      <h1 className="text-3xl">{s.form.doneTitle}</h1>
+      <div className="mt-8 rounded-lg border border-line bg-paper-dim p-6">
+        <p className="mb-1 text-sm text-ink-mute">{s.form.yourId}</p>
+        <p className="tnum mb-0 font-mono text-4xl font-extrabold tracking-widest text-brand">{id}</p>
+      </div>
+      <p className="mt-6 text-ink-soft">{s.form.keepId}</p>
+      <p className="text-ink-soft">
+        {mailed ? s.form.mailed : s.form.notMailed}
+      </p>
+      {evidence > 0 && (
+        <p className="text-ink-soft">
+          {f.num(evidence)} {s.form.filesAttached}
+        </p>
+      )}
+      {evidenceErrors.length > 0 && (
+        <ul className="mb-4 list-disc pl-5 text-sm text-brand">
+          {evidenceErrors.map((e, i) => <li key={i}>{e}</li>)}
+        </ul>
+      )}
+      <p className="text-ink-soft">{s.form.notPublished}</p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link href={path(lang, `/track?id=${id}`)} className="rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+          {s.form.viewReport}
+        </Link>
+        <Link href={path(lang, '/')} className="rounded-md border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
+          {s.form.backHome}
+        </Link>
+      </div>
+    </main>
+  )
+}

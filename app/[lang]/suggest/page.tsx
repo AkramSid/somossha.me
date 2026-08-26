@@ -1,0 +1,79 @@
+'use client'
+
+import { useParams } from 'next/navigation'
+import { useActionState } from 'react'
+import { submitSuggestion, type SuggestResult } from './actions'
+import { KIND_LABELS, KIND_LABELS_EN } from '@/lib/suggest-kinds'
+import EvidencePicker from '@/components/EvidencePicker'
+import { isLang, strings, type Lang } from '@/lib/i18n'
+
+export default function Suggest() {
+  const [result, action, pending] = useActionState<SuggestResult | null, FormData>(submitSuggestion, null)
+  const raw = String(useParams()?.lang ?? 'bn')
+  const lang: Lang = isLang(raw) ? raw : 'bn'
+  const s = strings(lang)
+  const kinds = lang === 'bn' ? KIND_LABELS : KIND_LABELS_EN
+
+  if (result?.ok) {
+    return (
+      <main className="mx-auto max-w-2xl px-5 py-20">
+        <h1 className="text-3xl">{s.suggest.thanks}</h1>
+        <p className="mt-4 text-ink-soft">{s.suggest.received}</p>
+      </main>
+    )
+  }
+
+  return (
+    <main className="mx-auto max-w-2xl px-5 py-12">
+      <h1 className="text-3xl">{s.suggest.title}</h1>
+      <p className="mt-3 text-ink-soft">{s.suggest.lead}</p>
+
+      <form action={action} encType="multipart/form-data" className="mt-8 space-y-6">
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">{s.suggest.kind}</span>
+          <select name="kind" required className={cls}>
+            {Object.entries(kinds).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">{s.suggest.oneLine}</span>
+          <input name="subject" required minLength={4} maxLength={160} className={cls}
+                 placeholder={s.suggest.oneLinePlaceholder} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">{s.suggest.detail}</span>
+          <textarea name="body" required minLength={20} maxLength={3000} rows={6} className={`${cls} resize-y`}
+                    placeholder={s.suggest.detailPlaceholder} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">{s.suggest.link}</span>
+          <span className="mb-2 block text-sm text-ink-mute">{s.suggest.linkHint}</span>
+          <input type="url" name="link" maxLength={500} className={cls}
+                 placeholder="https://..." />
+        </label>
+
+        <div>
+          <span className="mb-1 block text-sm font-medium">{s.suggest.attach}</span>
+          <span className="mb-3 block text-sm text-ink-mute">{s.suggest.attachHint}</span>
+          <EvidencePicker />
+        </div>
+
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">{s.suggest.ref}</span>
+          <input name="ref" maxLength={200} className={cls} placeholder={s.suggest.refPlaceholder} />
+        </label>
+
+        {result && !result.ok && (
+          <p className="rounded-md border border-brand bg-brand-tint px-4 py-3 text-sm">{result.message}</p>
+        )}
+
+        <button type="submit" disabled={pending}
+                className="rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50">
+          {pending ? s.suggest.sending : s.suggest.send}
+        </button>
+      </form>
+    </main>
+  )
+}
+
+const cls = 'w-full rounded-md border border-line bg-paper px-3 py-2.5 outline-none transition placeholder:text-ink-mute focus:border-brand'

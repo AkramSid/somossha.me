@@ -1,0 +1,187 @@
+'use server'
+
+import { daysLost, reportSchema, takaLost } from '@/lib/model/report'
+import { contactEnabled, contactHash, seal } from '@/lib/model/contact'
+import { db } from '@/lib/db'
+import { allow, tooMany } from '@/lib/ratelimit'
+import { attach, filesFrom } from '@/lib/evidence-store'
+import { send } from '@/lib/mail'
+import { citizenReceipt } from '@/lib/email/templates'
+import type { Fact } from '@/lib/email/shell'
+import { categoryById } from '@/lib/registry/categories'
+import { districtById } from '@/lib/registry/geography'
+import { officeById } from '@/lib/registry/offices'
+import { bnDate, taka, toBn } from '@/lib/format'
+
+export type SubmitResult =
+  | { ok: true; id: string; mailed: boolean; evidence: number; evidenceErrors: string[] }
+  | { ok: false; errors: Record<string, string[]> }
+
+/**
+ * Six hex characters from the CSPRNG. Short enough to read down a phone line,
+ * and, because reports are only readable once reviewed, guessing one gains an
+ * attacker nothing that the public index does not already show.
+ */
+function shortId(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(3)))
+    .map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
+const num = (v: FormDataEntryValue | null): number | undefined => {
+  const s = String(v ?? '').trim()
+  if (!s) return undefined
+  // Accept Bengali numerals: the form is in Bangla and phone keyboards produce them.
+  const ascii = s.replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09e6)).replace(/[,\s]/g, '')
+  const n = Number(ascii)
+  return Number.isFinite(n) ? n : undefined
+}
+
+const str = (v: FormDataEntryValue | null): string | undefined => {
+  const s = String(v ?? '').trim()
+  return s === '' ? undefined : s
+}
+
+export async function submitReport(
+  _prev: SubmitResult | null,
+  form: FormData,
+): Promise<SubmitResult> {
+  // Checked before validation so a flood of malformed payloads is just as cheap
+  // to reject as a flood of valid ones.
+  if (!(await allow('report'))) {
+    return { ok: false, errors: { narrative: [tooMany('report')] } }
+  }
+
+  const parsed = reportSchema.safeParse({
+    division: form.get('division'),
+    district: form.get('district'),
+    upazila:  str(form.get('upazila')),
+    officeId: form.get('officeId'),
+    officeDetail: str(form.get('officeDetail')),
+    role: str(form.get('role')),
+    categories: form.getAll('categories').map(String),
+    subject: String(form.get('subject') ?? ''),
+    narrative: String(form.get('narrative') ?? ''),
+    occurredOn: String(form.get('occurredOn') ?? ''),
+    ongoing: form.get('ongoing') === 'on',
+    officialFee: num(form.get('officialFee')),
+    amountAsked: num(form.get('amountAsked')),
+    amountPaid:  num(form.get('amountPaid')),
+    trips:    num(form.get('trips')),
+    daysLost: num(form.get('daysLost')),
+    publicAmount: num(form.get('publicAmount')),
+    publicBasis:  str(form.get('publicBasis')),
+    projectRef:   str(form.get('projectRef')),
+    peopleAffected: num(form.get('peopleAffected')),
+    outcome: form.get('outcome'),
+    evidenceKinds: form.getAll('evidenceKinds').map(String),
+    contactEmail: str(form.get('contactEmail')) ?? '',
+  })
+
+  if (!parsed.success) {
+    return { ok: false, errors: parsed.error.flatten().fieldErrors as Record<string, string[]> }
+  }
+  if (!db) return { ok: false, errors: { narrative: ['ডেটাবেস সংযোগ নেই। কিছুক্ষণ পর আবার চেষ্টা করুন।'] } }
+
+  const r = parsed.data
+  const id = shortId()
+
+  // Nothing identifying is written beyond the two one-way forms of the address:
+  // no ip, no user agent, no session. Those columns do not exist, so there is
+  // nothing to hand over later. See lib/model/contact.ts.
+  const email = r.contactEmail
+  const storeContact = email && contactEnabled()
+
+  const { error } = await db.from('reports').insert({
+    id,
+    division_id: r.division, district_id: r.district, upazila: r.upazila ?? null,
+    office_id: r.officeId, office_detail: r.officeDetail ?? null, role: r.role ?? null,
+    categories: r.categories, subject: r.subject, narrative: r.narrative,
+    occurred_on: r.occurredOn, ongoing: r.ongoing,
+    official_fee: r.officialFee ?? null,
+    amount_asked: r.amountAsked ?? null,
+    amount_paid:  r.amountPaid  ?? null,
+    trips: r.trips ?? null, days_lost: r.daysLost ?? null,
+    public_amount: r.publicAmount ?? null,
+    public_basis:  r.publicBasis  ?? null,
+    project_ref:   r.projectRef   ?? null,
+    people_affected: r.peopleAffected ?? null,
+    outcome: r.outcome, evidence_kinds: r.evidenceKinds,
+    contact_hash:   storeContact ? contactHash(email) : null,
+    contact_sealed: storeContact ? seal(email) : null,
+    // state, confirms, disputes, resolved and severity_base are all omitted on
+    // purpose. The column grants do not permit anon to set them, and RLS rejects
+    // the insert if they are present, both are ways onto the public counter
+    // without passing review.
+  })
+
+  if (error) {
+    return { ok: false, errors: { narrative: ['জমা দেওয়া যায়নি। আবার চেষ্টা করুন।'] } }
+  }
+
+  // Files are processed after the row exists, so a slow or failed upload can
+  // never lose a report that the citizen has already written out.
+  const files = filesFrom(form)
+  const ev = files.length
+    ? await attach(id, files, 'reporter')
+    : { attached: 0, errors: [] as string[] }
+
+  // The copy is best-effort. A mail outage must never lose a report that is
+  // already safely stored, the reporter still has the id on screen.
+  let mailed = false
+  if (email) {
+    try {
+      const mail = citizenReceipt(receiptArgs(id, r))
+      await send({ identity: 'citizen', to: email, subject: mail.subject, text: mail.text, html: mail.html })
+      mailed = true
+    } catch {
+      mailed = false
+    }
+  }
+
+  return { ok: true, id, mailed, evidence: ev.attached, evidenceErrors: ev.errors }
+}
+
+type Parsed = typeof reportSchema._output
+
+/** Formats one report into the bilingual receipt template's arguments. */
+function receiptArgs(id: string, r: Parsed) {
+  const d = districtById(r.district)
+  const o = officeById(r.officeId)
+  const cats = r.categories.map(c => categoryById(c))
+
+  const bn: Fact[] = []
+  const en: Fact[] = []
+  const over = takaLost(r)
+  if (over > 0) {
+    bn.push({ label: 'অতিরিক্ত আদায়', value: `৳ ${taka(over)}`, strong: true })
+    en.push({ label: 'Overcharged', value: `BDT ${over.toLocaleString('en-IN')}`, strong: true })
+  }
+  const dl = daysLost(r)
+  if (dl > 0) {
+    bn.push({ label: 'নষ্ট হওয়া দিন', value: `${toBn(dl)} দিন` })
+    en.push({ label: 'Days lost', value: String(dl) })
+  }
+  if (r.publicAmount) {
+    bn.push({ label: 'সরকারি অর্থ (অনুমান)', value: `৳ ${taka(r.publicAmount)}` })
+    en.push({ label: 'Public funds (estimate)', value: `BDT ${r.publicAmount.toLocaleString('en-IN')}` })
+  }
+  if (r.peopleAffected) {
+    bn.push({ label: 'ক্ষতিগ্রস্ত মানুষ', value: toBn(r.peopleAffected) })
+    en.push({ label: 'People affected', value: r.peopleAffected.toLocaleString('en-IN') })
+  }
+
+  return {
+    id,
+    subject: r.subject,
+    officeBn: o?.bn ?? r.officeId,
+    officeEn: o?.en ?? r.officeId,
+    districtBn: d?.bn ?? r.district,
+    districtEn: d?.en ?? r.district,
+    categoriesBn: cats.map(c => c?.bn ?? '').filter(Boolean),
+    categoriesEn: cats.map(c => c?.en ?? '').filter(Boolean),
+    occurredOn: bnDate(r.occurredOn),
+    occurredOnEn: r.occurredOn,
+    figuresBn: bn,
+    figuresEn: en,
+  }
+}
