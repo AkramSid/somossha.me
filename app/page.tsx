@@ -4,11 +4,22 @@ import { SEED } from '@/lib/seed'
 import { days, taka, toBn } from '@/lib/format'
 import { CATEGORIES } from '@/lib/taxonomy'
 
+// Until the database and the review queue exist there are no real reports, so the
+// figures below come from placeholder rows. A live public page must say so plainly:
+// a ledger that has ever shown invented numbers as genuine has nothing left to sell.
+const PRE_LAUNCH = true
+
 export default function Home() {
   const t = totals(SEED)
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
+      {PRE_LAUNCH && (
+        <p className="mb-10 rounded-md border border-signal-dim bg-signal/5 px-4 py-3 text-sm text-signal">
+          প্রস্তুতি চলছে। নিচের সংখ্যাগুলো <strong>নমুনা</strong> — এখনো কোনো প্রকৃত রিপোর্ট
+          নেওয়া হয়নি। সাইটটি চালু হলে এই হিসাব শূন্য থেকে শুরু হবে।
+        </p>
+      )}
       <header className="mb-16">
         {/* The pun is the brand: the first সমস্যা is the logotype. */}
         <h1 className="text-3xl font-bold tracking-tight">
@@ -29,6 +40,7 @@ export default function Home() {
           <span className="text-paper-dim">, নাগরিকের জীবন থেকে।</span>
         </p>
         <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-paper-dim">
+          {PRE_LAUNCH && <div className="w-full text-signal-dim">নমুনা তথ্য</div>}
           <div><dt className="inline">যাচাই করা রিপোর্ট </dt><dd className="inline text-paper">{toBn(t.reports)}</dd></div>
           <div><dt className="inline">দাবি প্রত্যাখ্যান করেছেন </dt><dd className="inline text-paper">{toBn(t.refused)}</dd></div>
         </dl>
