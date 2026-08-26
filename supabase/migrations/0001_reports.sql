@@ -1,7 +1,7 @@
 -- Somossha: reports.
 --
 -- What is deliberately NOT in this table: ip address, user agent, session id,
--- email, phone, submitter name. Not "nullable" — absent. A column that does not
+-- email, phone, submitter name. Not "nullable", absent. A column that does not
 -- exist cannot be subpoenaed, leaked, or turned over by a future maintainer who
 -- thinks it would be useful for spam filtering.
 

@@ -1,0 +1,157 @@
+import { z } from 'zod'
+import { CATEGORY_IDS, lossesFor } from '../registry/categories'
+import { DISTRICT_IDS, DIVISION_IDS } from '../registry/geography'
+import { OFFICE_IDS } from '../registry/offices'
+
+// Four post states. Only DOCUMENTED and above feed the public ledgers, an
+// unreviewed submission is stored but must never move a headline number.
+export const STATES = {
+  UNVERIFIED:   { id: 'unverified',   bn: 'অযাচাইকৃত',   en: 'Unreviewed',   counts: false },
+  DOCUMENTED:   { id: 'documented',   bn: 'নথিভুক্ত',    en: 'Documented',   counts: true  },
+  CORROBORATED: { id: 'corroborated', bn: 'সমর্থিত',     en: 'Corroborated', counts: true  },
+  REPLIED:      { id: 'replied',      bn: 'জবাব এসেছে',  en: 'Office replied', counts: true  },
+} as const
+
+export type PostState = (typeof STATES)[keyof typeof STATES]['id']
+export const COUNTING_STATES: PostState[] = ['documented', 'corroborated', 'replied']
+
+/** What the reporter holds. Drives the evidence score and the review queue's order. */
+export const EVIDENCE_KINDS = [
+  { id: 'receipt',   bn: 'রসিদ / মানি রিসিট', en: 'Receipt or money slip',      weight: 3 },
+  { id: 'document',  bn: 'সরকারি কাগজ বা চিঠি', en: 'Official paper or letter',    weight: 3 },
+  { id: 'tender',    bn: 'দরপত্র বা প্রকল্প নথি', en: 'Tender or project document',   weight: 3 },
+  { id: 'photo',     bn: 'ছবি', en: 'Photograph',                    weight: 2 },
+  { id: 'video',     bn: 'ভিডিও বা অডিও', en: 'Video or audio',          weight: 2 },
+  { id: 'news',      bn: 'সংবাদ প্রতিবেদন', en: 'News report',        weight: 1 },
+  { id: 'witness',   bn: 'প্রত্যক্ষদর্শী আছে', en: 'A witness is available',      weight: 1 },
+  { id: 'none',      bn: 'কোনো প্রমাণ নেই', en: 'No evidence',         weight: 0 },
+] as const
+export const EVIDENCE_IDS = EVIDENCE_KINDS.map(e => e.id) as [string, ...string[]]
+
+/**
+ * Where a public-funds figure came from. Required whenever publicAmount is given.
+ *
+ * A number without a basis is a rumour. This field is what lets the public ledger
+ * be published next to the citizen ledger without contaminating it, every large
+ * figure on the site can be traced to how the reporter knew it.
+ */
+export const AMOUNT_BASIS = [
+  { id: 'document', bn: 'সরকারি নথি হাতে আছে', en: 'I hold the official document',       confidence: 3 },
+  { id: 'tender',   bn: 'প্রকাশিত দরপত্র মূল্য', en: 'Published tender value',      confidence: 3 },
+  { id: 'news',     bn: 'সংবাদমাধ্যমে প্রকাশিত', en: 'Reported in the media',      confidence: 2 },
+  { id: 'estimate', bn: 'নিজস্ব অনুমান', en: 'My own estimate',              confidence: 1 },
+] as const
+export const BASIS_IDS = AMOUNT_BASIS.map(b => b.id) as [string, ...string[]]
+
+const taka   = z.number().int().nonnegative().max(100_000_000).optional()
+const bigTaka= z.number().int().nonnegative().max(10_000_000_000_000).optional() // ১০ লক্ষ কোটি ceiling
+
+export const reportSchema = z.object({
+  // ---- where ----
+  division: z.enum(DIVISION_IDS),
+  district: z.enum(DISTRICT_IDS),
+  // Upazila stays free text: there is no vetted 495-row registry in this repo yet,
+  // and a dropdown built from guesses is worse than a text box. See ARCHITECTURE.md.
+  upazila:  z.string().trim().max(60).optional(),
+
+  // ---- who ----
+  officeId: z.enum(OFFICE_IDS),
+  /** The specific office, e.g. "সাভার সাব-রেজিস্ট্রি অফিস". Never a person. */
+  officeDetail: z.string().trim().max(140).optional(),
+  /** Role only, "সার্ভেয়ার", "ওসি". A name here is the operator's legal problem. */
+  role: z.string().trim().max(60).optional(),
+
+  // ---- what ----
+  categories: z.array(z.enum(CATEGORY_IDS)).min(1).max(6),
+  subject:   z.string().trim().min(4).max(140),
+  narrative: z.string().trim().min(40).max(6000),
+  occurredOn: z.string().date(),
+  ongoing: z.boolean().default(false),
+
+  // ---- ledger 1: the citizen ----
+  officialFee: taka,
+  amountAsked: taka,
+  amountPaid:  taka,
+  trips:    z.number().int().nonnegative().max(500).optional(),
+  daysLost: z.number().int().nonnegative().max(3650).optional(),
+
+  // ---- ledger 2: public funds ----
+  publicAmount: bigTaka,
+  publicBasis:  z.enum(BASIS_IDS).optional(),
+  /** Tender ID, project name, scheme code, anything that makes it checkable. */
+  projectRef: z.string().trim().max(160).optional(),
+
+  // ---- ledger 3: people ----
+  peopleAffected: z.number().int().nonnegative().max(200_000_000).optional(),
+
+  outcome: z.enum(['paid', 'refused', 'pending', 'na']),
+  evidenceKinds: z.array(z.enum(EVIDENCE_IDS)).min(1).max(8),
+
+  /** Optional. Used to mail a copy and to claim the report later, see contact.ts
+   *  for why the plaintext never reaches the database. */
+  contactEmail: z.string().trim().email().max(160).optional().or(z.literal('').transform(() => undefined)),
+})
+  // The load-bearing rule, generalised. Previously "টাকা or দিন"; a rigged
+  // election has neither, so the rule is now "at least one unit in any ledger".
+  .refine(r => countedUnits(r) > 0, {
+    message: 'অন্তত একটি হিসাব দিতে হবে: টাকা, দিন, সরকারি অর্থের অঙ্ক, বা ক্ষতিগ্রস্ত মানুষের সংখ্যা।',
+    path: ['amountPaid'],
+  })
+  // A large public figure with no stated source is exactly what the ledger must
+  // not publish. Cheap to enforce here, impossible to retrofit later.
+  .refine(r => !r.publicAmount || r.publicAmount <= 0 || !!r.publicBasis, {
+    message: 'সরকারি অর্থের অঙ্ক দিলে তার উৎস জানাতে হবে।',
+    path: ['publicBasis'],
+  })
+  // Only offer categories whose loss classes the reporter actually filled in, so
+  // a report cannot claim "টেন্ডার কারচুপি" while carrying only a bus fare.
+  .refine(r => {
+    const allowed = lossesFor(r.categories)
+    if (takaLost(r) > 0 || daysLost(r) > 0)
+      return allowed.has('citizen_money') || allowed.has('citizen_time')
+    return true
+  }, {
+    message: 'নির্বাচিত ধরনের সঙ্গে দেওয়া হিসাব মিলছে না।',
+    path: ['categories'],
+  })
+
+export type ReportInput = z.infer<typeof reportSchema>
+
+// Helpers take explicit structural types, never Pick<ReportInput, …>. Deriving a
+// helper's parameter from the schema that calls the helper makes the schema's own
+// type circular, which surfaces as TS7022/TS2456 several files away.
+
+/** Taka taken from the citizen beyond what the state was entitled to. */
+export function takaLost(r: { officialFee?: number; amountPaid?: number }): number {
+  const paid = r.amountPaid ?? 0
+  if (paid === 0) return 0
+  return Math.max(0, paid - (r.officialFee ?? 0))
+}
+
+/** Days out of the citizen's life. A trip with no stated duration counts as one. */
+export function daysLost(r: { trips?: number; daysLost?: number }): number {
+  if (r.daysLost != null && r.daysLost > 0) return r.daysLost
+  return r.trips ?? 0
+}
+
+/** How many ledgers this report actually carries a figure for. */
+export function countedUnits(r: {
+  officialFee?: number; amountPaid?: number; trips?: number; daysLost?: number
+  publicAmount?: number; peopleAffected?: number
+}): number {
+  let n = 0
+  if (takaLost(r) > 0) n++
+  if (daysLost(r) > 0) n++
+  if ((r.publicAmount ?? 0) > 0) n++
+  if ((r.peopleAffected ?? 0) > 0) n++
+  return n
+}
+
+/** 0–3. Strongest single artefact the reporter holds. */
+export function evidenceScore(kinds: readonly string[]): number {
+  return Math.max(0, ...kinds.map(k => EVIDENCE_KINDS.find(e => e.id === k)?.weight ?? 0))
+}
+
+export function basisConfidence(basis?: string): number {
+  return AMOUNT_BASIS.find(b => b.id === basis)?.confidence ?? 0
+}
