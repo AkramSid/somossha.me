@@ -2,15 +2,53 @@
 
 @theme {
   --font-sans: var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Deliberately not a party colour. Amber reads as warning, not accusation. */
-  --color-signal: #e0a11b;
-  --color-signal-dim: #8a6410;
-  --color-ink: #0e0e0f;
-  --color-ink-soft: #17181a;
-  --color-paper: #ece9e2;
-  --color-paper-dim: #8f8b83;
-  --color-line: #26272a;
+  /* Brand. Orange is the accusation-neutral signal colour: it reads as
+     "flagged", not as a political party. Bangladesh's party palettes are green,
+     red and blue, staying out of all three is deliberate. */
+  --color-brand:      #ff3d00;   /* headers, marks, the counter */
+  --color-brand-deep: #eb4f27;   /* hover / pressed, and the second brand tone */
+  --color-brand-tint: #fff1ec;   /* wash behind callouts */
+
+  --color-ink:      #111111;     /* body text */
+  --color-ink-soft: #3d3d40;     /* secondary text */
+  --color-ink-mute: #71717a;     /* captions, axis labels */
+  --color-line:     #e4e4e7;     /* hairlines, box outlines */
+  --color-line-firm:#111111;     /* the logo's drawn line */
+  --color-paper:    #ffffff;
+  --color-paper-dim:#fafafa;
+
+  /* Accent, used only for data series that must not read as "bad",
+     the transparency index uses it so a low score is not confused with a report. */
+  --color-accent:   #7f56d9;
+
+  /* Chart ramp. Sequential, colour-blind safe, anchored on the brand. */
+  --color-ramp-1: #ffe0d6;
+  --color-ramp-2: #ffb499;
+  --color-ramp-3: #ff855c;
+  --color-ramp-4: #ff3d00;
+  --color-ramp-5: #b32b00;
 }
 
+html { -webkit-text-size-adjust: 100%; }
 body { font-family: var(--font-sans); }
+
+/* h2 800, h4 400 with 1em leading and no tracking, from the supplied type scale. */
+h1, h2 { font-weight: 800; letter-spacing: -0.02em; }
+h3 { font-weight: 600; }
+h4 { font-weight: 400; line-height: 1em; letter-spacing: 0; }
+p  { margin-bottom: 1em; }
+p:last-child { margin-bottom: 0; }
+
+/* Bengali numerals should never be broken across lines mid-figure. */
+.tnum { font-variant-numeric: tabular-nums; }
+
+@media print {
+  /* The evidence PDF is produced by the browser's own print engine, so print
+     rules are load-bearing here, not an afterthought. See app/r/[id]/print. */
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  a[href]::after { content: none !important; }
+  .page-break { break-before: page; }
+}
