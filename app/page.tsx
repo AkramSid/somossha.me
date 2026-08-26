@@ -1,23 +1,25 @@
 import Link from 'next/link'
-import { totals } from '@/lib/counter'
-import { SEED } from '@/lib/seed'
+import { fetchTotals } from '@/lib/db'
 import { days, taka, toBn } from '@/lib/format'
 import { CATEGORIES } from '@/lib/taxonomy'
 
 // Until the database and the review queue exist there are no real reports, so the
 // figures below come from placeholder rows. A live public page must say so plainly:
 // a ledger that has ever shown invented numbers as genuine has nothing left to sell.
-const PRE_LAUNCH = true
+// Real reports now, read from the database. The banner stays until the first
+// reviewed report exists — an empty ledger should say it is empty, not look broken.
+export const revalidate = 60
 
-export default function Home() {
-  const t = totals(SEED)
+export default async function Home() {
+  const { totals: t, ok } = await fetchTotals()
+  const PRE_LAUNCH = t.reports === 0
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
       {PRE_LAUNCH && (
         <p className="mb-10 rounded-md border border-signal-dim bg-signal/5 px-4 py-3 text-sm text-signal">
-          প্রস্তুতি চলছে। নিচের সংখ্যাগুলো <strong>নমুনা</strong> — এখনো কোনো প্রকৃত রিপোর্ট
-          নেওয়া হয়নি। সাইটটি চালু হলে এই হিসাব শূন্য থেকে শুরু হবে।
+          প্রস্তুতি চলছে। এখনো কোনো <strong>যাচাই করা</strong> রিপোর্ট নেই, তাই হিসাব শূন্য।
+          প্রতিটি রিপোর্ট প্রকাশের আগে যাচাই করা হয় — যাচাই না হওয়া পর্যন্ত কোনো সংখ্যা এখানে যোগ হয় না।
         </p>
       )}
       <header className="mb-16">
@@ -40,7 +42,7 @@ export default function Home() {
           <span className="text-paper-dim">, নাগরিকের জীবন থেকে।</span>
         </p>
         <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-paper-dim">
-          {PRE_LAUNCH && <div className="w-full text-signal-dim">নমুনা তথ্য</div>}
+          {!ok && <div className="w-full text-signal-dim">হিসাব এই মুহূর্তে পাওয়া যাচ্ছে না।</div>}
           <div><dt className="inline">যাচাই করা রিপোর্ট </dt><dd className="inline text-paper">{toBn(t.reports)}</dd></div>
           <div><dt className="inline">দাবি প্রত্যাখ্যান করেছেন </dt><dd className="inline text-paper">{toBn(t.refused)}</dd></div>
         </dl>
