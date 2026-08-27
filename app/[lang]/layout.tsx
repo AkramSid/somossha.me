@@ -5,6 +5,7 @@ import { Noto_Sans_Bengali } from 'next/font/google'
 import { Lockup, Mark } from '@/components/Logo'
 import LangSwitch from '@/components/LangSwitch'
 import CopyGuard from '@/components/CopyGuard'
+import MobileReportMenu from '@/components/MobileReportMenu'
 import { LANGS, isLang, path, strings, type Lang } from '@/lib/i18n'
 import '../globals.css'
 
@@ -75,9 +76,11 @@ export default async function RootLayout({
             </nav>
             <div className="ml-auto flex items-center gap-3">
               <LangSwitch lang={lang} />
+              {/* Mobile: dropdown with quick actions. Desktop: plain link. */}
+              <MobileReportMenu />
               <Link
                 href={p('/report')}
-                className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brand-deep sm:px-4 sm:py-2"
+                className="hidden rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep sm:inline-block"
               >
                 {s.nav.report}
               </Link>
