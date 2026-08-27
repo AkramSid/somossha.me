@@ -581,6 +581,31 @@ codebase. That happened the first time the type scale was added: every small-cap
 section heading on the site rendered at display size. Element rules live in
 `@layer base`, component classes in `@layer components`.
 
+## The peek: facts and proof side by side
+
+The panel answers a reader's two first questions at once, which are "how much
+did this cost" and "is there anything backing it up". Those are the two columns.
+The gallery used to sit below the narrative, which buried the second question
+under a screen of text, and a lone figure tile next to a chip row was what made
+the whole modal read as unorganised. One row, two bordered panels, one padding
+scale.
+
+Below `sm` it collapses to a single column: two columns of about 150px each
+would be worse than either arrangement.
+
+**A photograph opens in place, inside the panel.** Sending the reader to
+`/r/[id]` to look at an image loses them at the click, for exactly the same
+reason the complaint itself opens over the front page rather than on its own
+route. The expanded figure appears full width under the two columns, the
+thumbnail takes a ring, and Escape closes the photograph first and the panel
+second: closing both at once loses the reader's place in a long complaint.
+
+Both the thumbnails and the expanded image bypass Next's image optimiser
+(`unoptimized`, and a plain `<img>` for the large one). The `src` is a signed
+URL that expires within the hour, so the optimiser would cache a link that is
+dead by the time the next reader arrives and then serve a broken image to
+everyone.
+
 ## Evidence integrity, and where the hash goes
 
 The sha256 used to be printed across the face of every evidence card, which put

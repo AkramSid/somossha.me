@@ -48,6 +48,8 @@ export default function ReportPeek({
   const [full, setFull] = useState<FullReport | null>(null)
   const [state, setState] = useState<'loading' | 'done' | 'gone'>('loading')
   const [shots, setShots] = useState<Shot[]>([])
+  /** The photograph opened in place, if any. */
+  const [open, setOpen] = useState<Shot | null>(null)
 
   const office = officeById(row.officeId)
   const district = districtById(row.districtId)
@@ -69,7 +71,12 @@ export default function ReportPeek({
 
   // Escape closes, and the page behind must not scroll under the overlay.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    // Escape closes the opened photograph first, and only then the panel.
+    // Closing both at once loses the reader's place in a long complaint.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(prev => { if (prev) return null; onClose(); return null })
+    }
     document.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -107,7 +114,7 @@ export default function ReportPeek({
       {/* Wrapper carries the motion. Nothing here is filtered, so the transform
           is free and the glass inside it never re-rasterises mid-animation. */}
       <div
-        className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col sm:max-h-[88dvh]"
+        className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col sm:max-h-[88dvh]"
         style={{ animation: 'peek-rise 300ms cubic-bezier(0.16, 1, 0.3, 1)' }}
       >
         <div className="glass relative flex min-h-0 flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl">
@@ -154,36 +161,120 @@ export default function ReportPeek({
           </header>
 
           <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-7 sm:px-8">
-            {/* Chips and figures in ONE panel, not two loose blocks. A lone
-                figure tile floating beside a chip row was the thing that made
-                this modal read as unorganised: two boxes of different widths
-                stacked with different gaps and no relationship between them. */}
-            {(chips || figures.length > 0) && (
-              <div className="mb-7 rounded-2xl border border-line/70 bg-paper/55 p-4 sm:p-5">
-                {chips && (
-                  <div className="flex flex-wrap gap-1.5">
-                    <ResultChip id={row.serviceResult} lang={lang} size="xs" />
-                    <CostChip id={row.serviceCost} lang={lang} size="xs" />
-                    <AbuseChip id={row.abuse} lang={lang} size="xs" />
-                    {row.categories.map(c => (
-                      <span key={c} className="rounded-full border border-line/80 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
-                        {pick(categoryById(c), lang) || c}
-                      </span>
-                    ))}
-                  </div>
-                )}
+            {/* Facts and proof, side by side.
+                They answer the reader's two first questions at once: how much
+                did this cost, and is there anything backing it up. Stacking the
+                gallery below the narrative buried the second one under a screen
+                of text. Collapses to one column below `sm`, where two columns of
+                ~150px would be worse than either. */}
+            <div className={`mb-7 grid gap-4 ${shots.length > 0 ? 'sm:grid-cols-2' : ''}`}>
+              {(chips || figures.length > 0) && (
+                <div className="rounded-2xl border border-line/70 bg-paper/55 p-4 sm:p-5">
+                  {chips && (
+                    <div className="flex flex-wrap gap-1.5">
+                      <ResultChip id={row.serviceResult} lang={lang} size="xs" />
+                      <CostChip id={row.serviceCost} lang={lang} size="xs" />
+                      <AbuseChip id={row.abuse} lang={lang} size="xs" />
+                      {row.categories.map(c => (
+                        <span key={c} className="rounded-full border border-line/80 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
+                          {pick(categoryById(c), lang) || c}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
-                {figures.length > 0 && (
-                  <dl className={`flex flex-wrap gap-x-8 gap-y-4 ${chips ? 'mt-4 border-t border-line/70 pt-4' : ''}`}>
-                    {figures.map(x => (
-                      <div key={x.k} className="min-w-[7rem]">
-                        <dt className="mb-0.5 text-[11px] tracking-wide text-ink-mute uppercase">{x.k}</dt>
-                        <dd className="tnum mb-0 text-2xl leading-none font-extrabold text-brand">{x.v}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  {figures.length > 0 && (
+                    <dl className={`flex flex-wrap gap-x-8 gap-y-4 ${chips ? 'mt-4 border-t border-line/70 pt-4' : ''}`}>
+                      {figures.map(x => (
+                        <div key={x.k} className="min-w-[7rem]">
+                          <dt className="mb-0.5 text-[11px] tracking-wide text-ink-mute uppercase">{x.k}</dt>
+                          <dd className="tnum mb-0 text-2xl leading-none font-extrabold text-brand">{x.v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </div>
+              )}
+
+              {shots.length > 0 && (
+                <div className="rounded-2xl border border-line/70 bg-paper/55 p-4 sm:p-5">
+                  <Heading>{s.rv.evidence}</Heading>
+                  <ul className="grid grid-cols-3 gap-2">
+                    {shots.slice(0, 6).map(sh => {
+                      const isOpen = open?.id === sh.id
+                      return (
+                        <li key={sh.id}>
+                          <button
+                            type="button"
+                            onClick={() => setOpen(isOpen ? null : sh)}
+                            aria-expanded={isOpen}
+                            aria-label={sh.caption ?? s.rv.evidence}
+                            className={`group relative block aspect-square w-full overflow-hidden rounded-lg border transition ${
+                              isOpen
+                                ? 'border-brand ring-2 ring-brand/30'
+                                : 'border-white/60 hover:border-brand/50'
+                            } bg-paper-dim`}
+                          >
+                            {/* Unoptimised: the src is a short-lived signed URL,
+                                so Next's optimiser would cache a link that is
+                                dead within the hour and then serve a broken
+                                image to everyone after it. */}
+                            <Image
+                              src={sh.thumb as string}
+                              alt=""
+                              fill
+                              unoptimized
+                              sizes="120px"
+                              className="object-cover transition duration-300 group-hover:scale-[1.04]"
+                            />
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  {shots.length > 6 && (
+                    <p className="mt-2 mb-0 text-[11px] text-ink-mute">+{f.num(shots.length - 6)}</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Opened in place. Sending the reader to /r/[id] to look at a
+                photograph loses them at the click, which is the same reason the
+                report itself opens here rather than on its own route. */}
+            {open && (
+              <figure
+                className="mb-7 overflow-hidden rounded-2xl border border-line/70 bg-ink/[0.03]"
+                style={{ animation: 'shot-open 260ms cubic-bezier(0.16, 1, 0.3, 1)' }}
+              >
+                <div className="relative">
+                  {/* A plain img, not next/image, and for the same reason the
+                      thumbnails pass `unoptimized`: this src is a signed URL
+                      that expires within the hour, so the optimiser would cache
+                      a dead link and serve a broken image to everyone after it. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={open.url ?? open.thumb ?? ''}
+                    alt={open.caption ?? s.rv.evidence}
+                    className="block max-h-[52vh] w-full bg-paper-dim object-contain"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setOpen(null)}
+                    aria-label={s.home.peekClose}
+                    className="absolute top-2.5 right-2.5 rounded-full border border-white/70 bg-paper/85 p-1.5 text-ink-soft shadow-sm transition hover:bg-paper hover:text-brand"
+                  >
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-3.5 w-3.5">
+                      <path d="M5 5l10 10M15 5L5 15" />
+                    </svg>
+                  </button>
+                </div>
+                {open.caption && (
+                  <figcaption className="border-t border-line/70 px-4 py-2.5 text-xs text-ink-soft">
+                    {open.caption}
+                  </figcaption>
                 )}
-              </div>
+              </figure>
             )}
 
             <Heading>{s.rv.whatHappened}</Heading>
@@ -193,39 +284,6 @@ export default function ReportPeek({
               <p className="text-[0.9375rem] leading-[1.85] whitespace-pre-line text-ink-soft">
                 {full.narrative}
               </p>
-            )}
-
-            {shots.length > 0 && (
-              <>
-                <Heading className="mt-8">{s.rv.evidence}</Heading>
-                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {shots.slice(0, 6).map(sh => (
-                    <li key={sh.id}>
-                      <Link
-                        href={path(lang, `/r/${row.id}`)}
-                        className="group relative block aspect-4/3 overflow-hidden rounded-xl border border-white/60 bg-paper-dim"
-                      >
-                        {/* Unoptimised: the src is a short-lived signed URL, so
-                            Next's optimiser would cache a link that is dead
-                            within the hour and serve a broken image after it. */}
-                        <Image
-                          src={sh.thumb as string}
-                          alt={sh.caption ?? s.rv.evidence}
-                          fill
-                          unoptimized
-                          sizes="(max-width: 640px) 45vw, 200px"
-                          className="object-cover transition duration-300 group-hover:scale-[1.03]"
-                        />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                {shots.length > 6 && (
-                  <p className="mt-2 mb-0 text-xs text-ink-mute">
-                    {f.num(shots.length - 6)}+
-                  </p>
-                )}
-              </>
             )}
 
             <p className="mt-8 mb-0 border-t border-line/70 pt-4 text-xs text-ink-mute">
@@ -249,6 +307,10 @@ export default function ReportPeek({
 
       <style>{`
         @keyframes peek-fade { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes shot-open {
+          from { opacity: 0; transform: translate3d(0, -6px, 0) }
+          to   { opacity: 1; transform: translate3d(0, 0, 0) }
+        }
         /* Moves and fades. No scale: scaling a surface that sits under a
            backdrop-filter is what made this panel shake. */
         @keyframes peek-rise {
@@ -256,7 +318,7 @@ export default function ReportPeek({
           to   { opacity: 1; transform: translate3d(0, 0, 0) }
         }
         @media (prefers-reduced-motion: reduce) {
-          [style*="peek-rise"], [style*="peek-fade"] { animation: none !important }
+          [style*="peek-rise"], [style*="peek-fade"], [style*="shot-open"] { animation: none !important }
         }
       `}</style>
     </div>
