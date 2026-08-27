@@ -175,6 +175,92 @@ Body leading to 1.75 for Bangla conjuncts, fluid heading scale.
 
 ---
 
+## Session 6b, same day: the second review pass
+
+Six more commits, `0c59b98..HEAD`, all deployed.
+
+### Wording: it is অভিযোগ, not রিপোর্ট
+
+The feed heading and note are rewritten, and the same rename runs through the
+nav CTA, the counters and the donut centre. In English it is a **complaint**,
+not a report. `File a report` became `File a complaint`.
+
+Not swept everywhere: `/r/[id]` is still "the report page" in code and the PDF
+is still a নথি. If you want the rename to go further, the remaining Bangla
+occurrences are findable with `grep -n রিপোর্ট lib/i18n.ts`.
+
+### Charts were rendering Bangla on the English page
+
+Every number went through `toBn()` and every default string was Bangla, so
+`/en` drew a donut labelled ১ over the word রিপোর্ট. `Donut`, `Scatter` and
+`BarList` all take `lang` now. Verified live: the centre reads `1` / `complaints`.
+
+### Time is measured in hours (`0017`)
+
+The only units were `trips` and whole days, with "a trip counts as one day" as
+the fallback. That is conservative in the WRONG direction for the commonest case
+on this site: three hours at a counter is not a lost day, and recording it as
+one inflates the দিন figure the project will be quoted on.
+
+- `hours_lost` on `reports`, `hours_taken` on `service_logs`
+- generated `hours_counted` = `days * 8 + hours`, falling back to `trips * 8`
+- **a day is EIGHT hours**, because the unit is a working day out of someone's
+  life, not a rotation of the earth
+- **`days_counted` is untouched**, so no published figure moved
+
+Verified against hand arithmetic on three rows, including the case the change
+exists for: a 2-hour visit reads `hours_counted: 2` where `days_counted` still
+says 1.
+
+### Abuse is its own column (`0017`)
+
+`abuse` enum: `none | humiliation | threat | physical | detention`, on both
+tables. A category answers what kind of wrongdoing a complaint is about; it
+cannot answer whether the filer was mistreated while it happened, which is true
+under any category. **Recorded about the filer, never about a named official**,
+which is what keeps it clear of Cyber Security Ordinance s.25.
+
+`AbuseChip` renders only when there was abuse. `none` and null both produce
+nothing: a chip reading "not mistreated" on every card would turn the absence of
+harm into a badge.
+
+### Feed filters
+
+Search, division, kind and service outcome, in `components/FeedFilters.tsx`.
+Client-side over the loaded page, and that is deliberate: a server round trip
+per keystroke would be slower, would put a filterable surface on the public anon
+key, and would let a crafted request walk the ledger by parameter. The poll now
+fetches 48 rows instead of 12 so there is something to narrow.
+
+**Stated limit:** these filters narrow the visible page, they do not search the
+whole ledger. The count beside them always reads "N of M".
+
+### Timestamps
+
+Every card and row carries both: the exact moment in **Asia/Dhaka** and the
+relative one after it. `stamp()` in `lib/format.ts`. Dhaka rather than browser
+local, because the office being described keeps Bangladeshi hours.
+
+### Peek and card layout
+
+The peek's chip row and lone figure tile were two boxes of different widths with
+different gaps and no relationship, which is what made it read as disorganised.
+They are one bordered panel now, figures inline so any count composes. Card
+titles match the peek title's size and weight, so opening a card does not resize
+the thing you clicked.
+
+### middleware.ts is now proxy.ts
+
+Next 16 deprecated the middleware file convention and warned on every dev boot.
+That warning was the persistent issue badge in the dev overlay. Same runtime,
+same matcher, default export. Routing re-verified live: `/` 200, `/en` 200,
+`/report` 200, `/bn/report` 308.
+
+**The repo now lints clean.** Both standing issues are gone: the donut's running
+accumulator and an unused import in `suggest/actions.ts`.
+
+---
+
 ## Verified
 
 - Build clean, 27 routes, `npm run verify` and `tsc --noEmit` pass
@@ -185,9 +271,10 @@ Body leading to 1.75 for Bangla conjuncts, fluid heading scale.
 - Aggregates checked against hand-computed values on six test rows.
 - Screenshots at 1280 and at 500 (Chrome's macOS floor), desktop and mobile.
 
-**The database is clean again.** All six test `service_logs` were deleted with
-the service key and their absence confirmed. `service_outcome_totals` reads
-`attempts: 0`. The one real report is untouched and its `service_result` is
+**The database is clean again.** Every test row from both passes was deleted
+with the service key and the absence confirmed: six `service_logs` in the first
+pass, then four `reports` and three `service_logs` in the second. `public_totals`
+reads `reports: 1, citizen_hours: 0, abused: 0`, which is the one real report. The one real report is untouched and its `service_result` is
 **null**, not invented: nobody knows whether that trade licence eventually
 arrived, and putting a guess there would put a guess into a published rate.
 
