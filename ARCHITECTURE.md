@@ -593,12 +593,26 @@ scale.
 Below `sm` it collapses to a single column: two columns of about 150px each
 would be worse than either arrangement.
 
-**A photograph opens in place, inside the panel.** Sending the reader to
+**A photograph opens in a lightbox, not below the panel.** Sending the reader to
 `/r/[id]` to look at an image loses them at the click, for exactly the same
 reason the complaint itself opens over the front page rather than on its own
-route. The expanded figure appears full width under the two columns, the
-thumbnail takes a ring, and Escape closes the photograph first and the panel
-second: closing both at once loses the reader's place in a long complaint.
+route. `components/Lightbox.tsx` gives it full size, arrow and swipe navigation,
+a keyboard-driven index, an `n / total` counter and a thumbnail strip.
+
+It renders through a **portal into `document.body`**, and that is load-bearing.
+`position: fixed` resolves against the viewport only while no ancestor carries a
+transform, filter or backdrop-filter. The peek panel has all three, so a
+lightbox rendered in place would be positioned against the panel and clipped by
+its scroll container, which is the "image appears below" behaviour it replaces.
+
+Its Escape handler runs in the **capture phase** and stops the event, so closing
+a photograph never also closes the panel underneath and loses the reader's place
+in a long complaint. It does not touch `body.overflow` either: the panel already
+locked it, and two components racing to restore it leaves the page unscrollable.
+
+**Thumbnails are fixed-size and packed left**, not a stretched grid, and the row
+uses `items-start`. Equal-height columns plus a three-column grid meant one
+photograph left two thirds of the evidence panel empty.
 
 Both the thumbnails and the expanded image bypass Next's image optimiser
 (`unoptimized`, and a plain `<img>` for the large one). The `src` is a signed

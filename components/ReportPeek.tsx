@@ -11,6 +11,7 @@ import { categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
 import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
+import Lightbox from '@/components/Lightbox'
 import { wasAbused } from '@/lib/model/service'
 
 type Shot = Awaited<ReturnType<typeof evidenceFor>>[number]
@@ -48,8 +49,8 @@ export default function ReportPeek({
   const [full, setFull] = useState<FullReport | null>(null)
   const [state, setState] = useState<'loading' | 'done' | 'gone'>('loading')
   const [shots, setShots] = useState<Shot[]>([])
-  /** The photograph opened in place, if any. */
-  const [open, setOpen] = useState<Shot | null>(null)
+  /** Index of the photograph open in the lightbox, or null. */
+  const [shotAt, setShotAt] = useState<number | null>(null)
 
   const office = officeById(row.officeId)
   const district = districtById(row.districtId)
@@ -71,12 +72,9 @@ export default function ReportPeek({
 
   // Escape closes, and the page behind must not scroll under the overlay.
   useEffect(() => {
-    // Escape closes the opened photograph first, and only then the panel.
-    // Closing both at once loses the reader's place in a long complaint.
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      setOpen(prev => { if (prev) return null; onClose(); return null })
-    }
+    // The lightbox listens in the capture phase and stops the event, so an
+    // Escape with a photograph open never reaches this and the panel stays put.
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -167,7 +165,7 @@ export default function ReportPeek({
                 gallery below the narrative buried the second one under a screen
                 of text. Collapses to one column below `sm`, where two columns of
                 ~150px would be worse than either. */}
-            <div className={`mb-7 grid gap-4 ${shots.length > 0 ? 'sm:grid-cols-2' : ''}`}>
+            <div className={`mb-7 grid items-start gap-4 ${shots.length > 0 ? 'sm:grid-cols-2' : ''}`}>
               {(chips || figures.length > 0) && (
                 <div className="rounded-2xl border border-line/70 bg-paper/55 p-4 sm:p-5">
                   {chips && (
@@ -199,83 +197,45 @@ export default function ReportPeek({
               {shots.length > 0 && (
                 <div className="rounded-2xl border border-line/70 bg-paper/55 p-4 sm:p-5">
                   <Heading>{s.rv.evidence}</Heading>
-                  <ul className="grid grid-cols-3 gap-2">
-                    {shots.slice(0, 6).map(sh => {
-                      const isOpen = open?.id === sh.id
-                      return (
-                        <li key={sh.id}>
-                          <button
-                            type="button"
-                            onClick={() => setOpen(isOpen ? null : sh)}
-                            aria-expanded={isOpen}
-                            aria-label={sh.caption ?? s.rv.evidence}
-                            className={`group relative block aspect-square w-full overflow-hidden rounded-lg border transition ${
-                              isOpen
-                                ? 'border-brand ring-2 ring-brand/30'
-                                : 'border-white/60 hover:border-brand/50'
-                            } bg-paper-dim`}
-                          >
-                            {/* Unoptimised: the src is a short-lived signed URL,
-                                so Next's optimiser would cache a link that is
-                                dead within the hour and then serve a broken
-                                image to everyone after it. */}
-                            <Image
-                              src={sh.thumb as string}
-                              alt=""
-                              fill
-                              unoptimized
-                              sizes="120px"
-                              className="object-cover transition duration-300 group-hover:scale-[1.04]"
-                            />
-                          </button>
-                        </li>
-                      )
-                    })}
+                  {/* Fixed-size and packed left, not a stretched grid. Three
+                      equal columns holding one photograph left two thirds of
+                      the panel empty, which is the space that had to go. */}
+                  <ul className="flex flex-wrap gap-2">
+                    {shots.slice(0, 8).map((sh, i) => (
+                      <li key={sh.id}>
+                        <button
+                          type="button"
+                          onClick={() => setShotAt(i)}
+                          aria-label={`${f.num(i + 1)} / ${f.num(shots.length)}`}
+                          className="group relative block h-20 w-20 overflow-hidden rounded-lg border border-white/60 bg-paper-dim transition hover:border-brand/60"
+                        >
+                          {/* Unoptimised: the src is a short-lived signed URL,
+                              so Next's optimiser would cache a link that is
+                              dead within the hour and then serve a broken
+                              image to everyone after it. */}
+                          <Image
+                            src={sh.thumb as string}
+                            alt=""
+                            fill
+                            unoptimized
+                            sizes="80px"
+                            className="object-cover transition duration-300 group-hover:scale-[1.06]"
+                          />
+                          {/* The count sits on the last visible tile rather than
+                              on a line below, so the panel does not grow a row
+                              to say "and four more". */}
+                          {i === 7 && shots.length > 8 && (
+                            <span className="absolute inset-0 flex items-center justify-center bg-ink/55 text-sm font-semibold text-white">
+                              +{f.num(shots.length - 8)}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    ))}
                   </ul>
-                  {shots.length > 6 && (
-                    <p className="mt-2 mb-0 text-[11px] text-ink-mute">+{f.num(shots.length - 6)}</p>
-                  )}
                 </div>
               )}
             </div>
-
-            {/* Opened in place. Sending the reader to /r/[id] to look at a
-                photograph loses them at the click, which is the same reason the
-                report itself opens here rather than on its own route. */}
-            {open && (
-              <figure
-                className="mb-7 overflow-hidden rounded-2xl border border-line/70 bg-ink/[0.03]"
-                style={{ animation: 'shot-open 260ms cubic-bezier(0.16, 1, 0.3, 1)' }}
-              >
-                <div className="relative">
-                  {/* A plain img, not next/image, and for the same reason the
-                      thumbnails pass `unoptimized`: this src is a signed URL
-                      that expires within the hour, so the optimiser would cache
-                      a dead link and serve a broken image to everyone after it. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={open.url ?? open.thumb ?? ''}
-                    alt={open.caption ?? s.rv.evidence}
-                    className="block max-h-[52vh] w-full bg-paper-dim object-contain"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setOpen(null)}
-                    aria-label={s.home.peekClose}
-                    className="absolute top-2.5 right-2.5 rounded-full border border-white/70 bg-paper/85 p-1.5 text-ink-soft shadow-sm transition hover:bg-paper hover:text-brand"
-                  >
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-3.5 w-3.5">
-                      <path d="M5 5l10 10M15 5L5 15" />
-                    </svg>
-                  </button>
-                </div>
-                {open.caption && (
-                  <figcaption className="border-t border-line/70 px-4 py-2.5 text-xs text-ink-soft">
-                    {open.caption}
-                  </figcaption>
-                )}
-              </figure>
-            )}
 
             <Heading>{s.rv.whatHappened}</Heading>
             {state === 'loading' && <SkeletonLines />}
@@ -305,12 +265,18 @@ export default function ReportPeek({
         </div>
       </div>
 
+      {shotAt !== null && (
+        <Lightbox
+          shots={shots}
+          index={shotAt}
+          onIndex={setShotAt}
+          onClose={() => setShotAt(null)}
+          lang={lang}
+        />
+      )}
+
       <style>{`
         @keyframes peek-fade { from { opacity: 0 } to { opacity: 1 } }
-        @keyframes shot-open {
-          from { opacity: 0; transform: translate3d(0, -6px, 0) }
-          to   { opacity: 1; transform: translate3d(0, 0, 0) }
-        }
         /* Moves and fades. No scale: scaling a surface that sits under a
            backdrop-filter is what made this panel shake. */
         @keyframes peek-rise {
@@ -318,7 +284,7 @@ export default function ReportPeek({
           to   { opacity: 1; transform: translate3d(0, 0, 0) }
         }
         @media (prefers-reduced-motion: reduce) {
-          [style*="peek-rise"], [style*="peek-fade"], [style*="shot-open"] { animation: none !important }
+          [style*="peek-rise"], [style*="peek-fade"] { animation: none !important }
         }
       `}</style>
     </div>
