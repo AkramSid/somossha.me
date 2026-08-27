@@ -1,6 +1,6 @@
 'use server'
 
-import { daysLost, reportSchema, takaLost } from '@/lib/model/report'
+import { daysLost, deriveOutcome, reportSchema, takaLost } from '@/lib/model/report'
 import { fieldErrors } from '@/lib/model/report-errors'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 import { contactEnabled, contactHash, seal } from '@/lib/model/contact'
@@ -79,7 +79,9 @@ export async function submitReport(
     publicBasis:  str(form.get('publicBasis')),
     projectRef:   str(form.get('projectRef')),
     peopleAffected: num(form.get('peopleAffected')),
-    outcome: form.get('outcome'),
+    serviceResult: str(form.get('serviceResult')),
+    serviceCost:   str(form.get('serviceCost')),
+    charterDays:   num(form.get('charterDays')),
     evidenceKinds: form.getAll('evidenceKinds').map(String),
     contactEmail: str(form.get('contactEmail')) ?? '',
   })
@@ -112,7 +114,14 @@ export async function submitReport(
     public_basis:  r.publicBasis  ?? null,
     project_ref:   r.projectRef   ?? null,
     people_affected: r.peopleAffected ?? null,
-    outcome: r.outcome, evidence_kinds: r.evidenceKinds,
+    service_result: r.serviceResult ?? null,
+    service_cost:   r.serviceCost   ?? null,
+    charter_days:   r.charterDays   ?? null,
+    // Derived, never asked twice. The form dropped the standalone "did you pay
+    // the demand" question when the service grid replaced it; this keeps the
+    // legacy column, and public_totals.refused, meaning what it always meant.
+    outcome: r.outcome ?? deriveOutcome(r.serviceResult, r.serviceCost),
+    evidence_kinds: r.evidenceKinds,
     contact_hash:   storeContact ? contactHash(email) : null,
     contact_sealed: storeContact ? seal(email) : null,
     // state, confirms, disputes, resolved and severity_base are all omitted on

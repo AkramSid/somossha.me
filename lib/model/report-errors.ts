@@ -25,6 +25,8 @@ const BY_FIELD: Record<string, (e: Err, i: $ZodIssue) => string | undefined> = {
   district:       e => e.pickOne,
   officeId:       e => e.pickOne,
   outcome:        e => e.pickOne,
+  serviceResult:  e => e.needResult,
+  serviceCost:    e => e.needCost,
   publicBasis:    e => e.needBasis,
 }
 

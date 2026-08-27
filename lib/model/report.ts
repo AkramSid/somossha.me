@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CATEGORY_IDS, lossesFor } from '../registry/categories'
+import { COST_IDS, RESULT_IDS } from './service'
 import { DISTRICT_IDS, DIVISION_IDS } from '../registry/geography'
 import { OFFICE_IDS } from '../registry/offices'
 
@@ -93,7 +94,22 @@ export const reportSchema = z.object({
   // ---- ledger 3: people ----
   peopleAffected: z.number().int().nonnegative().max(200_000_000).optional(),
 
-  outcome: z.enum(['paid', 'refused', 'pending', 'na']),
+  // ---- the service grid: two orthogonal axes, see lib/model/service.ts ----
+  //
+  // Optional in the schema, required by refinement only for reports that are
+  // actually about a citizen at a counter. "Did you get the service?" is
+  // meaningless for a rigged tender or a captured polling station, and a
+  // required field that half the taxonomy cannot answer would either block
+  // those reports or fill the column with noise that then feeds a public rate.
+  serviceResult: z.enum(RESULT_IDS).optional(),
+  serviceCost:   z.enum(COST_IDS).optional(),
+  /** Days the office's Citizen's Charter promises, as read by the reporter. */
+  charterDays: z.number().int().nonnegative().max(3650).optional(),
+
+  // Derived from serviceCost when absent, see deriveOutcome(). Kept as a column
+  // because public_totals.refused is built on it and because reports filed
+  // before the grid existed still carry it.
+  outcome: z.enum(['paid', 'refused', 'pending', 'na']).optional(),
   evidenceKinds: z.array(z.enum(EVIDENCE_IDS)).min(1).max(8),
 
   /** Optional. Used to mail a copy and to claim the report later, see contact.ts
@@ -128,8 +144,58 @@ export const reportSchema = z.object({
     message: 'kindMismatch',
     path: ['categories'],
   })
+  // A counter report without the two service answers cannot enter the rate, and
+  // a rate that silently skips reports is worse than one that is smaller and
+  // complete. Asked only where the question means something.
+  .refine(r => !needsServiceGrid(r.categories) || !!r.serviceResult, {
+    message: 'needResult',
+    path: ['serviceResult'],
+  })
+  .refine(r => !needsServiceGrid(r.categories) || !!r.serviceCost, {
+    message: 'needCost',
+    path: ['serviceCost'],
+  })
 
 export type ReportInput = z.infer<typeof reportSchema>
+
+/**
+ * Whether this report is about a citizen at a counter, and so can answer
+ * "did you get the service".
+ *
+ * Keyed off the loss classes the chosen categories already declare rather than
+ * a second list of category ids, so adding a category stays the one-line change
+ * that lib/registry/categories.ts promises.
+ */
+export function needsServiceGrid(categories: readonly string[]): boolean {
+  const l = lossesFor(categories)
+  return l.has('citizen_money') || l.has('citizen_time')
+}
+
+/**
+ * The legacy `outcome` value implied by the service grid.
+ *
+ * One question was removed from the form when the grid replaced it: asking both
+ * "did you pay the demand" and "what did it cost you" is asking the same thing
+ * twice, and two hand-entered answers to one question drift apart. `refused`
+ * has to survive the mapping intact because public_totals.refused counts it.
+ *
+ * `other` maps to 'na', not 'paid': something was handed over, but no money
+ * was, and folding it into 'paid' would inflate a figure about cash.
+ */
+export function deriveOutcome(
+  // Loose strings, not the ServiceResult/ServiceCost unions. RESULT_IDS and
+  // COST_IDS are typed [string, ...string[]] so that z.enum accepts them, which
+  // is the same shape CATEGORY_IDS has and the same reason: a const-tuple here
+  // makes the schema's own inferred type circular. Zod has already checked the
+  // value against the id list by the time this is called.
+  result: string | undefined,
+  cost: string | undefined,
+): 'paid' | 'refused' | 'pending' | 'na' {
+  if (result === 'pending') return 'pending'
+  if (cost === 'money')   return 'paid'
+  if (cost === 'refused') return 'refused'
+  return 'na'
+}
 
 // Helpers take explicit structural types, never Pick<ReportInput, …>. Deriving a
 // helper's parameter from the schema that calls the helper makes the schema's own

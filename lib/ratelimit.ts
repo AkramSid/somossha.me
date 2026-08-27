@@ -29,6 +29,11 @@ export const LIMITS = {
   // The oracle. A legitimate reporter checks their own id a handful of times;
   // an attacker testing addresses against contact_hash needs thousands.
   track:      { max: 12,  windowSeconds: 600 },
+  // A service log is cheap to store and carries no accusation, so this is
+  // looser than `report`. It is not unlimited: the logs move a published rate,
+  // and a flood of "it went fine" against one office is the cheapest way to
+  // dilute that office's numbers.
+  served:     { max: 15,  windowSeconds: 3600 },
   // Uploads cost storage and CPU.
   evidence:   { max: 20,  windowSeconds: 3600 },
 } as const satisfies Record<string, Limit>

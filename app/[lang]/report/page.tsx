@@ -6,7 +6,8 @@ import { startTransition, useActionState, useMemo, useState } from 'react'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { submitReport, type SubmitResult } from './actions'
-import { AMOUNT_BASIS, EVIDENCE_KINDS } from '@/lib/model/report'
+import { AMOUNT_BASIS, EVIDENCE_KINDS, needsServiceGrid } from '@/lib/model/report'
+import { COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
 import { GROUPS, categoriesIn, categoryById, lossesFor, type CategoryGroup } from '@/lib/registry/categories'
 import { DIVISIONS, districtsIn, type DivisionId } from '@/lib/registry/geography'
 import EvidencePicker from '@/components/EvidencePicker'
@@ -27,6 +28,11 @@ export default function ReportPage() {
   // never asked separately. A form that shows every field to everyone is the
   // reason broad-scope reporting sites get shallow submissions.
   const losses = useMemo(() => lossesFor(cats), [cats])
+  // "Did you get the service?" is meaningless for a rigged tender or a captured
+  // polling station. Asked only where the categories say a citizen stood at a
+  // counter, which is the same loss-class signal that drives every other
+  // conditional field on this form.
+  const serviceGrid = useMemo(() => needsServiceGrid(cats), [cats])
   const districts = useMemo(() => districtsIn(division), [division])
 
   if (result?.ok) return <Success id={result.id} mailed={result.mailed} evidence={result.evidence} evidenceErrors={result.evidenceErrors} lang={lang} />
@@ -215,16 +221,37 @@ export default function ReportPage() {
           </Field>
         )}
 
-        <Field label={s.form.outcome}>
-          <div className="flex flex-wrap gap-4 text-sm">
-            {([['paid', s.form.outPaid], ['refused', s.form.outRefused], ['pending', s.form.outPending], ['na', s.form.outNa]] as const).map(([v, bn]) => (
-              <label key={v} className="flex items-center gap-2 text-ink-soft">
-                <input type="radio" name="outcome" value={v} required className="h-4 w-4 accent-[#ff3d00]" />
-                {bn}
-              </label>
-            ))}
-          </div>
-        </Field>
+        {/* The service grid. Two orthogonal questions that used to be one
+            conflated field, see lib/model/service.ts for why that mattered. */}
+        {serviceGrid && (
+          <>
+            <Field label={s.form.svcResult} hint={s.form.svcResultHint} error={err('serviceResult')}>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {SERVICE_RESULTS.map(r => (
+                  <Choice key={r.id} name="serviceResult" value={r.id} label={pick(r, lang)} />
+                ))}
+              </div>
+            </Field>
+
+            <Field label={s.form.svcCost} hint={s.form.svcCostHint} error={err('serviceCost')}>
+              <div className="grid gap-2">
+                {SERVICE_COSTS.map(c => (
+                  <Choice
+                    key={c.id}
+                    name="serviceCost"
+                    value={c.id}
+                    label={pick(c, lang)}
+                    hint={pick(COST_HINTS[c.id as ServiceCost], lang)}
+                  />
+                ))}
+              </div>
+            </Field>
+
+            <Field label={s.form.charterDays} hint={s.form.charterHint}>
+              <Num name="charterDays" label={s.form.charterUnit} />
+            </Field>
+          </>
+        )}
 
         <Field label={s.form.qEvidence} error={err('evidenceKinds')}>
           <div className="flex flex-wrap gap-2">
@@ -275,6 +302,38 @@ function Field({
       <div className={hint ? '' : 'mt-4'}>{children}</div>
       {error && <p className="mt-2.5 mb-0 text-sm text-brand">{error}</p>}
     </fieldset>
+  )
+}
+
+/**
+ * A radio rendered as a card.
+ *
+ * Bare radios on a phone are a 16px target next to a long Bangla line, and this
+ * form's two most important questions are both radio groups. The whole card is
+ * the label, so the tap target is the row. `peer` drives the checked styling so
+ * no state has to be lifted: the form is read with FormData on submit.
+ */
+function Choice({
+  name, value, label, hint,
+}: { name: string; value: string; label: string; hint?: string }) {
+  return (
+    <label className="group relative block cursor-pointer">
+      <input type="radio" name={name} value={value} className="peer sr-only" />
+      <div className="rounded-xl border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-line-firm/30 transition peer-checked:group-[]:border-brand"
+          >
+            <span className="h-2 w-2 rounded-full bg-transparent transition group-has-[:checked]:bg-brand" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm leading-snug font-medium text-ink">{label}</span>
+            {hint && <span className="mt-0.5 block text-xs text-ink-mute">{hint}</span>}
+          </span>
+        </div>
+      </div>
+    </label>
   )
 }
 

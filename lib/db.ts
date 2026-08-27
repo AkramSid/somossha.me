@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { ZERO_TOTALS, type Totals } from './model/ledger'
+import { ZERO_SERVICE, type CharterGap, type ServiceTotals } from './model/service'
 
 const url  = process.env.NEXT_PUBLIC_SUPABASE_URL
 const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -89,12 +90,16 @@ export type RankedRow = {
   takaLost: number; daysCounted: number; publicAmount: number
   peopleAffected: number; hasEvidence: boolean
   confirms: number; disputes: number; rankScore: number; state: string
+  /** Null on reports filed before the service grid existed, and on every report
+   *  whose categories cannot answer "did you get the service". Never invented. */
+  serviceResult: string | null
+  serviceCost: string | null
 }
 
 const RANKED_COLS =
   'id,subject,district_id,division_id,office_id,categories,occurred_on,' +
   'taka_lost,days_counted,public_amount,people_affected,has_evidence,' +
-  'confirms,disputes,rank_score,state'
+  'confirms,disputes,rank_score,state,service_result,service_cost'
 
 // supabase-js infers GenericStringError for a string select when no generated
 // database types are present. Widening through `unknown` at the boundary keeps
@@ -112,6 +117,8 @@ const toRanked = (r: Row): RankedRow => ({
   publicAmount: num(r.public_amount), peopleAffected: num(r.people_affected),
   hasEvidence: !!r.has_evidence, confirms: num(r.confirms), disputes: num(r.disputes),
   rankScore: num(r.rank_score), state: String(r.state),
+  serviceResult: (r.service_result as string | null) ?? null,
+  serviceCost: (r.service_cost as string | null) ?? null,
 })
 
 /** Top reports by the published ranking. Ordering happens in SQL so a large
@@ -125,6 +132,7 @@ export async function fetchTopReports(limit = 12): Promise<RankedRow[]> {
 }
 
 export type FullReport = RankedRow & {
+  charterDays: number | null
   narrative: string; upazila: string | null; officeDetail: string | null
   role: string | null; officialFee: number | null; amountAsked: number | null
   amountPaid: number | null; trips: number | null; daysLost: number | null
@@ -142,6 +150,7 @@ export async function fetchReport(id: string): Promise<FullReport | null> {
       'id,subject,narrative,district_id,division_id,upazila,office_id,office_detail,role,' +
       'categories,occurred_on,ongoing,official_fee,amount_asked,amount_paid,trips,days_lost,' +
       'public_amount,public_basis,project_ref,people_affected,outcome,evidence_kinds,' +
+      'service_result,service_cost,charter_days,' +
       'taka_lost,days_counted,has_evidence,confirms,disputes,resolved,review_note,created_at,state,severity_base'
     )
     .eq('id', id).maybeSingle()
@@ -159,6 +168,7 @@ export async function fetchReport(id: string): Promise<FullReport | null> {
     outcome: String(d.outcome), ongoing: !!d.ongoing, resolved: !!d.resolved,
     evidenceKinds: Array.isArray(d.evidence_kinds) ? d.evidence_kinds.map(String) : [],
     reviewNote: (d.review_note as string | null) ?? null, createdAt: String(d.created_at),
+    charterDays: (d.charter_days as number | null) ?? null,
   }
 }
 
@@ -225,4 +235,122 @@ export async function fetchRecentReports(limit = 8): Promise<FeedRow[]> {
     .order('created_at', { ascending: false }).limit(limit)
   if (error || !data) return []
   return rows(data).map(r => ({ ...toRanked(r), createdAt: String(r.created_at) }))
+}
+
+// ---------------------------------------------------------------------------
+// Service outcomes: the grid, the rates, and the Citizen's Charter gap.
+//
+// These read `service_ledger` and its aggregates, which union `reports` with
+// `service_logs`. The union is the denominator, and it is why a rate on this
+// site can be published at all: reports alone are complainants, and a share
+// computed over complainants is not a share of anything a reader would assume.
+// See supabase/migrations/0014 and lib/model/service.ts.
+// ---------------------------------------------------------------------------
+
+/** Fails closed, same contract as fetchTotals: zeros and ok:false, never partial. */
+export async function fetchServiceTotals(): Promise<{ totals: ServiceTotals; ok: boolean }> {
+  if (!db) return { totals: ZERO_SERVICE, ok: false }
+  const { data, error } = await db.from('service_outcome_totals').select('*').single()
+  if (error || !data) return { totals: ZERO_SERVICE, ok: false }
+  return {
+    ok: true,
+    totals: {
+      attempts:    num(data.attempts),
+      fromReports: num(data.from_reports),
+      fromLogs:    num(data.from_logs),
+      received:    num(data.received),
+      pending:     num(data.pending),
+      denied:      num(data.denied),
+      abandoned:   num(data.abandoned),
+      notReceived: num(data.not_received),
+      costNothing:   num(data.cost_nothing),
+      costRunaround: num(data.cost_runaround),
+      costRefused:   num(data.cost_refused),
+      costMoney:     num(data.cost_money),
+      costOther:     num(data.cost_other),
+      clean:               num(data.clean),
+      servedWithoutPaying: num(data.served_without_paying),
+      refusedDemand:       num(data.refused_demand),
+      refusedAndServed:    num(data.refused_and_served),
+    },
+  }
+}
+
+export type CauseRow = {
+  category: string
+  notReceived: number
+  pending: number
+  denied: number
+  abandoned: number
+  /**
+   * Reports that did not end in service, across all causes. Carried on every
+   * row on purpose: categories are multi-select, so these counts overlap and do
+   * NOT sum to this total. A consumer holding the correct denominator cannot
+   * accidentally render them as slices of a pie.
+   */
+  totalNotReceived: number
+}
+
+export async function fetchDenialByCause(): Promise<CauseRow[]> {
+  if (!db) return []
+  const { data, error } = await db.from('denial_by_cause').select('*')
+    .order('not_received', { ascending: false })
+  if (error || !data) return []
+  return rows(data).map(r => ({
+    category: String(r.category),
+    notReceived: num(r.not_received),
+    pending: num(r.pending),
+    denied: num(r.denied),
+    abandoned: num(r.abandoned),
+    totalNotReceived: num(r.total_not_received),
+  }))
+}
+
+const orNull = (v: unknown): number | null =>
+  v === null || v === undefined ? null : (Number(v) || 0)
+
+/** Promise against reality, per office. An absent office is UNMEASURED, not compliant. */
+export async function fetchCharterGaps(): Promise<CharterGap[]> {
+  if (!db) return []
+  const { data, error } = await db.from('charter_gap').select('*')
+  if (error || !data) return []
+  return rows(data).map(r => ({
+    officeId: String(r.office_id),
+    daysN: num(r.days_n),
+    promisedDays: orNull(r.promised_days),
+    actualDays: orNull(r.actual_days),
+    worstDayGap: orNull(r.worst_day_gap),
+    feeN: num(r.fee_n),
+    printedFee: orNull(r.printed_fee),
+    actualPaid: orNull(r.actual_paid),
+    worstFeeGap: orNull(r.worst_fee_gap),
+  }))
+}
+
+export type GridRow = {
+  result: string
+  cost: string
+  n: number
+  fromReports: number
+  fromLogs: number
+}
+
+/**
+ * The occupied cells of the service grid.
+ *
+ * Absent combinations are absent, not zero: a ledger with four kinds of visit in
+ * it returns four rows, not twenty. The consumer fills the gaps, which keeps
+ * this payload flat as the ledger grows.
+ */
+export async function fetchServiceGrid(): Promise<GridRow[]> {
+  if (!db) return []
+  const { data, error } = await db.from('service_grid').select('*')
+  if (error || !data) return []
+  return rows(data).map(r => ({
+    result: String(r.service_result),
+    cost: String(r.service_cost),
+    n: num(r.n),
+    fromReports: num(r.from_reports),
+    fromLogs: num(r.from_logs),
+  }))
 }
