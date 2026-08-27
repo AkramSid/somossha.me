@@ -32,12 +32,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   return (
     <main className="mx-auto max-w-6xl px-5 py-12">
       {preLaunch && (
-        <p className="mb-10 rounded-lg border border-brand/30 bg-brand-tint px-4 py-3 text-sm leading-relaxed text-ink-soft">
+        <p className="mb-6 rounded-lg border border-brand/30 bg-brand-tint px-4 py-2.5 text-sm leading-relaxed text-ink-soft">
           <strong className="text-brand">{s.home.preLaunchLead}</strong> {s.home.preLaunch}
         </p>
       )}
 
-      <section className="mb-14">
+      <section className="mb-12">
         <BlockMotto className="h-auto w-64 text-brand sm:w-80" />
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">{s.brand.tagline}</p>
       </section>

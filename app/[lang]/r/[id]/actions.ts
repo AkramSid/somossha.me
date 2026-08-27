@@ -180,15 +180,15 @@ export async function flagReport(_prev: FlagResult | null, form: FormData): Prom
 
   if (error) {
     if (String(error.code) === '23505') {
-      return { ok: false, message: 'আপনি ইতিমধ্যে এই কারণে পতাকা দিয়েছেন। You have already flagged this for that reason.' }
+      return { ok: false, message: 'আপনি ইতিমধ্যে এই কারণে আপত্তি জানিয়েছেন। You have already flagged this for that reason.' }
     }
-    return { ok: false, message: 'পতাকা যোগ করা যায়নি। Could not record the flag.' }
+    return { ok: false, message: 'আপত্তি যোগ করা যায়নি। Could not record the flag.' }
   }
 
   revalidatePath(`/r/${id}`)
   return {
     ok: true,
-    message: 'ধন্যবাদ। পতাকাটি প্রকাশ্যে যুক্ত হয়েছে। Thank you, your flag is recorded and public.',
+    message: 'ধন্যবাদ। আপত্তিটি প্রকাশ্যে যুক্ত হয়েছে। Thank you, your flag is recorded and public.',
   }
 }
 

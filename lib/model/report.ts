@@ -18,7 +18,7 @@ export const STATES = {
   DOCUMENTED:   { id: 'documented',   bn: 'প্রকাশিত',    en: 'Published',    counts: true  },
   CORROBORATED: { id: 'corroborated', bn: 'সমর্থিত',     en: 'Corroborated', counts: true  },
   REPLIED:      { id: 'replied',      bn: 'জবাব এসেছে',  en: 'Office replied', counts: true  },
-  HIDDEN:       { id: 'hidden',       bn: 'পতাকার কারণে সরানো', en: 'Pulled by flags', counts: false },
+  HIDDEN:       { id: 'hidden',       bn: 'আপত্তির কারণে সরানো', en: 'Pulled by flags', counts: false },
 } as const
 
 export type PostState = (typeof STATES)[keyof typeof STATES]['id']
