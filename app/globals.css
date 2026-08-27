@@ -31,15 +31,122 @@
   --color-ramp-5: #b32b00;
 }
 
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
-body { font-family: var(--font-sans); overflow-x: hidden; }
+/* EVERYTHING ELEMENT-LEVEL GOES IN @layer base.
+   Tailwind v4 emits its utilities inside @layer utilities, and UNLAYERED css
+   beats layered css in the cascade no matter how weak its selector. An
+   unlayered `h2 { font-size: ... }` therefore overrides every `text-sm` and
+   `text-2xl` in the codebase, which is exactly what happened the first time
+   this scale was added: every small-caps section heading on the site rendered
+   at display size. Keep these rules inside the layer. */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    /* Bangla conjuncts sit taller than Latin at the same size and need more air
+       between lines to stay readable. 1.75 is where ্র and ্য stop colliding
+       with the line above on a phone. Latin defaults (1.5) look cramped. */
+    line-height: 1.75;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* h2 800, h4 400 with 1em leading and no tracking, from the supplied type scale. */
-h1, h2 { font-weight: 800; letter-spacing: -0.02em; }
-h3 { font-weight: 600; }
-h4 { font-weight: 400; line-height: 1em; letter-spacing: 0; }
-p  { margin-bottom: 1em; }
-p:last-child { margin-bottom: 0; }
+  /* Fluid between phone and desktop, so headings need no breakpoint each.
+     Tracking tightens as size grows, the usual optical correction, but only to
+     -0.022em: Bangla loses conjunct legibility before Latin does. */
+  h1, h2 { font-weight: 800; letter-spacing: -0.022em; line-height: 1.25; }
+  h1 { font-size: clamp(1.85rem, 1.35rem + 2.1vw, 2.75rem); }
+  h2 { font-size: clamp(1.3rem, 1.1rem + 0.85vw, 1.6rem); }
+  h3 { font-weight: 600; line-height: 1.35; letter-spacing: -0.012em; }
+  h4 { font-weight: 400; line-height: 1em; letter-spacing: 0; }
+  h1, h2, h3 { text-wrap: balance; }
+  p  { margin-bottom: 1em; text-wrap: pretty; }
+  p:last-child { margin-bottom: 0; }
+}
+
+@layer components {
+/* ------------------------------------------------------------------------
+   Liquid glass.
+
+   Four layers, and all four are needed or it reads as a plain translucent box:
+     1. a blurred, saturated backdrop
+     2. a translucent tint over it, so text keeps its contrast
+     3. a hairline border that is lighter at the top than the bottom
+     4. a specular sheen along the top edge (.glass-sheen, a child element)
+
+   NEVER animate a transform on an element carrying `backdrop-filter`. Chrome
+   re-samples the backdrop every frame and a scaling filter surface visibly
+   jitters, which is what made the report overlay look like it was shaking.
+   Animate a WRAPPER instead and leave the filtered element still. `.glass` is
+   promoted to its own layer here so the compositor stops re-rasterising it
+   whenever anything behind it moves.
+   ------------------------------------------------------------------------ */
+.glass {
+  background: color-mix(in srgb, var(--color-paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid color-mix(in srgb, #ffffff 65%, transparent);
+  box-shadow:
+    0 24px 70px -12px rgb(17 17 17 / 0.30),
+    0 2px 8px -2px rgb(17 17 17 / 0.08),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.75);
+  transform: translateZ(0);
+}
+
+/* Lighter weight, for panels that sit INSIDE a page rather than over it.
+   These sit on white, where a white-on-white border is invisible and the panel
+   dissolves into the page. So the edge is inked rather than lit, and the fill
+   is a faint warm tint instead of plain translucency: on a white ground the
+   blur has nothing to pick up, and without the tint there is no panel at all. */
+.glass-soft {
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-brand-tint) 55%, transparent),
+      color-mix(in srgb, var(--color-paper) 88%, transparent) 55%
+    );
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 8%, transparent);
+  box-shadow:
+    0 1px 2px 0 rgb(17 17 17 / 0.04),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.9);
+  transform: translateZ(0);
+}
+
+/* The highlight that separates glass from frosted plastic. Decorative only. */
+.glass-sheen {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 8rem;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.80),
+    rgb(255 255 255 / 0.22) 45%,
+    transparent
+  );
+}
+
+/* A single coloured bloom behind the glass, so the blur has something to pick
+   up. Without it the panel blurs a flat white page and looks grey. */
+.glass-bloom {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.55;
+}
+
+/* Backdrop filters are the first thing to cost battery on a low-end Android,
+   which is most of this site's traffic. Fall back to an opaque panel where the
+   filter is unsupported rather than shipping an unreadable transparent box. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass      { background: color-mix(in srgb, var(--color-paper) 97%, transparent); }
+  .glass-soft { background: color-mix(in srgb, var(--color-paper) 95%, transparent); }
+}
+} /* @layer components */
 
 /* Bengali numerals should never be broken across lines mid-figure. */
 .tnum { font-variant-numeric: tabular-nums; }
