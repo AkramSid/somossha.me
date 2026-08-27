@@ -1,7 +1,7 @@
 # Session handoff: 2026-08-27 (session 8)
 
-Everything below is committed. **Nothing in session 8 is deployed yet**, and the
-one production data fix is not applied either. Start at **What is waiting on you**.
+Everything below is committed, pushed and **deployed**. The one production data
+fix is still not applied. Start at **What is waiting on you**.
 
 Sessions 1 to 7 are summarised in git log, `README.md` and `ARCHITECTURE.md`.
 
@@ -9,9 +9,7 @@ Sessions 1 to 7 are summarised in git log, `README.md` and `ARCHITECTURE.md`.
 
 ## What is waiting on you
 
-1. **Deploy.** Four commits are on `main` and none of them are live. The deploy
-   recipe is below and still needs the `.git`-free rsync copy.
-2. **One row on production.** Complaint `c861c4` holds `upazila = 'শ্রীরামপুর'`,
+1. **One row on production.** Complaint `c861c4` holds `upazila = 'শ্রীরামপুর'`,
    which is the UNION, not the upazila. Sreerampur Union is in **Nabinagar**, so
    the value should be the registry id `brahmanbaria-nabinagar`; the union name
    is already carried correctly in `office_detail`. The statement:
@@ -21,8 +19,11 @@ Sessions 1 to 7 are summarised in git log, `README.md` and `ARCHITECTURE.md`.
     where id = 'c861c4' and upazila = 'শ্রীরামপুর';
    ```
 
-3. **The watermark is fixed but unproven on the runtime that serves it.** See
-   below. It needs either one deploy plus a real upload, or the probe route.
+2. **The watermark is fixed but unproven on the runtime that serves it.** The
+   code is live; what is missing is one image pushed through the live pipeline.
+   File a complaint with a photograph and look at the stored copy, or put the
+   probe route back for a single deploy. See below for why neither this machine
+   nor a preview deployment can answer the question.
 
 ---
 
@@ -110,10 +111,17 @@ Build, `tsc`, `eslint`, `npm run verify` (9 QR tests, 300/300 id sweep) and
 `npm run i18n` are all clean. The local production build was driven with
 Playwright and headless Chrome at five widths.
 
+**Verified on the live site after deploying** (Playwright against
+`https://somossha.me/en`, 1500px viewport): the header holds `top: 0` after
+scrolling 1200px, there is no horizontal overflow, the feed draws four columns,
+and the evidence thumbnail loads from storage onto the card. Seven routes return
+200. The shipped CSS carries `overflow-x: clip`, `.shell` at 96rem and the
+auto-fill grid.
+
 **Known and unfixed**
 
-- Nothing from session 8 is deployed.
-- The watermark fix is unproven on the serving runtime (above).
+- The watermark fix is unproven on the serving runtime (above). Every image
+  uploaded BEFORE this deploy still carries a tofu mark and cannot be repaired.
 - **Flag review console** is still the launch blocker. Flags auto-hide at
   threshold; nothing can be marked upheld or dismissed except by hand in SQL.
 
@@ -134,7 +142,7 @@ Playwright and headless Chrome at five widths.
 
 ## Next steps, in priority order
 
-1. **Deploy session 8**, then prove the watermark on the live runtime.
+1. **Prove the watermark on the live runtime.** One upload answers it.
 2. **Apply the `c861c4` upazila fix.**
 3. **Flag review console** (`/admin`, service_role). The launch blocker.
 4. **Decide the deploy identity** so deploys stop needing the rsync workaround.
@@ -159,7 +167,9 @@ Full (strict) plus DNSSEC.
 ## Repository
 
 `git@github.com:AkramSid/somossha-web.git`, private, `main` tracks `origin/main`,
-60 commits. Deploys are CLI-driven and not tied to the push.
+61 commits, working tree clean. Session 8 pushed as `260a171..673fed0`, five
+commits, 30 files. Deploys are CLI-driven and not tied to the push; this session
+deployed after pushing and the alias resolved to `https://somossha.me`.
 
 ## Credentials and deploy
 
