@@ -73,11 +73,11 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
           <h2 className="text-lg">{s.petition.stepByStep}</h2>
           <p className="mt-1 mb-3 text-sm text-ink-soft">{s.petition.stepNote}</p>
           <ol className="flex flex-wrap items-center gap-2 text-sm">
-            <li className="rounded-full border border-line bg-paper px-3 py-1 text-ink-mute">{pick(office, lang)}</li>
+            <li className="max-w-full truncate rounded-full border border-line bg-paper px-3 py-1 text-ink-mute">{pick(office, lang)}</li>
             {chain.map((o, i) => (
               <li key={o.id} className="flex items-center gap-2">
-                <span className="text-brand">›</span>
-                <span className={`rounded-full border px-3 py-1 ${i === p.rung ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
+                <span className="shrink-0 text-brand">›</span>
+                <span className={`max-w-full truncate rounded-full border px-3 py-1 ${i === p.rung ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
                   {pick(o, lang)}
                 </span>
               </li>

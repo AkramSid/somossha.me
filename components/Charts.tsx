@@ -129,7 +129,7 @@ export function Donut({
         <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111">{toBn(total)}</text>
         <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a">{centreLabel}</text>
       </svg>
-      <ul className="min-w-48 flex-1 space-y-1.5 text-sm">
+      <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
         {arcs.map(a => (
           <li key={a.id} className="flex items-center gap-2">
             <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: a.fill }} />

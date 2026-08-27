@@ -37,7 +37,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </p>
       )}
 
-      <section className="mb-12">
+      <section className="mb-12 overflow-hidden">
         <BlockMotto className="h-auto w-64 text-brand sm:w-80" />
         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">{s.brand.tagline}</p>
       </section>

@@ -44,8 +44,8 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="rounded-full border border-brand px-3 py-1 text-brand">{pick(state, lang)}</span>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="shrink-0 rounded-full border border-brand px-3 py-1 text-brand">{pick(state, lang)}</span>
         <span className="font-mono text-ink-mute">{r.id}</span>
         <span className="text-ink-mute">{f.date(r.occurredOn)}{r.ongoing && `, ${s.rv.ongoing}`}</span>
       </div>
@@ -177,13 +177,13 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
           <h2 className="text-lg">{s.rv.escalateTitle}</h2>
           
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
-            <li className="rounded-full border border-line bg-paper px-3 py-1 text-ink-mute">
+            <li className="max-w-full truncate rounded-full border border-line bg-paper px-3 py-1 text-ink-mute">
               {pick(office, lang)}
             </li>
             {escalationPath(r.officeId).map((o, i) => (
               <li key={o.id} className="flex items-center gap-2">
-                <span className="text-brand">›</span>
-                <span className={`rounded-full border px-3 py-1 ${i === 0 ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
+                <span className="shrink-0 text-brand">›</span>
+                <span className={`max-w-full truncate rounded-full border px-3 py-1 ${i === 0 ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
                   {pick(o, lang)}
                 </span>
               </li>

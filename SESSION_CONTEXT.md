@@ -1,6 +1,22 @@
-# Session handoff — 2026-08-26
+# Session handoff — 2026-08-26 (updated evening)
 
 Everything below is committed and deployed. Start at **Next steps**.
+
+## Session 2 (evening 2026-08-26)
+
+**Banner copy fix.** The moderation banner used পতাকা (cloth-flag noun, reads oddly
+for "report/flag an objection"). Changed to আপত্তি (objection) in the i18n
+dictionary, the report model label, and the flag review copy. Committed `5018891`.
+
+**Docs refresh.** README, ARCHITECTURE and this handoff brought up to date with the
+publish-then-verify moderation model that replaced pre-publish review. Committed
+`6bc4214`.
+
+**Deployed.** `npx vercel --prod --scope somossha` — build clean, all 22 routes
+prerendered, aliased to somossha.me. 27 seconds.
+
+**Still true from session 1:** no git remote (local only), no flag review console,
+no face detection, no PDF scrub, no right-of-reply flow.
 
 ## What got done
 

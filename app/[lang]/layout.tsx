@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Noto_Sans_Bengali } from 'next/font/google'
@@ -7,6 +7,12 @@ import LangSwitch from '@/components/LangSwitch'
 import CopyGuard from '@/components/CopyGuard'
 import { LANGS, isLang, path, strings, type Lang } from '@/lib/i18n'
 import '../globals.css'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+}
 
 const bengali = Noto_Sans_Bengali({
   subsets: ['bengali', 'latin'],
@@ -56,25 +62,35 @@ export default async function RootLayout({
       <body className="min-h-dvh bg-paper text-ink antialiased">
         <CopyGuard />
         <header className="no-print sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5 sm:gap-x-6 sm:gap-y-3">
             <Link href={p('/')} className="shrink-0">
               <Lockup motto={false} />
             </Link>
-            <nav className="flex flex-1 flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+            <nav className="hidden flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:flex sm:gap-x-5">
               {NAV(s).map(n => (
                 <Link key={n.href} href={p(n.href)} className="text-ink-soft transition hover:text-brand">
                   {n.label}
                 </Link>
               ))}
             </nav>
-            <LangSwitch lang={lang} />
-            <Link
-              href={p('/report')}
-              className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep"
-            >
-              {s.nav.report}
-            </Link>
+            <div className="ml-auto flex items-center gap-3">
+              <LangSwitch lang={lang} />
+              <Link
+                href={p('/report')}
+                className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brand-deep sm:px-4 sm:py-2"
+              >
+                {s.nav.report}
+              </Link>
+            </div>
           </div>
+          {/* Mobile nav: horizontal scroll instead of wrapping */}
+          <nav className="flex overflow-x-auto gap-x-4 gap-y-1 px-4 pb-2 text-sm scrollbar-none sm:hidden">
+            {NAV(s).map(n => (
+              <Link key={n.href} href={p(n.href)} className="shrink-0 text-ink-soft transition hover:text-brand">
+                {n.label}
+              </Link>
+            ))}
+          </nav>
         </header>
 
         {children}
