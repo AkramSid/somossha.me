@@ -1,4 +1,12 @@
-import { toBn } from '@/lib/format'
+import { fmt } from '@/lib/format'
+import { strings, type Lang } from '@/lib/i18n'
+
+/**
+ * LANGUAGE. These used to format every number through toBn() and carry Bangla
+ * string defaults, so the English page rendered "১" under the word "রিপোর্ট"
+ * inside an otherwise English chart. Every component here now takes `lang` and
+ * routes its numbers through fmt(lang).num.
+ */
 
 /**
  * Charts as server-rendered SVG. No charting library and no client JavaScript:
@@ -31,9 +39,10 @@ export type ScatterPoint = { id: string; label: string; x: number; y: number; r:
  * log1p keeps zero at the origin instead of at negative infinity.
  */
 export function Scatter({
-  points, xLabel, yLabel, height = 320, emptyLabel = 'যথেষ্ট তথ্য নেই, যাচাই করা রিপোর্ট জমা হলে এখানে দেখা যাবে।',
-}: { points: ScatterPoint[]; xLabel: string; yLabel: string; height?: number; emptyLabel?: string }) {
-  if (!points.length) return <Empty label={emptyLabel} />
+  points, xLabel, yLabel, lang = 'bn', height = 320, emptyLabel,
+}: { points: ScatterPoint[]; xLabel: string; yLabel: string; lang?: Lang; height?: number; emptyLabel?: string }) {
+  const f = fmt(lang)
+  if (!points.length) return <Empty label={emptyLabel ?? strings(lang).home.noReports} />
 
   const W = 720, H = height, P = { t: 16, r: 16, b: 42, l: 56 }
   const lx = (v: number) => Math.log10(1 + Math.max(0, v))
@@ -49,14 +58,14 @@ export function Scatter({
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img"
-         aria-label={`${xLabel} বনাম ${yLabel}`}>
+         aria-label={`${xLabel} / ${yLabel}`}>
       {ticks(maxY).map(t => {
         const y = H - P.b - (t / maxY) * (H - P.t - P.b)
         return (
           <g key={`y${t}`}>
             <line x1={P.l} x2={W - P.r} y1={y} y2={y} stroke="#e4e4e7" strokeWidth={1} />
             <text x={P.l - 8} y={y + 4} textAnchor="end" fontSize={11} fill="#71717a">
-              {toBn(Math.round(10 ** t - 1))}
+              {f.num(Math.round(10 ** t - 1))}
             </text>
           </g>
         )
@@ -65,7 +74,7 @@ export function Scatter({
         const x = P.l + (t / maxX) * (W - P.l - P.r)
         return (
           <text key={`x${t}`} x={x} y={H - P.b + 18} textAnchor="middle" fontSize={11} fill="#71717a">
-            {toBn(Math.round(10 ** t - 1))}
+            {f.num(Math.round(10 ** t - 1))}
           </text>
         )
       })}
@@ -75,7 +84,7 @@ export function Scatter({
       {points.map(p => (
         <circle key={p.id} cx={px(p.x)} cy={py(p.y)} r={pr(p.r)}
                 fill="#ff3d00" fillOpacity={0.28} stroke="#ff3d00" strokeWidth={1.5}>
-          <title>{`${p.label}\n${xLabel}: ${toBn(p.x)}\n${yLabel}: ${toBn(p.y)}`}</title>
+          <title>{`${p.label}\n${xLabel}: ${f.num(p.x)}\n${yLabel}: ${f.num(p.y)}`}</title>
         </circle>
       ))}
 
@@ -93,22 +102,30 @@ export type Slice = { id: string; label: string; value: number }
 /** Donut. Slices below 2% are folded into "অন্যান্য", a pie with forty
  *  hairline wedges communicates nothing and cannot be labelled. */
 export function Donut({
-  slices, height = 260, emptyLabel = 'এখনো কোনো যাচাই করা রিপোর্ট নেই।', centreLabel = 'রিপোর্ট',
-}: { slices: Slice[]; height?: number; emptyLabel?: string; centreLabel?: string }) {
+  slices, lang = 'bn', height = 260, emptyLabel, centreLabel,
+}: { slices: Slice[]; lang?: Lang; height?: number; emptyLabel?: string; centreLabel?: string }) {
+  const t = strings(lang)
+  const f = fmt(lang)
   const total = slices.reduce((a, s) => a + s.value, 0)
-  if (total <= 0) return <Empty label={emptyLabel} />
+  if (total <= 0) return <Empty label={emptyLabel ?? t.home.noReports} />
 
   const sorted = [...slices].sort((a, b) => b.value - a.value)
   const big = sorted.filter(s => s.value / total >= 0.02)
   const restVal = total - big.reduce((a, s) => a + s.value, 0)
-  const shown = restVal > 0 ? [...big, { id: '_rest', label: 'অন্যান্য', value: restVal }] : big
+  const shown = restVal > 0 ? [...big, { id: '_rest', label: t.home.chartOther, value: restVal }] : big
 
   const R = 100, r = 58, C = 130
-  let angle = -Math.PI / 2
+  // Sweeps first, then each slice's start as the sum of the ones before it.
+  // A running `let` accumulator was simpler to read and is a lint error under
+  // react-hooks/immutability; `shown` is folded to at most a handful of slices,
+  // so the quadratic scan costs nothing.
+  const sweeps = shown.map(x => (x.value / total) * Math.PI * 2)
+  const starts = sweeps.map((_, i) =>
+    -Math.PI / 2 + sweeps.slice(0, i).reduce((a, b) => a + b, 0))
+
   const arcs = shown.map((s, i) => {
-    const sweep = (s.value / total) * Math.PI * 2
-    const a0 = angle, a1 = angle + sweep
-    angle = a1
+    const sweep = sweeps[i]
+    const a0 = starts[i], a1 = a0 + sweep
     const large = sweep > Math.PI ? 1 : 0
     const p = (rad: number, ang: number) => `${C + rad * Math.cos(ang)} ${C + rad * Math.sin(ang)}`
     return {
@@ -120,21 +137,21 @@ export function Donut({
 
   return (
     <div className="flex flex-wrap items-center gap-6">
-      <svg viewBox="0 0 260 260" style={{ height }} role="img" aria-label="ধরন অনুযায়ী বণ্টন">
+      <svg viewBox="0 0 260 260" style={{ height }} role="img" aria-label={t.home.chartDistribution}>
         {arcs.map(a => (
           <path key={a.id} d={a.d} fill={a.fill} stroke="#fff" strokeWidth={1.5}>
-            <title>{`${a.label}: ${toBn(a.value)} (${toBn(Math.round((a.value / total) * 100))}%)`}</title>
+            <title>{`${a.label}: ${f.num(a.value)} (${f.num(Math.round((a.value / total) * 100))}%)`}</title>
           </path>
         ))}
-        <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111">{toBn(total)}</text>
-        <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a">{centreLabel}</text>
+        <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111">{f.num(total)}</text>
+        <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a">{centreLabel ?? t.common.reports}</text>
       </svg>
       <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
         {arcs.map(a => (
           <li key={a.id} className="flex items-center gap-2">
             <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: a.fill }} />
             <span className="flex-1 text-ink-soft">{a.label}</span>
-            <span className="tnum text-ink-mute">{toBn(a.value)}</span>
+            <span className="tnum text-ink-mute">{f.num(a.value)}</span>
           </li>
         ))}
       </ul>
@@ -147,9 +164,10 @@ export function Donut({
 export type BarItem = { id: string; label: string; value: number; sub?: string; href?: string }
 
 export function BarList({
-  items, unit = '', emptyLabel = 'এখনো কোনো যাচাই করা রিপোর্ট নেই।',
-}: { items: BarItem[]; unit?: string; emptyLabel?: string }) {
-  if (!items.length) return <Empty label={emptyLabel} />
+  items, lang = 'bn', unit = '', emptyLabel,
+}: { items: BarItem[]; lang?: Lang; unit?: string; emptyLabel?: string }) {
+  const f = fmt(lang)
+  if (!items.length) return <Empty label={emptyLabel ?? strings(lang).home.noReports} />
   const max = Math.max(...items.map(i => i.value), 1)
   return (
     <ul className="space-y-2.5">
@@ -157,7 +175,7 @@ export function BarList({
         <li key={i.id}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
             <span className="truncate text-ink-soft">{i.label}</span>
-            <span className="tnum shrink-0 text-ink">{toBn(i.value)}{unit}</span>
+            <span className="tnum shrink-0 text-ink">{f.num(i.value)}{unit}</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-line">
             <div className="h-full rounded-full bg-brand" style={{ width: `${(i.value / max) * 100}%` }} />

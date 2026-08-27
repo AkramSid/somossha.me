@@ -63,6 +63,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
         <p className="mt-2 mb-6 max-w-3xl text-sm text-ink-mute">{s.explore.scatterNote}</p>
         <div className="rounded-lg border border-line p-4">
           <Scatter
+            lang={lang}
             xLabel={s.explore.axisReports}
             yLabel={`${s.explore.axisLoss} (${f.cur.trim()})`}
             emptyLabel={s.home.noReports}
@@ -80,6 +81,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
           <h2 className="text-2xl">{s.home.byCategory}</h2>
           <div className="mt-6">
             <Donut
+            lang={lang}
               emptyLabel={s.home.noReports}
               centreLabel={s.common.reports}
               slices={cats.map(c => ({
@@ -92,6 +94,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
           <h2 className="text-2xl">{s.explore.byDivision}</h2>
           <div className="mt-6">
             <BarList
+            lang={lang}
               emptyLabel={s.home.noReports}
               unit={s.explore.unit}
               items={byDivision.map(d => ({
@@ -139,6 +142,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
           <Link href={p('/offices')} className="text-brand underline">{s.offices.score}</Link>
         </p>
         <BarList
+            lang={lang}
           emptyLabel={s.home.noReports}
           unit={s.explore.unit}
           items={offices.slice(0, 12).map(o => ({

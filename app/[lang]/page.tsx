@@ -146,6 +146,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </p>
           <div className="mt-6">
             <Donut
+              lang={lang}
               emptyLabel={s.home.noReports}
               slices={cats.map(c => ({
                 id: c.category,
