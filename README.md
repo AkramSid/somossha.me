@@ -1,4 +1,4 @@
-# সমস্যা — somossha.me
+# সমস্যা: somossha.me
 
 A public, anonymous, evidence-backed ledger of how Bangladeshi public offices and
 elected representatives treat citizens and spend public money.
@@ -36,9 +36,9 @@ Bangladesh Bank, police and RAB, and the field counters citizens stand at.
 Every report carries at least one countable unit, and the units live in **three
 ledgers that are never added together**:
 
-- **নাগরিকের ক্ষতি** — টাকা and দিন out of one citizen's pocket and life. A receipt.
-- **জনগণের অর্থ** — the project or tender figure. An *estimate*, always labelled one.
-- **ক্ষতিগ্রস্ত মানুষ** — for harm with no price: votes, safety, environment.
+- **নাগরিকের ক্ষতি**: টাকা and দিন out of one citizen's pocket and life. A receipt.
+- **জনগণের অর্থ**: the project or tender figure. An *estimate*, always labelled one.
+- **ক্ষতিগ্রস্ত মানুষ**: for harm with no price: votes, safety, environment.
 
 Summing them lets a single ৳12 crore estimate outweigh forty thousand
 receipt-backed reports, and turns an accounting into a guess. See `ARCHITECTURE.md`.
@@ -125,7 +125,14 @@ The Vercel CLI is not logged in on this machine; the token in
 reports `The specified scope does not exist`, which reads like a wrong `--scope`
 and is not.
 
-There is **no git remote**, see `SESSION_CONTEXT.md`. Deploys are CLI-driven.
+Deploys are CLI-driven, not tied to a git push.
+
+## Repository
+
+`git@github.com:AkramSid/somossha-web.git`, **private**. Kept private
+deliberately: the account is real-name, and a public repo under it links this
+domain to that identity, which is the same exposure `SESSION_CONTEXT.md`
+describes for the shared Cloudflare nameservers.
 
 ## How moderation works
 
@@ -161,7 +168,7 @@ person running the site.
 
 ## Docs
 
-- `ARCHITECTURE.md` — registries, ledgers, ranking, search, QR, i18n, security
-- `SECURITY.md` — threat model, audit findings, what is still open
-- `SESSION_CONTEXT.md` — handoff: state, decisions, next steps
-- `~/Projects/obsidian-vault/Somossha/` — strategy, competitive read, DNS records
+- `ARCHITECTURE.md`: registries, ledgers, ranking, search, QR, i18n, security
+- `SECURITY.md`: threat model, audit findings, what is still open
+- `SESSION_CONTEXT.md`: handoff: state, decisions, next steps
+- `~/Projects/obsidian-vault/Somossha/`: strategy, competitive read, DNS records

@@ -1,4 +1,4 @@
-# Session handoff — 2026-08-27
+# Session handoff: 2026-08-27
 
 Everything below is committed and deployed. Start at **Next steps**.
 
@@ -84,14 +84,14 @@ form now dispatches the same server action from `onSubmit` inside
 
 **Verified end to end against the database** (Chrome extension was not connected,
 so this was done directly): anon insert with the exact payload the action builds
-→ accepted, published immediately as `documented`, derived columns correct
+accepted, published immediately as `documented`, derived columns correct
 (৩০০০ paid − ১০০০ fee = ২০০০ citizen loss), visible in `ranked_reports`,
 readable as a full report, counters updated. Test row deleted with the service
 key and confirmed gone. **The database is empty again.**
 
 ### 5. Favicon and share cards (`b4f28dd`)
 
-`app/favicon.ico` was still **create-next-app's default Next.js icon** — every
+`app/favicon.ico` was still **create-next-app's default Next.js icon**: every
 tab showed somebody else's mark on this domain. Replaced with the brand cube at
 six sizes (16–256), plus `apple-icon.png` (180) and `icon.png` (512).
 
@@ -145,7 +145,7 @@ dropping the glyph from the two smallest ICO entries if it ever bothers you.
 
 ---
 
-## Decisions — please don't relitigate
+## Decisions: please don't relitigate
 
 Carried forward from earlier sessions: three ledgers never summed;
 publish-then-verify with asymmetric flag thresholds; `/flagged` omits subject and
@@ -181,19 +181,24 @@ New this session:
 
 ## Waiting on you
 
-**1. The git remote. Now the top risk.**
+**1. ~~The git remote~~ is done, with a caveat you should know about.**
 
-27 commits, all local. Today's seven exist on one machine with no backup. A fresh
-GitHub account registered with `ops@somossha.me` is the plan; pushing to your
-existing account recreates exactly the identity linkage the Cloudflare item below
-is about. Account creation needs a password, so it is yours to do.
+Pushed to `git@github.com:AkramSid/somossha-web.git`, **private**, all 29
+commits. The backup gap is closed.
 
-Once it exists:
+The caveat: this is the **real-name account**, not the `ops@somossha.me` account
+the earlier plan called for. You chose it knowingly after the linkage risk was
+raised. What that means concretely:
 
-```bash
-git remote add origin git@github.com:<new-account>/somossha-web.git
-git push -u origin main
-```
+- The repo is private, so the association is not publicly readable today.
+- GitHub itself knows the association, and it becomes public the moment the repo
+  is made public, forked publicly, or the account is compromised.
+- **Making it public is a one-way door.** Public repos are indexed, mirrored and
+  archived within hours; flipping back to private does not un-publish them.
+- If you later stand up the `ops@` account, moving is clean while the repo is
+  private and has no collaborators, issues or stars: create the new repo, `git
+  remote set-url origin`, push, delete the old one. Do that before it ever goes
+  public, not after.
 
 **2. A separate Cloudflare account for `somossha.me`.**
 
@@ -216,29 +221,35 @@ interactive verification next session, reconnect it.
 
 ## Next steps, in priority order
 
-1. **Push to a remote.** Everything else is a preference; this is the only item
-   where waiting has a cost that cannot be undone.
-2. **Flag review console** (`/admin`, service_role). Flags auto-hide at
+1. **Flag review console** (`/admin`, service_role). Flags auto-hide at
    threshold, but nothing can be marked upheld or dismissed and nothing can be
    restored except by hand in SQL. Columns already exist (`flags.upheld`,
    `handled_at`).
-3. **Face detection on upload.** The content rule is legal exposure; the
+2. **Face detection on upload.** The content rule is legal exposure; the
    `shows_face` flag (threshold 2) is only a backstop.
-4. **PDF metadata scrubber** in the evidence pipeline.
-5. **Right of reply** — the office notice template in `lib/email/templates.ts` is
+3. **PDF metadata scrubber** in the evidence pipeline.
+4. **Right of reply**: the office notice template in `lib/email/templates.ts` is
    built and delivery-verified; the flow that sends it and appends the reply is
    not wired.
-6. **Per-office and per-district pages** — registries and views already support
+5. **Per-office and per-district pages**: registries and views already support
    them.
-7. **BBS 2022 district populations** → per-capita normalisation on the scatter.
-8. **Romanised Bangla search** — "duduk" still does not reach দুদক. Latin
+6. **BBS 2022 district populations** → per-capita normalisation on the scatter.
+7. **Romanised Bangla search**: "duduk" still does not reach দুদক. Latin
    acronyms work through `alias`; a transliteration table is the missing piece,
    and `searchOffices()` is now the obvious place to put it.
-9. **Robots.** Pages are still `noindex` pre-launch. Most chat apps fetch link
+8. **Robots.** Pages are still `noindex` pre-launch. Most chat apps fetch link
    previews regardless, but a crawler that honours robots for preview generation
    may skip the share card. Revisit at launch.
 
 ---
+
+## Repository
+
+`git@github.com:AkramSid/somossha-web.git`: private, `main` tracks
+`origin/main`. Push normally. See the caveat under **Waiting on you** about which
+account this is and why moving it later gets harder once it is public.
+
+Deploys are **not** wired to the push; Vercel is CLI-driven, see below.
 
 ## Credentials and deploy
 
@@ -256,15 +267,15 @@ set -a && . ~/.somossha/credentials.env && set +a   # VERCEL_TOKEN lives here
 npx vercel --prod --scope somossha
 ```
 
-The Vercel CLI is **not logged in** on this machine — `npx vercel whoami` returns
+The Vercel CLI is **not logged in** on this machine, `npx vercel whoami` returns
 `Not authorized`. Without the token sourced first, the deploy fails with
 **`The specified scope does not exist`**, which reads like a wrong `--scope`
 argument and is not. `~/.somossha/credentials.env` holds `VERCEL_TOKEN` for this
 project specifically; do not deploy this project with any other account's token.
 
 A successful run prints `▲ Aliased  https://somossha.me`. If it prints
-"Promote to production" in the next-steps block, check the alias line anyway —
-it aliased correctly both times this session.
+"Promote to production" in the next-steps block, check the alias line anyway:
+it aliased correctly all three times this session.
 
 ---
 
@@ -306,7 +317,7 @@ Still true from earlier sessions:
   that would make that unsafe.
 - `select=*` is denied for anon; name columns explicitly or it 401s.
 - Supabase's new keys do not disable the old ones. Disable via
-  `PUT /v1/projects/<ref>/api-keys/legacy?enabled=false` — a **query parameter**;
+  `PUT /v1/projects/<ref>/api-keys/legacy?enabled=false`: a **query parameter**;
   a JSON body is ignored and returns a misleading error.
 - Statement-level triggers have no `NEW`/`OLD`.
 - `sb_secret_` in the client bundle is supabase-js's own format check, not a leak.

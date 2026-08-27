@@ -1,4 +1,4 @@
-# Architecture — somossha.me
+# Architecture: somossha.me
 
 *Current as of 2026-08-26.*
 
@@ -103,9 +103,9 @@ into `severity_base` at review time, so the formula has one home.
 
 `lib/model/patterns.ts`. Three statistics, no model:
 
-- **office × wrongdoing** and **wrongdoing × wrongdoing** — pointwise mutual
+- **office × wrongdoing** and **wrongdoing × wrongdoing**: pointwise mutual
   information, `log2(P(a,b) / P(a)P(b))`
-- **district share** — Poisson z-score against an even split, since counts are
+- **district share**: Poisson z-score against an even split, since counts are
   sums of rare independent events and Poisson's variance equals its mean
 
 The guard matters more than the maths: **PMI is largest when both terms are rare**,
@@ -302,9 +302,9 @@ their report, *and* the operator to answer lawful process. A plaintext column of
 
 Stored twice, neither readable:
 
-- `contact_hash` — HMAC-SHA256 under a pepper. Deterministic, so a claim can be
+- `contact_hash`: HMAC-SHA256 under a pepper. Deterministic, so a claim can be
   checked by re-deriving; not reversible, so useless as a mailing list.
-- `contact_sealed` — AES-256-GCM under a key held **outside** the database. Lawful
+- `contact_sealed`: AES-256-GCM under a key held **outside** the database. Lawful
   process can be honoured one record at a time. A stolen dump cannot be.
 
 Both secrets absent → contact is not stored and the submission still succeeds.
@@ -328,7 +328,7 @@ the unprefixed form so one page is not reachable at two addresses.
 to `string`: an `as const` there froze each Bengali value to a literal type and
 demanded the English copy *be* the Bangla one.
 
-That check proves keys exist, not that anyone translated them — a copy-paste that
+That check proves keys exist, not that anyone translated them, a copy-paste that
 duplicated a Bangla block into the English object type-checked while shipping a
 half-Bangla page. Two scanners cover the gap: `npm run i18n` fails on Bengali
 codepoints in English values, and `scripts/en-scan.mjs` fetches the live English
@@ -513,7 +513,7 @@ kept their own copy until one of them silently lost দপ্তর.
 
 **Apex CNAME, not an A record.** `somossha.me` and `www` are CNAMEs to
 `cname.vercel-dns.com`; Cloudflare flattens at the apex. Both are DNS-only because
-proxying blocks Vercel's cert issuance — re-proxy after the cert exists and move SSL
+proxying blocks Vercel's cert issuance, re-proxy after the cert exists and move SSL
 to Full (strict) in the same pass.
 
 **Send and receive coexist at different names.** Resend owns MX on
