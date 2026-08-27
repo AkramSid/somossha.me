@@ -1,15 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { fetchRecentReports, type FeedRow } from '@/lib/db'
-import { ago, fmt } from '@/lib/format'
+import { ago, duration, fmt, stamp } from '@/lib/format'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
 import ReportPeek from '@/components/ReportPeek'
-import { CostChip, ResultChip } from '@/components/ServiceChip'
+import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
+import { wasAbused } from '@/lib/model/service'
+import FeedFilters, { applyFilters, EMPTY_FILTERS, hasAnyFilter, type Filters } from '@/components/FeedFilters'
 
 /**
  * Reports as they arrive, in two shapes.
@@ -88,13 +90,18 @@ export default function LiveFeed({
   const [rows, setRows] = useState<FeedRow[]>(initial)
   const [fresh, setFresh] = useState<Set<string>>(new Set())
   const [peek, setPeek] = useState<FeedRow | null>(null)
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
   const view = useSyncExternalStore(subscribeView, viewSnapshot, serverSnapshot)
   const seen = useRef(new Set(initial.map(r => r.id)))
+
+  // Narrowed in the browser over what is already loaded. See FeedFilters for
+  // why this is not a server round trip.
+  const visible = useMemo(() => applyFilters(rows, filters, lang), [rows, filters, lang])
 
   const poll = useCallback(async () => {
     // No point asking while the tab is in the background.
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
-    const next = await fetchRecentReports(12)
+    const next = await fetchRecentReports(48)
     if (!next.length) return
     const added = next.filter(r => !seen.current.has(r.id)).map(r => r.id)
     next.forEach(r => seen.current.add(r.id))
@@ -160,6 +167,10 @@ export default function LiveFeed({
 
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-mute">{s.home.liveNote}</p>
 
+      {rows.length > 0 && (
+        <FeedFilters rows={rows} shown={visible.length} filters={filters} onChange={setFilters} lang={lang} />
+      )}
+
       {rows.length === 0 ? (
         <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-12 text-center">
           <p className="mb-0 text-sm text-ink-mute">{s.home.liveEmpty}</p>
@@ -170,10 +181,23 @@ export default function LiveFeed({
             {s.home.ctaReport}
           </Link>
         </div>
+      ) : visible.length === 0 ? (
+        <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-12 text-center">
+          <p className="mb-0 text-sm text-ink-mute">{s.home.filterNone}</p>
+          {hasAnyFilter(filters) && (
+            <button
+              type="button"
+              onClick={() => setFilters(EMPTY_FILTERS)}
+              className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+            >
+              {s.home.filterClear}
+            </button>
+          )}
+        </div>
       ) : view === 'cards' ? (
-        <Cards rows={rows} fresh={fresh} lang={lang} onOpen={open} />
+        <Cards rows={visible} fresh={fresh} lang={lang} onOpen={open} />
       ) : (
-        <Table rows={rows} fresh={fresh} lang={lang} onOpen={open} />
+        <Table rows={visible} fresh={fresh} lang={lang} onOpen={open} />
       )}
 
       {peek && <ReportPeek key={peek.id} row={peek} lang={lang} onClose={() => setPeek(null)} />}
@@ -240,7 +264,9 @@ function Cards({ rows, fresh, lang, onOpen }: ListProps) {
                 )}
               </div>
 
-              <h3 className="mt-2.5 mb-0 line-clamp-3 text-base leading-snug font-semibold text-ink transition group-hover:text-brand">
+              {/* Same size and weight as the title inside the peek, so opening
+                  a card does not change the size of the thing you clicked. */}
+              <h3 className="mt-3 mb-0 line-clamp-3 text-lg leading-snug font-bold tracking-tight text-ink transition group-hover:text-brand">
                 {r.subject}
               </h3>
 
@@ -254,34 +280,45 @@ function Cards({ rows, fresh, lang, onOpen }: ListProps) {
                 </ul>
               )}
 
-              {(r.serviceResult || r.serviceCost) && (
+              {(r.serviceResult || r.serviceCost || wasAbused(r.abuse)) && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   <ResultChip id={r.serviceResult} lang={lang} size="xs" />
                   <CostChip id={r.serviceCost} lang={lang} size="xs" />
+                  <AbuseChip id={r.abuse} lang={lang} size="xs" />
                 </div>
               )}
 
               {/* Pushed to the bottom so cards of different heights still line
                   their figures up across a row. */}
-              <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pt-5">
-                <div className="flex flex-wrap gap-x-4 gap-y-1">
-                  {r.takaLost > 0 && (
-                    <Figure label={s.rv.citizenLoss} value={`${f.cur}${f.taka(r.takaLost)}`} />
-                  )}
-                  {r.daysCounted > 0 && (
-                    <Figure label={s.rv.timeLost} value={`${f.days(r.daysCounted)} ${s.common.days}`} />
-                  )}
-                  {r.publicAmount > 0 && (
-                    <Figure label={s.rv.publicEstimate} value={`${f.cur}${f.taka(r.publicAmount)}`} />
-                  )}
-                </div>
-                <span className="tnum shrink-0 text-xs text-ink-mute">{ago(r.createdAt, lang)}</span>
+              {/* Pushed to the bottom so cards of different heights still line
+                  their figures up across a row. */}
+              <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-5">
+                {r.takaLost > 0 && (
+                  <Figure label={s.rv.citizenLoss} value={`${f.cur}${f.taka(r.takaLost)}`} />
+                )}
+                {/* Hours, not days: a morning at a counter is not a lost day,
+                    and rounding it up to one is how the দিন figure inflates. */}
+                {r.hoursCounted > 0 && (
+                  <Figure label={s.rv.timeLost} value={duration(r.hoursCounted, lang)} />
+                )}
+                {r.publicAmount > 0 && (
+                  <Figure label={s.rv.publicEstimate} value={`${f.cur}${f.taka(r.publicAmount)}`} />
+                )}
               </div>
 
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-brand opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
-                {s.home.seeDetails}
-                <Arrow />
-              </span>
+              {/* Both times. The relative one is what the eye wants; the exact
+                  one is what a ledger entry has to carry to be citable. */}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line/70 pt-3">
+                <span className="tnum text-xs text-ink-mute">
+                  {stamp(r.createdAt, lang)}
+                  <span className="mx-1.5 opacity-50">·</span>
+                  {ago(r.createdAt, lang)}
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-brand opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                  {s.home.seeDetails}
+                  <Arrow />
+                </span>
+              </div>
             </button>
           </li>
         )
@@ -318,7 +355,7 @@ function Table({ rows, fresh, lang, onOpen }: ListProps) {
             <Th>{s.home.colOffice}</Th>
             <Th>{s.home.colResult}</Th>
             <Th className="text-right">{s.home.colLoss}</Th>
-            <Th className="text-right">{s.home.colWhen}</Th>
+            <Th className="text-right whitespace-nowrap">{s.home.colWhen}</Th>
           </tr>
         </thead>
         <tbody>
@@ -353,17 +390,21 @@ function Table({ rows, fresh, lang, onOpen }: ListProps) {
                   <span className="block text-xs text-ink-mute">{pick(districtById(r.districtId), lang)}</span>
                 </Td>
                 <Td>
-                  <ResultChip id={r.serviceResult} lang={lang} size="xs" />
+                  <span className="flex flex-wrap gap-1">
+                    <ResultChip id={r.serviceResult} lang={lang} size="xs" />
+                    <AbuseChip id={r.abuse} lang={lang} size="xs" />
+                  </span>
                 </Td>
                 <Td className="tnum text-right whitespace-nowrap">
                   {r.takaLost > 0 && <span className="font-semibold text-brand">{f.cur}{f.taka(r.takaLost)}</span>}
-                  {r.daysCounted > 0 && (
-                    <span className="block text-xs text-ink-mute">
-                      {f.days(r.daysCounted)} {s.common.days}
-                    </span>
+                  {r.hoursCounted > 0 && (
+                    <span className="block text-xs text-ink-mute">{duration(r.hoursCounted, lang)}</span>
                   )}
                 </Td>
-                <Td className="tnum text-right whitespace-nowrap text-ink-mute">{ago(r.createdAt, lang)}</Td>
+                <Td className="tnum text-right whitespace-nowrap text-ink-mute">
+                  {stamp(r.createdAt, lang)}
+                  <span className="block text-[11px] opacity-70">{ago(r.createdAt, lang)}</span>
+                </Td>
               </tr>
             )
           })}
