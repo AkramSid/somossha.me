@@ -113,7 +113,7 @@ export default async function RootLayout({
 
         {children}
 
-        <footer className="no-print mt-24 border-t border-line bg-paper-dim">
+        <footer className="no-print mt-12 border-t border-line bg-paper-dim">
           <div className="mx-auto max-w-6xl px-5 py-14">
 
             {/* The creed leads. A footer that opens with a legal disclaimer tells

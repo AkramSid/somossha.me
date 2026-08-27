@@ -57,17 +57,23 @@ export default function LiveCount({
     return () => clearTimeout(t)
   }, [count])
 
-  // Render nothing until connected. A counter that flashes "0 people here" on
-  // every load reads as broken and undersells a site that is actually busy.
-  if (count === null || count < 1) return null
-
-  const shown = lang === 'bn' ? String(count).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]) : String(count)
-  const label = lang === 'bn' ? 'জন এখন দেখছেন' : count === 1 ? 'person here now' : 'people here now'
+  // The figure is hidden until connected, never absent. A counter that flashes
+  // "0 people here" on every load reads as broken, but removing the element
+  // entirely was worse: it appears a beat after the page paints and shoves the
+  // heading it sits beside, so the whole counter panel jumped on every refresh.
+  // The pill keeps its box from the first paint and only its contents fade in.
+  const ready = count !== null && count >= 1
+  const n = count ?? 1
+  const shown = lang === 'bn' ? String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]) : String(n)
+  const label = lang === 'bn' ? 'জন এখন দেখছেন' : n === 1 ? 'person here now' : 'people here now'
 
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 ${className}`}
-      title={`${count} viewing now`}
+      className={`inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 transition-opacity duration-300 ${
+        ready ? 'opacity-100' : 'opacity-0'
+      } ${className}`}
+      title={ready ? `${n} viewing now` : undefined}
+      aria-hidden={!ready}
       aria-live="polite"
     >
       <span className="relative flex h-2 w-2 shrink-0">
