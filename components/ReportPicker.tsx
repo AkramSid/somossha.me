@@ -6,6 +6,7 @@ import { fmt } from '@/lib/format'
 import { pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
+import { upazilaLabel } from '@/lib/registry/upazilas'
 import { officeById } from '@/lib/registry/offices'
 
 /**
@@ -56,7 +57,10 @@ export default function ReportPicker({
             r.subject,
             pick(officeById(r.officeId), lang),
             pick(districtById(r.districtId), lang),
-            r.upazila ?? '',
+            // Both scripts: a reader typing "Sarail" and one typing "সরাইল"
+            // are looking for the same complaint.
+            upazilaLabel(r.upazila, 'bn') ?? '',
+            upazilaLabel(r.upazila, 'en') ?? '',
             ...r.categories.map(c => pick(categoryById(c), lang)),
           ].join(' ').toLowerCase().includes(needle) ? 10
         : 0

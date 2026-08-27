@@ -8,9 +8,11 @@ import ReportPicker from '@/components/ReportPicker'
 import { fmt } from '@/lib/format'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
-import { DIVISIONS, districtById, districtsIn, type DivisionId } from '@/lib/registry/geography'
+import { districtById } from '@/lib/registry/geography'
+import { upazilaLabel } from '@/lib/registry/upazilas'
 import { nextAuthority, officeById } from '@/lib/registry/offices'
 import OfficePicker from '@/components/OfficePicker'
+import WherePicker from '@/components/WherePicker'
 
 /**
  * Starting a petition, optionally from an existing report.
@@ -32,14 +34,10 @@ export default function NewPetitionForm({
   const f = fmt(lang)
 
   const [reportId, setReportId] = useState('')
-  const [division, setDivision] = useState<DivisionId>('dhaka')
-  const [district, setDistrict] = useState('dhaka')
   const [officeId, setOfficeId] = useState('up_chairman')
-  const [upazila, setUpazila] = useState('')
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
 
-  const districts = useMemo(() => districtsIn(division), [division])
   const to = useMemo(() => nextAuthority(officeId), [officeId])
   const source = useMemo(() => reports.find(r => r.id === reportId), [reports, reportId])
 
@@ -48,14 +46,11 @@ export default function NewPetitionForm({
     setReportId(id)
     const r = reports.find(x => x.id === id)
     if (!r) return
-    setDivision(r.divisionId as DivisionId)
-    setDistrict(r.districtId)
     setOfficeId(r.officeId)
-    setUpazila(r.upazila ?? '')
     setTitle(r.subject)
     // A seeded body, not a finished one. The volunteer still has to say what
     // they are asking for, which is the part no report contains.
-    const where = [r.upazila, pick(districtById(r.districtId), lang)].filter(Boolean).join(', ')
+    const where = [upazilaLabel(r.upazila, lang), pick(districtById(r.districtId), lang)].filter(Boolean).join(', ')
     setBody(lang === 'bn'
       ? `${pick(officeById(r.officeId), lang)} (${where}) সম্পর্কে অভিযোগ ${r.id}:\n${r.subject}\n\nএকই সমস্যায় আরও অনেকে ভুগছেন। আমরা কর্তৃপক্ষের কাছে অনুরোধ করছি যে, `
       : `Concerning ${pick(officeById(r.officeId), lang)} (${where}), complaint ${r.id}:\n${r.subject}\n\nOthers face the same problem. We ask the authority to `)
@@ -121,19 +116,18 @@ export default function NewPetitionForm({
           </div>
         </Field>
 
+        {/* Keyed on the imported report: picking a different complaint has to
+            move the whole answer, and a controlled select cannot be told to
+            forget the district someone chose by hand except by remounting. */}
         <Field label={s.petition.where}>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <select name="division" value={division} required className={cls}
-                    onChange={e => { setDivision(e.target.value as DivisionId); setDistrict(districtsIn(e.target.value as DivisionId)[0]?.id ?? '') }}>
-              {DIVISIONS.map(d => <option key={d.id} value={d.id}>{pick(d, lang)}</option>)}
-            </select>
-            <select name="district" required value={district} className={cls}
-                    onChange={e => setDistrict(e.target.value)}>
-              {districts.map(d => <option key={d.id} value={d.id}>{pick(d, lang)}</option>)}
-            </select>
-            <input name="upazila" value={upazila} onChange={e => setUpazila(e.target.value)}
-                   placeholder={s.form.upazila} maxLength={60} className={cls} />
-          </div>
+          <WherePicker
+            key={reportId}
+            lang={lang}
+            selectClass={cls}
+            division={source?.divisionId}
+            district={source?.districtId}
+            upazila={source?.upazila ?? undefined}
+          />
         </Field>
 
         <Field label={s.petition.petTitle}>

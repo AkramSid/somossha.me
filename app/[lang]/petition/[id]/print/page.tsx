@@ -3,6 +3,7 @@ import { fetchPetition, fetchPetitionTotals, fetchSignatures } from '@/lib/petit
 import { QR_BRAND, toSvg } from '@/lib/qr'
 import { bnDate, days, taka, toBn } from '@/lib/format'
 import { districtById, divisionById } from '@/lib/registry/geography'
+import { upazilaLabel } from '@/lib/registry/upazilas'
 import { escalationPath, officeById } from '@/lib/registry/offices'
 import PrintButton from '@/app/[lang]/r/[id]/print/PrintButton'
 import PrintFrame, { PrintTag } from '@/components/PrintFrame'
@@ -74,7 +75,7 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
         <p className="mb-1 text-[11px] font-semibold tracking-wide text-neutral-600 uppercase">যাঁদের পক্ষে</p>
         <p className="mb-0">
           <strong>{toBn(t.signatures)} জন নাগরিক</strong>
-          {', '}{p.upazila ? `${p.upazila}, ` : ''}{districtById(p.districtId)?.bn}, {divisionById(p.divisionId)?.bn}
+          {', '}{p.upazila ? `${upazilaLabel(p.upazila, 'bn')}, ` : ''}{districtById(p.districtId)?.bn}, {divisionById(p.divisionId)?.bn}
         </p>
         <p className="mb-0 text-[11px] text-neutral-600">
           সইকারীদের পরিচয় প্রকাশ করা হয় না। প্রতিটি সই একজন স্বতন্ত্র ব্যক্তির।
@@ -85,7 +86,7 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
         <p className="mb-1 font-bold">বরাবর,</p>
         <p className="mb-0 pl-4">{to?.bn}</p>
         <p className="mb-0 pl-4">
-          {p.upazila ? `${p.upazila}, ` : ''}{districtById(p.districtId)?.bn}, {divisionById(p.divisionId)?.bn}
+          {p.upazila ? `${upazilaLabel(p.upazila, 'bn')}, ` : ''}{districtById(p.districtId)?.bn}, {divisionById(p.divisionId)?.bn}
         </p>
       </section>
 
@@ -185,7 +186,7 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
         <p className="mb-0">নিবেদক,</p>
         <p className="mb-0 font-semibold">{toBn(t.signatures)} জন নাগরিক</p>
         <p className="mb-0 text-[11px] text-neutral-600">
-          {p.upazila ? `${p.upazila}, ` : ''}{districtById(p.districtId)?.bn}
+          {p.upazila ? `${upazilaLabel(p.upazila, 'bn')}, ` : ''}{districtById(p.districtId)?.bn}
         </p>
       </section>
 

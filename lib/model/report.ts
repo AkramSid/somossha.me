@@ -3,6 +3,7 @@ import { CATEGORY_IDS, lossesFor } from '../registry/categories'
 import { ABUSE_IDS, COST_IDS, RESULT_IDS } from './service'
 import { DISTRICT_IDS, DIVISION_IDS } from '../registry/geography'
 import { OFFICE_IDS } from '../registry/offices'
+import { upazilaById } from '../registry/upazilas'
 
 // Post states.
 //
@@ -60,8 +61,11 @@ export const reportSchema = z.object({
   // ---- where ----
   division: z.enum(DIVISION_IDS),
   district: z.enum(DISTRICT_IDS),
-  // Upazila stays free text: there is no vetted 495-row registry in this repo yet,
-  // and a dropdown built from guesses is worse than a text box. See ARCHITECTURE.md.
+  // Upazila is a registry id now, checked against the district below. It was
+  // free text for as long as there was no vetted list, which is what made
+  // "Sarail", "sarail" and "সরাইল" three places in every aggregate. Rows filed
+  // before the registry keep their text and still render; nothing NEW may add
+  // to that pile. See lib/registry/upazilas.ts.
   upazila:  z.string().trim().max(60).optional(),
 
   // ---- who ----
@@ -174,6 +178,13 @@ export const reportSchema = z.object({
   .refine(r => !needsServiceGrid(r.categories) || !!r.serviceCost, {
     message: 'needCost',
     path: ['serviceCost'],
+  })
+  // The upazila has to belong to the district, or the location is a claim about
+  // two different places. Checked here rather than trusted from the form,
+  // because the form is not the only way into this schema.
+  .refine(r => !r.upazila || upazilaById(r.upazila)?.district === r.district, {
+    message: 'badUpazila',
+    path: ['upazila'],
   })
 
 export type ReportInput = z.infer<typeof reportSchema>

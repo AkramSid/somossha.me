@@ -6,6 +6,7 @@ import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, STATES } from '@/lib/model/report'
 import { categoryById, gravityOf } from '@/lib/registry/categories'
 import { districtById, divisionById } from '@/lib/registry/geography'
+import { upazilaLabel } from '@/lib/registry/upazilas'
 import { ancestry, escalationPath, officeById } from '@/lib/registry/offices'
 import { evidenceFor, flagsFor } from './actions'
 import CopyId from '@/components/CopyId'
@@ -53,7 +54,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
   // exist, so a report with no upazila does not leave a dangling comma.
   const address = [
     r.officeDetail,
-    r.upazila,
+    upazilaLabel(r.upazila, lang),
     pick(district, lang),
     pick(divisionById(r.divisionId), lang),
   ].filter(Boolean).join(', ')

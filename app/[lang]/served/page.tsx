@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { startTransition, useActionState, useMemo, useState } from 'react'
+import { startTransition, useActionState } from 'react'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
-import { DIVISIONS, districtsIn, type DivisionId } from '@/lib/registry/geography'
 import OfficePicker from '@/components/OfficePicker'
+import WherePicker from '@/components/WherePicker'
 import { submitServiceLog, type LogResult } from './actions'
 
 /**
@@ -25,11 +25,9 @@ import { submitServiceLog, type LogResult } from './actions'
  */
 export default function ServedPage() {
   const [result, action, pending] = useActionState<LogResult | null, FormData>(submitServiceLog, null)
-  const [division, setDivision] = useState<DivisionId>('dhaka')
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
-  const districts = useMemo(() => districtsIn(division), [division])
 
   if (result?.ok) return <Done lang={lang} />
 
@@ -66,18 +64,7 @@ export default function ServedPage() {
         </Field>
 
         <Field label={s.form.qWhere} error={err('district')}>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <select
-              name="division" value={division} required className={selectCls}
-              onChange={e => setDivision(e.target.value as DivisionId)}
-            >
-              {DIVISIONS.map(d => <option key={d.id} value={d.id}>{pick(d, lang)}</option>)}
-            </select>
-            <select name="district" required className={selectCls} key={division}>
-              {districts.map(d => <option key={d.id} value={d.id}>{pick(d, lang)}</option>)}
-            </select>
-            <input name="upazila" placeholder={s.form.upazila} maxLength={60} className={inputCls} />
-          </div>
+          <WherePicker lang={lang} selectClass={selectCls} />
         </Field>
 
         <Field label={s.served.qService} hint={s.served.qServiceHint}>

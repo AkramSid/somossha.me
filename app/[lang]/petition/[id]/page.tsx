@@ -4,6 +4,7 @@ import { fetchPetition, fetchPetitionTotals, fetchSignatures } from '@/lib/petit
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { districtById, divisionById } from '@/lib/registry/geography'
+import { upazilaLabel } from '@/lib/registry/upazilas'
 import { escalationPath, officeById } from '@/lib/registry/offices'
 import SignPetition from '@/components/SignPetition'
 
@@ -28,7 +29,7 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
     <main className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-sm text-ink-mute">
         {pick(districtById(p.districtId), lang)}, {pick(divisionById(p.divisionId), lang)}
-        {p.upazila ? ` · ${p.upazila}` : ''} · {f.date(p.createdAt.slice(0, 10))}
+        {p.upazila ? ` · ${upazilaLabel(p.upazila, lang)}` : ''} · {f.date(p.createdAt.slice(0, 10))}
       </p>
       <h1 className="mt-2 text-3xl">{p.title}</h1>
       <p className="mt-3 text-ink-soft">

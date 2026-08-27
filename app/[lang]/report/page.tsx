@@ -9,13 +9,12 @@ import { submitReport, type SubmitResult } from './actions'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, needsServiceGrid } from '@/lib/model/report'
 import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
 import { GROUPS, categoriesIn, categoryById, lossesFor, type CategoryGroup } from '@/lib/registry/categories'
-import { DIVISIONS, districtsIn, type DivisionId } from '@/lib/registry/geography'
 import EvidencePicker from '@/components/EvidencePicker'
 import OfficePicker from '@/components/OfficePicker'
+import WherePicker from '@/components/WherePicker'
 
 export default function ReportPage() {
   const [result, action, pending] = useActionState<SubmitResult | null, FormData>(submitReport, null)
-  const [division, setDivision] = useState<DivisionId>('dhaka')
   const [cats, setCats] = useState<string[]>([])
   // Two-step selection: pick a group, then only that group's kinds are shown.
   // All 41 at once made the form four screens tall before the first real question.
@@ -33,7 +32,6 @@ export default function ReportPage() {
   // counter, which is the same loss-class signal that drives every other
   // conditional field on this form.
   const serviceGrid = useMemo(() => needsServiceGrid(cats), [cats])
-  const districts = useMemo(() => districtsIn(division), [division])
 
   if (result?.ok) return <Success id={result.id} mailed={result.mailed} evidence={result.evidence} evidenceErrors={result.evidenceErrors} lang={lang} />
 
@@ -140,18 +138,7 @@ export default function ReportPage() {
         </Field>
 
         <Field label={s.form.qWhere} error={err('district')}>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <select
-              name="division" value={division} required className={selectCls}
-              onChange={e => setDivision(e.target.value as DivisionId)}
-            >
-              {DIVISIONS.map(d => <option key={d.id} value={d.id}>{pick(d, lang)}</option>)}
-            </select>
-            <select name="district" required className={selectCls} key={division}>
-              {districts.map(d => <option key={d.id} value={d.id}>{pick(d, lang)}</option>)}
-            </select>
-            <input name="upazila" placeholder={s.form.upazila} maxLength={60} className={inputCls} />
-          </div>
+          <WherePicker lang={lang} selectClass={selectCls} />
         </Field>
 
         <Field label={s.form.qWhat} error={err('subject') ?? err('narrative')}>

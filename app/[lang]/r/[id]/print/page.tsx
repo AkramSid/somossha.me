@@ -5,6 +5,7 @@ import { bnDate, days, people, taka, toBn } from '@/lib/format'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, STATES } from '@/lib/model/report'
 import { categoryById } from '@/lib/registry/categories'
 import { districtById, divisionById } from '@/lib/registry/geography'
+import { upazilaLabel } from '@/lib/registry/upazilas'
 import { ancestry, officeById } from '@/lib/registry/offices'
 import PrintButton from './PrintButton'
 
@@ -82,7 +83,7 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
           ...(r.officeDetail ? [['নির্দিষ্ট কার্যালয়', r.officeDetail] as [string, string]] : []),
           ...(r.role ? [['সংশ্লিষ্ট পদ', r.role] as [string, string]] : []),
           ['প্রশাসনিক অবস্থান', ancestry(r.officeId).map(o => o.bn).reverse().join(' → ')],
-          ['জেলা ও বিভাগ', `${r.upazila ? r.upazila + ', ' : ''}${districtById(r.districtId)?.bn}, ${divisionById(r.divisionId)?.bn}`],
+          ['জেলা ও বিভাগ', `${upazilaLabel(r.upazila, 'bn') ? upazilaLabel(r.upazila, 'bn') + ', ' : ''}${districtById(r.districtId)?.bn}, ${divisionById(r.divisionId)?.bn}`],
         ]} />
         <p className="mt-2 mb-0 text-[10px] text-neutral-600">
           এই প্রতিবেদনে কোনো ব্যক্তির নাম উল্লেখ করা হয়নি, শুধুমাত্র পদ ও দপ্তর।

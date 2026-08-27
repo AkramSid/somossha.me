@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ABUSE_IDS, COST_IDS, RESULT_IDS } from './service'
 import { DISTRICT_IDS, DIVISION_IDS } from '../registry/geography'
+import { upazilaById } from '../registry/upazilas'
 import { OFFICE_IDS } from '../registry/offices'
 
 /**
@@ -22,6 +23,7 @@ import { OFFICE_IDS } from '../registry/offices'
 export const serviceLogSchema = z.object({
   division: z.enum(DIVISION_IDS),
   district: z.enum(DISTRICT_IDS),
+  /** A registry id, checked against the district below. See report.ts. */
   upazila:  z.string().trim().max(60).optional(),
   officeId: z.enum(OFFICE_IDS),
 
@@ -46,5 +48,11 @@ export const serviceLogSchema = z.object({
 
   note: z.string().trim().min(2).max(280).optional(),
 })
+  // Same rule as a report: the upazila has to be in the district. A rate is only
+  // comparable if both sides of it are counted over the same place.
+  .refine(r => !r.upazila || upazilaById(r.upazila)?.district === r.district, {
+    message: 'badUpazila',
+    path: ['upazila'],
+  })
 
 export type ServiceLogInput = z.infer<typeof serviceLogSchema>

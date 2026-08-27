@@ -9,6 +9,7 @@ import { duration, fmt, stamp } from '@/lib/format'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
 import { districtById, divisionById } from '@/lib/registry/geography'
+import { upazilaLabel } from '@/lib/registry/upazilas'
 import { officeById } from '@/lib/registry/offices'
 import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
 import CopyId from '@/components/CopyId'
@@ -144,7 +145,7 @@ export default function ReportPeek({
     { k: s.rv.office, v: [pick(office, lang), full?.officeDetail, full?.role].filter(Boolean).join(' · ') },
     {
       k: s.rv.location,
-      v: [full?.upazila, pick(district, lang), pick(divisionById(row.divisionId), lang)]
+      v: [upazilaLabel(full?.upazila, lang), pick(district, lang), pick(divisionById(row.divisionId), lang)]
         .filter(Boolean).join(', '),
     },
     { k: s.rv.occurred, v: f.date(row.occurredOn) + (full?.ongoing ? `, ${s.rv.ongoing}` : '') },
