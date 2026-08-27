@@ -11,6 +11,7 @@ import { categoryById } from '@/lib/registry/categories'
 import { districtById, divisionById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
 import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
+import CopyId from '@/components/CopyId'
 import Lightbox from '@/components/Lightbox'
 import { wasAbused } from '@/lib/model/service'
 
@@ -162,7 +163,7 @@ export default function ReportPeek({
               <p className="tnum mt-2.5 mb-0 text-xs text-ink-mute">
                 {s.rv.filedAt} {stamp(row.createdAt, lang)}
                 <span className="mx-1.5 opacity-50">·</span>
-                {s.rv.reportId}: <span className="font-mono">{row.id}</span>
+                {s.rv.reportId}: <CopyId id={row.id} lang={lang} className="align-baseline" />
               </p>
             </div>
             <button

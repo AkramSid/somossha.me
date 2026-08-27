@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useActionState, useMemo, useState } from 'react'
 import { startPetition, type NewResult } from '@/app/[lang]/petition/actions'
 import type { PickerReport } from '@/lib/db'
+import ReportPicker from '@/components/ReportPicker'
 import { fmt } from '@/lib/format'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
@@ -86,19 +87,10 @@ export default function NewPetitionForm({
 
       <form action={action} className="mt-10 space-y-12">
         <Field label={s.petition.fromReport} hint={s.petition.fromReportHint}>
-          <select
-            name="reportId"
-            value={reportId}
-            onChange={e => importFrom(e.target.value)}
-            className={`${cls} max-w-2xl`}
-          >
-            <option value="">{s.petition.noReport}</option>
-            {reports.map(r => (
-              <option key={r.id} value={r.id}>
-                {r.id} · {r.subject.slice(0, 70)}
-              </option>
-            ))}
-          </select>
+          {/* Searchable, because the one thing a petitioner actually holds is
+              the complaint number, and a native select cannot be searched by
+              it. See components/ReportPicker.tsx. */}
+          <ReportPicker reports={reports} value={reportId} onChange={importFrom} lang={lang} />
 
           {source && (
             <div className="mt-4 rounded-lg border border-line bg-paper-dim p-5">

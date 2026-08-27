@@ -8,6 +8,7 @@ import { categoryById, gravityOf } from '@/lib/registry/categories'
 import { districtById, divisionById } from '@/lib/registry/geography'
 import { ancestry, escalationPath, officeById } from '@/lib/registry/offices'
 import { evidenceFor, flagsFor } from './actions'
+import CopyId from '@/components/CopyId'
 import EvidenceCard from '@/components/EvidenceCard'
 import FlagReport from '@/components/FlagReport'
 import { AddEvidence, Corroborate } from '@/components/ReportActions'
@@ -155,7 +156,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
                 the reader needs to know it is the number they quote to find
                 this complaint again. */}
             <span className="mt-1 block text-[11px] text-ink-mute">
-              {s.rv.reportId}: <span className="font-mono text-ink-soft">{r.id}</span>
+              {s.rv.reportId}: <CopyId id={r.id} lang={lang} className="align-baseline text-ink-soft" />
             </span>
           </Fact>
         </dl>
@@ -354,7 +355,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
             </div>
 
             <p className="relative mt-4 mb-0 border-t border-line/70 pt-3 text-[11px] text-ink-mute">
-              {s.rv.reportId}: <span className="font-mono text-ink-soft">{r.id}</span>
+              {s.rv.reportId}: <CopyId id={r.id} lang={lang} className="align-baseline text-ink-soft" />
             </p>
           </div>
         </aside>

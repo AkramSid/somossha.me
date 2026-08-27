@@ -181,6 +181,31 @@ body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
 @media print {
   /* The evidence PDF is produced by the browser's own print engine, so print
      rules are load-bearing here, not an afterthought. See app/r/[id]/print. */
+  @page { size: A4; margin: 15mm; }
+
+  /* The branded margin.
+     Fixed rather than a border on the page element, because Chrome repeats a
+     fixed element on EVERY printed sheet while a border stops after the first.
+     A petition that runs to three pages has to look like one document on all
+     three, and the frame plus the corner tag are what do that. Positioned
+     against the page area, so it sits just inside the @page margin. */
+  /* Offsets stay at or inside 0. A negative one pushes the element into the
+     @page margin, which Chrome does not position predictably: the corner tag
+     came out at the FOOT of the page rather than the head. */
+  .doc-frame {
+    position: fixed;
+    inset: 0;
+    border: 1.5pt solid var(--color-brand);
+    border-radius: 1.5mm;
+    pointer-events: none;
+  }
+  /* Backgrounds are dropped by default in print, and the tag is white-on-brand:
+     without this it prints as white text on nothing. */
+  .print-ink {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   .no-print { display: none !important; }
   body { background: #fff !important; color: #000 !important; }
   a[href]::after { content: none !important; }

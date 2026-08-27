@@ -370,9 +370,24 @@ export function encode(text: string): boolean[][] {
  * Render as an SVG string. One `<path>` for all dark modules keeps the markup
  * small enough to inline in a print stylesheet without a network request.
  */
-export function toSvg(text: string, opts: { margin?: number; size?: number } = {}): string {
+/**
+ * `dark` is the module colour and `light` the quiet zone.
+ *
+ * COLOUR IS A SCANNING DECISION, not a decorative one. These codes are printed,
+ * carried into an office and often photocopied in greyscale, and a scanner needs
+ * luminance contrast rather than hue. The brand orange #ff3d00 is only about
+ * 3.6:1 against white and degrades badly on a photocopier; the darkest tone in
+ * the brand ramp, #b32b00, is about 6.6:1 and reads as the same family. If a
+ * lighter brand tone is ever wanted here, test a photocopy first.
+ */
+export function toSvg(
+  text: string,
+  opts: { margin?: number; size?: number; dark?: string; light?: string } = {},
+): string {
   const m = encode(text)
   const margin = opts.margin ?? 4
+  const dark = opts.dark ?? '#000'
+  const light = opts.light ?? '#fff'
   const n = m.length
   const dim = n + margin * 2
   let d = ''
@@ -380,5 +395,8 @@ export function toSvg(text: string, opts: { margin?: number; size?: number } = {
     for (let c = 0; c < n; c++)
       if (m[r][c]) d += `M${c + margin} ${r + margin}h1v1h-1z`
   const px = opts.size ? ` width="${opts.size}" height="${opts.size}"` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}"${px} shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${dim}" height="${dim}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}"${px} shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${dim}" height="${dim}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`
 }
+
+/** The darkest tone in the brand ramp. Brand family, and it still scans. */
+export const QR_BRAND = '#b32b00'
