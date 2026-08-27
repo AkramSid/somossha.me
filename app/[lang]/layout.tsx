@@ -158,7 +158,8 @@ export default async function RootLayout({
                   {[{ href: '/report', label: s.nav.report },
                     { href: '/petition/new', label: s.petition.startNew },
                     { href: '/flagged', label: s.nav.flagged },
-                  { href: '/suggest', label: s.nav.suggest }].map(n => (
+                  { href: '/suggest', label: s.nav.suggest },
+                    { href: '/privacy', label: s.nav.privacy }].map(n => (
                     <li key={n.href}>
                       <Link href={p(n.href)} className="text-ink-soft transition hover:text-brand">{n.label}</Link>
                     </li>
