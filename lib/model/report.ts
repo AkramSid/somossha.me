@@ -3,13 +3,22 @@ import { CATEGORY_IDS, lossesFor } from '../registry/categories'
 import { DISTRICT_IDS, DIVISION_IDS } from '../registry/geography'
 import { OFFICE_IDS } from '../registry/offices'
 
-// Four post states. Only DOCUMENTED and above feed the public ledgers, an
-// unreviewed submission is stored but must never move a headline number.
+// Post states.
+//
+// The model is publish-then-verify: a submission goes live immediately and the
+// crowd settles it. There is no reviewer, and a queue nobody staffs does not
+// protect anyone, it just guarantees the counter reads zero forever.
+//
+// HIDDEN is the circuit breaker. Flags pull a report out of public view
+// automatically at a low threshold for the legally dangerous reasons (a person
+// named, a face shown), because nobody is on duty to catch those by hand.
+// UNVERIFIED is now only used by a human deliberately holding something back.
 export const STATES = {
-  UNVERIFIED:   { id: 'unverified',   bn: 'অযাচাইকৃত',   en: 'Unreviewed',   counts: false },
-  DOCUMENTED:   { id: 'documented',   bn: 'নথিভুক্ত',    en: 'Documented',   counts: true  },
+  UNVERIFIED:   { id: 'unverified',   bn: 'স্থগিত',      en: 'Held',         counts: false },
+  DOCUMENTED:   { id: 'documented',   bn: 'প্রকাশিত',    en: 'Published',    counts: true  },
   CORROBORATED: { id: 'corroborated', bn: 'সমর্থিত',     en: 'Corroborated', counts: true  },
   REPLIED:      { id: 'replied',      bn: 'জবাব এসেছে',  en: 'Office replied', counts: true  },
+  HIDDEN:       { id: 'hidden',       bn: 'পতাকার কারণে সরানো', en: 'Pulled by flags', counts: false },
 } as const
 
 export type PostState = (typeof STATES)[keyof typeof STATES]['id']

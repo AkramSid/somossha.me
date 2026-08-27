@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Noto_Sans_Bengali } from 'next/font/google'
 import { Lockup, Mark } from '@/components/Logo'
 import LangSwitch from '@/components/LangSwitch'
+import CopyGuard from '@/components/CopyGuard'
 import { LANGS, isLang, path, strings, type Lang } from '@/lib/i18n'
 import '../globals.css'
 
@@ -53,6 +54,7 @@ export default async function RootLayout({
   return (
     <html lang={lang === 'bn' ? 'bn' : 'en'} className={bengali.variable}>
       <body className="min-h-dvh bg-paper text-ink antialiased">
+        <CopyGuard />
         <header className="no-print sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3">
             <Link href={p('/')} className="shrink-0">
@@ -121,7 +123,8 @@ export default async function RootLayout({
                 <ul className="space-y-2 text-sm">
                   {[{ href: '/report', label: s.nav.report },
                     { href: '/petition/new', label: s.petition.startNew },
-                    { href: '/suggest', label: s.nav.suggest }].map(n => (
+                    { href: '/flagged', label: s.nav.flagged },
+                  { href: '/suggest', label: s.nav.suggest }].map(n => (
                     <li key={n.href}>
                       <Link href={p(n.href)} className="text-ink-soft transition hover:text-brand">{n.label}</Link>
                     </li>

@@ -7,7 +7,8 @@ import { AMOUNT_BASIS, EVIDENCE_KINDS, STATES } from '@/lib/model/report'
 import { categoryById, gravityOf } from '@/lib/registry/categories'
 import { districtById, divisionById } from '@/lib/registry/geography'
 import { ancestry, escalationPath, officeById } from '@/lib/registry/offices'
-import { evidenceFor } from './actions'
+import { evidenceFor, flagsFor } from './actions'
+import FlagReport from '@/components/FlagReport'
 import { AddEvidence, Corroborate } from '@/components/ReportActions'
 import { basisConfidence, evidenceScore } from '@/lib/model/report'
 import { explain, rank } from '@/lib/model/severity'
@@ -21,7 +22,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
   const s = strings(lang)
   const f = fmt(lang)
   const p = (href: string) => path(lang, href)
-  const [r, evidence] = await Promise.all([fetchReport(id), evidenceFor(id)])
+  const [r, evidence, flags] = await Promise.all([fetchReport(id), evidenceFor(id), flagsFor(id)])
   // RLS hides unreviewed rows from the anonymous key, so an unpublished report is
   // indistinguishable from a nonexistent one. That is deliberate: it stops the
   // review queue being enumerated by guessing ids.
@@ -199,6 +200,8 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
         <Corroborate reportId={r.id} />
         <AddEvidence reportId={r.id} />
       </section>
+
+      <FlagReport reportId={r.id} counts={flags} />
 
       <div className="no-print mt-10 flex flex-wrap gap-3">
         <Link href={p(`/r/${r.id}/print`)}

@@ -7,6 +7,7 @@ import { db } from '@/lib/db'
 import { admin } from '@/lib/db-admin'
 import { attach, filesFrom } from '@/lib/evidence-store'
 import { allow, tooMany } from '@/lib/ratelimit'
+import { FLAG_IDS, flagById } from '@/lib/flags'
 
 const ID_RE = /^[0-9a-f]{6}$/
 
@@ -129,5 +130,78 @@ export async function evidenceFor(reportId: string): Promise<{
       url: full.data?.signedUrl ?? null,
       thumb: th?.data?.signedUrl ?? null,
     }
+  }))
+}
+
+export type FlagResult = { ok: boolean; message: string }
+
+/**
+ * Flag a report. One click to pick a reason, plus evidence where a bare reason
+ * is not enough on its own.
+ *
+ * The database is the enforcer: a trigger recounts distinct flaggers per reason
+ * and pulls the report the moment any reason crosses its own threshold. Nothing
+ * here decides that, which matters because this endpoint is public.
+ */
+export async function flagReport(_prev: FlagResult | null, form: FormData): Promise<FlagResult> {
+  const id = String(form.get('reportId') ?? '').trim().toLowerCase()
+  const reason = String(form.get('reason') ?? '')
+  if (!ID_RE.test(id)) return { ok: false, message: 'রিপোর্ট আইডি ঠিক নয়। Invalid report id.' }
+  if (!FLAG_IDS.includes(reason)) return { ok: false, message: 'ভুল অনুরোধ। Invalid request.' }
+  if (!(await allow('evidence'))) return { ok: false, message: tooMany('evidence') }
+  if (!db) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
+
+  const note = String(form.get('note') ?? '').trim()
+  const spec = flagById(reason)
+  if (spec?.needsNote && note.length < 10) {
+    return {
+      ok: false,
+      message: 'এই কারণটির জন্য সংক্ষিপ্ত ব্যাখ্যা দিতে হবে (অন্তত ১০ অক্ষর)। This reason needs a short explanation.',
+    }
+  }
+  if (note && note.length > 1000) return { ok: false, message: 'ব্যাখ্যা ১০০০ অক্ষরের বেশি নয়।' }
+
+  const link = String(form.get('link') ?? '').trim()
+  // Stored and shown to whoever reviews the flag, so anything but http(s) is refused.
+  if (link && !/^https?:\/\//.test(link)) {
+    return { ok: false, message: 'লিংকটি http বা https দিয়ে শুরু হতে হবে।' }
+  }
+
+  const pepper = process.env.SOMOSSHA_CONTACT_PEPPER ?? ''
+  const h = await headers()
+  const ip = (h.get('x-forwarded-for') ?? '').split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown'
+  const day = new Date().toISOString().slice(0, 10)
+  const flagger = createHmac('sha256', `${pepper}:${day}:flag`).update(ip).digest('hex').slice(0, 32)
+
+  const { error } = await db.from('flags').insert({
+    id: randomUUID().replace(/-/g, '').slice(0, 20),
+    report_id: id, reason, note: note || null, link: link || null, flagger_hash: flagger,
+  })
+
+  if (error) {
+    if (String(error.code) === '23505') {
+      return { ok: false, message: 'আপনি ইতিমধ্যে এই কারণে পতাকা দিয়েছেন। You have already flagged this for that reason.' }
+    }
+    return { ok: false, message: 'পতাকা যোগ করা যায়নি। Could not record the flag.' }
+  }
+
+  revalidatePath(`/r/${id}`)
+  return {
+    ok: true,
+    message: 'ধন্যবাদ। পতাকাটি প্রকাশ্যে যুক্ত হয়েছে। Thank you, your flag is recorded and public.',
+  }
+}
+
+export type FlagCount = { reason: string; flaggers: number; threshold: number }
+
+/** Public flag tally for a report. */
+export async function flagsFor(reportId: string): Promise<FlagCount[]> {
+  if (!db) return []
+  const { data } = await db.from('flag_counts')
+    .select('reason,flaggers,threshold').eq('report_id', reportId)
+  return ((data ?? []) as unknown as Record<string, unknown>[]).map(r => ({
+    reason: String(r.reason),
+    flaggers: Number(r.flaggers) || 0,
+    threshold: Number(r.threshold) || 0,
   }))
 }

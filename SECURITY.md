@@ -1,4 +1,4 @@
-# Security review, 2026-08-26
+# Security review, 2026-08-26 (updated: publish-then-verify)
 
 Audit of the deployed platform, the fixes applied, and what is still open.
 Findings are ordered by how much damage they could actually do to a reporter.
@@ -124,3 +124,116 @@ built:
 
 Say the word if a deterrent layer is wanted anyway, and it can be added, but it
 should be understood as friction rather than a control.
+
+
+---
+
+# Addendum: publish-then-verify, and the second audit
+
+## The moderation model changed
+
+Pre-publish review was removed. It assumed a reviewer, and there is none: a queue
+nobody staffs does not protect anyone, it guarantees the counter reads zero
+forever. But that step was also the **editorial diligence defence**, so the
+control moved rather than disappearing.
+
+| Layer | What it does |
+|---|---|
+| Automated gates, pre-publication | magic-byte sniffing, forced re-encode, EXIF stripped, rate limits |
+| Crowd verification | corroborate / dispute, already built |
+| One-click flags with evidence | public, reason on the record |
+| **Circuit breaker** | a database trigger pulls a report the moment any reason crosses its threshold |
+| Public inventory | `/flagged` lists what was pulled and why |
+
+**Thresholds are deliberately asymmetric.** `names_person` and `shows_face` trip
+at **2**, because those are the operator's legal exposure and being wrong costs a
+reversible takedown. `false_claim` needs **5** and a written explanation, because
+a low bar there hands anyone with two devices a delete button for reports about
+their own office.
+
+The trigger **recomputes** rather than increments, so a withdrawn flag cannot
+leave a report hidden on a count that no longer exists. Verified: dropping below
+threshold restores the report and it starts counting again.
+
+## Two bugs found by testing, not by reading
+
+**`flag_counts` returned 401 for everyone.** It aggregates `count(distinct
+flagger_hash)`, and anon correctly has no column grant on `flagger_hash`. A
+`security_invoker` view cannot read what its invoker cannot. Fixed by running it
+as the owner, which is the right boundary rather than a workaround: the view
+exists precisely to turn a column nobody may read into a number everybody may.
+
+**`hidden_reports` returned an empty list forever.** Also `security_invoker`, so
+it ran as anon, whose SELECT policy excludes hidden rows. The one view whose whole
+job is to show hidden reports could not see them. Now runs as owner, and the view
+itself is the access control: **subject and narrative are omitted**, because
+republishing the text of a report pulled for naming a person would defeat the
+takedown on the page explaining the takedown.
+
+## Second audit: results
+
+27 adversarial checks against the deployed anonymous key. All pass.
+
+| Surface | Result |
+|---|---|
+| UPDATE / DELETE a report | denied |
+| insert with `state='hidden'` (pre-empt the breaker) | denied |
+| `select=*`, `contact_hash`, `contact_sealed` | denied |
+| `flagger_hash`, `voter_hash`, `signer_hash` | denied |
+| evidence `path` / `thumb_path` (storage capabilities) | denied |
+| set `upheld` on a flag insert (self-clearing) | denied |
+| UPDATE or DELETE a flag (un-hide itself) | denied |
+| flag twice for the same reason | 409 |
+| `false_claim` with no explanation | 400 |
+| flag a report that does not exist | denied |
+| `hidden_reports.subject` / `.narrative` | column absent |
+| `rate_limits`, `suggestions` queue | denied |
+| call `rl_hit` directly | denied |
+| SQL injection payloads | 403 at the WAF; encoded variant returns `[]`; tables intact |
+| dependency vulnerabilities | 0 |
+| secrets in the client bundle | none (see note) |
+| security headers | 8 present, `x-powered-by` absent |
+
+**Note on the bundle scan.** `sb_secret_` matches in the JS, and it is *not* a
+leak: it is supabase-js's own format check, `e.startsWith("sb_secret_")`. The live
+service-role key appears zero times. Recording it because the next person to run
+this scan will see the same hit and should not have to re-derive that.
+
+## Copy protection: implemented, with its limits stated
+
+Client-side copy discouragement is now active: selection suppressed, context menu
+and copy/cut blocked, image drag blocked, Ctrl/Cmd+C/X/A/S intercepted.
+
+**It is friction, not a control.** View Source, curl, reader mode, or a phone
+camera defeat it in seconds, and anything the server sends can be read. It is
+documented here so nobody later mistakes it for a security boundary.
+
+Three exemptions, all load-bearing:
+
+- **Form fields stay selectable.** Blocking copy in a textarea would stop a
+  reporter drafting elsewhere and pasting in, or copying their own report id off
+  the confirmation screen.
+- **`/print` routes are exempt entirely**, and printing is never blocked anywhere.
+  The evidence PDF is produced by the browser's print engine.
+- Selection is suppressed by CSS rather than by cancelling `selectstart`, so
+  screen readers are unaffected: they do not use the selection API.
+
+The real protections remain provenance, not prevention: evidence watermarks, the
+published SHA-256 of the served bytes, the QR verification trail, and a private
+bucket with per-request signed URLs.
+
+## Operational finding: the nameserver fingerprint
+
+Not a code defect, and the most serious item in this document.
+
+`somossha.me` and `pliho.com` resolve to the **same Cloudflare nameserver pair**
+(`alberto` / `michelle`). Cloudflare assigns those per ACCOUNT, not per zone, so
+the pair is a public fingerprint linking every domain in the account.
+
+WHOIS privacy is working correctly (Withheld for Privacy, Reykjavik proxy,
+registrant redacted). It does not matter: anyone can read the nameservers from
+WHOIS or `dig NS`, query a reverse-NS dataset for other domains using the same
+pair, and arrive at the real-name entity.
+
+The fix is a separate Cloudflare account for this zone, which yields a different
+pair. Nothing in the codebase can compensate for it.

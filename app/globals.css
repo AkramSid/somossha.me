@@ -44,6 +44,29 @@ p:last-child { margin-bottom: 0; }
 /* Bengali numerals should never be broken across lines mid-figure. */
 .tnum { font-variant-numeric: tabular-nums; }
 
+/* Copy discouragement. Applied only once CopyGuard has mounted, so a JS-disabled
+   reader is not left with an unselectable page and no explanation.
+   Form fields and the print routes opt back in: blocking selection in a textarea
+   would stop someone drafting elsewhere and pasting in, and interfering with the
+   print pages breaks the document a citizen carries to a government office. */
+body[data-copy-guard='on'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body[data-copy-guard='on'] input,
+body[data-copy-guard='on'] textarea,
+body[data-copy-guard='on'] select,
+body[data-copy-guard='on'] [contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
+
+/* Selection is suppressed, never made invisible: a transparent highlight would
+   also hide the browser's own find-on-page result. */
+@media print { body[data-copy-guard='on'] { user-select: auto; } }
+
 @media print {
   /* The evidence PDF is produced by the browser's own print engine, so print
      rules are load-bearing here, not an afterthought. See app/r/[id]/print. */
