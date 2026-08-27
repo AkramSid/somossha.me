@@ -13,11 +13,11 @@ site says so on its own front page.
 
 ## Scope
 
-Deliberately much broader than bribery. **41 categories** across 8 groups:
+Deliberately much broader than bribery. **43 categories** across 8 groups:
 
 | Group | Examples |
 |---|---|
-| সেবা ও ঘুষ | ঘুষ, অতিরিক্ত ফি, রসিদ ছাড়া টাকা, সেবা প্রত্যাখ্যান |
+| সেবা ও ঘুষ | ঘুষ, অতিরিক্ত ফি, রসিদ ছাড়া টাকা, সেবা প্রত্যাখ্যান, কর্মঘণ্টাতেই ফিরিয়ে দেওয়া, ভুল বা পুরনো তথ্য |
 | ক্ষমতার অপব্যবহার | চাঁদাবাজি, মিথ্যা মামলা, হেফাজতে নির্যাতন, জমি দখল |
 | সরকারি অর্থ ও প্রকল্প | টেন্ডার কারচুপি, নিম্নমানের কাজ, ভুতুড়ে প্রকল্প, ত্রাণ আত্মসাৎ |
 | নিয়োগ ও পরীক্ষা | চাকরি বিক্রি, প্রশ্নফাঁস |
@@ -36,7 +36,8 @@ Bangladesh Bank, police and RAB, and the field counters citizens stand at.
 Every report carries at least one countable unit, and the units live in **three
 ledgers that are never added together**:
 
-- **নাগরিকের ক্ষতি**: টাকা and দিন out of one citizen's pocket and life. A receipt.
+- **নাগরিকের ক্ষতি**: টাকা out of one citizen's pocket, and the hours out of their
+  life. A receipt, or their own visit.
 - **জনগণের অর্থ**: the project or tender figure. An *estimate*, always labelled one.
 - **ক্ষতিগ্রস্ত মানুষ**: for harm with no price: votes, safety, environment.
 
@@ -73,6 +74,12 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Charter gap | what the সিটিজেন চার্টার promises against what happened, per office and per report |
 | `/privacy` | what is stored and what has no column at all, written as a description of the build |
 | Feed views | the front-page feed as cards or as a table, remembered per browser |
+| Wording | the Bangla site says **অভিযোগ**, never রিপোর্ট; the English site says **complaint**, never report |
+| Time accounting | hours, split into travelling / waiting / other, plus whole days and **days of leave surrendered**. Parts can never exceed the whole |
+| Evidence viewer | photographs open in a lightbox over the page, never as a link to the storage URL |
+| Header | sticky, with a real backdrop-blur glass bar |
+| Complaint number | labelled, and copyable on hover; petitions are searchable by it |
+| Filed PDF | branded margin that repeats on every sheet, corner tag, brand-colour QR to the complaint |
 
 **Not built yet**
 
@@ -124,6 +131,13 @@ Migrations in `supabase/migrations/`, applied in order.
   table, and the `service_ledger` union with its aggregate views
 - `0015` service outcome carried through `ranked_reports` so the feed can show it
 - `0016` `service_grid`, the occupied cells of the 4x5 matrix
+- `0017` **hours become the unit of time** (eight to a working day, `days_counted`
+  left untouched beside it so nothing published moves), and `abuse` as its own
+  column rather than a category
+- `0018` **where the hours went**: `travel_hours` and `wait_hours` as PARTS of
+  `hours_lost` with a CHECK refusing parts that exceed the whole, plus
+  `leave_days` counted deliberately outside the hours total. `district_totals`
+  gains hours so `/explore` stops printing days it does not have
 
 Adding a view is not enough on its own: PostgREST caches the schema, and a fresh
 view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.

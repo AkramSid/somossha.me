@@ -1,431 +1,332 @@
-# Session handoff: 2026-08-27 (session 6)
+# Session handoff: 2026-08-27 (session 7)
 
-Everything below is committed and pushed. Start at **Next steps**.
+Everything below is committed, pushed and deployed. Start at **Next steps**.
 
-Sessions 1 to 5 are summarised in git log, `ARCHITECTURE.md` and the repo
-history. This file covers session 6.
+Sessions 1 to 6 are summarised in git log and `ARCHITECTURE.md`. This file
+covers session 7.
 
 ---
 
-## What session 6 was about
+## What session 7 was about
 
-One question, asked plainly: *how many people did not get the service, why, and
-what share is that?* Answering it honestly turned out to require a schema
-change, a second submission path, and a rule about percentages. The visual work
-happened alongside it.
-
-Nine commits, `2c61f10..de331cb`.
+Polish and correctness on surfaces that were already built, driven almost
+entirely by screenshots. Ten commits, `974a81e..efd18fc`, 34 files.
 
 ```
-de331cb Docs: rates, denominators, the charter gap and the glass system
-fa8f73c Drop encType from forms that pass a function action
-150474e A privacy page that describes the build
-7f0709d Report page: a document, not a stack of boxes
-2c1c79f Feed: cards or a table, and an overlay that stops shaking
-5898711 A liquid glass system, and a type scale that Bangla can breathe in
-10d23a9 Home: how often people get served, and what it costs them
-4bc0437 Add the path for a visit that went fine
-944942c Measure whether people actually got served, not just what they paid
+efd18fc Record where the time went, and stop printing "0 days"
+318e15a Stop the peek moving, and keep evidence on the page
+7ffa13e Say অভিযোগ everywhere, and give the header real glass
+1b4a9fe Feed: the filter label is বাছাই, not ছেঁকে দেখুন
+1c09899 Copy the complaint number, search petitions by it, and brand the filed PDF
+78deb1b Label the complaint number where it was a bare hex string
+0c5c92d Peek: put the facts in the facts column
+1bee067 Peek: drop the white cards for one brand-edged block
+0b4c750 Evidence: a real lightbox, and no more dead space in the panel
+a18e90c Peek: proof beside the figures, and photographs that open in place
 ```
 
----
-
-## The measurement problem, and what was wrong with the first approach
-
-The original plan was: count reports where the service was not received, group
-by category, divide by total reports. Three things were wrong with it.
-
-**1. The field did not exist.** `outcome` is `paid | refused | pending | na`,
-labelled "I paid what was demanded" / "I refused to pay". That is the outcome of
-the DEMAND, not of the SERVICE. Someone who paid and got their licence and
-someone who paid and was still turned away were the same row, and the single
-most useful cell, *refused to pay and still got served*, was unrecordable.
-
-**2. The denominator was a complaint box.** Nobody files a report to say the
-trade licence took an hour at the printed fee. A share over that pool measures
-the composition of the complaints and runs near 100%, and published as a
-statement about Bangladesh it would not survive the first journalist who checked.
-
-Both benchmarks this project will be measured against choose their denominator
-deliberately, and neither uses complainants:
-
-- **SDG 16.5.1** is the proportion among persons who had at least one CONTACT
-  with a public official.
-- **TIB's national household survey** reports among households that SOUGHT A
-  SERVICE. 81.6% met corruption in at least one sector, 63.6% were forced to pay
-  a bribe, with per-sector rates (passport 76.6%, BRTA 63.5%).
-
-**3. Causes overlap.** `categories` is multi-select 1 to 6, so grouping by cause
-produces counts that sum past the total.
-
-### What replaced it
-
-Two orthogonal columns instead of one conflated field:
-
-```
-                | nothing | runaround | refused | money | other
-  received      |  CLEAN  |           |    *    |       |
-  pending       |         |           |         |       |
-  denied        |         |           |         |       |
-  abandoned     |         |           |         |       |
-```
-
-`CLEAN` is served, at the printed fee, one visit, nothing handed to anybody.
-The starred cell answers the question ghush.site raises and cannot settle: does
-refusing actually work.
-
-And a second table, `service_logs`, for a visit that carried no accusation. That
-is the denominator. It is still self-selected, and three rules in
-`components/ServiceOutcomes.tsx` stop it being read as more:
-
-1. The N renders beside every percentage, not under a heading a screenshot can
-   crop off.
-2. `denominatorNote` prints in full and names TIB's figures.
-3. Below `MIN_FOR_RATE` (20) no percentage is drawn. The counts still are.
-
-`lib/model/service.ts` has no function returning a bare percentage. `rate()`
-returns `{ n, of, pct }`.
-
-### Literature the design leans on
-
-- **Bertrand, Djankov, Hanna & Mullainathan, QJE 2007**, obtaining a driver's
-  licence in India: measures did-you-get-it, how-long and what-it-cost
-  separately. That separation is the fix for problem 1.
-- **Chaudhury, Hammer, Kremer, Muralidharan & Rogers, JEP 2006**, "Missing in
-  Action": absence measured by unannounced visit, not by complaint. 19% of
-  teachers, 35% of health workers. The model for measuring the `absent` category
-  without waiting for a victim.
-- **Blair & Imai, *Political Analysis* 2012**, list experiments: how to get
-  truthful answers to a sensitive question. Relevant only if a survey is ever
-  fielded; not needed for the ledger.
+Two of these were substantive rather than cosmetic: the time model (`0018`) and
+the evidence viewer. The rest were the peek, the wording and the filed PDF.
 
 ---
 
-## Everything shipped
+## 1. The time model, and why it changed (migration 0018)
 
-### 1. Schema (`0014`, `0015`, `0016`)
+The trigger was a screenshot: the citizen-loss card read **BDT 294** and then
+**0 days**.
 
-Applied to production via the Supabase Management API. `0014` is an **ALTER**
-path, not a rebuild, because the table was not empty: it holds one real report
-(`c861c4`). Verify before assuming otherwise; 0003's rebuild-when-empty note
-does not apply any more.
+`days_counted` only fills in when a WHOLE day was lost, and a ledger made of
+morning-long counter visits has none of those. So the card was printing a
+confident zero under a real money figure, and a zero there reads as a claim that
+no time was lost, which is not what an unmeasured field means.
 
-- `0014` `service_result`, `service_cost`, `charter_days` on `reports` (all
-  nullable, never backfilled with a guess); the `service_logs` table;
-  `service_ledger` union; `service_outcome_totals`, `denial_by_cause`,
-  `charter_gap`
-- `0015` service outcome appended to `ranked_reports` so the feed can show it
-- `0016` `service_grid`, the occupied cells of the matrix
+Then the real gap, in the user's own words: he reached the passport office at
+3pm, the counter shuts at 4pm, he was told to come back another day, two hours
+on the road each way, and now a day of leave has to be spent going again. Under
+`0017` that whole afternoon is **"4 hours"**. Four hours is true and it is not
+the injury. The injury is that the four hours bought nothing, that a working day
+of leave must now be surrendered to buy the same nothing again, and that the
+office was OPEN when it turned him away. None of the three had anywhere to live.
 
-### 2. `/served`, the positive path
+### What was added
 
-Short form, no categories, no narrative, no evidence, no contact columns at all.
-In the main nav, not the footer: if nobody finds it, every percentage on the
-front page is computed over complaints alone.
+| Column | On | Meaning |
+|---|---|---|
+| `travel_hours` | `reports`, `service_logs` | Hours on the road, all trips |
+| `wait_hours` | `reports`, `service_logs` | Hours waiting at the office |
+| `leave_days` | `reports`, `service_logs` | Working days of leave surrendered |
 
-### 3. Home page rates panel
+Plus two categories in the `service` group: **`turned_away`**
+(কর্মঘণ্টাতেই ফিরিয়ে দেওয়া) and **`misinformation`** (ভুল বা পুরনো তথ্য). 41
+categories became 43.
 
-Three headline rates, the full grid with real cell counts, both marginals, the
-denominator note, and a link to `/served`.
+### Three decisions here, do not relitigate them
 
-### 4. Citizen's Charter gap
+**Travel and waiting are PARTS of `hours_lost`, never additions to it.** The
+obvious design is to sum the components into the total, and it is the one that
+inflates: a reporter who reads "hours lost" and then "hours travelling" enters
+the same hours twice and the ledger doubles silently. A CHECK
+(`parts_within_hours`) refuses any row where the parts exceed the whole. The
+form never asks for a total at all, because nobody knows that number: they know
+they left at six, sat until eleven and got home at two. `totalHours()` in
+`lib/model/report.ts` is the ONLY place the parts become the whole, so the
+ledger figure and the figure the database checks against cannot disagree.
 
-`charter_days` is reporter-stated, exactly like `official_fee`, because there is
-no machine-readable charter registry to join against. Shown per report when the
-reporter read the board, and aggregated per office in `charter_gap`. **An office
-absent from that view is unmeasured, never compliant.**
+**`leave_days` stays OUT of the hours total.** A day of leave is not eight more
+hours on top of the travelling and the waiting; it is the same hours, paid for
+out of an account that cannot be refilled. Folding it in would double every
+reporter who answered both questions honestly. It is counted on its own, and it
+earns that: "this office costs the working public N days of their leave" is a
+sharper sentence than any number of hours, and it is the figure a salaried
+reader feels immediately.
 
-### 5. Feed, cards or table
+**`hours_counted`'s generated expression was NOT touched.** It is a stored
+generated column that `ranked_reports`, `public_totals` and `service_ledger` all
+depend on, so changing its expression means dropping those views and their
+grants. Keeping `hours_lost` as the single total the generated column is built
+from avoided all of it. This is why the components are parts rather than addends
+at the schema level too, not only at the UX level.
 
-Chosen by the reader, remembered per browser through `useSyncExternalStore` (an
-effect would have cost a second render on every mount and tripped the
-cascading-render lint rule). The table scrolls inside its own container.
+### Verified, in a rolled-back transaction against production
 
-### 6. The overlay stopped shaking
+- 4h travel + 2h waiting against a 3-hour total → **rejected** by
+  `parts_within_hours`
+- 4h travel + 1h waiting, total 5, leave 1 → **accepted**, `hours_counted = 5`,
+  `leave_days = 1` surfacing separately in `public_totals`
+- `leave_days` alone with nothing else → **accepted** (`has_a_unit` widened)
+- No test rows survive; confirmed by count afterwards
 
-Two compounding causes, both fixed:
+### Display side
 
-- Its entry animation scaled an element that also carried `backdrop-filter`.
-  Chrome re-samples the backdrop every frame and a scaling filter surface drifts
-  by subpixels. The transform moved to a wrapper with no filter, and the scale
-  came out of the animation entirely.
-- The live badge behind it looped `animate-ping` forever, forcing that blur to
-  repaint forever. It now stops while the peek is open.
-
-The peek also shows photographs, fetched separately so a slow signed URL never
-delays the narrative.
-
-### 7. Report page restructured
-
-Header, then an "এক নজরে" panel carrying office, full address, both dates, the
-report number and the figures, then the account, the proof, and a sticky action
-rail with the PDF and the petition. The sha256 came off the face of the evidence
-card and sits behind a disclosure.
-
-### 8. `/privacy`
-
-Written as a description of the build, not a policy. Every sentence is checkable
-against the migrations. **If one of those statements stops being true, that page
-is wrong and must change in the same commit as the code that broke it.**
-
-### 9. Liquid glass and a type scale
-
-`.glass`, `.glass-soft`, `.glass-sheen`, `.glass-bloom` in `app/globals.css`.
-Body leading to 1.75 for Bangla conjuncts, fluid heading scale.
-
----
-
-## Session 6b, same day: the second review pass
-
-Six more commits, `0c59b98..HEAD`, all deployed.
-
-### Wording: it is অভিযোগ, not রিপোর্ট
-
-The feed heading and note are rewritten, and the same rename runs through the
-nav CTA, the counters and the donut centre. In English it is a **complaint**,
-not a report. `File a report` became `File a complaint`.
-
-Not swept everywhere: `/r/[id]` is still "the report page" in code and the PDF
-is still a নথি. If you want the rename to go further, the remaining Bangla
-occurrences are findable with `grep -n রিপোর্ট lib/i18n.ts`.
-
-### Charts were rendering Bangla on the English page
-
-Every number went through `toBn()` and every default string was Bangla, so
-`/en` drew a donut labelled ১ over the word রিপোর্ট. `Donut`, `Scatter` and
-`BarList` all take `lang` now. Verified live: the centre reads `1` / `complaints`.
-
-### Time is measured in hours (`0017`)
-
-The only units were `trips` and whole days, with "a trip counts as one day" as
-the fallback. That is conservative in the WRONG direction for the commonest case
-on this site: three hours at a counter is not a lost day, and recording it as
-one inflates the দিন figure the project will be quoted on.
-
-- `hours_lost` on `reports`, `hours_taken` on `service_logs`
-- generated `hours_counted` = `days * 8 + hours`, falling back to `trips * 8`
-- **a day is EIGHT hours**, because the unit is a working day out of someone's
-  life, not a rotation of the earth
-- **`days_counted` is untouched**, so no published figure moved
-
-Verified against hand arithmetic on three rows, including the case the change
-exists for: a 2-hour visit reads `hours_counted: 2` where `days_counted` still
-says 1.
-
-### Abuse is its own column (`0017`)
-
-`abuse` enum: `none | humiliation | threat | physical | detention`, on both
-tables. A category answers what kind of wrongdoing a complaint is about; it
-cannot answer whether the filer was mistreated while it happened, which is true
-under any category. **Recorded about the filer, never about a named official**,
-which is what keeps it clear of Cyber Security Ordinance s.25.
-
-`AbuseChip` renders only when there was abuse. `none` and null both produce
-nothing: a chip reading "not mistreated" on every card would turn the absence of
-harm into a badge.
-
-### Feed filters
-
-Search, division, kind and service outcome, in `components/FeedFilters.tsx`.
-Client-side over the loaded page, and that is deliberate: a server round trip
-per keystroke would be slower, would put a filterable surface on the public anon
-key, and would let a crafted request walk the ledger by parameter. The poll now
-fetches 48 rows instead of 12 so there is something to narrow.
-
-**Stated limit:** these filters narrow the visible page, they do not search the
-whole ledger. The count beside them always reads "N of M".
-
-### Timestamps
-
-Every card and row carries both: the exact moment in **Asia/Dhaka** and the
-relative one after it. `stamp()` in `lib/format.ts`. Dhaka rather than browser
-local, because the office being described keeps Bangladeshi hours.
-
-### Peek and card layout
-
-The peek's chip row and lone figure tile were two boxes of different widths with
-different gaps and no relationship, which is what made it read as disorganised.
-They are one bordered panel now, figures inline so any count composes. Card
-titles match the peek title's size and weight, so opening a card does not resize
-the thing you clicked.
-
-### middleware.ts is now proxy.ts
-
-Next 16 deprecated the middleware file convention and warned on every dev boot.
-That warning was the persistent issue badge in the dev overlay. Same runtime,
-same matcher, default export. Routing re-verified live: `/` 200, `/en` 200,
-`/report` 200, `/bn/report` 308.
-
-**The repo now lints clean.** Both standing issues are gone: the donut's running
-accumulator and an unused import in `suggest/actions.ts`.
+- Front page and `/explore` print **hours**, and print **nothing at all** when
+  nothing was measured. `Ledger`'s `second` and `third` props are
+  `string | null` for exactly this.
+- `district_totals` gained `citizen_hours` and `leave_days` so `/explore` stopped
+  printing days it does not have. This was appended to `0018` after the fact and
+  applied separately; the file is still replayable from scratch.
+- The report page shows the breakdown as a note UNDER the hours figure
+  ("4 hours travelling · 1 hour waiting"), never as figures of their own, so
+  nobody reads them as additive.
+- `/served` mirrors all six time inputs. A rate is only comparable if both sides
+  of it are measured the same way.
 
 ---
 
-## Verified
+## 2. The peek stopped moving
 
-- Build clean, 27 routes, `npm run verify` and `tsc --noEmit` pass
-- Lint: only the two pre-existing issues remain (`Charts.tsx` reassignment,
-  unused import in `suggest/actions.ts`). Neither is from this session.
-- **RLS holds.** Anon can insert a published `service_log` and cannot pre-set
-  `state` (401). `select=*` on `reports` still 401s.
-- Aggregates checked against hand-computed values on six test rows.
-- Screenshots at 1280 and at 500 (Chrome's macOS floor), desktop and mobile.
+Reported three times as "shaking", and the earlier fix (removing `scale` from
+the entry animation) did not hold because there were two more causes.
 
-**The database is clean again.** Every test row from both passes was deleted
-with the service key and the absence confirmed: six `service_logs` in the first
-pass, then four `reports` and three `service_logs` in the second. `public_totals`
-reads `reports: 1, citizen_hours: 0, abused: 0`, which is the one real report. The one real report is untouched and its `service_result` is
-**null**, not invented: nobody knows whether that trade licence eventually
-arrived, and putting a guess there would put a guess into a published rate.
+**It was moving, not shivering.** The panel was centred, so every height change
+pushed half of it upward, and it grows twice after opening: the narrative from
+one fetch, the photographs from another. Now `sm:items-start` with a `6vh`
+offset, so it only ever grows downward.
 
----
+**The evidence column is claimed on the first frame.** `hasEvidence` is already
+on the feed row, so the panel does not wait for a signed URL to learn there are
+photographs. A pulse holds the exact shape the photograph will take. Without it
+the panel drew one column wide and a second column landed a second later and
+shoved everything sideways.
 
-## Decisions: please don't relitigate
+**The blur is deferred for 340ms.** This is the finding worth keeping: Chrome
+re-samples a `backdrop-filter` surface against a MOVING ANCESTOR even when the
+filtered element itself never moves. The panel wears `.glass-still` (same card,
+opaque fill, no filter) during the entry animation and `.glass` after. Driven by
+a timer, not `onAnimationEnd`, because `prefers-reduced-motion` cancels the
+animation and that event would then never fire.
 
-Carried forward: three ledgers never summed; publish-then-verify with asymmetric
-flag thresholds; public-funds figures need a stated basis; reporter email never
-plaintext; column-level grants; the feed polls rather than pushing; the report
-form submits from `onSubmit`; validation messages are i18n keys; icons and share
-images are raster; one nav list.
-
-New this session:
-
-1. **Service result and service cost are two columns, never one.**
-2. **Service logs live in their own table**, not as a flag on `reports`. A visit
-   that went fine has no category, no narrative and no counted unit, and must
-   not inherit the flag and severity machinery an accusation carries.
-3. **No function returns a bare percentage.** `rate()` hands back its denominator.
-4. **`MIN_FOR_RATE` is 20.** Plain counts for the first few weeks is correct
-   behaviour, not a gap to fill.
-5. **An unmeasured office is not a compliant office.** `charter_gap` omits
-   offices nobody has checked; `dayGap()` returns null, not 0.
-6. **A good outcome is not green.** Green, red and blue are the three party
-   palettes. Served cleanly renders unmarked; only the bad outcome takes brand
-   orange.
-7. **The evidence hash is behind a disclosure**, not on the card face.
-8. **Element-level CSS lives in `@layer base`.** See the gotcha below.
+The tile also holds its pulse until `onLoad` and fades in, because a signed URL
+means a round trip before the first pixel and a blank white rectangle for that
+long reads as a broken image.
 
 ---
 
-## Waiting on you
+## 3. Evidence no longer leaves the page
 
-**1. A separate Cloudflare account for `somossha.me`.** Unchanged and still the
-top item. `somossha.me` and `pliho.com` both answer `alberto` / `michelle`,
-re-verified this session. Cloudflare assigns nameserver pairs per ACCOUNT, so one
-`dig NS` correlates the two to the real-name entity. No code change compensates.
+Each evidence card was an `<a href={signedUrl} target="_blank">`. Clicking a
+photograph left the site and dropped the reader on the raw file in storage,
+where Save As is one gesture away, the URL bar holds a link that works for
+anyone it is pasted to for the next half hour, and the complaint is gone from
+behind them.
 
-**2. Cloudflare DNS.** Apex and `www` still DNS-only. Re-proxy and set SSL to
-Full (strict) in the same pass. DNSSEC unsigned.
+`components/EvidenceGallery.tsx` (new) owns the shots and one `Lightbox`;
+`EvidenceCard` reports a click upward. Only images enter the lightbox and the
+index is over images alone, or stepping from photograph three would land on a
+blank frame where a PDF is.
 
-**3. The repo is on the real-name GitHub account** (`AkramSid/somossha-web`),
-private. Moving to an `ops@` account is clean while it is private with no forks
-and messy after. Making it public is a one-way door.
+Drag and context menu are blocked on evidence images. **This is friction, not a
+control**, and it says so in the component comment: the file has to reach the
+reader's machine to be shown to them, so devtools, the network tab and the
+screenshot key all still work. The real protections are the private bucket, the
+30-minute signature, the published SHA-256 and the burned-in watermark.
 
-**4. Deploys are now blocked by the git author, and the fix is a real choice.**
+---
 
-Adding the git remote last session broke `vercel --prod`. Vercel now resolves the
-repo to `github.com/AkramSid/somossha-web`, reads the author of the local HEAD
-commit, and refuses:
+## 4. Wording and the ranking panel
 
-> Git author `193161772+AkramSid@users.noreply.github.com` must have access to the
-> team Somossha on Vercel to create deployments.
+- **রিপোর্ট is gone.** 76 occurrences in the Bangla dictionary plus the strings
+  living outside it (server actions, print page, evidence store). Safe as a
+  blanket replace because রিপোর্ট and অভিযোগ take identical Bangla suffixes, so
+  রিপোর্টটি → অভিযোগটি and রিপোর্টকারী → অভিযোগকারী converted intact. English
+  says "complaint".
+- **`explain()` returns keys, not labels.** It used to return Bangla strings, so
+  the English report page rendered a Bangla breakdown under an English heading.
+  The words now live in `strings().rv.rankParts`. Keeping the published formula
+  language-free is what makes that class of bug impossible rather than fixed
+  once.
+- The source path `lib/model/severity.ts` printed under the breakdown is gone.
 
-Deployment state comes back `BLOCKED`, not `ERROR`, and the CLI does not print
-the reason. Read it with:
+---
 
-```
-curl -s "https://api.vercel.com/v13/deployments/<dpl_id>?teamId=<team_id>" \
-  -H "Authorization: Bearer $VERCEL_TOKEN" | grep readyStateReason
-```
+## 5. Two latent bugs found along the way
 
-Two ways out, and they differ in exactly the way this project cares about:
+Both fell out of giving the header a real glass bar, and both predate this
+session:
 
-- **Add the AkramSid GitHub account to the Vercel `somossha` team.** One click,
-  permanent fix, and it joins the real-name GitHub identity to the Vercel tenancy
-  that was deliberately opened from `ops@somossha.me`. That undoes part of the
-  separation the wiki records as clean.
-- **Deploy from a tree with no `.git`.** Keeps the separation, works today, and is
-  what this session used. There is no `--no-git` flag; the CLI reads git metadata
-  from the directory, so removing it is the whole trick:
+- **The mobile menu's scrim was covering only the header strip.**
+  `backdrop-filter` makes an element a containing block for fixed descendants,
+  and the header has carried `backdrop-blur` all along, so the menu's
+  `fixed inset-0` scrim was trapped inside it. Fixed by portalling
+  (`components/Portal.tsx`).
+- **That portal then caused a hydration mismatch**, because it renders nothing
+  on the server and something on the client. Fixed by mounting it only while the
+  menu is open. The "2 Issues" badge in the dev overlay was this.
 
-  ```bash
-  rsync -a --exclude .git --exclude node_modules --exclude .next --exclude '.env*' \
-    ~/Projects/somossha-web/ /tmp/deploytree/
-  set -a && . ~/.somossha/credentials.env && set +a
-  cd /tmp/deploytree && npx vercel --prod --scope somossha --yes
-  ```
+---
 
-  `.vercel/project.json` must come along, which it does. Exclude `.env*`
-  deliberately: production values live in Vercel, and there is no reason to put
-  them in an upload.
+## Current state
 
-The durable fix, and the one consistent with the operating rule, is to author
-commits in this repo as the ops identity rather than the real-name GitHub
-address: `git config --local user.email ops@somossha.me`. **Not done, because
-changing commit authorship is your call, and it does not retroactively fix the
-36 commits already authored under the real-name address.** Worth deciding before
-the repo ever goes public: right now every commit in it carries that address.
+**Works and is deployed.** Everything in the README's "Current state" table.
+Build, `tsc`, `eslint`, `npm run verify` (9 QR tests, 300/300 id sweep) and
+`npm run i18n` are all clean. `node scripts/en-scan.mjs` reports Bangla runs on
+`/en` and `/en/petition`, which is the one real complaint's Bangla subject, not
+a bug.
 
-**5. Chrome extension still not connected**, so verification again used headless
-screenshots. Reconnect it if you want interactive checking.
+**Broken, known, unfixed.**
+
+- **The evidence watermark renders as tofu boxes.** `lib/evidence.ts` builds an
+  SVG with `font-family="Helvetica,Arial,sans-serif"` and composites it with
+  sharp. Vercel's runtime has no fonts, so every glyph falls back to `.notdef`.
+  Confirmed by cropping and enlarging a screenshot: exactly 20 tofu boxes, the
+  length of `somossha.me / c861c4`. **Existing images cannot be repaired**,
+  because only the processed copy is stored. `ARCHITECTURE.md` documents the
+  watermark as the provenance control, so it is silently broken on everything
+  uploaded through production. The fix is bundling a font file and setting
+  `FONTCONFIG_PATH`. Offered three times; still waiting on a go-ahead.
+
+**Deliberately open, not forgotten.**
+
+- **Anon holds an `insert` grant on `reports`.** Filing runs through a server
+  action that uses the ANON key, so a request posted straight at the REST
+  endpoint skips Zod and the rate limiter. The database still enforces state,
+  the 40-character narrative, a category and a counted unit, so the blast radius
+  is junk rather than tampering, and the flag breaker still applies. Closing it
+  means moving the insert to the service-role client and revoking the grant,
+  which changes the documented publish-then-verify shape. His call.
+- **Vercel git author is BLOCKED.** `193161772+AkramSid@users.noreply.github.com`
+  has no access to the `Somossha` team, so git-triggered deploys are blocked.
+  Worked around all session by rsyncing to a `.git`-free tree and deploying from
+  there (recipe below). Two permanent fixes, both his call: add the GitHub
+  account to the Vercel team, or `git config --local user.email ops@somossha.me`.
+
+**Nothing is half-finished.** Every commit is complete, verified and deployed.
+
+---
+
+## Security, re-verified this session
+
+Probed live with the deployed anon key. All fail closed:
+
+| Attempt | Result |
+|---|---|
+| `select=*` on reports / evidence / flags / corroborations | 401 |
+| read `contact_hash` | 401 |
+| `PATCH` or `DELETE` anything | 401 |
+| `PATCH` a view (`ranked_reports`) | 401, permission denied for view |
+| unsigned storage object | 400 (bucket is private) |
+| storage bucket listing as anon | empty |
+| signed URL lifetime | 30 minutes |
+
+The one gap is the anon insert grant described above.
 
 ---
 
 ## Next steps, in priority order
 
-1. **Flag review console** (`/admin`, service_role). Still the launch blocker.
+1. **Watermark font.** The only thing that is actively broken, and it silently
+   degrades the provenance control every new upload depends on. Bundle a font,
+   set `FONTCONFIG_PATH`, redeploy. One session's work at most.
+2. **Flag review console** (`/admin`, service_role). Still the launch blocker.
    Flags auto-hide at threshold, but nothing can be marked upheld or dismissed
-   and nothing can be restored except by hand in SQL. Columns already exist.
-2. **Seed the denominator.** The rates panel is built and reads zero. It needs
-   real `/served` submissions before any percentage appears, and the panel is
-   deliberately mute until 20.
-3. **Silence map**, the second reading of "gap identifier". Which offices produce
-   far fewer reports than TIB's per-sector rates predict. Silence is usually fear
-   or no internet, not clean service. Needs the TIB rates entered as benchmark
-   data.
-4. **Face detection on upload.** The content rule is legal exposure.
-5. **PDF metadata scrubber.**
-6. **Right of reply**: template built and delivery-verified, flow not wired.
-7. **Per-office and per-district pages**, now more useful because `charter_gap`
+   and nothing restored except by hand in SQL. Columns already exist.
+3. **Decide the deploy identity** so deploys stop needing the rsync workaround.
+4. **Seed the denominator.** The rates panel is built and reads zero. It needs
+   real `/served` submissions, and stays deliberately mute below 20.
+5. **Silence map**: which offices produce far fewer reports than TIB's
+   per-sector rates predict. Silence is usually fear or no internet, not clean
+   service. Needs the TIB rates entered as benchmark data.
+6. **Face detection on upload.** The content rule is legal exposure.
+7. **PDF metadata scrubber.**
+8. **Right of reply**: template built and delivery-verified, flow not wired.
+9. **Per-office and per-district pages**, now more useful because `charter_gap`
    and `office_totals` both key on `office_id`.
-8. **BBS 2022 district populations** for per-capita normalisation.
-9. **Romanised Bangla search**: "duduk" still does not reach দুদক.
-10. **Robots.** Pages are `noindex` pre-launch. Revisit at launch.
+10. **BBS 2022 district populations** for per-capita normalisation.
+11. **Romanised Bangla search**: "duduk" still does not reach দুদক.
+12. **Robots.** Pages are `noindex` pre-launch. Revisit at launch.
+
+Carried from earlier sessions and still open: a separate Cloudflare account for
+somossha.me (the nameservers still correlate with pliho.com), and re-proxying
+apex/www with SSL Full (strict) plus DNSSEC.
 
 ---
 
 ## Repository
 
 `git@github.com:AkramSid/somossha-web.git`, private, `main` tracks
-`origin/main`, 37 commits. Working tree clean. Deploys are CLI-driven and not
+`origin/main`, 56 commits, working tree clean. Deploys are CLI-driven and not
 tied to the push.
 
 ## Credentials and deploy
 
-Unchanged. `NEXT_PUBLIC_SUPABASE_URL` is in `.env.local` and **not** in
-`~/.somossha/credentials.env`, which cost time this session when a script
-sourced only the latter and got an empty URL.
+`NEXT_PUBLIC_SUPABASE_URL` is in `.env.local` and **not** in
+`~/.somossha/credentials.env`. A script sourcing only the latter gets an empty
+URL and silently fails.
+
+**Deploying** (the git-author block means deploying from the repo directly gets
+`BLOCKED`, so deploy from a `.git`-free copy):
 
 ```bash
 set -a && . ~/.somossha/credentials.env && set +a   # VERCEL_TOKEN lives here
-npx vercel --prod --scope somossha
+S=/tmp/somossha-deploy && rm -rf "$S" && mkdir -p "$S"
+rsync -a --exclude '.git' --exclude 'node_modules' --exclude '.next' \
+      --exclude '.vercel' --exclude '.env*' ~/Projects/somossha-web/ "$S"/
+mkdir -p "$S/.vercel" && cp ~/Projects/somossha-web/.vercel/project.json "$S/.vercel/"
+cd "$S" && npx vercel deploy --prod --yes --token "$VERCEL_TOKEN" > /tmp/vdeploy.log 2>&1
+grep -E "Aliased|Error" /tmp/vdeploy.log
 ```
 
-The Vercel CLI is not logged in here. Without the token sourced first the deploy
-fails with `The specified scope does not exist`, which reads like a wrong
-`--scope` and is not.
+Success looks like `▲ Aliased https://somossha.me` near the end of the log.
 
-**Applying a migration** (no CLI wrapper exists; the Management API token is in
-`~/.somossha/supabase_token`):
+**Applying a migration.** This session used `psql` directly, which is far better
+than the Management API for anything multi-statement, because it reports which
+statement failed. The connection string is NOT obvious and cost real time:
 
 ```bash
-set -a && . ./.env.local && set +a
-REF=$(echo "$NEXT_PUBLIC_SUPABASE_URL" | sed -E 's#https://([a-z0-9]+)\.supabase\.co#\1#')
-python3 -c "import json;print(json.dumps({'query':open('supabase/migrations/00XX_x.sql').read()}))" > /tmp/m.json
-curl -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
-  -H "Authorization: Bearer $(cat ~/.somossha/supabase_token)" \
-  -H "Content-Type: application/json" --data-binary @/tmp/m.json
+export PGPASSWORD=$(cat ~/.somossha/supabase_db_pass | tr -d '\n')
+DB="postgresql://postgres.tvtrybeakamaykmlenqi@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require"
+psql "$DB" -v ON_ERROR_STOP=1 -f supabase/migrations/00XX_x.sql
 ```
+
+- The project is in **eu-central-1**, not us-east-1. The wrong region gives
+  `FATAL: (ENOTFOUND) tenant/user postgres.<ref> not found`, which reads like a
+  bad username and is not. Region comes from
+  `curl https://api.supabase.com/v1/projects -H "Authorization: Bearer $(cat ~/.somossha/supabase_token)"`.
+- The direct host `db.<ref>.supabase.co` resolves to IPv6 only and gives
+  `No route to host`. Use the pooler.
+- User is `postgres.<ref>`, not `postgres`.
+- Prefix is `aws-0-`, not `aws-1-`.
+
+The Management API alternative is still in git history if `psql` is unavailable.
 
 ---
 
@@ -433,59 +334,52 @@ curl -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
 
 New this session:
 
-- **Unlayered CSS beats layered CSS regardless of specificity.** Tailwind v4
-  emits utilities in `@layer utilities`, so a plain `h2 { font-size: ... }` after
-  `@import "tailwindcss"` overrides every `text-sm` and `text-2xl` in the
-  codebase. Every small-caps section heading on the site rendered at display size
-  until the rules moved into `@layer base`.
-- **Never animate a transform on an element carrying `backdrop-filter`.** Chrome
-  re-samples the backdrop each frame; scaling it at the same time drifts by
-  subpixels. And any looping animation BEHIND a backdrop-filter forces that blur
-  to repaint forever, which reads as a shimmer.
-- **A new view 404s with `PGRST205` until PostgREST reloads its schema cache.**
-  `notify pgrst, 'reload schema';` then wait a few seconds. Views added in the
-  same statement batch as a table sometimes appear immediately, which makes this
-  look intermittent.
-- **`CREATE OR REPLACE VIEW` can only APPEND columns.** Existing ones keep their
-  names, types and order. Anything else needs a drop, which takes the grants
-  with it.
-- **`z.enum(SOME_IDS)` where `SOME_IDS` is `[string, ...string[]]` infers
-  `string`, not the union.** Same as `CATEGORY_IDS`, same reason: a const tuple
-  makes the schema's own inferred type circular. Helpers that consume those
-  fields take `string | undefined`.
-- **`react-hooks/set-state-in-effect` rejects the read-localStorage-on-mount
-  pattern.** `useSyncExternalStore` with a server snapshot is the fix, and the
-  client snapshot must be cached or it loops.
-- **A `<form action={fn}>` must not also set `encType`.** React provides it and
-  warns that it will override.
-- **`NEXT_PUBLIC_SUPABASE_URL` is not in `~/.somossha/credentials.env`.**
-- **A `BLOCKED` Vercel deployment is not a build failure.** The CLI reports it as
-  a generic error; the cause is in `readyStateReason` on the deployment object.
-- **Piping the deploy through `tail` hides all of it.** `tail` buffers until the
-  pipe closes, so a stuck deploy writes a zero-byte log and looks like a hang.
-  Redirect to a file and poll it instead.
+- **Chrome re-samples a `backdrop-filter` surface against a MOVING ANCESTOR**,
+  even when the filtered element itself is still. Removing `scale` is not
+  enough; do not filter anything while anything is animating.
+- **A centred modal that loads content asynchronously appears to shake.** Every
+  height change moves half of it upward. Anchor it.
+- **`backdrop-filter` makes an element a containing block for fixed
+  descendants.** Anything inside a blurred header that needs the viewport has to
+  portal out. Same rule bit the lightbox and the mobile scrim.
+- **A portal that renders `null` on the server is a hydration mismatch** unless
+  it is mounted only on interaction.
+- **`explain()`-style model functions must not hold display strings.** A Bangla
+  label in a formula module renders Bangla on the English page.
+- **`z.enum(X)` where X is a const tuple infers `string`.** Loosen consumers to
+  `string | undefined`. (Same as `CATEGORY_IDS`, hit again.)
+- **`psql` connection details for this project** are above; they took real time.
+- **Postgres will not let you ALTER a generated column's expression.** Drop and
+  re-add, which cascades to dependent views and their grants. Design around it.
+- **Generated columns cannot appear in a CHECK on the same table.** Inline the
+  expression instead (see `has_a_unit` in `0017`).
+- **`git status` clean does not mean deployed.** Deploys are CLI-driven here.
 
 Still true from earlier sessions:
 
-- React 19 resets uncontrolled forms on every action dispatch
-  (`startHostTransition` calls `requestFormReset` before the action runs).
-- Zod v4 issue codes: `too_small` / `too_big` / `invalid_type` / `invalid_value`
-  / `invalid_format` / `custom`.
-- Chrome headless has a ~500px minimum window width on macOS. A 390px screenshot
-  renders a 500px layout and crops it, which looks exactly like a horizontal
-  overflow bug and is not.
-- `sips -c H W --cropOffset Y X` crops a tall screenshot to one region.
+- Unlayered CSS beats layered CSS regardless of specificity; Tailwind v4 emits
+  utilities in `@layer utilities`, so element rules must live in `@layer base`.
+- A new view 404s with `PGRST205` until `notify pgrst, 'reload schema';`.
+- `CREATE OR REPLACE VIEW` can only APPEND columns. Anything else needs a drop,
+  which takes the grants with it.
+- `react-hooks/set-state-in-effect` rejects read-localStorage-on-mount;
+  `useSyncExternalStore` with a cached client snapshot is the fix.
+- A `<form action={fn}>` must not also set `encType`.
+- A `BLOCKED` Vercel deployment is not a build failure; the cause is in
+  `readyStateReason`.
+- Piping a deploy through `tail` hides it: `tail` buffers until the pipe closes,
+  so a stuck deploy writes a zero-byte log and looks like a hang.
+- React 19 resets uncontrolled forms on every action dispatch.
+- Zod v4 issue codes: `too_small` / `too_big` / `invalid_type` /
+  `invalid_value` / `invalid_format` / `custom`.
+- Chrome headless has a ~500px minimum window width on macOS.
 - `'use server'` modules may only export async functions.
 - A `security_invoker` view cannot read what its invoker cannot.
-- `select=*` is denied for anon; name columns explicitly or it 401s.
-- Supabase's new keys do not disable the old ones:
-  `PUT /v1/projects/<ref>/api-keys/legacy?enabled=false` as a **query parameter**.
+- `select=*` is denied for anon; name columns explicitly.
 - Statement-level triggers have no `NEW`/`OLD`.
 - QR format info is `(x, y)`, the matrix is `[row][col]`.
-- `qlmanage` forces a square canvas; use `chrome --headless=new --screenshot`.
 - Gmail strips inline SVG and blocks `data:` URIs.
 - `~/Downloads` is blocked by macOS TCC for this process.
-- Supabase Management API rejects Python `urllib`'s UA; use curl.
 - Nested heredocs abort the whole zsh command at parse time.
 
 ---
@@ -495,4 +389,9 @@ Still true from earlier sessions:
 - **No em dashes anywhere.** Chat, UI copy, email, docs.
 - Bengali is the source language; English is its own copy, never a translation.
   `npm run verify` fails if an English value contains Bangla.
+- Bangla says **অভিযোগ**, never রিপোর্ট. English says **complaint**, never
+  report.
 - Comments explain *why*, and name the alternative that was rejected.
+- Published content names a role and an office, never a person.
+- Somossha is anonymously operated: **zero shared infrastructure, billing or
+  email with Pliho or 4eye**, or the operator is identified.

@@ -135,6 +135,19 @@ transparency problem the project complains about.
 Only the time decay lives in SQL. All weights live in TypeScript and are baked
 into `severity_base` at review time, so the formula has one home.
 
+### The published formula carries no language
+
+`explain()` in `lib/model/severity.ts` returns **keys**, not labels, and the
+words live in `strings().rv.rankParts`. It used to return Bangla strings, so the
+English report page rendered a Bangla ranking breakdown under an English
+heading. A module that is the published formula has no business holding display
+copy, and keeping it language-free is what makes that class of bug impossible
+rather than fixed once.
+
+The page also no longer prints the source path under the breakdown. Naming an
+internal file publicly tells a reader nothing they can act on; the formula
+itself is on the page in full, which is the transparency that was wanted.
+
 ## Patterns
 
 `lib/model/patterns.ts`. Three statistics, no model:
@@ -327,6 +340,26 @@ request, so a path cannot be shared, hotlinked, indexed or scraped in bulk. TTL 
 30 minutes rather than 5 because the page is ISR and a 5-minute signature would be
 dead inside a cached render.
 
+### Evidence never leaves the page
+
+`components/EvidenceGallery.tsx` owns the shots and the lightbox; `EvidenceCard`
+renders one card and reports a click upward. Each card used to be an
+`<a href={signedUrl} target="_blank">`, so clicking a photograph left the site
+and dropped the reader on the raw file in storage, where the browser's own image
+view offers Save As, the URL bar holds a link that works for anyone it is pasted
+to for the next half hour, and the complaint they were reading is gone. The
+photograph is the evidence; it belongs on the page it is evidence for.
+
+The wrapper exists because a card cannot step to the next photograph on its own.
+Only images enter the lightbox and the index is over the images alone, or
+stepping from photograph three would land on a blank frame where a PDF is.
+
+Drag and the context menu are blocked on evidence images, and that is friction,
+not a control. It removes every one-gesture way to walk off with a photograph
+and nothing more: the file has to reach the reader's machine to be shown to
+them, so devtools, the network tab and the screenshot key all still work. Say so
+plainly rather than implying the images are protected.
+
 Watermarking and the published SHA-256 are the honest answer to "stop people
 copying our evidence". A copy cannot be prevented; provenance can be proved.
 
@@ -501,6 +534,21 @@ Verified live against the deployed anon key. Full detail in `SECURITY.md`.
 | unsigned storage URL | 400 |
 | second vote from the same voter | 409 |
 | legacy Supabase JWT (pre-rotation) | 401, disabled |
+| update or delete anything, as anon | 401 |
+| `PATCH` a view (`ranked_reports`) | 401, permission denied for view |
+| storage bucket listing, as anon | empty (RLS on `storage.objects`) |
+
+Re-verified 2026-08-27, all of the above still holding.
+
+**One known gap, by design rather than oversight.** Filing runs through a server
+action that uses the ANON key, so the anon role holds an `insert` grant on
+`reports`. A request posted straight at the REST endpoint therefore skips the
+Zod schema and the rate limiter. The database still enforces the state, the
+40-character narrative, a category and a counted unit, so the blast radius is
+junk rather than tampering, and the flag circuit breaker still applies. Closing
+it means moving the insert to the service-role client and revoking the grant,
+which changes the publish-then-verify shape documented below. Not done; a
+deliberate open item, not a forgotten one.
 
 ## Rates and denominators
 
@@ -590,11 +638,22 @@ inked rather than lit and its fill is a faint warm gradient.
 **Never animate a transform on an element carrying `backdrop-filter`.** Chrome
 re-samples the backdrop every frame, and re-sampling a surface that is
 simultaneously being scaled produces subpixel drift. That is what made the report
-overlay appear to shake. Two rules fix it, both in `components/ReportPeek.tsx`:
+overlay appear to shake. Three rules fix it, all in `components/ReportPeek.tsx`:
 
 1. The entry animation lives on an OUTER wrapper with no filter of its own, so
    the filtered surface is never transformed.
 2. The animation moves and fades. No scale.
+3. **The blur is not applied until the animation is over.** Rules 1 and 2 were
+   not enough, and the reason is worth writing down: Chrome re-samples a
+   filtered surface against a MOVING ANCESTOR even when the filtered element
+   itself never moves. So the panel wears `.glass-still` for the first 340ms and
+   `.glass` after that. `.glass-still` is the same card with an opaque fill and
+   no filter, so the swap is invisible; nothing is filtered while anything is in
+   motion, so there is nothing to re-sample.
+
+   The swap is driven by a timer, not `onAnimationEnd`. `prefers-reduced-motion`
+   cancels the animation, and that event would then never fire, leaving the
+   panel permanently unglassed.
 
 The live badge in `LiveFeed` also stops its `animate-ping` while the peek is
 open, for the same reason: a loop running behind glass forces the blur to
@@ -620,6 +679,25 @@ scale.
 
 Below `sm` it collapses to a single column: two columns of about 150px each
 would be worse than either arrangement.
+
+### The panel is top-anchored, and it is not decoration
+
+On desktop the panel sits at `sm:items-start` with a `6vh` offset, not centred.
+A centred panel answers every height change by moving half of it upward, and
+this panel grows twice after it opens: the narrative arrives from one fetch and
+the photographs from another. Centred, the title slid under the reader's eye
+twice while they were trying to read it, which is what "the card is shaking"
+actually described. Anchored, it only ever grows downward.
+
+The second half of the same fix is that **the evidence column is claimed on the
+first frame**. `hasEvidence` is already on the feed row, so the panel knows there
+are photographs the moment it opens and does not wait for a signed URL to find
+out; a pulse holds the exact shape the photograph will take. Without it the
+panel drew one column wide and then a second column landed a second later and
+shoved everything sideways. The tile keeps the pulse until `onLoad` fires and
+fades the image in, because the src is a per-request signed URL and there is
+always a round trip before the first pixel. A blank white rectangle for the
+length of that round trip reads as a broken image.
 
 **A photograph opens in a lightbox, not below the panel.** Sending the reader to
 `/r/[id]` to look at an image loses them at the click, for exactly the same
@@ -695,6 +773,18 @@ Derivations are generated columns, so the headline cannot drift from the rule.
 
 **No copy-protection.** Client-side blocking is defeated by View Source or a phone
 camera and breaks screen readers, and a public ledger is *for* being quoted.
+The drag and context-menu blocks on evidence images are the one exception, and
+they are described as friction everywhere they appear, never as protection.
+
+**Time is hours, and the parts never sum into the whole.** Components describe a
+total; they are never added to it. A CHECK enforces it so no future form can
+undo it by accident.
+
+**Leave days are counted outside the hours.** Same time, different account.
+Adding them would double every reporter who answered both questions honestly.
+
+**A measurement that is absent prints nothing, never zero.** "0 days" under a
+real loss reads as a claim that no time was lost.
 Provenance instead: watermark, published hash, QR trail, private bucket.
 
 **District populations are absent.** Per-capita is the right denominator, but 64
