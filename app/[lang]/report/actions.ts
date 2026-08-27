@@ -82,6 +82,8 @@ export async function submitReport(
     serviceResult: str(form.get('serviceResult')),
     serviceCost:   str(form.get('serviceCost')),
     charterDays:   num(form.get('charterDays')),
+    hoursLost:     num(form.get('hoursLost')),
+    abuse:         str(form.get('abuse')),
     evidenceKinds: form.getAll('evidenceKinds').map(String),
     contactEmail: str(form.get('contactEmail')) ?? '',
   })
@@ -117,6 +119,8 @@ export async function submitReport(
     service_result: r.serviceResult ?? null,
     service_cost:   r.serviceCost   ?? null,
     charter_days:   r.charterDays   ?? null,
+    hours_lost:     r.hoursLost     ?? null,
+    abuse:          r.abuse         ?? null,
     // Derived, never asked twice. The form dropped the standalone "did you pay
     // the demand" question when the service grid replaced it; this keeps the
     // legacy column, and public_totals.refused, meaning what it always meant.

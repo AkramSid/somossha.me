@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { CATEGORY_IDS, lossesFor } from '../registry/categories'
-import { COST_IDS, RESULT_IDS } from './service'
+import { ABUSE_IDS, COST_IDS, RESULT_IDS } from './service'
 import { DISTRICT_IDS, DIVISION_IDS } from '../registry/geography'
 import { OFFICE_IDS } from '../registry/offices'
 
@@ -105,6 +105,10 @@ export const reportSchema = z.object({
   serviceCost:   z.enum(COST_IDS).optional(),
   /** Days the office's Citizen's Charter promises, as read by the reporter. */
   charterDays: z.number().int().nonnegative().max(3650).optional(),
+  /** Hours on top of any whole days. See migration 0017 for why hours exist. */
+  hoursLost: z.number().int().nonnegative().max(9999).optional(),
+  /** What was done to the reporter. Never a claim about a named person. */
+  abuse: z.enum(ABUSE_IDS).optional(),
 
   // Derived from serviceCost when absent, see deriveOutcome(). Kept as a column
   // because public_totals.refused is built on it and because reports filed
@@ -217,11 +221,12 @@ export function daysLost(r: { trips?: number; daysLost?: number }): number {
 /** How many ledgers this report actually carries a figure for. */
 export function countedUnits(r: {
   officialFee?: number; amountPaid?: number; trips?: number; daysLost?: number
-  publicAmount?: number; peopleAffected?: number
+  hoursLost?: number; publicAmount?: number; peopleAffected?: number
 }): number {
   let n = 0
   if (takaLost(r) > 0) n++
   if (daysLost(r) > 0) n++
+  if ((r.hoursLost ?? 0) > 0) n++
   if ((r.publicAmount ?? 0) > 0) n++
   if ((r.peopleAffected ?? 0) > 0) n++
   return n

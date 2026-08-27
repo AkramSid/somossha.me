@@ -65,6 +65,34 @@ export const COST_IDS   = SERVICE_COSTS.map(c => c.id)   as [string, ...string[]
 export const resultById = (id: string) => SERVICE_RESULTS.find(r => r.id === id)
 export const costById   = (id: string) => SERVICE_COSTS.find(c => c.id === id)
 
+/**
+ * What was done TO THE REPORTER while this happened.
+ *
+ * A category answers "what kind of wrongdoing was this". It cannot answer "was
+ * this person mistreated while it happened", which is true of reports filed
+ * under any category: a woman shouted out of a land office and a man threatened
+ * at a thana are both recording an overcharge, and the abuse is invisible in the
+ * taxonomy.
+ *
+ * Every value describes the reporter's own experience. None of them is a
+ * statement about a named individual, which is what keeps this clear of the
+ * Cyber Security Ordinance s.25 exposure that naming would create.
+ */
+export const ABUSE_KINDS = [
+  { id: 'none',        bn: 'না, খারাপ ব্যবহার হয়নি', en: 'No, I was treated normally', harmed: false },
+  { id: 'humiliation', bn: 'অপমান বা বাজে ব্যবহার',   en: 'Humiliated or spoken to badly', harmed: true },
+  { id: 'threat',      bn: 'হুমকি দেওয়া হয়েছে',        en: 'I was threatened',            harmed: true },
+  { id: 'physical',    bn: 'গায়ে হাত তোলা হয়েছে',      en: 'I was physically assaulted',  harmed: true },
+  { id: 'detention',   bn: 'আটকে রাখা হয়েছে',          en: 'I was held against my will',  harmed: true },
+] as const
+
+export type AbuseKind = (typeof ABUSE_KINDS)[number]['id']
+export const ABUSE_IDS = ABUSE_KINDS.map(a => a.id) as [string, ...string[]]
+export const abuseById = (id: string) => ABUSE_KINDS.find(a => a.id === id)
+/** True only for a value that records harm. Null and 'none' are both "no". */
+export const wasAbused = (id: string | null | undefined): boolean =>
+  !!id && (abuseById(id)?.harmed ?? false)
+
 /** Hint text for the cost question. Kept beside the options so the two cannot drift. */
 export const COST_HINTS: Record<ServiceCost, { bn: string; en: string }> = {
   nothing:   { bn: 'একবারে, নির্ধারিত ফি-তে', en: 'One visit, the printed fee' },

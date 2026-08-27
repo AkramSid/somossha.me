@@ -126,3 +126,53 @@ export function fmt(lang: Lang): Fmt {
     ? { taka, days, people, num: toBn, date: bnDate, cur: '৳' }
     : { taka: takaEn, days: countEn, people: countEn, num: String, date: dateEn, cur: 'BDT ' }
 }
+
+/**
+ * A precise timestamp, for a list where "৪ ঘণ্টা আগে" is not enough.
+ *
+ * `ago()` answers "is this fresh"; this answers "when exactly", which is what a
+ * ledger entry has to carry if anyone is going to cite it. Both are shown in the
+ * feed, the relative one first because that is what the eye wants.
+ *
+ * Rendered in Asia/Dhaka. The reader is in Bangladesh and the office they are
+ * describing keeps Bangladeshi hours, so a browser-local time would be actively
+ * wrong for the diaspora reader and meaningless to everyone else.
+ */
+export function stamp(iso: string, lang: Lang): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const parts = new Intl.DateTimeFormat(lang === 'bn' ? 'en-GB' : 'en-GB', {
+    timeZone: 'Asia/Dhaka',
+    day: 'numeric', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(d)
+  const get = (t: string) => parts.find(p => p.type === t)?.value ?? ''
+  const day = get('day'), mon = get('month'), yr = get('year')
+  const hh = get('hour'), mm = get('minute')
+  if (lang === 'en') return `${day} ${mon} ${yr}, ${hh}:${mm}`
+  // Bengali numerals and Bengali month names, same source as bnDate.
+  const monthIdx = new Date(`${mon} 1, 2000`).getMonth()
+  return `${toBn(Number(day))} ${BN_MONTHS[monthIdx]} ${toBn(Number(yr))}, ${toBn(hh)}:${toBn(mm)}`
+}
+
+/**
+ * Hours rendered as the citizen experiences them: days and hours, never a bare
+ * hour count. "৩৮ ঘণ্টা" is arithmetic; "৪ দিন ৬ ঘণ্টা" is a description of what
+ * the last month looked like.
+ *
+ * A day here is EIGHT hours, not twenty-four. The unit being counted is a
+ * working day out of someone's life, not a rotation of the earth. See migration
+ * 0017 for why that choice is load-bearing.
+ */
+export const HOURS_PER_DAY = 8
+
+export function duration(hours: number, lang: Lang): string {
+  const h = Math.max(0, Math.round(hours))
+  const n = (v: number) => (lang === 'bn' ? toBn(v) : String(v))
+  if (h === 0) return lang === 'bn' ? '০ ঘণ্টা' : '0h'
+  const d = Math.floor(h / HOURS_PER_DAY)
+  const rem = h % HOURS_PER_DAY
+  if (d === 0) return lang === 'bn' ? `${n(rem)} ঘণ্টা` : `${rem}h`
+  if (rem === 0) return lang === 'bn' ? `${n(d)} দিন` : `${d}d`
+  return lang === 'bn' ? `${n(d)} দিন ${n(rem)} ঘণ্টা` : `${d}d ${rem}h`
+}

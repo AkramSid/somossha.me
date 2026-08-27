@@ -34,6 +34,8 @@ export async function fetchTotals(): Promise<{ totals: Totals; ok: boolean }> {
       peopleAffected: num(data.people_affected),
       refused:        num(data.refused),
       withEvidence:   num(data.with_evidence),
+      citizenHours:   num(data.citizen_hours),
+      abused:         num(data.abused),
     },
   }
 }
@@ -94,12 +96,16 @@ export type RankedRow = {
    *  whose categories cannot answer "did you get the service". Never invented. */
   serviceResult: string | null
   serviceCost: string | null
+  /** Total time in HOURS, eight to a working day. See migration 0017. */
+  hoursCounted: number
+  /** What was done to the reporter. Null on anything filed before 0017. */
+  abuse: string | null
 }
 
 const RANKED_COLS =
   'id,subject,district_id,division_id,office_id,categories,occurred_on,' +
   'taka_lost,days_counted,public_amount,people_affected,has_evidence,' +
-  'confirms,disputes,rank_score,state,service_result,service_cost'
+  'confirms,disputes,rank_score,state,service_result,service_cost,hours_counted,abuse'
 
 // supabase-js infers GenericStringError for a string select when no generated
 // database types are present. Widening through `unknown` at the boundary keeps
@@ -119,6 +125,8 @@ const toRanked = (r: Row): RankedRow => ({
   rankScore: num(r.rank_score), state: String(r.state),
   serviceResult: (r.service_result as string | null) ?? null,
   serviceCost: (r.service_cost as string | null) ?? null,
+  hoursCounted: num(r.hours_counted),
+  abuse: (r.abuse as string | null) ?? null,
 })
 
 /** Top reports by the published ranking. Ordering happens in SQL so a large
@@ -133,6 +141,7 @@ export async function fetchTopReports(limit = 12): Promise<RankedRow[]> {
 
 export type FullReport = RankedRow & {
   charterDays: number | null
+  hoursLost: number | null
   narrative: string; upazila: string | null; officeDetail: string | null
   role: string | null; officialFee: number | null; amountAsked: number | null
   amountPaid: number | null; trips: number | null; daysLost: number | null
@@ -150,7 +159,7 @@ export async function fetchReport(id: string): Promise<FullReport | null> {
       'id,subject,narrative,district_id,division_id,upazila,office_id,office_detail,role,' +
       'categories,occurred_on,ongoing,official_fee,amount_asked,amount_paid,trips,days_lost,' +
       'public_amount,public_basis,project_ref,people_affected,outcome,evidence_kinds,' +
-      'service_result,service_cost,charter_days,' +
+      'service_result,service_cost,charter_days,hours_lost,hours_counted,abuse,' +
       'taka_lost,days_counted,has_evidence,confirms,disputes,resolved,review_note,created_at,state,severity_base'
     )
     .eq('id', id).maybeSingle()
@@ -169,6 +178,7 @@ export async function fetchReport(id: string): Promise<FullReport | null> {
     evidenceKinds: Array.isArray(d.evidence_kinds) ? d.evidence_kinds.map(String) : [],
     reviewNote: (d.review_note as string | null) ?? null, createdAt: String(d.created_at),
     charterDays: (d.charter_days as number | null) ?? null,
+    hoursLost: (d.hours_lost as number | null) ?? null,
   }
 }
 

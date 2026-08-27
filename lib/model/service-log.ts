@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { COST_IDS, RESULT_IDS } from './service'
+import { ABUSE_IDS, COST_IDS, RESULT_IDS } from './service'
 import { DISTRICT_IDS, DIVISION_IDS } from '../registry/geography'
 import { OFFICE_IDS } from '../registry/offices'
 
@@ -34,6 +34,8 @@ export const serviceLogSchema = z.object({
 
   visits:      z.number().int().nonnegative().max(500).optional(),
   daysTaken:   z.number().int().nonnegative().max(3650).optional(),
+  hoursTaken:  z.number().int().nonnegative().max(9999).optional(),
+  abuse:       z.enum(ABUSE_IDS).optional(),
   charterDays: z.number().int().nonnegative().max(3650).optional(),
   officialFee: z.number().int().nonnegative().max(100_000_000).optional(),
   amountPaid:  z.number().int().nonnegative().max(100_000_000).optional(),

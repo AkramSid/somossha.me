@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { startTransition, useActionState, useMemo, useState } from 'react'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
-import { COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
+import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
 import { DIVISIONS, districtsIn, type DivisionId } from '@/lib/registry/geography'
 import OfficePicker from '@/components/OfficePicker'
 import { submitServiceLog, type LogResult } from './actions'
@@ -112,6 +112,7 @@ export default function ServedPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Num name="visits" label={s.served.qVisits} />
             <Num name="daysTaken" label={s.served.qDays} />
+            <Num name="hoursTaken" label={s.form.hoursUnit} />
             <Num name="officialFee" label={s.served.qFee} />
             <Num name="amountPaid" label={s.served.qPaid} />
           </div>
@@ -119,6 +120,14 @@ export default function ServedPage() {
 
         <Field label={s.form.charterDays} hint={s.form.charterHint}>
           <Num name="charterDays" label={s.form.charterUnit} />
+        </Field>
+
+        <Field label={s.form.qAbuse} hint={s.form.qAbuseHint}>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {ABUSE_KINDS.map(a => (
+              <Choice key={a.id} name="abuse" value={a.id} label={pick(a, lang)} />
+            ))}
+          </div>
         </Field>
 
         <Field label={s.served.qNote} hint={s.served.qNoteHint}>

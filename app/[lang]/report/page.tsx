@@ -7,7 +7,7 @@ import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { submitReport, type SubmitResult } from './actions'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, needsServiceGrid } from '@/lib/model/report'
-import { COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
+import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
 import { GROUPS, categoriesIn, categoryById, lossesFor, type CategoryGroup } from '@/lib/registry/categories'
 import { DIVISIONS, districtsIn, type DivisionId } from '@/lib/registry/geography'
 import EvidencePicker from '@/components/EvidencePicker'
@@ -189,10 +189,14 @@ export default function ReportPage() {
         )}
 
         {losses.has('citizen_time') && (
-          <Field label={s.form.time}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Num name="trips"    label={s.form.trips} />
-              <Num name="daysLost" label={s.form.daysLost} />
+          <Field label={s.form.time} hint={s.form.qHoursHint}>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Num name="trips"     label={s.form.trips} />
+              <Num name="daysLost"  label={s.form.daysLost} />
+              {/* Hours, because most counter visits cost a morning rather than
+                  a day, and recording a morning as a whole day inflates the
+                  দিন headline this project will be quoted on. */}
+              <Num name="hoursLost" label={s.form.hoursUnit} />
             </div>
           </Field>
         )}
@@ -252,6 +256,17 @@ export default function ReportPage() {
             </Field>
           </>
         )}
+
+        {/* Asked of everyone, not only counter reports: being shouted at or
+            threatened is true of reports filed under any category, and the
+            taxonomy cannot express it. */}
+        <Field label={s.form.qAbuse} hint={s.form.qAbuseHint}>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {ABUSE_KINDS.map(a => (
+              <Choice key={a.id} name="abuse" value={a.id} label={pick(a, lang)} />
+            ))}
+          </div>
+        </Field>
 
         <Field label={s.form.qEvidence} error={err('evidenceKinds')}>
           <div className="flex flex-wrap gap-2">

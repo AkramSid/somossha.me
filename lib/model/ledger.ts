@@ -65,6 +65,11 @@ export type Totals = {
   reports: number
   refused: number
   withEvidence: number
+  /** Total citizen time in HOURS, eight to a working day. citizenDays is left
+   *  untouched beside it so no figure already published moves. */
+  citizenHours: number
+  /** Reports whose filer says they were mistreated while it happened. */
+  abused: number
 }
 
 export const ZERO_TOTALS: Totals = {
@@ -73,6 +78,7 @@ export const ZERO_TOTALS: Totals = {
   publicTaka: 0, publicReports: 0,
   peopleAffected: 0,
   reports: 0, refused: 0, withEvidence: 0,
+  citizenHours: 0, abused: 0,
 }
 
 /** Row shape the ledger aggregates over, deliberately loose so both the DB view
@@ -85,6 +91,8 @@ export type Countable = {
   outcome?: string | null
   has_evidence?: boolean | null
   confirms?: number | null
+  hours_counted?: number | null
+  abuse?: string | null
 }
 
 const n = (v: number | null | undefined): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
@@ -101,6 +109,9 @@ export function aggregate(rows: readonly Countable[]): Totals {
     t.peopleAffected += n(r.people_affected)
     if (r.outcome === 'refused') t.refused += 1
     if (r.has_evidence) t.withEvidence += 1
+    t.citizenHours += n(r.hours_counted)
+    // Null and 'none' are both "no". Only a value recording harm counts.
+    if (r.abuse && r.abuse !== 'none') t.abused += 1
   }
   return t
 }
