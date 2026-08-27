@@ -61,6 +61,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | `/track` | status by short id, ownership claim by email |
 | `/suggest` | corrections with attachments and source links |
 | Evidence | private bucket, signed URLs, EXIF stripped, watermarked |
+| Moderation | publish-then-verify: flags, thresholds, automatic takedown, public `/flagged` |
 | Security | RLS plus column grants, rate limiting, full header set |
 | Mail | branded bilingual email from two identities, delivery verified |
 
@@ -68,9 +69,10 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 
 | | |
 |---|---|
-| **Review queue** | **the launch blocker. Nothing can reach the public counters without it.** |
-| Face detection | the content rule is enforced by human review only |
-| PDF metadata scrub | sharp cannot rewrite PDFs; review is the control |
+| Face detection | the content rule leans on the `shows_face` flag (trips at 2) |
+| PDF metadata scrub | sharp cannot rewrite PDFs; the `names_person` flag is the backstop |
+| Flag review console | flags auto-hide, but nobody can mark one upheld or dismissed yet |
+| Right of reply | the office notice template is built and verified, the flow is not wired |
 | AI trend notes | key configured, no surface (needs data before it can explain anything) |
 
 ## Run it
@@ -102,6 +104,10 @@ Migrations in `supabase/migrations/`, applied in order.
 - `0004` suggestions, `0005` rate limits, `0006` evidence and corroboration
 - `0007` petitions and the victim count, `0008` suggestion attachments
 - `0009` petitions inherit support from their source report
+- `0010`–`0011` publish-then-verify: flags, thresholds, the circuit-breaker
+  trigger, and every policy/view retargeted from `state <> 'unverified'` to an
+  explicit list of counting states
+- `0012`–`0013` the public flag inventory (owner-run views, content columns omitted)
 
 ## Deploy
 
@@ -111,6 +117,27 @@ npx vercel --prod --scope somossha
 
 There is **no git remote**, see `SESSION_CONTEXT.md`. Deploys are CLI-driven.
 
+## How moderation works
+
+**Publish-then-verify.** A report goes live the moment it is filed. There is no
+reviewer, and a queue nobody staffs does not protect anyone: it just guarantees
+the counter reads zero forever.
+
+The control is layered instead:
+
+| Layer | What it does |
+|---|---|
+| Automated, pre-publication | magic-byte sniffing, forced re-encode, EXIF stripped, rate limits |
+| Crowd | corroborate / dispute |
+| Flags | one click plus evidence, public, reason on the record |
+| Circuit breaker | a database trigger pulls the report when a reason crosses its threshold |
+| `/flagged` | public list of what was pulled and why |
+
+Thresholds are **asymmetric on purpose**: `names_person` and `shows_face` trip at
+**2**, because those are the operator's legal exposure and a wrong takedown is
+reversible. `false_claim` needs **5 plus a written explanation**, because a low bar
+there hands anyone with two devices a delete button for reports about their own office.
+
 ## Content rules, not style preferences
 
 These follow from Cyber Security Ordinance 2025 exposure, which sits on the
@@ -119,8 +146,8 @@ person running the site.
 
 - **No personal names** in any public post. Role plus office only.
 - **No faces** in uploaded photos. Evidence artifacts only.
-- **Pre-publish review** before anything is indexed or counted.
 - **Right of reply belongs to the office**, never the individual.
+- Enforcement is the flag circuit breaker, not a gatekeeper.
 
 ## Docs
 

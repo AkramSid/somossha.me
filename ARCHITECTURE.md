@@ -240,6 +240,71 @@ smaller than it is.
 **Filing documents stay Bangla in both languages.** They are handed across a desk
 to a Bangladeshi officer; an English one is less likely to be accepted, not more.
 
+## Moderation: publish-then-verify
+
+Reports publish immediately. There is no reviewer, and a queue nobody staffs does
+not protect anyone; it guarantees the counter reads zero forever.
+
+Pre-publish review was not only about quality, though. It was the **editorial
+diligence defence**: liability sits on the operator, and the no-names/no-faces
+rules were enforced there. So the control moved rather than disappearing.
+
+| Layer | Mechanism |
+|---|---|
+| Pre-publication | magic bytes, forced re-encode, EXIF stripped, rate limits |
+| Truth | corroborate / dispute |
+| Harm | one-click flag with evidence, public |
+| Enforcement | a `FOR EACH ROW` trigger pulls the report when a reason crosses its threshold |
+| Transparency | `/flagged`, the public record of removals |
+
+**Asymmetric thresholds** (`public.flag_threshold`, mirrored in `lib/flags.ts` for
+the UI only; the database is the enforcer): `names_person` and `shows_face` at 2,
+`abusive` at 3, `false_claim` and `duplicate` at 5, `other` at 6. The legal-exposure
+reasons trip lowest because being wrong there costs a reversible takedown, while a
+low bar on `false_claim` would hand anyone with two devices a delete button for
+reports about their own office. `false_claim` additionally requires a written note,
+enforced by a table CHECK.
+
+The trigger **recomputes** rather than increments, so a withdrawn flag cannot
+strand a report on a count that no longer exists. Verified: dropping below the
+threshold restores the report and it starts counting again.
+
+### Two views that must run as owner
+
+`flag_counts` aggregates `count(distinct flagger_hash)`, and anon deliberately has
+no column grant on `flagger_hash`. `hidden_reports` reads rows whose state the anon
+SELECT policy excludes. Both were written `security_invoker` and both silently
+failed: the first 401'd for everyone, the second returned an empty list forever,
+which meant the one view whose entire job is listing hidden reports could not see
+them.
+
+Both now run as the owner, which makes **the view itself the access control**. That
+is only safe because of what they omit: `flag_counts` emits counts and never the
+hash, and `hidden_reports` carries no subject and no narrative. Republishing the
+text of a report pulled for naming a person would defeat the takedown on the very
+page that explains it.
+
+## Copy discouragement
+
+`components/CopyGuard.tsx`. Selection suppressed, context menu and copy/cut
+blocked, image drag blocked, Ctrl/Cmd+C/X/A/S intercepted.
+
+**It is friction, not a control**, and it is documented that way so nobody later
+mistakes it for a security boundary. View Source, curl, reader mode or a phone
+camera defeat it in seconds. The real protections are provenance: evidence
+watermarks, the published SHA-256 of the served bytes, the QR trail, and a private
+bucket with per-request signed URLs.
+
+Three exemptions, all load-bearing:
+
+- **Form fields stay selectable.** Blocking copy in a textarea would stop a
+  reporter drafting elsewhere and pasting in, or copying their own report id off
+  the confirmation screen.
+- **`/print` is exempt entirely**, and printing is never blocked anywhere, because
+  the evidence PDF is produced by the browser's print engine.
+- Suppression is CSS, not a cancelled `selectstart`, so screen readers are
+  unaffected: they do not use the selection API.
+
 ## Escalation
 
 `lib/registry/offices.ts` encodes who you go to when an office fails you:
@@ -257,7 +322,7 @@ A petition raised from a report **inherits** its reporter and everyone who
 corroborated. Counted, never merged: `signatures` splits into `inherited_support`
 and `direct_signatures` and the page shows both, because a single opaque total
 would be unauditable. Only published reports lend support, or the join would leak
-that an unreviewed report exists.
+that a held report exists.
 
 ## Security model
 
@@ -271,7 +336,10 @@ Verified live against the deployed anon key. Full detail in `SECURITY.md`.
 | read `voter_hash` / `signer_hash` | 401 |
 | insert pre-reviewed / pre-ranked / pre-endorsed | 401 |
 | create petition already `submitted` | 401 |
-| unreviewed report, pending evidence | invisible |
+| held or flag-hidden report | invisible |
+| set `state='hidden'` on insert (pre-empt the breaker) | 401 |
+| set `upheld` on a flag, or update/delete one | 401 |
+| `flagger_hash` / `hidden_reports.subject` | 401 / column absent |
 | unsigned storage URL | 400 |
 | second vote from the same voter | 409 |
 | legacy Supabase JWT (pre-rotation) | 401, disabled |
