@@ -18,6 +18,31 @@ prerendered, aliased to somossha.me. 27 seconds.
 **Still true from session 1:** no git remote (local only), no flag review console,
 no face detection, no PDF scrub, no right-of-reply flow.
 
+## Session 3 (mobile responsiveness)
+
+**Mobile overflow fix.** Root cause: no `overflow-x: hidden` on html/body. Any
+element extending 1px past the viewport created a horizontal scrollbar on all
+pages. Fixed in `app/globals.css`.
+
+**Viewport export.** Added `export const viewport` to layout.tsx with
+`device-width`, `initialScale: 1`, `maximumScale: 5` for controlled mobile
+behavior.
+
+**Header restructured for mobile.** Desktop nav (5 links) is hidden on small
+screens; a horizontal-scroll nav strip appears below the header on mobile with
+`.scrollbar-none` utility. No hamburger menu was added (that would change the
+content); the scroll strip keeps all links accessible without wrapping into 4+
+lines.
+
+**Donut chart legend.** Removed `min-w-48` so the legend can shrink below 192px
+on narrow screens without forcing overflow.
+
+**Escalation path overflow.** Added `max-w-full truncate` to office-name pills
+on report detail and petition detail pages, preventing long Bangla office names
+from pushing the layout past the viewport.
+
+**Committed** `2638637`, deployed to production.
+
 ## What got done
 
 The platform went from a narrow "citizen at a service counter" ledger to a
