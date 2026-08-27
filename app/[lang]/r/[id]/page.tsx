@@ -8,13 +8,29 @@ import { categoryById, gravityOf } from '@/lib/registry/categories'
 import { districtById, divisionById } from '@/lib/registry/geography'
 import { ancestry, escalationPath, officeById } from '@/lib/registry/offices'
 import { evidenceFor, flagsFor } from './actions'
+import EvidenceCard from '@/components/EvidenceCard'
 import FlagReport from '@/components/FlagReport'
 import { AddEvidence, Corroborate } from '@/components/ReportActions'
+import { CostChip, ResultChip } from '@/components/ServiceChip'
 import { basisConfidence, evidenceScore } from '@/lib/model/report'
 import { explain, rank } from '@/lib/model/severity'
 
 export const revalidate = 60
 
+/**
+ * One report, laid out as a document rather than a stack of boxes.
+ *
+ * The structure follows how the page is actually read: WHAT happened, then the
+ * facts a reader checks first (which office, where exactly, when, how much),
+ * then the account, then the proof, then what can be done about it. Everything
+ * that is machinery rather than content, the ranking breakdown and the
+ * corroboration widgets, sits below that line.
+ *
+ * On a wide screen the actions move into a sticky rail so the PDF and the
+ * petition are reachable from anywhere in a long report. On a phone they fall
+ * back to the end of the flow, which is where someone who has finished reading
+ * will look for them.
+ */
 export default async function ReportView({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const { lang: rawLang, id } = await params
   if (!isLang(rawLang)) notFound()
@@ -30,7 +46,16 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
 
   const office = officeById(r.officeId)
   const district = districtById(r.districtId)
-  const state = Object.values(STATES).find(s => s.id === r.state)
+  const state = Object.values(STATES).find(x => x.id === r.state)
+
+  // The full place, most specific first. Built by joining only the parts that
+  // exist, so a report with no upazila does not leave a dangling comma.
+  const address = [
+    r.officeDetail,
+    r.upazila,
+    pick(district, lang),
+    pick(divisionById(r.divisionId), lang),
+  ].filter(Boolean).join(', ')
 
   const scorable = {
     gravity: gravityOf(r.categories),
@@ -42,197 +67,327 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
   const parts = explain(scorable)
   const totalScore = rank(scorable)
 
+  // Charter gap. Shown only when the reporter actually read the board: an
+  // absent promise means unmeasured, never met. See lib/model/service.ts.
+  const over =
+    r.charterDays != null && r.daysCounted > 0 ? r.daysCounted - r.charterDays : null
+
+  const figures = [
+    r.takaLost > 0 && {
+      label: s.rv.citizenLoss,
+      value: `${f.cur}${f.taka(r.takaLost)}`,
+      note: r.officialFee
+        ? s.rv.paidAgainst(`${f.cur}${f.taka(r.amountPaid ?? 0)}`, `${f.cur}${f.taka(r.officialFee)}`)
+        : undefined,
+    },
+    r.daysCounted > 0 && {
+      label: s.rv.timeLost,
+      value: `${f.days(r.daysCounted)} ${s.common.days}`,
+      note: r.trips ? s.rv.tripsMade(f.num(r.trips)) : undefined,
+    },
+    r.publicAmount > 0 && {
+      label: s.rv.publicEstimate,
+      value: `${f.cur}${f.taka(r.publicAmount)}`,
+      note: pick(AMOUNT_BASIS.find(b => b.id === r.publicBasis), lang),
+      estimate: true,
+    },
+    r.peopleAffected > 0 && {
+      label: s.rv.peopleAffected,
+      value: `${f.people(r.peopleAffected)} ${s.common.people}`,
+    },
+  ].filter(Boolean) as { label: string; value: string; note?: string; estimate?: boolean }[]
+
   return (
-    <main className="mx-auto max-w-3xl px-5 py-12">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="shrink-0 rounded-full border border-brand px-3 py-1 text-brand">{pick(state, lang)}</span>
-        <span className="font-mono text-ink-mute">{r.id}</span>
-        <span className="text-ink-mute">{f.date(r.occurredOn)}{r.ongoing && `, ${s.rv.ongoing}`}</span>
-      </div>
-
-      <h1 className="mt-4 text-3xl">{r.subject}</h1>
-
-      <p className="mt-3 text-ink-soft">
-        {pick(office, lang)}
-        {r.officeDetail && <> · {r.officeDetail}</>}
-        {r.role && <> · {r.role}</>}
-        {', '}
-        {r.upazila && <>{r.upazila}, </>}
-        {pick(district, lang)}, {pick(divisionById(r.divisionId), lang)}
-      </p>
-
-      <ul className="mt-4 flex flex-wrap gap-2">
-        {r.categories.map(c => (
-          <li key={c} className="rounded-full border border-line px-3 py-1 text-sm text-ink-soft">
-            {pick(categoryById(c), lang) || c}
-          </li>
-        ))}
-      </ul>
-
-      {/* The ledgers, kept apart on the report page exactly as on the homepage. */}
-      <section className="mt-8 grid gap-3 sm:grid-cols-2">
-        {r.takaLost > 0 && (
-          <Figure label={s.rv.citizenLoss} value={`${f.cur}${f.taka(r.takaLost)}`}
-                  note={r.officialFee ? s.rv.paidAgainst(`${f.cur}${f.taka(r.amountPaid ?? 0)}`, `${f.cur}${f.taka(r.officialFee)}`) : undefined} />
-        )}
-        {r.daysCounted > 0 && (
-          <Figure label={s.rv.timeLost} value={`${f.days(r.daysCounted)} ${s.common.days}`}
-                  note={r.trips ? s.rv.tripsMade(f.num(r.trips)) : undefined} />
-        )}
-        {r.publicAmount > 0 && (
-          <Figure label={s.rv.publicEstimate} value={`${f.cur}${f.taka(r.publicAmount)}`}
-                  note={pick(AMOUNT_BASIS.find(b => b.id === r.publicBasis), lang)} estimate estimateLabel={s.home.estimate} />
-        )}
-        {r.peopleAffected > 0 && (
-          <Figure label={s.rv.peopleAffected} value={f.people(r.peopleAffected)} />
-        )}
-      </section>
-
-      {r.projectRef && (
-        <p className="mt-4 rounded-md border border-line bg-paper-dim px-4 py-3 text-sm">
-          <span className="text-ink-mute">{s.rv.projectRef} </span>
-          <span className="font-mono">{r.projectRef}</span>
-        </p>
-      )}
-
-      <section className="mt-10">
-        <h2 className="text-xl">{s.rv.whatHappened}</h2>
-        <div className="mt-3 whitespace-pre-wrap leading-relaxed text-ink-soft">{r.narrative}</div>
-      </section>
-
-      {evidence.length > 0 && (
-        <section className="mt-10">
-          <h2 className="text-xl">{s.rv.evidence}</h2>
-          <p className="mt-1 mb-4 text-sm text-ink-mute">{s.rv.evidenceNote}</p>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {evidence.map(e => (
-              <li key={e.id} className="overflow-hidden rounded-lg border border-line">
-                {e.kind === 'image' && e.url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={e.url} alt={e.caption ?? s.rv.evidence} loading="lazy"
-                       className="block w-full bg-paper-dim object-contain" />
-                ) : (
-                  <a href={e.url ?? '#'} target="_blank" rel="noopener noreferrer"
-                     className="flex h-32 items-center justify-center bg-paper-dim text-sm text-brand">
-                    {s.rv.viewPdf}
-                  </a>
-                )}
-                <div className="px-3 py-2">
-                  {e.caption && <p className="mb-1 text-sm text-ink-soft">{e.caption}</p>}
-                  <p className="mb-0 font-mono text-[10px] break-all text-ink-mute">sha256 {e.sha256.slice(0, 32)}…</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="mt-10 grid gap-8 sm:grid-cols-2">
-        <div>
-          <h2 className="text-lg">{s.rv.evidenceKinds}</h2>
-          <ul className="mt-3 space-y-1 text-sm text-ink-soft">
-            {r.evidenceKinds.map(k => (
-              <li key={k}>{pick(EVIDENCE_KINDS.find(e => e.id === k), lang) || k}</li>
-            ))}
-          </ul>
+    <main className="mx-auto max-w-6xl px-5 py-12 sm:px-6">
+      {/* ---- header ------------------------------------------------------ */}
+      <header className="mx-auto max-w-3xl lg:mx-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <span className="shrink-0 rounded-full border border-brand bg-brand-tint px-3 py-1 text-xs font-semibold text-brand">
+            {pick(state, lang)}
+          </span>
+          <span className="text-xs text-ink-mute">
+            {f.date(r.occurredOn)}{r.ongoing && `, ${s.rv.ongoing}`}
+          </span>
         </div>
-        <div>
-          <h2 className="text-lg">{s.rv.support}</h2>
-          <p className="mt-3 mb-0 text-sm text-ink-soft">{s.rv.supportLine(f.num(r.confirms), f.num(r.disputes))}</p>
-          {r.resolved && <p className="mt-1 mb-0 text-sm text-brand">{s.rv.resolved}</p>}
-        </div>
-      </section>
 
-      {/* If the ranking cannot be explained on the page it should not be used. */}
-      <section className="mt-10 rounded-lg border border-line bg-paper-dim p-5">
-        <h2 className="text-lg">{s.rv.rankTitle}</h2>
-        <ul className="mt-3 space-y-1.5 text-sm">
-          {parts.map(part => (
-            <li key={part.label} className="flex justify-between gap-4">
-              <span className="text-ink-soft">{part.label}</span>
-              <span className="tnum text-ink">{f.num(part.value.toFixed(2))}</span>
+        <h1 className="mt-4 text-balance">{r.subject}</h1>
+
+        <ul className="mt-5 flex flex-wrap gap-2">
+          <ResultChip id={r.serviceResult} lang={lang} />
+          <CostChip id={r.serviceCost} lang={lang} />
+          {r.categories.map(c => (
+            <li key={c} className="rounded-full border border-line bg-paper px-3 py-1 text-sm text-ink-soft">
+              {pick(categoryById(c), lang) || c}
             </li>
           ))}
-          <li className="flex justify-between gap-4 border-t border-line pt-1.5 font-semibold">
-            <span>{s.rv.rankTotal}</span>
-            <span className="tnum text-brand">{f.num(totalScore.toFixed(2))}</span>
-          </li>
         </ul>
-        <p className="mt-3 mb-0 text-xs leading-relaxed text-ink-mute">
-          {s.rv.rankNote} <span className="font-mono">lib/model/severity.ts</span>
-        </p>
-      </section>
+      </header>
 
-      {r.reviewNote && (
-        <section className="mt-8 rounded-lg border border-brand/30 bg-brand-tint p-5">
-          <h2 className="text-lg">{s.rv.reviewNote}</h2>
-          <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{r.reviewNote}</p>
-        </section>
-      )}
+      {/* ---- at a glance --------------------------------------------------
+          The facts a reader checks before deciding whether to believe any of
+          it: which office, where exactly, when, and under what reference. Put
+          above the account on purpose. */}
+      <section className="glass-soft relative mt-8 overflow-hidden rounded-2xl p-5 sm:p-6">
+        <div aria-hidden="true" className="glass-bloom -top-20 -left-10 h-44 w-44 bg-brand/15" />
+        <h2 className="relative mb-4 text-[11px] font-semibold tracking-[0.08em] text-ink-mute uppercase">
+          {s.rv.atAGlance}
+        </h2>
+        <dl className="relative grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          <Fact label={s.rv.office}>
+            <span className="font-semibold text-ink">{pick(office, lang)}</span>
+            {r.role && <span className="mt-0.5 block text-ink-mute">{r.role}</span>}
+          </Fact>
+          <Fact label={s.rv.location}>
+            <span className="font-semibold text-ink">{address}</span>
+          </Fact>
+          <Fact label={s.rv.occurred}>
+            <span className="tnum font-semibold text-ink">{f.date(r.occurredOn)}</span>
+            {r.ongoing && <span className="mt-0.5 block text-brand">{s.rv.ongoing}</span>}
+          </Fact>
+          <Fact label={s.rv.filed}>
+            <span className="tnum font-semibold text-ink">{f.date(r.createdAt.slice(0, 10))}</span>
+            <span className="mt-0.5 block font-mono text-xs text-ink-mute">{r.id}</span>
+          </Fact>
+        </dl>
 
-      {/* The ladder. A report that names a remedy is worth more than one that
-          only records a grievance. */}
-      {escalationPath(r.officeId).length > 0 && (
-        <section className="no-print mt-10 rounded-lg border border-brand/30 bg-brand-tint p-5">
-          <h2 className="text-lg">{s.rv.escalateTitle}</h2>
-          
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
-            <li className="max-w-full truncate rounded-full border border-line bg-paper px-3 py-1 text-ink-mute">
-              {pick(office, lang)}
-            </li>
-            {escalationPath(r.officeId).map((o, i) => (
-              <li key={o.id} className="flex items-center gap-2">
-                <span className="shrink-0 text-brand">›</span>
-                <span className={`max-w-full truncate rounded-full border px-3 py-1 ${i === 0 ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
-                  {pick(o, lang)}
-                </span>
-              </li>
+        {/* The figures live INSIDE this panel rather than in a grid of their
+            own. A report usually carries one or two, and a lone tile in a
+            four-column grid reads as a layout that lost its other three. Here
+            the count is free to vary and the panel still looks composed. */}
+        {figures.length > 0 && (
+          <div className="relative mt-6 flex flex-wrap gap-x-10 gap-y-5 border-t border-line/70 pt-5">
+            {figures.map(x => (
+              <div key={x.label} className="min-w-[9rem]">
+                <div className="mb-1 flex items-center gap-2">
+                  <p className="mb-0 text-[11px] tracking-wide text-ink-mute uppercase">{x.label}</p>
+                  {x.estimate && (
+                    <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px] text-ink-mute">
+                      {s.home.estimate}
+                    </span>
+                  )}
+                </div>
+                <p className="tnum mb-0 text-3xl leading-none font-extrabold text-brand">{x.value}</p>
+                {x.note && <p className="mt-1.5 mb-0 text-xs leading-relaxed text-ink-mute">{x.note}</p>}
+              </div>
             ))}
-          </ol>
-          <p className="mt-4 mb-0 text-sm text-ink-soft">
-            {s.rv.escalateNote}{' '}
-            <Link href={p(`/petition/new?report=${r.id}`)} className="font-medium text-brand underline">{s.rv.startPetition}</Link>
+          </div>
+        )}
+
+        {r.projectRef && (
+          <p className="relative mt-5 mb-0 border-t border-line/70 pt-4 text-sm">
+            <span className="text-ink-mute">{s.rv.projectRef} </span>
+            <span className="font-mono text-ink">{r.projectRef}</span>
           </p>
+        )}
+      </section>
+
+      {/* ---- charter gap --------------------------------------------------
+          Promise against reality, from the board on the office wall. */}
+      {over != null && over > 0 && (
+        <section className="mt-5 rounded-2xl border border-brand/30 bg-brand-tint p-5 sm:p-6">
+          <h2 className="mb-3 text-[11px] font-semibold tracking-[0.08em] text-brand uppercase">
+            {s.gap.title}
+          </h2>
+          <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+            <div>
+              <p className="mb-0 text-xs text-ink-mute">{s.rv.charterPromise}</p>
+              <p className="tnum mb-0 text-xl font-bold text-ink-soft">
+                {f.days(r.charterDays ?? 0)} {s.common.days}
+              </p>
+            </div>
+            <div>
+              <p className="mb-0 text-xs text-ink-mute">{s.rv.charterActual}</p>
+              <p className="tnum mb-0 text-xl font-bold text-ink">
+                {f.days(r.daysCounted)} {s.common.days}
+              </p>
+            </div>
+            <p className="tnum mb-0 text-xl font-extrabold text-brand">{s.rv.charterOver(f.days(over))}</p>
+          </div>
         </section>
       )}
 
-      <section className="no-print mt-10 grid gap-4 lg:grid-cols-2">
-        <Corroborate reportId={r.id} />
-        <AddEvidence reportId={r.id} />
-      </section>
+      {/* ---- body + action rail ------------------------------------------ */}
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-10">
+        <div className="min-w-0">
+          <section>
+            <h2>{s.rv.whatHappened}</h2>
+            <div className="mt-3 text-[1.0625rem] leading-[1.85] whitespace-pre-wrap text-ink-soft">
+              {r.narrative}
+            </div>
+          </section>
 
-      <FlagReport reportId={r.id} counts={flags} />
+          {evidence.length > 0 && (
+            <section className="mt-12">
+              <h2>{s.rv.evidence}</h2>
+              <p className="mt-1.5 mb-5 max-w-2xl text-sm leading-relaxed text-ink-mute">{s.rv.evidenceNote}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {evidence.map(e => (
+                  <EvidenceCard key={e.id} shot={e} lang={lang} />
+                ))}
+              </div>
+            </section>
+          )}
 
-      <div className="no-print mt-10 flex flex-wrap gap-3">
-        <Link href={p(`/r/${r.id}/print`)}
-              className="rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
-          {s.rv.makePdf}
-        </Link>
-        <Link href={p('/explore')} className="rounded-md border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
-          {s.explore.title}
-        </Link>
+          <section className="mt-12 grid gap-8 sm:grid-cols-2">
+            <div>
+              <h3 className="text-base">{s.rv.evidenceKinds}</h3>
+              <ul className="mt-3 space-y-1 text-sm text-ink-soft">
+                {r.evidenceKinds.map(k => (
+                  <li key={k}>{pick(EVIDENCE_KINDS.find(e => e.id === k), lang) || k}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-base">{s.rv.support}</h3>
+              <p className="mt-3 mb-0 text-sm text-ink-soft">
+                {s.rv.supportLine(f.num(r.confirms), f.num(r.disputes))}
+              </p>
+              {r.resolved && <p className="mt-1 mb-0 text-sm font-medium text-brand">{s.rv.resolved}</p>}
+            </div>
+          </section>
+
+          {/* The ladder. A report that names a remedy is worth more than one
+              that only records a grievance. */}
+          {escalationPath(r.officeId).length > 0 && (
+            <section className="no-print mt-12 rounded-2xl border border-brand/30 bg-brand-tint p-5 sm:p-6">
+              <h3 className="mb-4 text-base">{s.rv.escalateTitle}</h3>
+              <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+                <li className="max-w-full truncate rounded-full border border-line bg-paper px-3 py-1 text-ink-mute">
+                  {pick(office, lang)}
+                </li>
+                {escalationPath(r.officeId).map((o, i) => (
+                  <li key={o.id} className="flex items-center gap-2">
+                    <span className="shrink-0 text-brand" aria-hidden="true">›</span>
+                    <span className={`max-w-full truncate rounded-full border px-3 py-1 ${i === 0 ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
+                      {pick(o, lang)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 mb-0 text-sm leading-relaxed text-ink-soft">{s.rv.escalateNote}</p>
+            </section>
+          )}
+
+          {/* If the ranking cannot be explained on the page it should not be used. */}
+          <section className="mt-12 rounded-2xl border border-line bg-paper-dim p-5 sm:p-6">
+            <h3 className="text-base">{s.rv.rankTitle}</h3>
+            <ul className="mt-4 space-y-2 text-sm">
+              {parts.map(part => (
+                <li key={part.label} className="flex justify-between gap-4">
+                  <span className="text-ink-soft">{part.label}</span>
+                  <span className="tnum text-ink">{f.num(part.value.toFixed(2))}</span>
+                </li>
+              ))}
+              <li className="flex justify-between gap-4 border-t border-line pt-2 font-semibold">
+                <span>{s.rv.rankTotal}</span>
+                <span className="tnum text-brand">{f.num(totalScore.toFixed(2))}</span>
+              </li>
+            </ul>
+            <p className="mt-4 mb-0 text-xs leading-relaxed text-ink-mute">
+              {s.rv.rankNote} <span className="font-mono">lib/model/severity.ts</span>
+            </p>
+          </section>
+
+          {r.reviewNote && (
+            <section className="mt-8 rounded-2xl border border-brand/30 bg-brand-tint p-5 sm:p-6">
+              <h3 className="text-base">{s.rv.reviewNote}</h3>
+              <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{r.reviewNote}</p>
+            </section>
+          )}
+
+          <section className="no-print mt-8 grid gap-4 sm:grid-cols-2">
+            <Corroborate reportId={r.id} />
+            <AddEvidence reportId={r.id} />
+          </section>
+
+          <FlagReport reportId={r.id} counts={flags} />
+
+          <p className="mt-10 text-xs leading-relaxed text-ink-mute">{s.rv.disclaimer}</p>
+          <p className="mt-2 text-xs leading-relaxed text-ink-mute">
+            {s.rv.officePosition} {ancestry(r.officeId).map(o => pick(o, lang)).reverse().join(' > ')}
+          </p>
+        </div>
+
+        {/* ---- action rail ----------------------------------------------
+            Sticky from the large breakpoint up, so a reader three screens into
+            a long narrative can still reach the PDF and the petition. Below
+            that it is simply the last block on the page. */}
+        <aside className="no-print lg:sticky lg:top-8">
+          <div className="glass-soft relative overflow-hidden rounded-2xl p-5">
+            <div aria-hidden="true" className="glass-bloom -top-16 -right-10 h-40 w-40 bg-brand/20" />
+            <h2 className="relative mb-4 text-[11px] font-semibold tracking-[0.08em] text-ink-mute uppercase">
+              {s.rv.actions}
+            </h2>
+
+            <div className="relative space-y-3">
+              <Action
+                href={p(`/r/${r.id}/print`)}
+                label={s.rv.exportPdf}
+                note={s.rv.exportPdfNote}
+                primary
+                icon={
+                  <path d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm4 9.5a.75.75 0 01.75.75v2.19l.72-.72a.75.75 0 111.06 1.06l-2 2a.75.75 0 01-1.06 0l-2-2a.75.75 0 111.06-1.06l.72.72v-2.19a.75.75 0 01.75-.75z" />
+                }
+              />
+              <Action
+                href={p(`/petition/new?report=${r.id}`)}
+                label={s.rv.startPetition}
+                note={s.rv.petitionNote}
+                icon={<path d="M10 2a4 4 0 100 8 4 4 0 000-8zM4 18a6 6 0 1112 0v.25A1.75 1.75 0 0114.25 20h-8.5A1.75 1.75 0 014 18.25V18z" />}
+              />
+              <Action
+                href={p('/explore')}
+                label={s.explore.title}
+                note={s.rv.dataNote}
+                icon={<path d="M3 3.75A.75.75 0 013.75 3h1.5a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-1.5a.75.75 0 01-.75-.75V3.75zm5.5 5A.75.75 0 019.25 8h1.5a.75.75 0 01.75.75v7.5a.75.75 0 01-.75.75h-1.5a.75.75 0 01-.75-.75v-7.5zm5.5-3a.75.75 0 01.75-.75h1.5a.75.75 0 01.75.75v10.5a.75.75 0 01-.75.75h-1.5a.75.75 0 01-.75-.75V5.75z" />}
+              />
+            </div>
+
+            <p className="relative mt-4 mb-0 border-t border-line/70 pt-3 text-[11px] text-ink-mute">
+              {s.rv.reportId}: <span className="font-mono text-ink-soft">{r.id}</span>
+            </p>
+          </div>
+        </aside>
       </div>
-
-      <p className="mt-8 text-xs leading-relaxed text-ink-mute">{s.rv.disclaimer}</p>
-
-      <p className="mt-2 text-xs text-ink-mute">
-        {s.rv.officePosition} {ancestry(r.officeId).map(o => pick(o, lang)).reverse().join(' > ')}
-      </p>
     </main>
   )
 }
 
-function Figure({ label, value, note, estimate = false, estimateLabel = '' }: {
-  label: string; value: string; note?: string; estimate?: boolean; estimateLabel?: string
-}) {
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-line p-5">
-      <div className="flex items-center gap-2">
-        <p className="mb-0 text-xs tracking-wide text-ink-mute uppercase">{label}</p>
-        {estimate && <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px] text-ink-mute">{estimateLabel}</span>}
-      </div>
-      <p className="tnum mt-2 mb-0 text-2xl font-extrabold text-brand">{value}</p>
-      {note && <p className="mt-1 mb-0 text-xs text-ink-mute">{note}</p>}
+    <div className="min-w-0">
+      <dt className="mb-1 text-[11px] tracking-wide text-ink-mute uppercase">{label}</dt>
+      <dd className="mb-0 text-sm leading-snug break-words">{children}</dd>
     </div>
+  )
+}
+
+function Action({
+  href, label, note, icon, primary = false,
+}: { href: string; label: string; note: string; icon: React.ReactNode; primary?: boolean }) {
+  return (
+    <Link
+      href={href}
+      className={`flex items-start gap-3 rounded-xl px-4 py-3 transition ${
+        primary
+          ? 'bg-brand text-white hover:bg-brand-deep'
+          : 'border border-line bg-paper/70 text-ink hover:border-brand/50 hover:bg-brand-tint/50'
+      }`}
+    >
+      <svg
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden="true"
+        className={`mt-0.5 h-4 w-4 shrink-0 ${primary ? 'text-white' : 'text-brand'}`}
+      >
+        {icon}
+      </svg>
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold">{label}</span>
+        <span className={`mt-0.5 block text-[11px] leading-snug ${primary ? 'text-white/80' : 'text-ink-mute'}`}>
+          {note}
+        </span>
+      </span>
+    </Link>
   )
 }
