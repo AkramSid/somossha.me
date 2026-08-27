@@ -1,134 +1,148 @@
 # Session handoff — 2026-08-26
 
-Read this first. Strategy and infra records live in `~/Projects/obsidian-vault/Somossha/`
-(`00_SESSION_CONTEXT.md` strategy, `01_INFRA_DNS.md` DNS/mail/accounts, `02_BUILD.md` build log).
+Everything below is deployed and live. Start with **Next steps** at the bottom.
 
----
+## What got done
 
-## What got done this session
+The platform went from a narrow "citizen at a service counter" ledger to a
+bilingual accountability platform covering the whole of public office.
 
-The whole stack went from a domain purchase to a live site reading real data.
+**Data model** (`lib/registry/`, `lib/model/`)
+- 8 divisions, 64 districts, 12 city corporations, 190 offices in 8 branches,
+  41 categories in 8 groups — all closed sets, all carrying Bangla and English
+- The **escalation ladder**: who you go to when an office fails you
+- Three ledgers, ranking, transparency index, statistical pattern detection
 
-**DNS and mail** — `somossha.me` on Cloudflare. Resend sending on `send.somossha.me` (SPF, two
-DKIM records, DMARC `p=none` at the apex). Cloudflare Email Routing receiving `ops@somossha.me`
-and `somossha@somossha.me` into Gmail, with Gmail send-as over Resend SMTP so replies don't leak
-the destination address. Six leftover Namecheap `eforward*` MX records had to be deleted before
-Routing would activate.
+**Features shipped**
+- Evidence upload (submission + on any published report), private bucket,
+  signed URLs, EXIF stripped, watermarked, SHA-256 published
+- Corroboration: confirm / dispute, one per person per report
+- Petitions: escalation ladder, signature threshold, **inherited support** from a
+  source report, filed আবেদনপত্র PDF with QR
+- Statistical patterns on `/explore` (PMI + Poisson z)
+- Live viewer count via Supabase Realtime presence (nothing stored)
+- Branded bilingual email from two identities, delivery verified
+- Two-step category picker, cutting the report form from four screens
 
-**Hosting** — Vercel team `somossha`, project `somossha-web`. `somossha.me` and `www` serving,
-Let's Encrypt cert valid to 24 Nov 2026, auto-renew.
+**Bilingual**: Bengali at `/`, English at `/en`, both prerendered. 400+ strings.
 
-**Application** (`~/Projects/somossha-web`)
-- `lib/taxonomy.ts` — 10 Bangla categories, 8 divisions, 19 office types
-- `lib/report.ts` — Zod schema, four post states, `takaLost()` / `daysLost()`
-- `lib/counter.ts`, `lib/format.ts` — totals; Bengali numerals with কোটি/লক্ষ scaling
-- `lib/db.ts` — anon Supabase client, `fetchTotals()` that fails closed
-- `lib/mail.ts` — two sender identities, Resend wrapper
-- `app/page.tsx` — async, live dual counter, self-clearing pre-launch banner
-- `app/report/page.tsx` + `actions.ts` — submission form and server action
-- `lib/seed.ts` — **deleted** once the database went live
+**Security**: full header set, rate limiting on every action, sealed contacts,
+column-level grants. Audit in `SECURITY.md`.
 
-**Database** — Supabase, own org, `eu-central-1`. `0001_reports.sql` and `0002_harden_grants.sql`
-applied. Security model verified by attacking it with the public anon key.
-
-**Docs** — README.md and ARCHITECTURE.md rewritten from the create-next-app default this session.
+**Brand**: block logotype (solid, white letters/seams), motto wall that settles
+and separates, isometric mark, favicon, `#ff3d00` palette throughout.
 
 ## Current state
 
-**Works:** homepage counter reading live from the database (currently `৳০ এবং ০ দিন` with the
-pre-launch banner showing, which is correct); `/report` accepting submissions; both routes HTTP
-200; mail in both directions; TLS.
+**Works.** Everything above, verified live. All 9 routes 200 in both languages,
+build clean, `npm run verify` passes, all English pages scan free of Bangla.
 
-**Broken / missing:**
-- **No review queue.** Reports can be submitted but nothing can move from `unverified` to
-  `documented` except by hand in SQL. Nothing can ever reach the public counter. This is the gap.
-- `RESEND_API_KEY` is empty in `.env.local` and not set on Vercel. The app cannot send.
-- Evidence upload, office/division pages, right-of-reply flow: not started.
-- SSL mode is plain `full`, not `full (strict)`; apex and `www` are grey-clouded (DNS-only).
+**The launch blocker is unchanged: there is no review queue.** Nothing can reach
+a public counter without one. Counters are genuinely zero and no test data
+remains in the database.
 
-**Nothing is half-finished.** Everything committed is complete and working; the missing pieces
-simply do not exist yet.
+**Known-incomplete, with mitigations**
+- PDF metadata cannot be stripped (sharp cannot rewrite PDFs). Mitigated by every
+  evidence row landing `pending` until a human reviews it.
+- Face detection is not automated. The content rule is enforced by that same review.
+- AI trend notes: OpenRouter key configured, no surface. Deliberate — with zero
+  reviewed reports there is nothing to explain, and a model inventing a trend from
+  an empty table is the one failure this project cannot survive.
+- District populations absent, so the district pattern is a share of reports and
+  says so on the page.
 
-## Decisions made — settled, don't relitigate
+## Decisions — please don't relitigate
 
-**Two currencies, enforced twice.** টাকা and দিন, at least one required, checked in Zod *and* as a
-table-level constraint with generated columns. Application and database cannot disagree.
-
-**Taka counts only the overcharge above the printed fee.** ৳৮০০ against a ৳৫০৬ fee contributes
-৳২৯৪. Smaller number, survives audit.
-
-**The counter fails closed.** Database error → zeros, never a cached or invented figure.
-
-**No identifying columns.** IP, user agent, session, email, phone, name are absent rather than
-nullable.
-
-**Accounts created from `ops@somossha.me`.** Mail was built before Vercel and Supabase specifically
-so those two could be registered from a domain address — they are the only parts of the stack with
-no real-name tie. Cloudflare, Namecheap and Resend are tied, knowingly, after measuring each rather
-than assuming. Reuse this ordering for any new service.
-
-**Cloudflare nameservers are assigned per account, not per zone.** That was the one genuine leak
-found: any zone in the pliho account inherits the same NS pair, which is publicly visible in
-`dig NS`. Vercel and Namecheap were assessed as low risk and left alone.
-
-**Do not launch with Rakib's Sreerampur case.** The LGD petition carries tracking numbers filed
-under a real name; publishing it as the founding post identifies the operator through the site's
-own content.
+1. **The three ledgers are never summed.** Reasoning in `lib/model/ledger.ts`.
+   If one headline number is ever wanted it is a *count of reports*.
+2. **Public-funds figures require a stated basis**, enforced by CHECK; the ranking
+   discounts an unsourced figure to zero.
+3. **Reporter email is never stored in plaintext.** `contact_sealed` is what makes
+   law-enforcement co-operation possible without holding a target list.
+4. **Column-level grants**, because they fail closed for columns added later.
+5. **The filing PDF is browser-printed and stays Bangla in both languages.**
+6. **An office with <5 reviewed reports gets no transparency score**, not a good one.
+7. **No copy-protection.** Provenance instead: watermark, published hash, QR.
+8. **Bengali keeps the clean URLs**; English is prefixed via a middleware rewrite.
+9. **The logotype is solid and static.** Outlined and animated versions were both
+   tried; both lose legibility at masthead size.
 
 ## Waiting on you
 
-1. **Rotate two tokens**, both pasted in plaintext this session: the Vercel full-access token
-   (`vcp_5slc…`, Vercel → Settings → Tokens) and the Supabase token (`sbp_e0b9…`).
-2. **Rotate the Resend key**, then put it in `.env.local` and `vercel env add RESEND_API_KEY`.
-3. **Decide the git remote question** (below). Nothing is backed up off this machine right now.
+**The git remote.** There is still none. Pushing to the operator's existing GitHub
+account would tie Somossha to a real identity through the account graph, which is
+what the infrastructure firewall exists to prevent. The consistent route is a fresh
+GitHub account registered with `ops@somossha.me` (the same trick that produced the
+clean Vercel and Supabase accounts). Account creation needs a password, so it is
+yours to do; then `git remote add origin …` and push.
 
-### The git remote question
+**Nothing is backed up off this machine.** Six commits sit on `main` locally only.
 
-There is no remote. Pushing to the existing GitHub account would tie Somossha to a real identity
-through the account graph, which is exactly what the infrastructure firewall exists to prevent.
-Three options:
+**Cloudflare**: apex and `www` are still DNS-only. Re-proxy them and set SSL to
+**Full (strict)** in the same pass.
 
-- **Fresh GitHub account registered with `ops@somossha.me`** — same route that produced the clean
-  Vercel and Supabase accounts, and it works today because that inbox is live. Account creation
-  needs a password, so this is yours to do; then `git remote add origin …` and push.
-- **Self-hosted remote** (a bare repo over SSH, or Gitea on a VPS paid the same way as the rest).
-- **Stay local**, and take a copy off-machine some other way. Acceptable short-term, not for long.
+## Next steps, in priority order
 
-## Next steps, in order
+1. **Review queue** (`/admin`, service_role, server-side). Four states. Must
+   recompute `severity_base` server-side rather than trusting anything submitted,
+   and is where evidence is approved and PDFs/faces are checked. Nothing reaches a
+   public counter until this exists.
+2. **Face detection on upload** — the content rule is legal exposure, not a preference.
+3. **PDF metadata scrubber** in the evidence pipeline.
+4. **Right of reply** — `lib/email/templates.ts` has the office notice built and
+   verified; the flow that sends it and appends the reply is not wired.
+5. **Per-office and per-district pages** — registries and views already support them.
+6. **BBS 2022 district populations** → per-capita normalisation.
+7. **AI trend notes**, once there is data worth explaining.
+8. **Romanised Bangla search** — "duduk" does not reach দুদক. Latin acronyms work
+   via the alias field.
 
-1. **Build the review queue.** Highest value by a distance — without it the platform cannot
-   publish anything. Server-side only, `SUPABASE_SERVICE_ROLE_KEY`, behind auth. Move
-   `unverified → documented`, with a redaction pass that strips personal names before publication.
-2. **Evidence upload.** Artifacts only. Strip EXIF and reject faces *on the way in*, not after
-   storage — a face that reaches the bucket has already been stored.
-3. **Right of reply.** Addressed to the office as an institution, never a named individual, from
-   `SENDERS.OFFICE`. Needs the Resend key.
-4. **Per-office and per-division pages.** The pattern view — the thing a single report cannot show.
-5. **Re-proxy DNS and set SSL to Full (strict).** Safe now that the cert is issued.
-6. `report.somossha.me` is free (the Resend tracking CNAME was removed) if a separate reporting
-   entry point is ever wanted.
+## Credentials
 
-## Gotchas worth remembering
+All rotated this session and installed in `.env.local`, `~/.somossha/credentials.env`
+and Vercel production. **Legacy Supabase JWTs are disabled** (verified 401).
 
-**Cloudflare API tokens are 40 chars with no prefix.** A `cfat_` prefix plus an Access Key
-ID/Secret pair means R2 storage credentials, which cannot touch DNS — that cost real time.
+Seven variables, all documented in `.env.local.example`.
 
-**The Supabase Management API sits behind bot protection.** Python `urllib` gets HTTP 403 code
-1010. Use `curl` with an explicit `-H "User-Agent: curl/8.7.1"`.
+> **`SOMOSSHA_CONTACT_KEY` is unrecoverable.** Lose it and every sealed reporter
+> address is permanently unreadable. That is the design. It lives in `.env.local`,
+> `~/.somossha/credentials.env`, and Vercel.
 
-**RLS 42501 on insert is usually not a bug.** `Prefer: return=representation` makes PostgREST
-append `RETURNING`, and the SELECT policy correctly refuses to show a just-inserted unreviewed row.
-Insert without `.select()`.
+## Gotchas worth not rediscovering
 
-**Cloudflare Email Routing refuses to activate while any non-Cloudflare MX exists.** Namecheap
-leaves six `eforward*` records; all six must go, not the two obvious ones.
+- **`'use server'` modules may only export async functions.** Exporting a constant
+  object does not fail the build; it silently arrives empty on the client. This is
+  why the suggest dropdown rendered with zero options.
+- **`select=*` is denied for the anon role.** Name columns explicitly; a `*` does
+  not degrade, it 401s.
+- **Supabase's new keys do not disable the old ones.** Creating
+  `sb_publishable_`/`sb_secret_` leaves the legacy JWTs fully live. Disable via
+  `PUT /v1/projects/<ref>/api-keys/legacy?enabled=false` — that is a **query
+  parameter**; a JSON body is ignored and returns a misleading error. ~20s to propagate.
+- **Statement-level triggers have no `NEW`/`OLD`.** The corroboration sync silently
+  left every count at zero until it became `FOR EACH ROW`.
+- **QR format info is `(x, y)`, the matrix is `[row][col]`.** Transposing yields
+  perfect finder patterns that nothing can decode.
+- **`--virtual-time-budget` does not drive CSS animations.** Frames that look
+  different across separate Chrome launches differ because real time passed. To
+  check an animated state, render the end states directly.
+- **`qlmanage` forces a square canvas and flattens transparency to white** — it
+  produced an invisible white-on-white logo. Use `chrome --headless=new --screenshot`.
+- **Gmail strips inline SVG and blocks `data:` URIs**, so email logos must be a
+  hosted raster.
+- **`--include=*.ts` needs quoting in zsh**, or grep silently scans nothing.
+- **`~/Downloads` is blocked by macOS TCC** for this process.
+- Supabase Management API rejects Python `urllib`'s user agent; use
+  `curl -H "User-Agent: curl/8.7.1"`.
+- Node's `--experimental-strip-types` cannot handle **parameter properties**
+  (`constructor(private x: T)`). `scripts/ts-resolve.mjs` handles the extensionless
+  and `@/` imports for test scripts.
+- **Nested heredocs abort the whole zsh command at parse time**, so nothing before
+  them runs either.
 
-**Turbopack root inference** picked up a stray `package-lock.json` in the home directory.
-`next.config.ts` pins `turbopack: { root: __dirname }`.
+## House style
 
-**Zod circular inference:** helper functions typed with `Pick<ReportInput, …>` and called from
-`reportSchema.refine()` produce TS7022/TS2456. Use explicit structural types instead.
-
-**Credentials** are in `~/.somossha/` — `cf_token`, `vercel_token`, `supabase_token`,
-`supabase_db_pass`. Infrastructure IDs are in `01_INFRA_DNS.md` in the vault, deliberately not
-in this repo.
+- **No em dashes anywhere.** Chat, UI copy, email, docs. Comma, colon, parentheses
+  or a plain hyphen.
+- Bengali is the source language; English is written as its own copy, not translated
+  word for word.

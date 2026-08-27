@@ -1,126 +1,321 @@
 # Architecture — somossha.me
 
-Last updated 2026-08-26.
+*Current as of 2026-08-26.*
 
 ## Stack
 
-| Layer | Choice | Notes |
-|---|---|---|
-| Framework | Next.js 16.3.3, App Router, Turbopack | server components by default; the form is the only client component |
-| Language | TypeScript 5, strict | |
-| Styling | Tailwind v4 (`@theme` block in `app/globals.css`) | no config file, tokens live in CSS |
-| Validation | Zod 4 | one schema, shared by form and server action |
-| Database | Supabase (PostgreSQL), `eu-central-1` | own org, no shared tenancy |
-| Mail out | Resend, sending on `send.somossha.me` | |
-| Mail in | Cloudflare Email Routing → Gmail | `ops@`, `somossha@` |
-| DNS | Cloudflare | |
-| Hosting | Vercel, team `somossha` | CLI deploys, no git integration |
+| | |
+|---|---|
+| Framework | Next.js 16.3.3, App Router, Turbopack, React 19 |
+| Language | TypeScript strict |
+| Styling | Tailwind v4 (`@theme` in CSS, no config file) |
+| Validation | Zod 4 |
+| Database | Supabase / PostgreSQL, RLS + column-level grants |
+| Storage | Supabase Storage, private bucket, signed URLs |
+| Images | sharp (server-side re-encode) |
+| Mail | Resend, two sender identities |
+| Hosting | Vercel, CLI-driven (no git integration) |
+
+Dependencies are deliberately few. Search, QR encoding, charts and the block logo
+system are all implemented here rather than pulled in, and each has a reason
+recorded below.
 
 ## Files
 
 ```
+app/[lang]/            every route, both languages prerendered
+  page.tsx             victim count, three ledgers, live presence
+  explore/             scatter, donut, bars, statistical patterns
+  offices/             190 offices by branch + transparency index
+  report/              two-step submission form + server action
+  petition/            list, new (with report import), detail, filed PDF
+  r/[id]/              public report, evidence, corroboration, ranking
+  r/[id]/print/        submittable আবেদনপত্র with QR
+  track/  suggest/
+middleware.ts          bn at the root, en under /en
+components/
+  BlockGrid.tsx        the cube primitive (paint-order occlusion)
+  Logo.tsx             solid-block logotype + isometric mark
+  BlockMotto.tsx       the motto wall, settles and separates
+  Charts.tsx           Scatter / Donut / BarList, server-rendered SVG
+  EvidencePicker · ReportActions · SignPetition · NewPetitionForm · LangSwitch · LiveCount
 lib/
-  taxonomy.ts   10 Bangla categories, 8 divisions, 19 office types
-  report.ts     Zod schema, the four post states, takaLost() / daysLost()
-  counter.ts    totals() — sums both currencies in one pass
-  format.ts     toBn(), taka() with কোটি/লক্ষ scaling, days()
-  db.ts         anon Supabase client + fetchTotals(), fails closed
-  mail.ts       two sender identities, Resend wrapper
-app/
-  page.tsx      async server component, revalidate 60, live counter
-  report/
-    page.tsx    client form, useActionState, per-field Bangla errors
-    actions.ts  server action: parse → insert → return short id
-supabase/migrations/
-  0001_reports.sql        table, generated columns, constraint, RLS, view
-  0002_harden_grants.sql  revoke the default anon grant
+  registry/            geography, offices (+ escalation ladder), categories
+  model/               report, ledger, severity, transparency, patterns, contact
+  search/              Bangla-aware normalisation, BM25 + fuzzy expansion
+  evidence.ts          magic-byte sniff, re-encode, EXIF strip, watermark
+  qr.ts                QR encoder (verified by npm run verify)
+  i18n.ts              the bilingual dictionary
+  ratelimit.ts         privacy-preserving buckets
+  db.ts / db-admin.ts  anon client / service-role client
+scripts/
+  keys.mjs             generate the contact secrets
+  qr-verify.mjs        round-trip every QR through an independent decoder
+  i18n-check.mjs       fail on Bengali codepoints in English values
+  en-scan.mjs          fetch live English pages, flag rendered Bangla
+supabase/migrations/   0001 → 0009
 ```
 
-## Data flow
+## The three ledgers
 
-**Submission.** Form posts to the `submitReport` server action → Zod parse → insert through the
-**anon** key → row lands at `state = 'unverified'`, excluded from every public number. The action
-mints a 6-hex short id client-side and returns it. It does **not** use `.select()`.
+The single most important decision, and the easiest to undo by accident.
 
-Why: `Prefer: return=representation` makes PostgREST append `RETURNING`, which the SELECT policy
-then filters — the submitter cannot read back their own unreviewed row. That is correct and
-deliberate; it is what stops the public key enumerating the review queue. The id is minted rather
-than read back so the submitter still gets a reference.
+| Ledger | Unit | Confidence | Source |
+|---|---|---|---|
+| নাগরিকের ক্ষতি | টাকা + দিন | high | a receipt, or the reporter's own visit |
+| জনগণের অর্থ | টাকা | estimate | a tender document or news report |
+| ক্ষতিগ্রস্ত মানুষ | people | varies | for harm with no price |
 
-**Counter.** `app/page.tsx` (`revalidate = 60`) → `fetchTotals()` → `public_totals` view. The view
-applies the review-state rule in SQL, so the page cannot accidentally count unreviewed reports.
-On any error `fetchTotals()` returns zeros and `ok: false`. The pre-launch banner triggers on
-`reports === 0`, so it disappears by itself when the first reviewed report lands.
+**They are never summed.** A ৳12 crore tender estimate added to ৳294 overcharges
+does two kinds of damage: arithmetically one tender outweighs forty thousand
+counter reports, so the citizen-level data (the part nobody else has) becomes
+noise; and epistemically, an estimate folded into a total makes the whole total an
+estimate. Keeping them apart costs one line on the homepage and buys the right to
+be quoted.
 
-## Data model
+Every public-funds figure carries a **basis** (`document` / `tender` / `news` /
+`estimate`), enforced by a CHECK. The ranking discounts an unsourced figure to zero.
 
-```sql
-taka_lost    generated always as (greatest(0, coalesce(amount_paid,0) - coalesce(official_fee,0))) stored
-days_counted generated always as (coalesce(nullif(days_lost,0), trips, 0)) stored
+**Victims** = one per report plus one per corroboration. Distinct from
+`people_affected`, which estimates reach; this counts individuals who spoke.
 
-constraint has_a_currency check (taka_lost expression > 0 or days_counted expression > 0)
+## Ranking
+
+`lib/model/severity.ts`. A weighted sum of **logs**, so a ৳500 overcharge and a
+৳50 crore tender sit on one axis without the second erasing the first. Multiplied
+by a Wilson-lower-bound corroboration factor (1-of-1 scores 0.21, 40-of-50 scores
+0.67) and a gentle age decay floored at 0.35, because a road that failed in 2024
+is still a failed road.
+
+The scalar orders lists and is never shown as a quantity. Every report page renders
+its own breakdown; a ranking that cannot be explained on the page has the same
+transparency problem the project complains about.
+
+Only the time decay lives in SQL. All weights live in TypeScript and are baked
+into `severity_base` at review time, so the formula has one home.
+
+## Patterns
+
+`lib/model/patterns.ts`. Three statistics, no model:
+
+- **office × wrongdoing** and **wrongdoing × wrongdoing** — pointwise mutual
+  information, `log2(P(a,b) / P(a)P(b))`
+- **district share** — Poisson z-score against an even split, since counts are
+  sums of rare independent events and Poisson's variance equals its mean
+
+The guard matters more than the maths: **PMI is largest when both terms are rare**,
+so on thin data the strongest-looking pattern is always a coincidence that happened
+twice. Nothing publishes below 25 reviewed reports or 3 occurrences, every finding
+shows observed vs expected, and the district finding says explicitly that it is a
+share of reports, not a rate of corruption (there is no population denominator yet).
+
+## Transparency index
+
+`lib/model/transparency.ts`, method from Stanford CRFM's FMTI: many small checkable
+indicators, four weighted domains, published **with** the per-indicator breakdown.
+
+The guard: an office with fewer than 5 reviewed reports returns `sufficient: false`
+and renders as "অপর্যাপ্ত তথ্য". An unreported office scores zero on every bad
+indicator and would otherwise look perfect, which is the bug every naive version of
+this index ships with.
+
+## Search
+
+`lib/search/`. BM25 over an in-memory inverted index: deterministic, no network call
+on the request path, explainable in two sentences.
+
+Normalisation is load-bearing. NFC composes ড়/ঢ়/য় from their nukta pairs; ZWJ and
+ZWNJ are stripped because Bangla keyboards insert them inconsistently, so the same
+word typed on two phones is two different byte strings; Bengali digits fold to
+ASCII; combining marks are **kept**, because dropping the hasanta turns স্যা into
+three meaningless tokens.
+
+Query terms expand through exact, prefix (so "সিরাজ" reaches সিরাজগঞ্জ), bounded
+Damerau-Levenshtein, then trigram Jaccard. Edit distance is needed alongside
+trigrams because Bangla words are short and their vowel signs are separate code
+points: ভুমি vs ভূমি is one keystroke but only 0.25 on Jaccard.
+
+## The block system
+
+`components/BlockGrid.tsx` is one primitive used by the logotype and the motto.
+
+Occlusion is by **paint order with opaque faces**, not by computing which
+neighbours touch. A cube's right face is covered by the front of the cube to its
+right, and its top by the front of the cube above, so painting rows bottom-to-top
+and left-to-right is correct while settled *and* while moving.
+
+The earlier version computed adjacency and skipped hidden faces. That renders a
+static wall correctly and **cannot animate**: the moment a row slides half a cube,
+"is there a neighbour here" has no answer and faces flicker. Paint order is what
+lets the blocks travel.
+
+Projection is **cabinet** (flat face, depth up-right), not isometric, because Bangla
+conjuncts like স্যা are unreadable when sheared onto an isometric plane. The mark is
+true isometric; different job.
+
+The logotype is **solid** blocks with white letters and white seams. Filled rather
+than outlined is a legibility decision: at masthead size a hairline outline and an
+orange letter on white dissolve. The white seams stop three cubes merging into one
+orange bar. It is static; every animated version traded legibility for movement.
+
+## QR and the evidence PDF
+
+`lib/qr.ts` implements QR directly (byte mode, ECC M, versions 1–6): GF(256),
+Reed–Solomon, block interleaving, eight masks with penalty scoring, BCH format
+info. `npm run verify` round-trips every code through an independent decoder,
+because a table typo yields a code that silently will not scan.
+
+Note for anyone editing it: format info is specified as `(x, y)` while the matrix
+is `[row][col]`. Transposing it produces perfect finder patterns that no decoder
+can read.
+
+The PDF is **not** generated by a PDF library. `/r/[id]/print` is a print-stylesheet
+page saved through the browser's own engine. Every JS PDF toolkit either cannot
+shape Bangla conjuncts or needs a hand-subsetted font, and a document handed to a
+government office with broken যুক্তাক্ষর is worse than none.
+
+## Evidence
+
+Every image is decoded and **re-encoded** rather than stored as received. That is
+the security control, not the compression: it drops EXIF, ICC and XMP and destroys
+any polyglot payload. Verified against a JPEG carrying GPS coordinates and a camera
+model; both gone, capped at 1920px, 75% smaller.
+
+MIME is sniffed from magic bytes. The declared header is attacker-controlled.
+
+The bucket is **private**. No public URL exists; the app mints a signed URL per
+request, so a path cannot be shared, hotlinked, indexed or scraped in bulk. TTL is
+30 minutes rather than 5 because the page is ISR and a 5-minute signature would be
+dead inside a cached render.
+
+Watermarking and the published SHA-256 are the honest answer to "stop people
+copying our evidence". A copy cannot be prevented; provenance can be proved.
+
+## Reporter contact
+
+`lib/model/contact.ts`. The brief wanted the reporter to receive a copy and claim
+their report, *and* the operator to answer lawful process. A plaintext column of
+"people who reported the government" satisfies both and is a target list.
+
+Stored twice, neither readable:
+
+- `contact_hash` — HMAC-SHA256 under a pepper. Deterministic, so a claim can be
+  checked by re-deriving; not reversible, so useless as a mailing list.
+- `contact_sealed` — AES-256-GCM under a key held **outside** the database. Lawful
+  process can be honoured one record at a time. A stolen dump cannot be.
+
+Both secrets absent → contact is not stored and the submission still succeeds.
+
+## Rate limiting
+
+Buckets are keyed by an HMAC of the client address under a pepper that **rotates
+daily**. The raw address never reaches the database and yesterday's key cannot be
+recomputed. Fails **open**: a broken limiter must not lock out real reporters.
+
+The same construction keys one-vote-per-report and one-signature-per-petition.
+
+## Bilingual
+
+Bengali keeps the clean URLs; English is prefixed. `middleware.ts` **rewrites** an
+unprefixed path to the `bn` segment internally, so the Bengali URL never grows a
+prefix and there is no extra round trip on the most common request. `/bn/*` 308s to
+the unprefixed form so one page is not reachable at two addresses.
+
+`en` is typed as `typeof bn`, so a missing key is a build error. Values are widened
+to `string`: an `as const` there froze each Bengali value to a literal type and
+demanded the English copy *be* the Bangla one.
+
+That check proves keys exist, not that anyone translated them — a copy-paste that
+duplicated a Bangla block into the English object type-checked while shipping a
+half-Bangla page. Two scanners cover the gap: `npm run i18n` fails on Bengali
+codepoints in English values, and `scripts/en-scan.mjs` fetches the live English
+pages and flags rendered Bangla. The second catches what the first structurally
+cannot: a component hardcoding Bangla in JSX, or printing the wrong side of a
+`lang === 'bn' ? a : b`.
+
+English does not print Bengali numerals or লক্ষ/কোটি. Those are a digit-grouping
+system, not words, and an English reader who does not know it reads "1.2 crore" as
+smaller than it is.
+
+**Filing documents stay Bangla in both languages.** They are handed across a desk
+to a Bangladeshi officer; an English one is less likely to be accepted, not more.
+
+## Escalation
+
+`lib/registry/offices.ts` encodes who you go to when an office fails you:
+
+```
+ইউপি সদস্য › ইউপি চেয়ারম্যান › ইউএনও › জেলা প্রশাসক › বিভাগীয় কমিশনার › জনপ্রশাসন মন্ত্রণালয়
+থানা › পুলিশ সুপার › রেঞ্জ ডিআইজি › আইজিপি › জননিরাপত্তা বিভাগ
 ```
 
-Post states, only the last three feed public numbers:
+A petition's addressee is **derived server-side** from this table, never taken from
+the form: one aimed at an authority with no jurisdiction burns the single attempt
+most people make.
 
-1. `unverified` — অযাচাইকৃত, submitted, excluded from all statistics
-2. `documented` — নথিভুক্ত, evidence artifact attached and reviewed
-3. `corroborated` — সমর্থিত, N independent reports, same office, same service
-4. `replied` — জবাব এসেছে, the office exercised right of reply
+A petition raised from a report **inherits** its reporter and everyone who
+corroborated. Counted, never merged: `signatures` splits into `inherited_support`
+and `direct_signatures` and the page shows both, because a single opaque total
+would be unauditable. Only published reports lend support, or the join would leak
+that an unreviewed report exists.
 
 ## Security model
 
-RLS policies against the public anon key:
+Verified live against the deployed anon key. Full detail in `SECURITY.md`.
 
-```sql
-insert to anon with check (state = 'unverified')   -- cannot self-publish
-select to anon using  (state <> 'unverified')      -- cannot read the queue
-```
+| Attempt | Result |
+|---|---|
+| `select=*` on reports | 401 (column grants, not table grants) |
+| read `contact_hash` / `contact_sealed` | 401 |
+| read evidence `path` (a storage capability) | 401 |
+| read `voter_hash` / `signer_hash` | 401 |
+| insert pre-reviewed / pre-ranked / pre-endorsed | 401 |
+| create petition already `submitted` | 401 |
+| unreviewed report, pending evidence | invisible |
+| unsigned storage URL | 400 |
+| second vote from the same voter | 409 |
+| legacy Supabase JWT (pre-rotation) | 401, disabled |
 
-Verified 2026-08-26 by attacking it with the anon key directly: submit 201; self-publish 401;
-read the unreviewed queue `[]`; update 401; delete 401; submit with neither currency 400.
+## Decisions not to relitigate
 
-**`0002_harden_grants.sql` is the one that matters.** Supabase grants `ALL` on new `public` tables
-to `anon`, and **TRUNCATE is not subject to RLS** — a role holding it empties the table regardless
-of any policy you write. PostgREST does not expose TRUNCATE, so it was latent rather than
-exploitable, but the grant should never have been there. `anon` now holds exactly `INSERT, SELECT`.
+**Three ledgers, never summed.** If one headline number is ever wanted, it is a
+*count of reports*, not a sum of taka.
 
-**Columns that do not exist:** IP, user agent, session id, email, phone, submitter name. Absent,
-not nullable — there is nothing to hand over later, and no schema change can quietly start
-collecting it without showing up in a migration.
+**Every rule enforced twice.** Zod for the form, a table CHECK for the API.
+Derivations are generated columns, so the headline cannot drift from the rule.
 
-## Architectural decisions
+**Taka counts only the overcharge.** The fee was owed.
 
-**Two currencies, enforced in two places.** টাকা and দিন are the product. Enforcing "at least one"
-in Zod alone would let a direct API call bypass it, so the same rule is a table-level CHECK. The
-derivations are generated columns rather than application arithmetic for the same reason: the
-headline number cannot drift from the rule even if application code changes.
+**The counter fails closed.** Zeros and an honest banner beat an unsubstantiated number.
 
-**Taka counts only the overcharge.** ৳৮০০ against a ৳৫০৬ printed fee contributes ৳২৯৪. The bigger
-number would be easy and would be wrong — the fee was owed. A ledger's only asset is that its
-number survives audit.
+**Column-level grants.** They fail closed for columns added later.
 
-**The counter fails closed.** No cached figure, no last-known-good. Zeros and an honest banner beat
-a number the site cannot substantiate.
+**Charts are server-rendered SVG.** Zero client JS, works without JS, prints as vector.
 
-**Apex CNAME, not an A record.** `somossha.me` and `www` are CNAMEs to `cname.vercel-dns.com`;
-Cloudflare flattens at the apex. The site survives Vercel rotating anycast addresses. Both are
-currently DNS-only because proxying blocks Vercel's cert issuance — re-proxy after the cert exists,
-and move SSL to Full (strict) in the same pass.
+**No copy-protection.** Client-side blocking is defeated by View Source or a phone
+camera and breaks screen readers, and a public ledger is *for* being quoted.
+Provenance instead: watermark, published hash, QR trail, private bucket.
 
-**Send and receive coexist by living at different names.** Resend owns MX on `send.somossha.me`;
-Cloudflare Email Routing owns MX at the apex. DMARC still aligns because DKIM is published at the
-apex (`resend._domainkey.somossha.me`) even though the envelope domain is the subdomain.
+**District populations are absent.** Per-capita is the right denominator, but 64
+invented numbers to make a chart work is how a ledger loses the right to be
+believed. The field and code path exist; import BBS 2022 when available.
 
-**Accounts created from `ops@somossha.me`, in that order.** Mail was stood up first specifically so
-that Vercel and Supabase could be registered from a domain address. They are the only two pieces of
-this stack with no real-name tie. Namecheap, Cloudflare and Resend are tied, knowingly. Any further
-service goes through the same ordering.
+**Upazila stays free text** until a vetted 495-row list exists.
 
-**No git remote, on purpose.** Pushing to the operator's existing GitHub account would link the
-platform to a real identity through the account graph — the same failure mode the infrastructure
-firewall exists to prevent. See SESSION_CONTEXT.md for the options.
+## Infrastructure
 
-**Specificity lives in the taxonomy, not the name.** সমস্যা is a deliberately general word; the 10
-categories carry the precision. This is what lets the platform hold non-bribery abuse without
-competing on ghush.site's axis.
+**Apex CNAME, not an A record.** `somossha.me` and `www` are CNAMEs to
+`cname.vercel-dns.com`; Cloudflare flattens at the apex. Both are DNS-only because
+proxying blocks Vercel's cert issuance — re-proxy after the cert exists and move SSL
+to Full (strict) in the same pass.
+
+**Send and receive coexist at different names.** Resend owns MX on
+`send.somossha.me`; Cloudflare Email Routing owns MX at the apex. DMARC aligns
+because DKIM is published at the apex.
+
+**Accounts created from `ops@somossha.me`, in that order.** Mail was stood up first
+so Vercel and Supabase could be registered from a domain address. They are the only
+two pieces of this stack with no real-name tie.
+
+**No git remote, on purpose.** Pushing to the operator's existing GitHub account
+would link the platform to a real identity through the account graph.
