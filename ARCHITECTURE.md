@@ -34,7 +34,8 @@ app/[lang]/            every route, both languages prerendered
   served/              the positive path: a visit that carried no accusation
   privacy/             what is stored, and what has no column at all
   track/  suggest/
-middleware.ts          bn at the root, en under /en
+proxy.ts               bn at the root, en under /en (was middleware.ts, renamed
+                       in Next 16; same runtime, default export)
 components/
   BlockGrid.tsx        the cube primitive (paint-order occlusion)
   Logo.tsx             solid-block logotype + isometric mark
@@ -326,7 +327,7 @@ The same construction keys one-vote-per-report and one-signature-per-petition.
 
 ## Bilingual
 
-Bengali keeps the clean URLs; English is prefixed. `middleware.ts` **rewrites** an
+Bengali keeps the clean URLs; English is prefixed. `proxy.ts` **rewrites** an
 unprefixed path to the `bn` segment internally, so the Bengali URL never grows a
 prefix and there is no extra round trip on the most common request. `/bn/*` 308s to
 the unprefixed form so one page is not reachable at two addresses.

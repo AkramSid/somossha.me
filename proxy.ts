@@ -14,8 +14,12 @@ import { NextResponse, type NextRequest } from 'next/server'
  * /bn/* is redirected to the unprefixed form so one page cannot be reached at two
  * URLs. Two live addresses for the same content splits inbound links and, once
  * the site is indexed, splits its search ranking too.
+ *
+ * Named `proxy.ts`, not `middleware.ts`: Next 16 deprecated the middleware file
+ * convention and warns on every dev boot until the rename is done. Same runtime,
+ * same matcher, default export instead of a named one.
  */
-export function middleware(req: NextRequest) {
+export default function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   if (pathname === '/en' || pathname.startsWith('/en/')) {

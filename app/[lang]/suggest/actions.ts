@@ -3,7 +3,6 @@
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { SUGGEST_KINDS } from '@/lib/suggest-kinds'
-import { admin } from '@/lib/db-admin'
 import { process as processFile } from '@/lib/evidence'
 import { filesFrom } from '@/lib/evidence-store'
 import { allow, tooMany } from '@/lib/ratelimit'
