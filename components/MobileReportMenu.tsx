@@ -4,28 +4,39 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { isLang, path, strings, type Lang } from '@/lib/i18n'
+import { navLinks, type NavIcon } from '@/lib/nav'
 
 /**
- * Mobile-only dropdown under the "রিপোর্ট করুন" button.
+ * The mobile nav, hung under the "রিপোর্ট করুন" button.
  *
- * A 2×2 grid of quick actions that slides down from the header. Designed for
- * thumb reach on a phone screen: the four most useful destinations without
- * needing to scroll the nav strip.
+ * Below `sm` this is the only nav: the header has no room for five links and a
+ * second strip of them under the masthead repeated everything this panel
+ * already holds. The list comes from `lib/nav.ts`, the same one the desktop
+ * header and the footer read, so a destination cannot be added to one and
+ * missed by another.
  */
 
-const ICONS = {
+const ICONS: Record<NavIcon, React.ReactNode> = {
   ledger: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
       <path d="M4 6h16M4 12h16M4 18h10" />
     </svg>
   ),
-  explore: (
+  data: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
       <circle cx="12" cy="12" r="10" />
       <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" />
     </svg>
   ),
-  petition: (
+  // A public office: a building with a door, not a generic pin.
+  offices: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+      <path d="M3 21h18M4 21V8l8-5 8 5v13" />
+      <path d="M10 21v-5h4v5" />
+      <path d="M8 11h.01M16 11h.01" />
+    </svg>
+  ),
+  petitions: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
       <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
       <path d="M14 2v4a2 2 0 0 0 2 2h4" />
@@ -38,7 +49,7 @@ const ICONS = {
       <path d="m21 21-4.3-4.3" />
     </svg>
   ),
-} as const
+}
 
 export default function MobileReportMenu() {
   const [open, setOpen] = useState(false)
@@ -73,12 +84,7 @@ export default function MobileReportMenu() {
     return () => window.removeEventListener('popstate', close)
   }, [open])
 
-  const items = [
-    { href: '/',         icon: ICONS.ledger,  label: s.nav.ledger,  desc: lang === 'bn' ? 'সব হিসাব এক জায়গায়' : 'All ledgers in one place' },
-    { href: '/explore',  icon: ICONS.explore, label: s.nav.data,    desc: lang === 'bn' ? 'তথ্যচিত্র ও প্যাটার্ন' : 'Charts and patterns' },
-    { href: '/petition', icon: ICONS.petition,label: s.nav.petitions, desc: lang === 'bn' ? 'কর্তৃপক্ষের কাছে আবেদন' : 'Petition the authority' },
-    { href: '/track',    icon: ICONS.track,   label: s.nav.track,   desc: lang === 'bn' ? 'রিপোর্টের অবস্থা খুঁজুন' : 'Find your report' },
-  ]
+  const items = navLinks(s)
 
   return (
     <div ref={panelRef} className="relative sm:hidden">
@@ -120,18 +126,29 @@ export default function MobileReportMenu() {
             {lang === 'bn' ? 'দ্রুত যান' : 'Quick access'}
           </p>
           <div className="grid grid-cols-2 gap-2">
-            {items.map(item => (
-              <Link
-                key={item.href}
-                href={p(item.href)}
-                onClick={() => setOpen(false)}
-                className="group flex flex-col items-center gap-1.5 rounded-lg border border-line bg-paper-dim p-3 text-center transition hover:border-brand hover:bg-brand-tint"
-              >
-                <span className="text-ink-mute transition group-hover:text-brand">{item.icon}</span>
-                <span className="text-sm font-medium text-ink transition group-hover:text-brand">{item.label}</span>
-                <span className="text-[10px] leading-tight text-ink-mute">{item.desc}</span>
-              </Link>
-            ))}
+            {items.map((item, i) => {
+              // An odd count leaves the last tile alone on its row: give it the
+              // full width and lay it out sideways rather than leave a gap.
+              const wide = i === items.length - 1 && items.length % 2 === 1
+              return (
+                <Link
+                  key={item.href}
+                  href={p(item.href)}
+                  onClick={() => setOpen(false)}
+                  className={`group flex gap-1.5 rounded-lg border border-line bg-paper-dim p-3 transition hover:border-brand hover:bg-brand-tint ${
+                    wide
+                      ? 'col-span-2 flex-row items-center gap-3 text-left'
+                      : 'flex-col items-center text-center'
+                  }`}
+                >
+                  <span className="shrink-0 text-ink-mute transition group-hover:text-brand">{ICONS[item.icon]}</span>
+                  <span className={wide ? 'flex flex-col' : 'contents'}>
+                    <span className="text-sm font-medium text-ink transition group-hover:text-brand">{item.label}</span>
+                    <span className="text-[10px] leading-tight text-ink-mute">{item.desc}</span>
+                  </span>
+                </Link>
+              )
+            })}
           </div>
         </div>
 

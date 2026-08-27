@@ -7,6 +7,7 @@ import LangSwitch from '@/components/LangSwitch'
 import CopyGuard from '@/components/CopyGuard'
 import MobileReportMenu from '@/components/MobileReportMenu'
 import { LANGS, isLang, path, strings, type Lang } from '@/lib/i18n'
+import { navLinks } from '@/lib/nav'
 import '../globals.css'
 
 export const viewport: Viewport = {
@@ -41,14 +42,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   }
 }
 
-const NAV = (s: ReturnType<typeof strings>) => [
-  { href: '/',         label: s.nav.ledger },
-  { href: '/explore',  label: s.nav.data },
-  { href: '/offices',  label: s.nav.offices },
-  { href: '/petition', label: s.nav.petitions },
-  { href: '/track',    label: s.nav.track },
-]
-
 export default async function RootLayout({
   children, params,
 }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
@@ -68,7 +61,7 @@ export default async function RootLayout({
               <Lockup motto={false} />
             </Link>
             <nav className="hidden flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:flex sm:gap-x-5">
-              {NAV(s).map(n => (
+              {navLinks(s).map(n => (
                 <Link key={n.href} href={p(n.href)} className="text-ink-soft transition hover:text-brand">
                   {n.label}
                 </Link>
@@ -76,7 +69,7 @@ export default async function RootLayout({
             </nav>
             <div className="ml-auto flex items-center gap-3">
               <LangSwitch lang={lang} />
-              {/* Mobile: dropdown with quick actions. Desktop: plain link. */}
+              {/* Mobile: the menu is the nav. Desktop: plain link, nav sits inline. */}
               <MobileReportMenu />
               <Link
                 href={p('/report')}
@@ -86,14 +79,6 @@ export default async function RootLayout({
               </Link>
             </div>
           </div>
-          {/* Mobile nav: horizontal scroll instead of wrapping */}
-          <nav className="flex overflow-x-auto gap-x-4 gap-y-1 px-4 pb-2 text-sm scrollbar-none sm:hidden">
-            {NAV(s).map(n => (
-              <Link key={n.href} href={p(n.href)} className="shrink-0 text-ink-soft transition hover:text-brand">
-                {n.label}
-              </Link>
-            ))}
-          </nav>
         </header>
 
         {children}
@@ -127,7 +112,7 @@ export default async function RootLayout({
                   {s.footer.browse}
                 </h2>
                 <ul className="space-y-2 text-sm">
-                  {NAV(s).map(n => (
+                  {navLinks(s).map(n => (
                     <li key={n.href}>
                       <Link href={p(n.href)} className="text-ink-soft transition hover:text-brand">{n.label}</Link>
                     </li>

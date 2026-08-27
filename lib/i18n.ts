@@ -46,6 +46,14 @@ const bn = {
     suggest: 'সংশোধন বা সংযোজন',
     flagged: 'সরানো রিপোর্ট',
     switchTo: 'English',
+    // One line each, shown under the label in the mobile menu.
+    desc: {
+      ledger: 'তিনটি হিসাব এক জায়গায়',
+      data: 'সংখ্যা, চিত্র ও প্যাটার্ন',
+      offices: 'দপ্তর ও জনপ্রতিনিধির তালিকা',
+      petitions: 'কর্তৃপক্ষের কাছে আবেদন',
+      track: 'আপনার রিপোর্ট কোথায় আছে',
+    },
   },
   footer: {
     // The public-goods claim, stated plainly. Not the brand motto: that one is
@@ -392,6 +400,13 @@ const en: typeof bn = {
     suggest: 'Corrections and additions',
     flagged: 'Pulled reports',
     switchTo: 'বাংলা',
+    desc: {
+      ledger: 'All three ledgers in one place',
+      data: 'Figures, charts and patterns',
+      offices: 'Every office and representative',
+      petitions: 'Petition the authority above',
+      track: 'Check where your report stands',
+    },
   },
   footer: {
     // The public-goods claim, stated plainly. Not the brand motto: that one is

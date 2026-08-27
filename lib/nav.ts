@@ -1,0 +1,34 @@
+import type { Strings } from '@/lib/i18n'
+
+/**
+ * The one nav list.
+ *
+ * The header, the footer and the mobile menu all read from here. They used to
+ * keep their own copies, which is how the mobile menu came to be missing
+ * দপ্তর while the header had it.
+ *
+ * `icon` is a key, not markup: this module is imported by a server component,
+ * so it stays data only. `components/MobileReportMenu.tsx` maps the key to an
+ * SVG.
+ */
+
+export type NavIcon = 'ledger' | 'data' | 'offices' | 'petitions' | 'track'
+
+export type NavItem = {
+  href: string
+  icon: NavIcon
+  label: (s: Strings) => string
+  desc: (s: Strings) => string
+}
+
+export const NAV: readonly NavItem[] = [
+  { href: '/',         icon: 'ledger',    label: s => s.nav.ledger,    desc: s => s.nav.desc.ledger },
+  { href: '/explore',  icon: 'data',      label: s => s.nav.data,      desc: s => s.nav.desc.data },
+  { href: '/offices',  icon: 'offices',   label: s => s.nav.offices,   desc: s => s.nav.desc.offices },
+  { href: '/petition', icon: 'petitions', label: s => s.nav.petitions, desc: s => s.nav.desc.petitions },
+  { href: '/track',    icon: 'track',     label: s => s.nav.track,     desc: s => s.nav.desc.track },
+]
+
+/** Resolved for one language: `{ href, icon, label, desc }`. */
+export const navLinks = (s: Strings) =>
+  NAV.map(n => ({ href: n.href, icon: n.icon, label: n.label(s), desc: n.desc(s) }))
