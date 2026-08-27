@@ -51,12 +51,12 @@ components/
   EvidencePicker · ReportActions · SignPetition · NewPetitionForm · LangSwitch · LiveCount
 lib/
   nav.ts               the one nav list: header, footer and mobile menu read it
-  registry/            geography, offices (+ escalation ladder + search), categories
+  registry/            geography, upazilas (509 rows), offices (+ escalation ladder + search), categories
   model/               report, report-errors, ledger, severity, transparency, patterns, contact
                        service.ts       the 4x5 grid, rates, and the charter gap
                        service-log.ts   the schema for a no-accusation visit
   search/              Bangla-aware normalisation, BM25 + fuzzy expansion
-  evidence.ts          magic-byte sniff, re-encode, EXIF strip, watermark
+  evidence.ts          magic-byte sniff, re-encode, EXIF strip, watermark (+ bundled font)
   qr.ts                QR encoder (verified by npm run verify)
   i18n.ts              the bilingual dictionary
   ratelimit.ts         privacy-preserving buckets
@@ -65,8 +65,10 @@ scripts/
   keys.mjs             generate the contact secrets
   qr-verify.mjs        round-trip every QR through an independent decoder
   i18n-check.mjs       fail on Bengali codepoints in English values
+  watermark-verify.mjs render the mark and weigh the ink, so tofu cannot ship again
   en-scan.mjs          fetch live English pages, flag rendered Bangla
-supabase/migrations/   0001 → 0016
+assets/fonts/          Noto Sans, ASCII subset, for the evidence watermark
+supabase/migrations/   0001 → 0018
 ```
 
 ## The three ledgers
@@ -231,6 +233,38 @@ report every few minutes a 30 second poll is indistinguishable from a push; it
 skips while the tab is hidden and fires immediately when it returns.
 
 The first page is server-rendered, so the list is complete before any script runs.
+
+### The card, and how many of them fit
+
+**Columns are counted by the grid, not by breakpoints.** The list is
+`repeat(auto-fill, minmax(min(19rem, 100%), 1fr))` inside a 96rem shell, so it
+holds one card on a phone, two on a tablet, three on a laptop and four on
+anything wider, and every card keeps a readable width in between. Breakpoint
+classes fix the count at four arbitrary widths and get it wrong at every width
+that is not one of them. The old shell was 72rem, which could never hold more
+than two columns; the side space it was throwing away on a wide screen is where
+the third and fourth columns live.
+
+**The brand spine.** A 3px brand edge down the left of every card, solid on a
+new arrival and softened otherwise. Four columns of bordered rectangles read as a
+grid of tiles; the spine is what makes them read as filed complaints.
+
+**The photographs are on the card.** A card that says "Evidence" and shows none
+is a claim the reader has to take on trust, so approved images are signed and
+laid out the way a timeline lays them out: one fills the frame, two split it,
+three put the first tall beside a stacked pair, four make a square. The frame is
+a fixed 16/10 whatever the count, so one portrait photograph cannot stretch a
+card to twice the height of its neighbours.
+
+Three things about how they are fetched. They come from `evidenceThumbs()`, one
+query and ONE batch signing call for the whole visible page, because the obvious
+shape (`evidenceFor` per card) is a round trip per card and the feed holds
+twenty. They are the 480px thumbnails, never the full copies, so a reader on a
+phone connection does not pay several megabytes to look at a list. And nothing is
+reserved before they arrive: `has_evidence` on the row is the reporter's own
+declaration that a receipt exists, not a count of approved files, so a skeleton
+drawn from it would collapse on the cards where the two disagree. Ids that come
+back with no photographs are cached as empty, or every poll would ask again.
 
 `ReportPeek.tsx` opens one report over the page instead of navigating: the feed is
 the hook and the report is the payoff, and a route change loses most readers at
@@ -624,11 +658,85 @@ absent from that view is UNMEASURED, never compliant.** `dayGap()` returns null
 rather than 0 for the same reason: collapsing the two would make the offices
 nobody has checked look like the ones that kept their word.
 
+## The evidence watermark needs a font, and the runtime has none
+
+`lib/evidence.ts` builds the mark as an SVG `<text>` and composites it with
+sharp. sharp carries its own fontconfig, pango, harfbuzz and freetype, so the
+call succeeds and returns an image on any platform. What it does not carry is a
+font FILE, and **Vercel's serverless runtime has none either**. Every glyph fell
+back to `.notdef`, so the burned-in provenance mark was a row of tofu boxes on
+everything uploaded through production for six sessions, while every check that
+was being run reported success. The images already stored cannot be repaired:
+only the processed copy is kept, by design.
+
+Three things changed, and each one closes a different half of the failure:
+
+1. **A font ships with the code.** `assets/fonts/NotoSans-ascii.ttf`, Noto Sans
+   subset to printable ASCII, 15 KB. `next.config.ts` force-includes it through
+   `outputFileTracingIncludes`, because nothing imports it and the tracer cannot
+   see a file that is only ever read by a native library.
+2. **fontconfig is pointed at it at first use**, by writing a `fonts.conf` into
+   the temp directory with the absolute path baked in. It has to be written at
+   runtime: `<dir>` takes an absolute path, and the absolute path is not known at
+   build time. Note that `lib/evidence.ts` exports a function called `process()`,
+   which shadows the global inside the module, so `cwd` and `env` are imported
+   from `node:process` rather than reached for.
+3. **The renderer is checked on the pixels, not on the file.** `watermarkAvailable()`
+   draws an `i` and an `m` and compares how much ink each leaves. Every `.notdef`
+   box is the same box, so under tofu the two are within a hair of each other,
+   while a real font draws an `m` several times heavier. If the check fails the
+   mark is SKIPPED rather than burned in: a bar of boxes looks like provenance
+   from across the room and carries none, and a reader who trusts it is worse off
+   than one who sees nothing and falls back to the published SHA-256.
+
+`npm run verify` does not cover this, because macOS pango uses CoreText and
+ignores fontconfig entirely: locally the mark renders whether or not the bundled
+font is present. `node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/watermark-verify.mjs`
+draws a sample to `/tmp` for eyeballing, and the cold-start self-check is what
+speaks on the runtime that actually serves.
+
+## Upazilas: the level below the district
+
+The district became a closed registry early, because free text split one place
+into four spellings and made every aggregate over it fiction. Upazila stayed free
+text for one reason only: there was no vetted list in the repo. That gap was
+carried in the schema comment for six sessions, and it meant "Sarail", "sarail"
+and "সরাইল" were three places.
+
+`lib/registry/upazilas.ts` closes it: 494 upazilas with both scripts, plus the 15
+thana election offices of Dhaka, which no upazila list contains and without which
+a complaint from Dhanmondi had nowhere to land. Ids are `district-name`, because
+Sadar, Kotwali and Nawabganj each occur in several districts.
+
+**Where the names did NOT come from.** The Election Commission's own list of 514
+upazila and thana offices is the natural source and is unusable as one: the
+published PDF has been through a global find-and-replace of "th" with "Thana", so
+it reads SalThanaa for Saltha, PaThanaorghata for Patharghata and JhalokaThanai
+for Jhalokathi. Its two-column table also does not survive text extraction in
+row order. It is a good census of which offices exist and a bad source for what
+they are called, so it was used to confirm the metropolitan thanas and for
+nothing else.
+
+Both schemas refuse an upazila that does not belong to the submitted district,
+and both do it in Zod rather than trusting the form, because the form is not the
+only way in. Rows filed before the registry keep their free text and still
+render: `upazilaLabel()` falls back to the stored string, so history is not
+blanked to make new data tidy.
+
 ## Liquid glass
 
 Four layers, in `app/globals.css`, and all four are load-bearing: a blurred and
 saturated backdrop, a translucent tint so text keeps contrast, a hairline border,
 and a specular sheen (`.glass-sheen`) along the top edge.
+
+**The bar is locked to the top, and one CSS keyword decides whether it is.**
+`overflow-x: hidden` on `html` or `body` turns the element into a scroll
+container, and a scroll container ends every `position: sticky` inside it, so the
+header scrolled away with the page for as long as the mobile overflow fix said
+`hidden`. It says `clip` now, which cuts the same horizontal overflow without
+becoming a scroll container. The rejected alternative was keeping `hidden` and
+making the header `fixed`, which buys a body offset that has to be kept in sync
+with the bar's height at every breakpoint.
 
 `.glass` is for surfaces over the page. `.glass-soft` is for panels inside it,
 and it is deliberately different: on a white ground a white border is invisible

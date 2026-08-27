@@ -53,7 +53,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 |---|---|
 | Bilingual | Bengali at `/`, English at `/en`, both prerendered |
 | Homepage | victim count, three live ledgers, live viewer count, live report feed |
-| `/report` | two-step category picker, searchable office field, 64 districts, evidence upload |
+| `/report` | two-step category picker, searchable office field, 64 districts and 509 upazilas and thanas, evidence upload |
 | `/explore` | log-log scatter, donut, division bars, statistical patterns |
 | `/offices` | office tree by branch plus transparency index |
 | `/petition` | escalation ladder, signatures, inherited support, filed PDF |
@@ -77,15 +77,19 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Wording | the Bangla site says **অভিযোগ**, never রিপোর্ট; the English site says **complaint**, never report |
 | Time accounting | hours, split into travelling / waiting / other, plus whole days and **days of leave surrendered**. Parts can never exceed the whole |
 | Evidence viewer | photographs open in a lightbox over the page, never as a link to the storage URL |
-| Header | sticky, with a real backdrop-blur glass bar |
+| Header | locked to the top on every page, with a real backdrop-blur glass bar |
 | Complaint number | labelled, and copyable on hover; petitions are searchable by it |
 | Filed PDF | branded margin that repeats on every sheet, corner tag, brand-colour QR to the complaint |
+| Upazila registry | 494 upazilas and Dhaka's 15 thana offices, both scripts, chosen from a list rather than typed. Stored as ids, so one place is one row in every aggregate |
+| Feed cards | a brand spine, the evidence photographs on the card itself, and as many columns as the screen has room for |
+| Watermark | a font ships with the code, so the burned-in mark is legible on the runtime that serves it |
 
 **Not built yet**
 
 | | |
 |---|---|
 | Face detection | the content rule leans on the `shows_face` flag (trips at 2) |
+| Metro thanas outside Dhaka | Chattogram, Khulna and the rest have only their rural upazilas; the EC's own list is unusable as a source, see lib/registry/upazilas.ts |
 | PDF metadata scrub | sharp cannot rewrite PDFs; the `names_person` flag is the backstop |
 | Flag review console | flags auto-hide, but nobody can mark one upheld or dismissed yet |
 | Right of reply | the office notice template is built and verified, the flow is not wired |
