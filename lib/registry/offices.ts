@@ -546,3 +546,56 @@ export const COMMON_OFFICES = [
   'land_office', 'subregistry', 'police', 'passport', 'brta_office',
   'hospital', 'union_parishad', 'electricity', 'social_office', 'ac_land',
 ] as const
+
+// ---------------------------------------------------------------------------
+// Search.
+//
+// 190 offices in a native <select> is a list nobody scrolls: the office you
+// want is somewhere past the fortieth ministry. `alias` has carried acronyms
+// and short names since the registry was written; this is what finally reads it.
+
+const norm = (v: string): string =>
+  v.toLowerCase()
+    // Bangla and Latin punctuation, so "সাব-রেজিস্ট্রি" is reached by "সাব রেজিস্ট্রি".
+    .replace(/[-/(),.'’৤৥]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** Every string an office answers to, in both languages plus its aliases. */
+const haystack = (o: Office): string[] => [o.bn, o.en, ...(o.alias ?? [])].map(norm)
+
+/**
+ * Rank, low is better. A name that starts with the query beats one that starts
+ * a later word, which beats a match buried mid-word.
+ *
+ * The two adjustments matter more than the base tiers. A commonly reported
+ * office is promoted one tier, and ties break toward the counter you stand at
+ * rather than the ministry you write to. Without them "পুলিশ" answers with the
+ * Superintendent's office and "ভূমি" with the ministry, when the thana and the
+ * union land office are what almost everybody filing means.
+ */
+function rank(o: Office, q: string): number {
+  let best = Infinity
+  for (const h of haystack(o)) {
+    if (h === q) best = Math.min(best, 0)
+    else if (h.startsWith(q)) best = Math.min(best, 1)
+    else if (h.includes(' ' + q)) best = Math.min(best, 2)
+    else if (h.includes(q)) best = Math.min(best, 3)
+  }
+  if (best === Infinity) return Infinity
+  const common = (COMMON_OFFICES as readonly string[]).includes(o.id)
+  const tier = Math.max(0, best - (common ? 1 : 0))
+  return tier * 10 + (common ? 0 : o.kind === 'counter' ? 1 : 2)
+}
+
+/** Offices matching `query`, best first. An empty query returns nothing. */
+export function searchOffices(query: string, limit = 40): Office[] {
+  const q = norm(query)
+  if (!q) return []
+  return OFFICES
+    .map(o => ({ o, r: rank(o, q) }))
+    .filter(x => x.r !== Infinity)
+    .sort((a, b) => a.r - b.r)
+    .slice(0, limit)
+    .map(x => x.o)
+}

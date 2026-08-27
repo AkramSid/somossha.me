@@ -9,8 +9,8 @@ import { submitReport, type SubmitResult } from './actions'
 import { AMOUNT_BASIS, EVIDENCE_KINDS } from '@/lib/model/report'
 import { GROUPS, categoriesIn, categoryById, lossesFor, type CategoryGroup } from '@/lib/registry/categories'
 import { DIVISIONS, districtsIn, type DivisionId } from '@/lib/registry/geography'
-import { BRANCHES, COMMON_OFFICES, OFFICES, officeById } from '@/lib/registry/offices'
 import EvidencePicker from '@/components/EvidencePicker'
+import OfficePicker from '@/components/OfficePicker'
 
 export default function ReportPage() {
   const [result, action, pending] = useActionState<SubmitResult | null, FormData>(submitReport, null)
@@ -102,20 +102,7 @@ export default function ReportPage() {
         </Field>
 
         <Field label={s.form.qOffice} error={err('officeId')}>
-          <select name="officeId" required defaultValue="land_office" className={selectCls}>
-            <optgroup label={s.form.officeCommon}>
-              {COMMON_OFFICES.map(id => (
-                <option key={id} value={id}>{pick(officeById(id), lang)}</option>
-              ))}
-            </optgroup>
-            {BRANCHES.map(b => (
-              <optgroup key={b.id} label={pick(b, lang)}>
-                {OFFICES.filter(o => o.branch === b.id).map(o => (
-                  <option key={o.id} value={o.id}>{pick(o, lang)}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+          <OfficePicker lang={lang} defaultValue="land_office" />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <input name="officeDetail" placeholder={s.form.officeDetail} className={inputCls} />
             <input name="role" placeholder={s.form.role} maxLength={60} className={inputCls} />

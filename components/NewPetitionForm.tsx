@@ -8,7 +8,8 @@ import { fmt } from '@/lib/format'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
 import { DIVISIONS, districtById, districtsIn, type DivisionId } from '@/lib/registry/geography'
-import { BRANCHES, COMMON_OFFICES, OFFICES, nextAuthority, officeById } from '@/lib/registry/offices'
+import { nextAuthority, officeById } from '@/lib/registry/offices'
+import OfficePicker from '@/components/OfficePicker'
 
 /**
  * Starting a petition, optionally from an existing report.
@@ -120,19 +121,7 @@ export default function NewPetitionForm({
         </Field>
 
         <Field label={s.petition.aboutOffice}>
-          <select name="officeId" required value={officeId}
-                  onChange={e => setOfficeId(e.target.value)} className={cls}>
-            <optgroup label={s.form.officeCommon}>
-              {COMMON_OFFICES.map(id => <option key={id} value={id}>{pick(officeById(id), lang)}</option>)}
-            </optgroup>
-            {BRANCHES.map(b => (
-              <optgroup key={b.id} label={pick(b, lang)}>
-                {OFFICES.filter(o => o.branch === b.id).map(o => (
-                  <option key={o.id} value={o.id}>{pick(o, lang)}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+          <OfficePicker lang={lang} value={officeId} onChange={setOfficeId} />
           <div className="mt-3 rounded-md border border-brand/30 bg-brand-tint px-4 py-3 text-sm">
             {to
               ? <>{s.petition.willGoTo} <strong className="text-brand">{pick(to, lang)}</strong>{s.petition.willGoToSuffix}</>
