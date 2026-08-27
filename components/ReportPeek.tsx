@@ -50,8 +50,28 @@ export default function ReportPeek({
   const [full, setFull] = useState<FullReport | null>(null)
   const [state, setState] = useState<'loading' | 'done' | 'gone'>('loading')
   const [shots, setShots] = useState<Shot[]>([])
+  const [shotsLoaded, setShotsLoaded] = useState(false)
   /** Index of the photograph open in the lightbox, or null. */
   const [shotAt, setShotAt] = useState<number | null>(null)
+  /**
+   * True once the entry animation is over.
+   *
+   * The blur is held back until then. Chrome re-samples a backdrop-filtered
+   * surface every frame, and it re-samples it against a MOVING ancestor even
+   * when the filtered element itself is still, which is the shimmer that was
+   * left after the scale came off. Nothing is filtered while the panel is in
+   * motion, so there is nothing to re-sample; for 300ms it is an opaque card,
+   * which at that opacity nobody can tell apart from the glass.
+   *
+   * A timer rather than onAnimationEnd, because prefers-reduced-motion cancels
+   * the animation and that event would then never fire, leaving the panel
+   * permanently unglassed.
+   */
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 340)
+    return () => clearTimeout(t)
+  }, [])
 
   const office = officeById(row.officeId)
   const district = districtById(row.districtId)
@@ -68,6 +88,7 @@ export default function ReportPeek({
     evidenceFor(row.id)
       .then(e => { if (live) setShots(e.filter(x => x.kind === 'image' && x.thumb)) })
       .catch(() => { /* the report is still readable without its pictures */ })
+      .finally(() => { if (live) setShotsLoaded(true) })
     return () => { live = false }
   }, [row.id])
 
@@ -96,6 +117,20 @@ export default function ReportPeek({
   const chips = row.serviceResult || row.serviceCost || wasAbused(row.abuse) || row.categories.length > 0
 
   /**
+   * The evidence column is claimed BEFORE the photographs arrive.
+   *
+   * `hasEvidence` is already on the feed row, so the panel knows there are
+   * pictures the moment it opens and does not have to wait for a signed URL to
+   * find out. Waiting is what made this jump: the panel drew one column wide,
+   * then a second column and a photograph landed a second later and shoved
+   * everything sideways and down. Reserving the space costs nothing when the
+   * guess is right and is corrected on the same frame when it is wrong, since
+   * `shotsLoaded` with no images drops the column again.
+   */
+  const waitingForShots = row.hasEvidence && !shotsLoaded
+  const showShots = shots.length > 0 || waitingForShots
+
+  /**
    * The facts a reader checks before believing any of it.
    *
    * This column used to hold a chip and a single figure and nothing else, which
@@ -116,7 +151,12 @@ export default function ReportPeek({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6"
+      /* Bottom sheet on a phone, top-anchored card on a desktop. NOT centred:
+          the narrative and the photographs land at different moments, and a
+          centred panel answers every height change by moving half of it upward,
+          so the title slides under the reader's eye twice while they are trying
+          to read it. Anchored, the panel only ever grows downward. */
+      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-start sm:p-6 sm:pt-[6vh]"
       role="dialog"
       aria-modal="true"
       aria-label={row.subject}
@@ -132,10 +172,10 @@ export default function ReportPeek({
       {/* Wrapper carries the motion. Nothing here is filtered, so the transform
           is free and the glass inside it never re-rasterises mid-animation. */}
       <div
-        className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col sm:max-h-[88dvh]"
+        className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col sm:max-h-[86dvh]"
         style={{ animation: 'peek-rise 300ms cubic-bezier(0.16, 1, 0.3, 1)' }}
       >
-        <div className="glass relative flex min-h-0 flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl">
+        <div className={`${settled ? 'glass' : 'glass-still'} relative flex min-h-0 flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl`}>
           <div aria-hidden="true" className="glass-sheen" />
           <div
             aria-hidden="true"
@@ -178,7 +218,7 @@ export default function ReportPeek({
             </button>
           </header>
 
-          <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-7 sm:px-8">
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-5 sm:px-8">
             {/* Facts and proof, side by side, in ONE brand-edged block.
                 Two white cards on a light glass panel were three nested boxes
                 deep and still could not fill themselves: a single photograph in
@@ -186,9 +226,9 @@ export default function ReportPeek({
                 matter how the tiles are sized. So the chrome goes, the block
                 takes the brand edge, and a hairline does the dividing that two
                 borders were doing before. */}
-            {(chips || figures.length > 0 || shots.length > 0) && (
-              <div className="mb-7 overflow-hidden rounded-2xl border border-brand/25 bg-brand-tint/45">
-                <div className={`grid ${shots.length > 0 ? 'sm:grid-cols-2' : ''}`}>
+            {(chips || figures.length > 0 || showShots) && (
+              <div className="mb-6 overflow-hidden rounded-2xl border border-brand/25 bg-brand-tint/45">
+                <div className={`grid ${showShots ? 'sm:grid-cols-2' : ''}`}>
                   {(chips || figures.length > 0) && (
                     <div className="p-4 sm:p-5">
                       {chips && (
@@ -226,7 +266,7 @@ export default function ReportPeek({
                     </div>
                   )}
 
-                  {shots.length > 0 && (
+                  {showShots && (
                     <div className="flex flex-col border-t border-brand/15 p-4 sm:border-t-0 sm:border-l sm:p-5">
                       <Heading>{s.rv.evidence}</Heading>
                       {/* Column count follows the photograph count, so one
@@ -239,47 +279,36 @@ export default function ReportPeek({
                           one leaves a gap under it: that see-saw is what made
                           the empty space keep moving from side to side. Two or
                           more tile, where a ratio is what keeps them even. */}
-                      <ul className={`grid flex-1 gap-2 ${
-                        shots.length === 1 ? 'grid-cols-1'
-                        : shots.length === 2 ? 'grid-cols-2 content-start'
-                        : 'grid-cols-3 content-start'
-                      }`}>
-                        {shots.slice(0, 6).map((sh, i) => (
-                          <li key={sh.id} className={shots.length === 1 ? 'min-h-0' : undefined}>
-                            <button
-                              type="button"
-                              onClick={() => setShotAt(i)}
-                              aria-label={`${f.num(i + 1)} / ${f.num(shots.length)}`}
-                              className={`group relative block w-full overflow-hidden rounded-lg border border-brand/20 bg-paper/60 transition hover:border-brand/60 ${
-                                shots.length === 1 ? 'h-full min-h-40'
-                                : shots.length === 2 ? 'aspect-4/3'
-                                : 'aspect-square'
-                              }`}
-                            >
-                              {/* Unoptimised: the src is a short-lived signed
-                                  URL, so Next's optimiser would cache a link
-                                  that is dead within the hour and then serve a
-                                  broken image to everyone after it. */}
-                              <Image
-                                src={sh.thumb as string}
-                                alt=""
-                                fill
-                                unoptimized
-                                sizes="(max-width: 640px) 90vw, 300px"
-                                className="object-cover transition duration-300 group-hover:scale-[1.05]"
+                      {waitingForShots ? (
+                        // Same shape the photograph will take, so the panel is
+                        // already the right size when it arrives and nothing
+                        // moves. A pulse, not a blank box: an empty white
+                        // rectangle reads as a broken image, which is what it
+                        // looked like while the signed URL was in flight.
+                        <div
+                          aria-hidden="true"
+                          className="min-h-40 flex-1 animate-pulse rounded-lg border border-brand/15 bg-ink/6"
+                        />
+                      ) : (
+                        <ul className={`grid flex-1 gap-2 ${
+                          shots.length === 1 ? 'grid-cols-1'
+                          : shots.length === 2 ? 'grid-cols-2 content-start'
+                          : 'grid-cols-3 content-start'
+                        }`}>
+                          {shots.slice(0, 6).map((sh, i) => (
+                            <li key={sh.id} className={shots.length === 1 ? 'min-h-0' : undefined}>
+                              <Tile
+                                shot={sh}
+                                single={shots.length === 1}
+                                pair={shots.length === 2}
+                                label={`${f.num(i + 1)} / ${f.num(shots.length)}`}
+                                more={i === 5 && shots.length > 6 ? f.num(shots.length - 6) : null}
+                                onOpen={() => setShotAt(i)}
                               />
-                              {/* The overflow count sits on the last visible
-                                  tile, so the panel never grows a row to say
-                                  "and three more". */}
-                              {i === 5 && shots.length > 6 && (
-                                <span className="absolute inset-0 flex items-center justify-center bg-ink/55 text-sm font-semibold text-white">
-                                  +{f.num(shots.length - 6)}
-                                </span>
-                              )}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   )}
                 </div>
@@ -295,12 +324,12 @@ export default function ReportPeek({
               </p>
             )}
 
-            <p className="mt-8 mb-0 border-t border-line/70 pt-4 text-xs text-ink-mute">
+            <p className="mt-6 mb-0 border-t border-line/70 pt-3 text-xs text-ink-mute">
               {s.rv.supportLine(f.num(row.confirms), f.num(row.disputes))}
             </p>
           </div>
 
-          <footer className="relative shrink-0 border-t border-white/60 bg-paper/40 px-6 py-4 sm:px-8">
+          <footer className="relative shrink-0 border-t border-white/60 bg-paper/40 px-6 py-3.5 sm:px-8">
             <Link
               href={path(lang, `/r/${row.id}`)}
               className="flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
@@ -357,5 +386,59 @@ function SkeletonLines() {
       <div className="h-3.5 w-[92%] rounded bg-ink/8" />
       <div className="h-3.5 w-[70%] rounded bg-ink/8" />
     </div>
+  )
+}
+
+/**
+ * One evidence thumbnail.
+ *
+ * It fades in on load rather than appearing at once, and holds a tinted block
+ * underneath until then. The src is a signed URL minted per request, so there
+ * is always a round trip before the first pixel and the tile would otherwise
+ * sit white for the length of it.
+ *
+ * `unoptimized` is deliberate: Next's optimiser would cache a link that expires
+ * within the hour and then serve everyone after that a broken image.
+ */
+function Tile({
+  shot, single, pair, label, more, onOpen,
+}: {
+  shot: Shot
+  single: boolean
+  pair: boolean
+  label: string
+  more: string | null
+  onOpen: () => void
+}) {
+  const [loaded, setLoaded] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={label}
+      className={`group relative block w-full overflow-hidden rounded-lg border border-brand/20 bg-ink/6 transition hover:border-brand/60 ${
+        single ? 'h-full min-h-40' : pair ? 'aspect-4/3' : 'aspect-square'
+      } ${loaded ? '' : 'animate-pulse'}`}
+    >
+      <Image
+        src={shot.thumb as string}
+        alt=""
+        fill
+        unoptimized
+        draggable={false}
+        onLoad={() => setLoaded(true)}
+        sizes="(max-width: 640px) 90vw, 300px"
+        className={`object-cover transition duration-300 group-hover:scale-[1.05] ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+      {/* The overflow count sits on the last visible tile, so the panel never
+          grows a row to say "and three more". */}
+      {more && (
+        <span className="absolute inset-0 flex items-center justify-center bg-ink/55 text-sm font-semibold text-white">
+          +{more}
+        </span>
+      )}
+    </button>
   )
 }

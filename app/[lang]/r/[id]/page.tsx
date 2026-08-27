@@ -9,7 +9,7 @@ import { districtById, divisionById } from '@/lib/registry/geography'
 import { ancestry, escalationPath, officeById } from '@/lib/registry/offices'
 import { evidenceFor, flagsFor } from './actions'
 import CopyId from '@/components/CopyId'
-import EvidenceCard from '@/components/EvidenceCard'
+import EvidenceGallery from '@/components/EvidenceGallery'
 import FlagReport from '@/components/FlagReport'
 import { AddEvidence, Corroborate } from '@/components/ReportActions'
 import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
@@ -231,11 +231,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
             <section className="mt-12">
               <h2>{s.rv.evidence}</h2>
               <p className="mt-1.5 mb-5 max-w-2xl text-sm leading-relaxed text-ink-mute">{s.rv.evidenceNote}</p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {evidence.map(e => (
-                  <EvidenceCard key={e.id} shot={e} lang={lang} />
-                ))}
-              </div>
+              <EvidenceGallery shots={evidence} lang={lang} />
             </section>
           )}
 
@@ -284,8 +280,8 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
             <h3 className="text-base">{s.rv.rankTitle}</h3>
             <ul className="mt-4 space-y-2 text-sm">
               {parts.map(part => (
-                <li key={part.label} className="flex justify-between gap-4">
-                  <span className="text-ink-soft">{part.label}</span>
+                <li key={part.key} className="flex justify-between gap-4">
+                  <span className="text-ink-soft">{s.rv.rankParts[part.key]}</span>
                   <span className="tnum text-ink">{f.num(part.value.toFixed(2))}</span>
                 </li>
               ))}
@@ -294,9 +290,11 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
                 <span className="tnum text-brand">{f.num(totalScore.toFixed(2))}</span>
               </li>
             </ul>
-            <p className="mt-4 mb-0 text-xs leading-relaxed text-ink-mute">
-              {s.rv.rankNote} <span className="font-mono">lib/model/severity.ts</span>
-            </p>
+            {/* The source path used to be printed here. Naming an internal file
+                on a public page tells a reader nothing they can act on and tells
+                everyone else where the ranking lives; the formula itself is
+                above, in full, which is the transparency that was wanted. */}
+            <p className="mt-4 mb-0 text-xs leading-relaxed text-ink-mute">{s.rv.rankNote}</p>
           </section>
 
           {r.reviewNote && (

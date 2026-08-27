@@ -93,6 +93,22 @@
   transform: translateZ(0);
 }
 
+/* The same card, WITHOUT the backdrop filter.
+   Worn for the length of the entry animation and then swapped for `.glass`.
+   Chrome re-samples a filtered backdrop every frame, and it does so against a
+   moving ancestor even when the filtered element itself never moves, so a panel
+   that flies up while blurring shivers on the way. Nothing is filtered here, so
+   there is nothing to re-sample; the fill is opaque enough that the swap at the
+   end of the animation is invisible. See components/ReportPeek.tsx. */
+.glass-still {
+  background: color-mix(in srgb, var(--color-paper) 96%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 65%, transparent);
+  box-shadow:
+    0 24px 70px -12px rgb(17 17 17 / 0.30),
+    0 2px 8px -2px rgb(17 17 17 / 0.08),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.75);
+}
+
 /* Lighter weight, for panels that sit INSIDE a page rather than over it.
    These sit on white, where a white-on-white border is invisible and the panel
    dissolves into the page. So the edge is inked rather than lit, and the fill

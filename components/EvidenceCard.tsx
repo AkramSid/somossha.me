@@ -26,8 +26,25 @@ export type Shot = {
  *
  * The watermark burned into the pixels already carries the provenance for
  * everyone else, which is what that control is actually for.
+ *
+ * ---------------------------------------------------------------------------
+ * ON "PEOPLE SHOULD NOT BE ABLE TO DOWNLOAD THIS"
+ * ---------------------------------------------------------------------------
+ * The drag block, the context menu block and the removal of the direct link
+ * take away every ONE-GESTURE way to walk off with an evidence photograph.
+ * They do not make it impossible and nothing in a browser can: the file has to
+ * reach the reader's machine to be shown to them, so devtools, the network tab
+ * and the screenshot key all still work.
+ *
+ * What actually protects the evidence is elsewhere and is unaffected by any of
+ * this: the storage bucket is private, every URL is signed and dies in thirty
+ * minutes, the SHA-256 of the original is published so a doctored copy can be
+ * shown to be doctored, and the watermark is burned into the pixels so a lifted
+ * copy still says where it came from.
  */
-export default function EvidenceCard({ shot, lang }: { shot: Shot; lang: Lang }) {
+export default function EvidenceCard({
+  shot, lang, onOpen,
+}: { shot: Shot; lang: Lang; onOpen?: () => void }) {
   const s = strings(lang)
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -45,7 +62,12 @@ export default function EvidenceCard({ shot, lang }: { shot: Shot; lang: Lang })
   return (
     <figure className="group overflow-hidden rounded-2xl border border-line bg-paper transition hover:border-brand/40 hover:shadow-[0_14px_36px_-16px_rgba(17,17,17,0.22)]">
       {shot.kind === 'image' && shot.url ? (
-        <a href={shot.url} target="_blank" rel="noopener noreferrer" className="block">
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={shot.caption ?? s.rv.evidence}
+          className="block w-full cursor-zoom-in"
+        >
           {/* A plain img, not next/image: the src is a signed URL that expires
               within the hour, and the optimiser would cache a link that is dead
               by the time the next reader arrives. */}
@@ -54,9 +76,11 @@ export default function EvidenceCard({ shot, lang }: { shot: Shot; lang: Lang })
             src={shot.url}
             alt={shot.caption ?? s.rv.evidence}
             loading="lazy"
-            className="block w-full bg-paper-dim object-contain"
+            draggable={false}
+            onContextMenu={e => e.preventDefault()}
+            className="block w-full bg-paper-dim object-contain select-none"
           />
-        </a>
+        </button>
       ) : (
         <a
           href={shot.url ?? '#'}

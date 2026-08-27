@@ -87,14 +87,22 @@ export function rank(r: Scorable): number {
  * report page. If the ranking cannot be explained on the page it should not be
  * used, an accountability project that ranks by an unexplainable score has the
  * same transparency problem it is complaining about.
+ *
+ * Returns KEYS, not labels. This module is language-free on purpose: it is the
+ * published formula, and a formula that carries Bangla strings renders Bangla on
+ * the English page, which is exactly what it did. The words live in i18n under
+ * `rv.rankParts`.
  */
-export function explain(r: Scorable): { label: string; value: number }[] {
-  return [
-    { label: 'ধরনের গুরুত্ব',       value: 0.90 * r.gravity },
-    { label: 'নাগরিকের টাকা',       value: 1.00 * log10(r.takaLost) },
-    { label: 'নষ্ট হওয়া দিন',       value: 0.80 * log10(r.daysCounted) },
-    { label: 'সরকারি অর্থ (সূত্র-ভারিত)', value: 0.70 * log10(r.publicAmount) * (r.basisConfidence / 3) },
-    { label: 'ক্ষতিগ্রস্ত মানুষ',     value: 0.90 * log10(r.peopleAffected) },
-    { label: 'প্রমাণের শক্তি',       value: 0.60 * r.evidenceScore },
-  ].filter(x => x.value > 0)
+export type RankPart = 'gravity' | 'money' | 'days' | 'publicFunds' | 'people' | 'evidence'
+
+export function explain(r: Scorable): { key: RankPart; value: number }[] {
+  const parts: { key: RankPart; value: number }[] = [
+    { key: 'gravity',     value: 0.90 * r.gravity },
+    { key: 'money',       value: 1.00 * log10(r.takaLost) },
+    { key: 'days',        value: 0.80 * log10(r.daysCounted) },
+    { key: 'publicFunds', value: 0.70 * log10(r.publicAmount) * (r.basisConfidence / 3) },
+    { key: 'people',      value: 0.90 * log10(r.peopleAffected) },
+    { key: 'evidence',    value: 0.60 * r.evidenceScore },
+  ]
+  return parts.filter(x => x.value > 0)
 }

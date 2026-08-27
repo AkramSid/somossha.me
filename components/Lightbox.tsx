@@ -113,7 +113,9 @@ export default function Lightbox({
           src={shot.url ?? shot.thumb ?? ''}
           alt={shot.caption ?? s.rv.evidence}
           onClick={e => e.stopPropagation()}
-          className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
+          draggable={false}
+          onContextMenu={e => e.preventDefault()}
+          className="max-h-full max-w-full rounded-lg object-contain shadow-2xl select-none"
         />
 
         {many && (
@@ -152,7 +154,7 @@ export default function Lightbox({
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={sh.thumb ?? sh.url ?? ''} alt="" className="h-full w-full object-cover" />
+              <img src={sh.thumb ?? sh.url ?? ''} alt="" draggable={false} className="h-full w-full object-cover select-none" />
             </button>
           ))}
         </div>
