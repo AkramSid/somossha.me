@@ -30,14 +30,44 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params
-  const s = strings(isLang(lang) ? lang : 'bn')
+  const bn = !isLang(lang) || lang === 'bn'
+  const s = strings(bn ? 'bn' : 'en')
+  const title = `${s.brand.name} | ${s.brand.aCitizensLedger}`
+  const url = bn ? '/' : '/en'
+
   return {
-    title: `${s.brand.name} | ${s.brand.aCitizensLedger}`,
+    metadataBase: new URL('https://somossha.me'),
+    title,
     description: s.brand.tagline,
     robots: { index: false, follow: false }, // opened at launch, not before
     alternates: {
-      canonical: lang === 'en' ? '/en' : '/',
+      canonical: url,
       languages: { 'bn-BD': '/', en: '/en' },
+    },
+    // A link pasted into a group chat is how most people will first meet this
+    // site, so the card is treated as a page of its own: the block wordmark on
+    // paper white, the same orange, and the sentence that says what the ledger
+    // is for. Drawn once at 1200x630 with the real fonts rather than generated
+    // per request, because Bangla conjuncts need a shaping engine and a wrong
+    // one turns সমস্যা into boxes on the one surface nobody can correct.
+    openGraph: {
+      type: 'website',
+      siteName: s.brand.name,
+      title,
+      description: s.brand.tagline,
+      url,
+      locale: bn ? 'bn_BD' : 'en_US',
+      images: [{
+        url: bn ? '/og.png' : '/og-en.png',
+        width: 1200, height: 630,
+        alt: `${s.brand.name}, ${s.brand.aCitizensLedger}`,
+      }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: s.brand.tagline,
+      images: [bn ? '/og.png' : '/og-en.png'],
     },
   }
 }
