@@ -31,6 +31,8 @@ app/[lang]/            every route, both languages prerendered
   petition/            list, new (with report import), detail, filed PDF
   r/[id]/              public report, evidence, corroboration, ranking
   r/[id]/print/        submittable আবেদনপত্র with QR
+  served/              the positive path: a visit that carried no accusation
+  privacy/             what is stored, and what has no column at all
   track/  suggest/
 middleware.ts          bn at the root, en under /en
 components/
@@ -40,13 +42,18 @@ components/
   Charts.tsx           Scatter / Donut / BarList, server-rendered SVG
   MobileReportMenu.tsx the whole nav on small screens (client component)
   OfficePicker.tsx     type-to-search combobox over the office registry
-  LiveFeed.tsx         newest reports, polled; opens ReportPeek
+  LiveFeed.tsx         newest reports, polled; cards or table; opens ReportPeek
   ReportPeek.tsx       one report read in place, over a blurred page
+  ServiceOutcomes.tsx  the rates panel, and the denominator printed with them
+  ServiceChip.tsx      "did they get served" / "what it cost" as chips
+  EvidenceCard.tsx     one artefact; the sha256 sits behind a disclosure
   EvidencePicker · ReportActions · SignPetition · NewPetitionForm · LangSwitch · LiveCount
 lib/
   nav.ts               the one nav list: header, footer and mobile menu read it
   registry/            geography, offices (+ escalation ladder + search), categories
   model/               report, report-errors, ledger, severity, transparency, patterns, contact
+                       service.ts       the 4x5 grid, rates, and the charter gap
+                       service-log.ts   the schema for a no-accusation visit
   search/              Bangla-aware normalisation, BM25 + fuzzy expansion
   evidence.ts          magic-byte sniff, re-encode, EXIF strip, watermark
   qr.ts                QR encoder (verified by npm run verify)
@@ -58,7 +65,7 @@ scripts/
   qr-verify.mjs        round-trip every QR through an independent decoder
   i18n-check.mjs       fail on Bengali codepoints in English values
   en-scan.mjs          fetch live English pages, flag rendered Bangla
-supabase/migrations/   0001 → 0013
+supabase/migrations/   0001 → 0016
 ```
 
 ## The three ledgers
@@ -466,6 +473,125 @@ Verified live against the deployed anon key. Full detail in `SECURITY.md`.
 | second vote from the same voter | 409 |
 | legacy Supabase JWT (pre-rotation) | 401, disabled |
 
+## Rates and denominators
+
+The most dangerous number on this site is a percentage.
+
+`outcome` (paid / refused / pending / na) answered what happened to the DEMAND.
+It could not answer whether the citizen ended up with the service, so the two
+were split into orthogonal columns in `0014`:
+
+```
+                | nothing | runaround | refused | money | other
+  received      |  CLEAN  |           |    *    |       |
+  pending       |         |           |         |       |
+  denied        |         |           |         |       |
+  abandoned     |         |           |         |       |
+```
+
+`CLEAN` is "served, at the printed fee, in one visit, having handed nothing to
+anybody". The starred cell answers the question ghush.site raises and cannot
+settle: does refusing actually work.
+
+**The denominator was the real problem.** A share computed over `reports` is a
+share of a complaint box. Nobody files a complaint when the trade licence takes
+an hour at the printed fee, so that share runs near 100% and describes nothing
+about Bangladesh. Both benchmarks this project will be measured against choose
+their denominator deliberately and neither uses complainants:
+
+- **SDG 16.5.1** is the proportion among persons who had at least one CONTACT
+  with a public official.
+- **TIB's national household survey** reports among households that SOUGHT A
+  SERVICE: 81.6% met corruption in at least one sector, 63.6% were forced to pay.
+
+`service_logs` is our version. It is a separate table, not a flag on `reports`,
+because `reports` requires a counted unit, a category and a 40-character
+narrative, and because a visit that went fine must not inherit the flag,
+severity and petition machinery attached to an accusation. `service_ledger`
+unions the two and is the denominator.
+
+It is still self-selected. It widens the pool from complainants to volunteers,
+not to the population, and three rules in `components/ServiceOutcomes.tsx` exist
+to stop it being read as more than that:
+
+1. The N renders beside every percentage, not under a heading where a screenshot
+   can crop it off.
+2. `denominatorNote` prints in full and names TIB's figures, so the reader can
+   see what a population rate looks like next to ours.
+3. Below `MIN_FOR_RATE` (20) no percentage is drawn at all. The counts still are.
+
+`lib/model/service.ts` has no function that returns a bare percentage. `rate()`
+returns `{ n, of, pct }` so a caller cannot render a share without holding its
+denominator.
+
+**Causes overlap.** `categories` is multi-select 1..6, so `denial_by_cause`
+counts a report under every cause it names and the rows do NOT sum to the total.
+Every row carries `total_not_received` for that reason: a component holding the
+correct denominator cannot accidentally draw a pie.
+
+## The Citizen's Charter gap
+
+Every public office in Bangladesh is required to display a সিটিজেন চার্টার
+naming, per service, the official fee and the official number of days.
+`official_fee` already captured the money half and `taka_lost` is the money gap.
+`charter_days` captures the time half, so `days_counted - charter_days` is the
+time gap: "promised ৭ দিন, took ৪৫".
+
+Reporter-stated, exactly like `official_fee`. There is no machine-readable
+charter registry to join against, and a dropdown built from guesses is worse
+than the citizen's own reading of the board on the wall.
+
+`charter_gap` groups by office and carries a separate N for each half, because a
+reporter may know the printed fee without knowing the promised days. **An office
+absent from that view is UNMEASURED, never compliant.** `dayGap()` returns null
+rather than 0 for the same reason: collapsing the two would make the offices
+nobody has checked look like the ones that kept their word.
+
+## Liquid glass
+
+Four layers, in `app/globals.css`, and all four are load-bearing: a blurred and
+saturated backdrop, a translucent tint so text keeps contrast, a hairline border,
+and a specular sheen (`.glass-sheen`) along the top edge.
+
+`.glass` is for surfaces over the page. `.glass-soft` is for panels inside it,
+and it is deliberately different: on a white ground a white border is invisible
+and a translucent fill has nothing to blur, so the panel dissolves. Its edge is
+inked rather than lit and its fill is a faint warm gradient.
+
+**Never animate a transform on an element carrying `backdrop-filter`.** Chrome
+re-samples the backdrop every frame, and re-sampling a surface that is
+simultaneously being scaled produces subpixel drift. That is what made the report
+overlay appear to shake. Two rules fix it, both in `components/ReportPeek.tsx`:
+
+1. The entry animation lives on an OUTER wrapper with no filter of its own, so
+   the filtered surface is never transformed.
+2. The animation moves and fades. No scale.
+
+The live badge in `LiveFeed` also stops its `animate-ping` while the peek is
+open, for the same reason: a loop running behind glass forces the blur to
+repaint forever, which reads as a shimmer.
+
+### CSS layers are not optional here
+
+Tailwind v4 emits utilities inside `@layer utilities`, and **unlayered CSS beats
+layered CSS regardless of selector specificity**. An unlayered
+`h2 { font-size: ... }` therefore overrides every `text-sm` and `text-2xl` in the
+codebase. That happened the first time the type scale was added: every small-caps
+section heading on the site rendered at display size. Element rules live in
+`@layer base`, component classes in `@layer components`.
+
+## Evidence integrity, and where the hash goes
+
+The sha256 used to be printed across the face of every evidence card, which put
+32 characters of hexadecimal where the caption belongs and made a page of
+photographs look like a debugging view.
+
+It is a verification tool for the rare reader checking a circulating copy, so it
+now lives behind a disclosure in `components/EvidenceCard.tsx`: still complete,
+still copyable, not shouted at everybody else. The watermark burned into the
+pixels already carries provenance for every other reader, which is what that
+control is actually for.
+
 ## Decisions not to relitigate
 
 **Three ledgers, never summed.** If one headline number is ever wanted, it is a
@@ -508,6 +634,32 @@ boxes where the brand should be.
 
 **One nav list.** The header, footer and mobile menu read `lib/nav.ts`. They each
 kept their own copy until one of them silently lost দপ্তর.
+
+**Service result and service cost are two columns, never one.** Conflating them
+is what made "refused to pay and still got served" unrecordable, and that cell is
+the most useful one in the dataset.
+
+**Service logs live in their own table.** Not a flag on `reports`. A visit that
+went fine has no category, no narrative and no counted unit, and it must not
+inherit the flag and severity machinery that an accusation carries.
+
+**No function returns a bare percentage.** `rate()` hands back its denominator
+because a share detached from its N is how a register statistic becomes a claim
+about a country.
+
+**`MIN_FOR_RATE` is 20.** A panel showing plain counts for the first few weeks is
+correct behaviour, not a gap to fill. "17% off six observations" is indefensible
+in a way that "1 of 6" is not.
+
+**An unmeasured office is not a compliant office.** `charter_gap` omits offices
+nobody has checked, and `dayGap()` returns null rather than 0.
+
+**A good outcome is not green.** Green, red and blue are the three Bangladeshi
+party palettes and the brand stays out of all of them, so "served cleanly" is
+rendered unmarked and only the bad outcome takes brand orange. Receiving the
+service you are entitled to is the baseline, not an achievement worth a badge.
+
+**The evidence hash is behind a disclosure, not on the card.** See above.
 
 ## Infrastructure
 

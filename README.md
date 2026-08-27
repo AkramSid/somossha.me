@@ -68,6 +68,11 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Live feed | newest reports on the front page, polled, opened in a glass overlay in place |
 | Share cards | per-language 1200x630 Open Graph images, brand favicon at six sizes |
 | Mobile | responsive overflow, dropdown menu carrying the whole nav, wrapped category chips |
+| Service outcomes | did the citizen get served, and what did it cost: a 4x5 grid, published rates, and the denominator printed beside every one |
+| `/served` | the positive path, a short form for a visit that carried no accusation. This is the denominator |
+| Charter gap | what the সিটিজেন চার্টার promises against what happened, per office and per report |
+| `/privacy` | what is stored and what has no column at all, written as a description of the build |
+| Feed views | the front-page feed as cards or as a table, remembered per browser |
 
 **Not built yet**
 
@@ -78,6 +83,8 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Flag review console | flags auto-hide, but nobody can mark one upheld or dismissed yet |
 | Right of reply | the office notice template is built and verified, the flow is not wired |
 | AI trend notes | key configured, no surface (needs data before it can explain anything) |
+| Silence map | under-reporting against TIB's per-sector rates; needs the benchmark entered |
+| Charter registry | promised days are reporter-stated; there is no machine-readable charter to join against |
 
 ## Run it
 
@@ -112,6 +119,14 @@ Migrations in `supabase/migrations/`, applied in order.
   trigger, and every policy/view retargeted from `state <> 'unverified'` to an
   explicit list of counting states
 - `0012`–`0013` the public flag inventory (owner-run views, content columns omitted)
+- `0014` **the service grid**: `service_result` and `service_cost` split apart from
+  the old conflated `outcome`, `charter_days`, the `service_logs` denominator
+  table, and the `service_ledger` union with its aggregate views
+- `0015` service outcome carried through `ranked_reports` so the feed can show it
+- `0016` `service_grid`, the occupied cells of the 4x5 matrix
+
+Adding a view is not enough on its own: PostgREST caches the schema, and a fresh
+view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.
 
 ## Deploy
 
