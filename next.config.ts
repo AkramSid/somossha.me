@@ -42,6 +42,13 @@ const nextConfig: NextConfig = {
   // A stray package-lock.json in the home directory otherwise wins root inference.
   turbopack: { root: __dirname },
 
+  // The evidence watermark reads a font off disk at runtime (see lib/evidence.ts).
+  // Nothing imports the file, so the tracer cannot see it and the serverless
+  // bundle would ship without it, which is the tofu-box bug over again. Traced
+  // for every route rather than the three that upload, because the cost is 15 KB
+  // and the failure is silent.
+  outputFileTracingIncludes: { '/**': ['./assets/fonts/**'] },
+
   // Advertising the framework and version tells an attacker which CVEs to try.
   poweredByHeader: false,
 
