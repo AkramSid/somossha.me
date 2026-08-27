@@ -12,7 +12,7 @@ import type { Strings } from '@/lib/i18n'
  * SVG.
  */
 
-export type NavIcon = 'ledger' | 'data' | 'offices' | 'petitions' | 'track'
+export type NavIcon = 'ledger' | 'data' | 'offices' | 'petitions' | 'track' | 'served'
 
 export type NavItem = {
   href: string
@@ -27,6 +27,10 @@ export const NAV: readonly NavItem[] = [
   { href: '/offices',  icon: 'offices',   label: s => s.nav.offices,   desc: s => s.nav.desc.offices },
   { href: '/petition', icon: 'petitions', label: s => s.nav.petitions, desc: s => s.nav.desc.petitions },
   { href: '/track',    icon: 'track',     label: s => s.nav.track,     desc: s => s.nav.desc.track },
+  // The positive path. In the nav rather than tucked into a footer because it
+  // is the denominator for every rate on the site: if nobody finds it, every
+  // percentage the front page prints is computed over complaints alone.
+  { href: '/served',   icon: 'served',    label: s => s.nav.served,    desc: s => s.nav.desc.served },
 ]
 
 /** Resolved for one language: `{ href, icon, label, desc }`. */
