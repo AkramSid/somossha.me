@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { fetchCategoryTotals, fetchDistrictTotals, fetchRecentReports, fetchTopReports, fetchTotals } from '@/lib/db'
+import { fetchCategoryTotals, fetchDistrictTotals, fetchRecentReports, fetchServiceGrid, fetchServiceTotals, fetchTopReports, fetchTotals } from '@/lib/db'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { CATEGORIES, GROUPS, categoriesIn, categoryById } from '@/lib/registry/categories'
@@ -11,6 +11,7 @@ import { Mark } from '@/components/Logo'
 import BlockMotto from '@/components/BlockMotto'
 import LiveCount from '@/components/LiveCount'
 import LiveFeed from '@/components/LiveFeed'
+import ServiceOutcomes from '@/components/ServiceOutcomes'
 
 // The counters are the product, so they are re-read often but never per-request:
 // a front page that hits the database on every hit is a front page that falls
@@ -25,8 +26,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const f = fmt(lang)
   const p = (href: string) => path(lang, href)
 
-  const [{ totals: t, ok }, cats, districts, top, recent] = await Promise.all([
-    fetchTotals(), fetchCategoryTotals(), fetchDistrictTotals(), fetchTopReports(6), fetchRecentReports(8),
+  const [{ totals: t, ok }, cats, districts, top, recent, { totals: svc }, grid] = await Promise.all([
+    fetchTotals(), fetchCategoryTotals(), fetchDistrictTotals(), fetchTopReports(6), fetchRecentReports(12),
+    fetchServiceTotals(), fetchServiceGrid(),
   ])
   const preLaunch = t.reports === 0
 
@@ -99,6 +101,11 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {/* The feed sits directly under the ledgers: the figures say how much,
           this says what is arriving, and it is the reason to come back. */}
       <LiveFeed initial={recent} lang={lang} />
+
+      {/* Rates, and the denominator they are computed over. Placed after the
+          feed and before the charts: it is the answer to the question the feed
+          provokes, which is "how often does this happen". */}
+      <ServiceOutcomes totals={svc} grid={grid} lang={lang} />
 
 
       {top.length > 0 && (
