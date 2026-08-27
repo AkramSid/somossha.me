@@ -35,6 +35,10 @@ export const serviceLogSchema = z.object({
   visits:      z.number().int().nonnegative().max(500).optional(),
   daysTaken:   z.number().int().nonnegative().max(3650).optional(),
   hoursTaken:  z.number().int().nonnegative().max(9999).optional(),
+  /** Parts of hoursTaken, never additions to it. See migration 0018. */
+  travelHours: z.number().int().nonnegative().max(9999).optional(),
+  waitHours:   z.number().int().nonnegative().max(9999).optional(),
+  leaveDays:   z.number().int().nonnegative().max(365).optional(),
   abuse:       z.enum(ABUSE_IDS).optional(),
   charterDays: z.number().int().nonnegative().max(3650).optional(),
   officialFee: z.number().int().nonnegative().max(100_000_000).optional(),

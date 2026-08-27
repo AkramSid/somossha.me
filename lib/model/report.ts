@@ -107,6 +107,22 @@ export const reportSchema = z.object({
   charterDays: z.number().int().nonnegative().max(3650).optional(),
   /** Hours on top of any whole days. See migration 0017 for why hours exist. */
   hoursLost: z.number().int().nonnegative().max(9999).optional(),
+  /**
+   * Where those hours went. PARTS of hoursLost, never additions to it: a
+   * reporter who reads "hours lost" and then "hours travelling" enters the same
+   * hours twice, and the ledger doubles without anyone noticing. The form adds
+   * them up into hoursLost, and the database refuses a row where the parts
+   * exceed the whole. See migration 0018.
+   */
+  travelHours: z.number().int().nonnegative().max(9999).optional(),
+  waitHours:   z.number().int().nonnegative().max(9999).optional(),
+  /**
+   * Working days of leave this cost. NOT folded into the hours: a day of leave
+   * is not eight more hours on top of the travelling and the waiting, it is the
+   * same hours paid for out of a different account. Counted on its own, because
+   * leave is a benefit an employed person cannot get back.
+   */
+  leaveDays: z.number().int().nonnegative().max(365).optional(),
   /** What was done to the reporter. Never a claim about a named person. */
   abuse: z.enum(ABUSE_IDS).optional(),
 
@@ -218,15 +234,33 @@ export function daysLost(r: { trips?: number; daysLost?: number }): number {
   return r.trips ?? 0
 }
 
+/**
+ * The single hours total, assembled from the parts the form asks for.
+ *
+ * The form never asks "how many hours did you lose" on its own. Nobody knows
+ * that number; they know they left at six, sat until eleven, and got home at
+ * two. Asked for the parts they answer accurately, and this is the only place
+ * the parts become the whole, so the total in the ledger and the total the
+ * database checks against can never disagree.
+ */
+export function totalHours(r: {
+  travelHours?: number; waitHours?: number; otherHours?: number
+}): number {
+  return (r.travelHours ?? 0) + (r.waitHours ?? 0) + (r.otherHours ?? 0)
+}
+
 /** How many ledgers this report actually carries a figure for. */
 export function countedUnits(r: {
   officialFee?: number; amountPaid?: number; trips?: number; daysLost?: number
-  hoursLost?: number; publicAmount?: number; peopleAffected?: number
+  hoursLost?: number; leaveDays?: number; publicAmount?: number; peopleAffected?: number
 }): number {
   let n = 0
   if (takaLost(r) > 0) n++
   if (daysLost(r) > 0) n++
   if ((r.hoursLost ?? 0) > 0) n++
+  // A day of leave surrendered is a measured loss on its own. Someone turned
+  // away at 3pm by an office open until 4 may have nothing else to report.
+  if ((r.leaveDays ?? 0) > 0) n++
   if ((r.publicAmount ?? 0) > 0) n++
   if ((r.peopleAffected ?? 0) > 0) n++
   return n

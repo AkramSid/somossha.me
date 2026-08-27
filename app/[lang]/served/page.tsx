@@ -108,11 +108,18 @@ export default function ServedPage() {
           </div>
         </Field>
 
+        {/* The same time questions the complaint form asks. A rate is only
+            comparable if both sides of it are measured the same way: "people
+            who got served spent N hours, people who did not spent M" is the
+            whole point of keeping this denominator. See migration 0018. */}
         <Field label={s.form.money}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Num name="visits" label={s.served.qVisits} />
             <Num name="daysTaken" label={s.served.qDays} />
-            <Num name="hoursTaken" label={s.form.hoursUnit} />
+            <Num name="travelHours" label={s.form.travelHours} />
+            <Num name="waitHours" label={s.form.waitHours} />
+            <Num name="otherHours" label={s.form.otherHours} />
+            <Num name="leaveDays" label={s.form.leaveDays} />
             <Num name="officialFee" label={s.served.qFee} />
             <Num name="amountPaid" label={s.served.qPaid} />
           </div>

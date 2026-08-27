@@ -110,6 +110,7 @@ export default function ReportPeek({
     row.takaLost > 0       && { k: s.rv.citizenLoss,    v: `${f.cur}${f.taka(row.takaLost)}` },
     // Hours, not days. A morning at a counter is not a lost day.
     row.hoursCounted > 0   && { k: s.rv.timeLost,       v: duration(row.hoursCounted, lang) },
+    row.leaveDays > 0      && { k: s.rv.leaveTaken,     v: `${f.days(row.leaveDays)} ${s.common.days}` },
     row.publicAmount > 0   && { k: s.rv.publicEstimate, v: `${f.cur}${f.taka(row.publicAmount)}` },
     row.peopleAffected > 0 && { k: s.rv.peopleAffected, v: `${f.people(row.peopleAffected)} ${s.common.people}` },
   ].filter(Boolean) as { k: string; v: string }[]

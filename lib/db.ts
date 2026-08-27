@@ -36,6 +36,9 @@ export async function fetchTotals(): Promise<{ totals: Totals; ok: boolean }> {
       withEvidence:   num(data.with_evidence),
       citizenHours:   num(data.citizen_hours),
       abused:         num(data.abused),
+      travelHours:    num(data.travel_hours),
+      waitHours:      num(data.wait_hours),
+      leaveDays:      num(data.leave_days),
     },
   }
 }
@@ -43,6 +46,7 @@ export async function fetchTotals(): Promise<{ totals: Totals; ok: boolean }> {
 export type DistrictRow = {
   districtId: string; divisionId: string
   reports: number; citizenTaka: number; citizenDays: number
+  citizenHours: number; leaveDays: number
   publicTaka: number; peopleAffected: number
 }
 
@@ -53,7 +57,9 @@ export async function fetchDistrictTotals(): Promise<DistrictRow[]> {
   return data.map(r => ({
     districtId: String(r.district_id), divisionId: String(r.division_id),
     reports: num(r.reports), citizenTaka: num(r.citizen_taka),
-    citizenDays: num(r.citizen_days), publicTaka: num(r.public_taka),
+    citizenDays: num(r.citizen_days),
+    citizenHours: num(r.citizen_hours), leaveDays: num(r.leave_days),
+    publicTaka: num(r.public_taka),
     peopleAffected: num(r.people_affected),
   }))
 }
@@ -100,12 +106,18 @@ export type RankedRow = {
   hoursCounted: number
   /** What was done to the reporter. Null on anything filed before 0017. */
   abuse: string | null
+  /** Parts of hoursCounted, not additions to it. See migration 0018. */
+  travelHours: number
+  waitHours: number
+  /** Working days of leave. Deliberately outside the hours total. */
+  leaveDays: number
 }
 
 const RANKED_COLS =
   'id,subject,district_id,division_id,office_id,categories,occurred_on,' +
   'taka_lost,days_counted,public_amount,people_affected,has_evidence,' +
-  'confirms,disputes,rank_score,state,service_result,service_cost,hours_counted,abuse'
+  'confirms,disputes,rank_score,state,service_result,service_cost,hours_counted,abuse,' +
+  'travel_hours,wait_hours,leave_days'
 
 // supabase-js infers GenericStringError for a string select when no generated
 // database types are present. Widening through `unknown` at the boundary keeps
@@ -127,6 +139,8 @@ const toRanked = (r: Row): RankedRow => ({
   serviceCost: (r.service_cost as string | null) ?? null,
   hoursCounted: num(r.hours_counted),
   abuse: (r.abuse as string | null) ?? null,
+  travelHours: num(r.travel_hours), waitHours: num(r.wait_hours),
+  leaveDays: num(r.leave_days),
 })
 
 /** Top reports by the published ranking. Ordering happens in SQL so a large
@@ -160,6 +174,7 @@ export async function fetchReport(id: string): Promise<FullReport | null> {
       'categories,occurred_on,ongoing,official_fee,amount_asked,amount_paid,trips,days_lost,' +
       'public_amount,public_basis,project_ref,people_affected,outcome,evidence_kinds,' +
       'service_result,service_cost,charter_days,hours_lost,hours_counted,abuse,' +
+      'travel_hours,wait_hours,leave_days,' +
       'taka_lost,days_counted,has_evidence,confirms,disputes,resolved,review_note,created_at,state,severity_base'
     )
     .eq('id', id).maybeSingle()

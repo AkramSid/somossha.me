@@ -86,7 +86,21 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
     r.hoursCounted > 0 && {
       label: s.rv.timeLost,
       value: duration(r.hoursCounted, lang),
-      note: r.trips ? s.rv.tripsMade(f.num(r.trips)) : undefined,
+      // Where the hours went, when the reporter said. These are parts of the
+      // figure above, never additions to it, so they are printed as a note
+      // under it rather than as figures of their own.
+      note: [
+        r.travelHours > 0 && s.rv.ofWhichTravel(duration(r.travelHours, lang)),
+        r.waitHours > 0   && s.rv.ofWhichWaiting(duration(r.waitHours, lang)),
+        (r.trips ?? 0) > 0 && s.rv.tripsMade(f.num(r.trips ?? 0)),
+      ].filter(Boolean).join(' · ') || undefined,
+    },
+    // Its own figure, outside the hours. A day of leave is the same time
+    // measured in a currency the citizen cannot earn back. See migration 0018.
+    r.leaveDays > 0 && {
+      label: s.rv.leaveTaken,
+      value: `${f.days(r.leaveDays)} ${s.common.days}`,
+      note: s.rv.leaveNote,
     },
     r.publicAmount > 0 && {
       label: s.rv.publicEstimate,

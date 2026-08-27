@@ -71,6 +71,16 @@ export const CATEGORIES: readonly Category[] = [
     hint: 'সিরিয়াল ভেঙে পরিচিতজনকে আগে সেবা', losses: ['citizen_time'] },
   { id: 'harassment', bn: 'হয়রানি', en: 'Harassment', group: 'service', gravity: 2,
     hint: 'বারবার ঘোরানো, অপমান, ভয় দেখানো', losses: ['citizen_time'] },
+  // Distinct from 'refusal', which is a no on the merits with the papers in
+  // order. This is the office declining to work while it is still open: reached
+  // at three, the counter shuts at four, told to come back another day.
+  { id: 'turned_away', bn: 'কর্মঘণ্টাতেই ফিরিয়ে দেওয়া', en: 'Turned away during working hours', group: 'service', gravity: 2,
+    hint: 'অফিস খোলা থাকা সত্ত্বেও "আজ আর হবে না" বলে ফেরত পাঠানো', losses: ['citizen_time'] },
+  // The cost of wrong information is a wasted journey, which is why it sits in
+  // the service group and carries citizen_time rather than living under
+  // 'information', where the categories are about disclosure duties.
+  { id: 'misinformation', bn: 'ভুল বা পুরনো তথ্য', en: 'Wrong or outdated information', group: 'service', gravity: 1,
+    hint: 'ভুল কাগজের তালিকা, পুরনো ফি, এক কাউন্টারে এক কথা আরেক কাউন্টারে আরেক', losses: ['citizen_time'] },
 
   // --- ক্ষমতার অপব্যবহার ---
   { id: 'extortion', bn: 'চাঁদাবাজি', en: 'Extortion', group: 'power', gravity: 3,

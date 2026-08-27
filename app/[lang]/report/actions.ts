@@ -1,6 +1,6 @@
 'use server'
 
-import { daysLost, deriveOutcome, reportSchema, takaLost } from '@/lib/model/report'
+import { daysLost, deriveOutcome, reportSchema, takaLost, totalHours } from '@/lib/model/report'
 import { fieldErrors } from '@/lib/model/report-errors'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 import { contactEnabled, contactHash, seal } from '@/lib/model/contact'
@@ -82,7 +82,18 @@ export async function submitReport(
     serviceResult: str(form.get('serviceResult')),
     serviceCost:   str(form.get('serviceCost')),
     charterDays:   num(form.get('charterDays')),
-    hoursLost:     num(form.get('hoursLost')),
+    travelHours:   num(form.get('travelHours')),
+    waitHours:     num(form.get('waitHours')),
+    leaveDays:     num(form.get('leaveDays')),
+    // The form asks for the parts, never for the total. This is the single
+    // place they are added up, so the figure in the ledger and the figure the
+    // database checks the parts against are the same arithmetic. See
+    // totalHours() and migration 0018.
+    hoursLost: totalHours({
+      travelHours: num(form.get('travelHours')),
+      waitHours:   num(form.get('waitHours')),
+      otherHours:  num(form.get('otherHours')),
+    }) || undefined,
     abuse:         str(form.get('abuse')),
     evidenceKinds: form.getAll('evidenceKinds').map(String),
     contactEmail: str(form.get('contactEmail')) ?? '',
@@ -120,6 +131,9 @@ export async function submitReport(
     service_cost:   r.serviceCost   ?? null,
     charter_days:   r.charterDays   ?? null,
     hours_lost:     r.hoursLost     ?? null,
+    travel_hours:   r.travelHours   ?? null,
+    wait_hours:     r.waitHours     ?? null,
+    leave_days:     r.leaveDays     ?? null,
     abuse:          r.abuse         ?? null,
     // Derived, never asked twice. The form dropped the standalone "did you pay
     // the demand" question when the service grid replaced it; this keeps the

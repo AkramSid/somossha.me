@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { fetchCategoryTotals, fetchDistrictTotals, fetchOfficeTotals, fetchPatternRows, fetchTotals } from '@/lib/db'
 import { MIN_CORPUS, detectPatterns } from '@/lib/model/patterns'
 import { BarList, Donut, Scatter } from '@/components/Charts'
-import { fmt } from '@/lib/format'
+import { duration, fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
 import { DIVISIONS, districtById, divisionById } from '@/lib/registry/geography'
@@ -39,7 +39,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
       id: d.id, label: pick(d, lang),
       value: rows.reduce((a, r) => a + r.reports, 0),
       taka: rows.reduce((a, r) => a + r.citizenTaka, 0),
-      days: rows.reduce((a, r) => a + r.citizenDays, 0),
+      hours: rows.reduce((a, r) => a + r.citizenHours, 0),
     }
   }).sort((a, b) => b.value - a.value)
 
@@ -54,7 +54,9 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
       <section className="mt-10 grid gap-4 sm:grid-cols-4">
         <Stat label={s.explore.statReports} value={f.num(totals.reports)} />
         <Stat label={s.explore.statCitizen} value={`${f.cur}${f.taka(totals.citizenTaka)}`} />
-        <Stat label={s.explore.statDays} value={f.days(totals.citizenDays)} />
+        {/* Hours, matching the front page. days_counted only fills in when a
+            whole day was lost, so a ledger of morning-long visits read "0 days". */}
+        <Stat label={s.explore.statTime} value={totals.citizenHours > 0 ? duration(totals.citizenHours, lang) : s.explore.notMeasured} />
         <Stat label={s.explore.statPeople} value={f.people(totals.peopleAffected)} />
       </section>
 
@@ -70,7 +72,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
             points={districts.map(d => ({
               id: d.districtId,
               label: pick(districtById(d.districtId), lang) || d.districtId,
-              x: d.reports, y: d.citizenTaka, r: d.citizenDays,
+              x: d.reports, y: d.citizenTaka, r: d.citizenHours,
             }))}
           />
         </div>
@@ -99,7 +101,10 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
               unit={s.explore.unit}
               items={byDivision.map(d => ({
                 id: d.id, label: d.label, value: d.value,
-                sub: d.taka > 0 ? `${f.cur}${f.taka(d.taka)} · ${f.days(d.days)} ${s.common.days}` : undefined,
+                sub: [
+                  d.taka > 0 && `${f.cur}${f.taka(d.taka)}`,
+                  d.hours > 0 && duration(d.hours, lang),
+                ].filter(Boolean).join(' · ') || undefined,
               }))}
             />
           </div>
@@ -165,7 +170,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
                   <th className="py-2 font-semibold">{s.explore.thDivision}</th>
                   <th className="py-2 text-right font-semibold">{s.explore.thReports}</th>
                   <th className="py-2 text-right font-semibold">{s.explore.thLoss}</th>
-                  <th className="py-2 text-right font-semibold">{s.explore.thDays}</th>
+                  <th className="py-2 text-right font-semibold">{s.explore.thTime}</th>
                   <th className="py-2 text-right font-semibold">{s.explore.thPublic}</th>
                 </tr>
               </thead>
@@ -176,7 +181,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
                     <td className="py-2 text-ink-mute">{pick(divisionById(d.divisionId), lang)}</td>
                     <td className="tnum py-2 text-right">{f.num(d.reports)}</td>
                     <td className="tnum py-2 text-right">{f.cur}{f.taka(d.citizenTaka)}</td>
-                    <td className="tnum py-2 text-right">{f.days(d.citizenDays)}</td>
+                    <td className="tnum py-2 text-right">{d.citizenHours > 0 ? duration(d.citizenHours, lang) : '\u2014'}</td>
                     <td className="tnum py-2 text-right text-ink-mute">{f.cur}{f.taka(d.publicTaka)}</td>
                   </tr>
                 ))}

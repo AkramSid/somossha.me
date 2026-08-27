@@ -3,6 +3,7 @@
 import { db } from '@/lib/db'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 import { serviceLogSchema } from '@/lib/model/service-log'
+import { totalHours } from '@/lib/model/report'
 import { allow, tooMany } from '@/lib/ratelimit'
 
 export type LogResult =
@@ -61,7 +62,16 @@ export async function submitServiceLog(
     serviceCost:   form.get('serviceCost'),
     visits:      num(form.get('visits')),
     daysTaken:   num(form.get('daysTaken')),
-    hoursTaken:  num(form.get('hoursTaken')),
+    travelHours: num(form.get('travelHours')),
+    waitHours:   num(form.get('waitHours')),
+    leaveDays:   num(form.get('leaveDays')),
+    // Parts in, total out. Same arithmetic as the complaint form, so the two
+    // sides of any rate are built the same way. See totalHours().
+    hoursTaken: totalHours({
+      travelHours: num(form.get('travelHours')),
+      waitHours:   num(form.get('waitHours')),
+      otherHours:  num(form.get('otherHours')),
+    }) || undefined,
     abuse:       str(form.get('abuse')),
     charterDays: num(form.get('charterDays')),
     officialFee: num(form.get('officialFee')),
@@ -99,6 +109,9 @@ export async function submitServiceLog(
     service_result: r.serviceResult, service_cost: r.serviceCost,
     visits: r.visits ?? null, days_taken: r.daysTaken ?? null,
     hours_taken: r.hoursTaken ?? null, abuse: r.abuse ?? null,
+    travel_hours: r.travelHours ?? null,
+    wait_hours:   r.waitHours   ?? null,
+    leave_days:   r.leaveDays   ?? null,
     charter_days: r.charterDays ?? null,
     official_fee: r.officialFee ?? null, amount_paid: r.amountPaid ?? null,
     note: r.note ?? null,

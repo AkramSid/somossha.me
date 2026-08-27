@@ -70,6 +70,16 @@ export type Totals = {
   citizenHours: number
   /** Reports whose filer says they were mistreated while it happened. */
   abused: number
+  /** Parts of citizenHours, never added to it. See migration 0018. */
+  travelHours: number
+  waitHours: number
+  /**
+   * Working days of leave citizens had to surrender. Kept OUT of citizenHours
+   * on purpose: a day of leave is the same hours as the travelling and the
+   * waiting, bought from an account that cannot be refilled. Adding it would
+   * double every reporter who answered both questions honestly.
+   */
+  leaveDays: number
 }
 
 export const ZERO_TOTALS: Totals = {
@@ -79,6 +89,7 @@ export const ZERO_TOTALS: Totals = {
   peopleAffected: 0,
   reports: 0, refused: 0, withEvidence: 0,
   citizenHours: 0, abused: 0,
+  travelHours: 0, waitHours: 0, leaveDays: 0,
 }
 
 /** Row shape the ledger aggregates over, deliberately loose so both the DB view
@@ -93,6 +104,9 @@ export type Countable = {
   confirms?: number | null
   hours_counted?: number | null
   abuse?: string | null
+  travel_hours?: number | null
+  wait_hours?: number | null
+  leave_days?: number | null
 }
 
 const n = (v: number | null | undefined): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
@@ -112,6 +126,9 @@ export function aggregate(rows: readonly Countable[]): Totals {
     t.citizenHours += n(r.hours_counted)
     // Null and 'none' are both "no". Only a value recording harm counts.
     if (r.abuse && r.abuse !== 'none') t.abused += 1
+    t.travelHours += n(r.travel_hours)
+    t.waitHours += n(r.wait_hours)
+    t.leaveDays += n(r.leave_days)
   }
   return t
 }

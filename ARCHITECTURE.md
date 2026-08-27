@@ -92,6 +92,34 @@ Every public-funds figure carries a **basis** (`document` / `tender` / `news` /
 **Victims** = one per report plus one per corroboration. Distinct from
 `people_affected`, which estimates reach; this counts individuals who spoke.
 
+### Time is counted in hours, and the parts never double the whole
+
+`days_counted` fills in only when a whole day was lost, so a ledger made of
+morning-long counter visits reported `0 days` under a real money figure. The
+published time figure is `hours_counted` (migration 0017, eight hours to a
+working day: the unit is a working day out of a life, not a rotation of the
+earth). `days_counted` is left untouched beside it so nothing already quoted
+moves.
+
+Migration 0018 records where the hours went. `travel_hours` and `wait_hours` are
+**parts of** `hours_lost`, never additions to it, and a CHECK
+(`parts_within_hours`) refuses a row where the parts exceed the whole. The form
+never asks for the total: nobody knows it, they know they left at six, sat until
+eleven and got home at two. `totalHours()` in `lib/model/report.ts` is the only
+place the parts become the whole, so the ledger figure and the figure the
+database checks against cannot disagree.
+
+`leave_days` is deliberately **outside** the hours total. A day of leave is not
+eight more hours on top of the travelling and the waiting, it is the same hours
+paid for out of an account the citizen cannot refill; adding it would double
+every reporter who answered both questions honestly. It is counted on its own,
+and it earns that: "this office costs the working public N days of their leave"
+is a sharper sentence than any number of hours.
+
+Anywhere a time figure is nothing, print nothing. `0 days` under a real loss
+reads as a claim that no time was lost, which is not what an absent measurement
+means.
+
 ## Ranking
 
 `lib/model/severity.ts`. A weighted sum of **logs**, so a ৳500 overcharge and a

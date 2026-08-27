@@ -190,13 +190,23 @@ export default function ReportPage() {
 
         {losses.has('citizen_time') && (
           <Field label={s.form.time} hint={s.form.qHoursHint}>
+            {/* The parts, not the total. Nobody knows how many hours they lost;
+                they know they left at six, sat until eleven and got home at two.
+                Asked for the pieces they answer accurately, and the action adds
+                them up. See totalHours() in lib/model/report.ts. */}
             <div className="grid gap-3 sm:grid-cols-3">
+              <Num name="travelHours" label={s.form.travelHours} hint={s.form.travelHoursHint} />
+              <Num name="waitHours"   label={s.form.waitHours}   hint={s.form.waitHoursHint} />
+              <Num name="otherHours"  label={s.form.otherHours} />
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <Num name="trips"     label={s.form.trips} />
               <Num name="daysLost"  label={s.form.daysLost} />
-              {/* Hours, because most counter visits cost a morning rather than
-                  a day, and recording a morning as a whole day inflates the
-                  দিন headline this project will be quoted on. */}
-              <Num name="hoursLost" label={s.form.hoursUnit} />
+              {/* Its own question, and its own figure in the ledger. A day of
+                  leave is not eight more hours on top of the travelling and the
+                  waiting, it is the same hours paid for out of an account the
+                  citizen cannot refill. See migration 0018. */}
+              <Num name="leaveDays" label={s.form.leaveDays} hint={s.form.leaveDaysHint} />
             </div>
           </Field>
         )}
@@ -352,13 +362,14 @@ function Choice({
   )
 }
 
-function Num({ name, label }: { name: string; label: string }) {
+function Num({ name, label, hint }: { name: string; label: string; hint?: string }) {
   return (
     <label className="block">
       <span className="mb-1 block text-sm text-ink-soft">{label}</span>
       {/* inputMode numeric rather than type=number: the action accepts Bengali
           numerals, and type=number silently discards them on some keyboards. */}
       <input name={name} inputMode="numeric" autoComplete="off" className={inputCls} />
+      {hint && <span className="mt-1 block text-xs leading-snug text-ink-mute">{hint}</span>}
     </label>
   )
 }

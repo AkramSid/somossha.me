@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchCategoryTotals, fetchDistrictTotals, fetchRecentReports, fetchServiceGrid, fetchServiceTotals, fetchTopReports, fetchTotals } from '@/lib/db'
-import { fmt } from '@/lib/format'
+import { duration, fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { CATEGORIES, GROUPS, categoriesIn, categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
@@ -66,16 +66,21 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {/* Three ledgers, three numbers, each labelled with what it actually is.
           They are never added together, see lib/model/ledger.ts. */}
       <section className="grid gap-4 sm:grid-cols-3">
+        {/* HOURS, not days. citizen_days counts only reports filed in whole
+            days, so a ledger built entirely of morning-long counter visits
+            printed a confident "0 days" underneath a real money figure. An
+            empty measure says nothing at all rather than saying zero. */}
         <Ledger
           bn={s.home.ledgerCitizen}
           figure={`${f.cur}${f.taka(t.citizenTaka)}`}
-          second={`${f.days(t.citizenDays)} ${s.common.days}`}
+          second={t.citizenHours > 0 ? duration(t.citizenHours, lang) : null}
+          third={t.leaveDays > 0 ? s.home.leaveBurned(f.days(t.leaveDays)) : null}
           note={s.home.ledgerCitizenNote}
         />
         <Ledger
           bn={s.home.ledgerPublic}
           figure={`${f.cur}${f.taka(t.publicTaka)}`}
-          second={`${f.num(t.publicReports)} ${s.home.projectsOrTenders}`}
+          second={t.publicReports > 0 ? `${f.num(t.publicReports)} ${s.home.projectsOrTenders}` : null}
           note={s.home.ledgerPublicNote}
           estimateLabel={s.home.estimate}
         />
@@ -214,8 +219,16 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 }
 
 function Ledger({
-  bn, figure, second, note, estimateLabel,
-}: { bn: string; figure: string; second: string; note: string; estimateLabel?: string }) {
+  bn, figure, second, third, note, estimateLabel,
+}: {
+  bn: string; figure: string
+  /** Null when there is nothing measured. A ledger that prints "0 days"
+   *  under a real figure looks broken and reads as a claim that no time was
+   *  lost, which is not what an absent measurement means. */
+  second: string | null
+  third?: string | null
+  note: string; estimateLabel?: string
+}) {
   return (
     <div className="rounded-lg border border-line bg-paper-dim p-6">
       <div className="flex items-center gap-2">
@@ -225,7 +238,8 @@ function Ledger({
         )}
       </div>
       <p className="tnum mt-3 mb-0 text-3xl font-extrabold tracking-tight text-brand">{figure}</p>
-      <p className="tnum mt-1 mb-0 text-sm text-ink-soft">{second}</p>
+      {second && <p className="tnum mt-1 mb-0 text-sm text-ink-soft">{second}</p>}
+      {third && <p className="tnum mt-0.5 mb-0 text-sm font-medium text-ink-soft">{third}</p>}
       <p className="mt-3 mb-0 text-xs leading-relaxed text-ink-mute">{note}</p>
     </div>
   )
