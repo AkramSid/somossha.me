@@ -26,7 +26,7 @@ recorded below.
 app/[lang]/            every route, both languages prerendered
   page.tsx             victim count, three ledgers, live presence
   explore/             scatter, donut, bars, statistical patterns
-  offices/             190 offices by branch + transparency index
+  offices/             196 offices by branch + transparency index
   report/              two-step submission form + server action
   petition/            list, new (with report import), detail, filed PDF
   r/[id]/              public report, evidence, corroboration, ranking
@@ -38,11 +38,15 @@ components/
   Logo.tsx             solid-block logotype + isometric mark
   BlockMotto.tsx       the motto wall, settles and separates
   Charts.tsx           Scatter / Donut / BarList, server-rendered SVG
-  MobileReportMenu.tsx mobile-only 2×2 quick-action dropdown (client component)
+  MobileReportMenu.tsx the whole nav on small screens (client component)
+  OfficePicker.tsx     type-to-search combobox over the office registry
+  LiveFeed.tsx         newest reports, polled; opens ReportPeek
+  ReportPeek.tsx       one report read in place, over a blurred page
   EvidencePicker · ReportActions · SignPetition · NewPetitionForm · LangSwitch · LiveCount
 lib/
-  registry/            geography, offices (+ escalation ladder), categories
-  model/               report, ledger, severity, transparency, patterns, contact
+  nav.ts               the one nav list: header, footer and mobile menu read it
+  registry/            geography, offices (+ escalation ladder + search), categories
+  model/               report, report-errors, ledger, severity, transparency, patterns, contact
   search/              Bangla-aware normalisation, BM25 + fuzzy expansion
   evidence.ts          magic-byte sniff, re-encode, EXIF strip, watermark
   qr.ts                QR encoder (verified by npm run verify)
@@ -54,7 +58,7 @@ scripts/
   qr-verify.mjs        round-trip every QR through an independent decoder
   i18n-check.mjs       fail on Bengali codepoints in English values
   en-scan.mjs          fetch live English pages, flag rendered Bangla
-supabase/migrations/   0001 → 0009
+supabase/migrations/   0001 → 0013
 ```
 
 ## The three ledgers
@@ -135,6 +139,104 @@ Query terms expand through exact, prefix (so "সিরাজ" reaches সির
 Damerau-Levenshtein, then trigram Jaccard. Edit distance is needed alongside
 trigrams because Bangla words are short and their vowel signs are separate code
 points: ভুমি vs ভূমি is one keystroke but only 0.25 on Jaccard.
+
+## Office search
+
+Separate from `lib/search/` above, and deliberately so. That one is BM25 over
+report text; this one is `searchOffices()` in `lib/registry/offices.ts`, a linear
+scan over 196 fixed rows. A closed set that fits in a constant does not need an
+index, and the two have different jobs: one ranks documents, this one picks one
+row out of a list the user is staring at.
+
+It reads the `alias` field, which had carried acronyms and short names since the
+registry was written and was used by nothing until `OfficePicker.tsx` existed.
+31 offices carry aliases, so দুদক and ACC both reach the Anti-Corruption
+Commission.
+
+Ranking is four tiers (exact, prefix, word-start, substring) over the Bangla name,
+the English name and every alias, with punctuation folded so "সাব রেজিস্ট্রি"
+reaches সাব-রেজিস্ট্রি. Two adjustments matter more than the tiers:
+
+- a **commonly reported office is promoted one tier**, and
+- ties break toward `kind: 'counter'` rather than a ministry.
+
+Without them "পুলিশ" answers with পুলিশ সুপারের কার্যালয় and "ভূমি" with ভূমি
+মন্ত্রণালয়, when the thana and the union land office are what nearly everybody
+filing means. The picker still renders the same grouped registry when the query
+is empty, so browsing is unchanged, and the chosen id leaves in a hidden input
+under the old field name, so both server actions read it exactly as they read the
+`<select>` it replaced.
+
+## The live feed
+
+`LiveFeed.tsx` on the front page, under the three ledgers. The figures say how
+much; the feed says what is arriving.
+
+**Polled, not pushed, and that is a privacy decision rather than a performance
+one.** Supabase Realtime is already used for presence, so the obvious move was
+`postgres_changes` on `reports`. That would put whole rows of that table on a
+socket held open by anonymous clients, and `reports` carries `contact_sealed` and
+`contact_hash`. `fetchRecentReports()` reads `ranked_reports` like every other
+query in `lib/db.ts`, and a view cannot leak a column it does not select. At a
+report every few minutes a 30 second poll is indistinguishable from a push; it
+skips while the tab is hidden and fires immediately when it returns.
+
+The first page is server-rendered, so the list is complete before any script runs.
+
+`ReportPeek.tsx` opens one report over the page instead of navigating: the feed is
+the hook and the report is the payoff, and a route change loses most readers at
+the click. The summary is already in hand from the feed row and paints
+immediately; only the narrative is fetched, so a failed fetch still leaves a
+usable card. Glass rather than a plain panel, so the ledger stays visible behind
+it and the reader can see they have not left. A bottom sheet below `sm`.
+
+## Form submission
+
+`<form action={serverAction}>` is not used on the report form, and this is not a
+style choice. In React 19, `startHostTransition` calls `requestFormReset` **before
+the action runs**, unconditionally, for any form whose `action` prop is a
+function. Every submit therefore cleared every uncontrolled field regardless of
+the outcome, so a rejected report threw away a form nobody fills in twice.
+
+Dispatching the same action from `onSubmit` inside a `startTransition` never
+enters that path. A failed attempt comes back exactly as it was left with the
+errors added; a reload still starts a blank report, which is the one case where
+starting over is what was asked for. Nothing is persisted, so a draft about a
+government office never outlives the tab.
+
+The cost is that the form no longer submits without JavaScript, which it could not
+do anyway: the category picker and the evidence list are both built in the browser.
+
+The petition form keeps `action=` because its long fields are controlled state,
+which the reset does not touch.
+
+### Validation messages are keys, not sentences
+
+`reportSchema` runs on the server and has no idea which language the reporter is
+reading. Zod's own text ("Too small: expected array to have >=1 items") was
+reaching the page unedited: English on a Bangla form, naming the schema rather
+than the question. The refines had the opposite bug, hard-coded Bangla shown to
+English readers.
+
+Both now carry i18n keys. The form posts a hidden `lang`, and
+`lib/model/report-errors.ts` maps each issue to a sentence, by field first
+(the field knows what the question was; the issue code does not) and by code as a
+fallback.
+
+## Icons and share cards
+
+Raster only, and drawn once rather than generated per request.
+
+`app/icon.svg` was deleted rather than updated. It drew the স with a system font
+stack, so it rendered here and as a tofu box on any machine without a Bangla font,
+and browsers prefer an SVG icon when one is offered. `favicon.ico` carries the
+brand cube at six sizes with the glyph baked in, plus `apple-icon.png` and
+`icon.png`.
+
+`public/og.png` and `og-en.png` are 1200x630, rendered with headless Chrome and
+the real fonts. Satori-based generation (Next's `ImageResponse`) does not shape
+Bangla conjuncts reliably, and সমস্যা turning into boxes on a share card is the one
+surface nobody can correct after it has been pasted somewhere.
 
 ## The block system
 
@@ -290,19 +392,6 @@ page that explains it.
 `components/CopyGuard.tsx`. Selection suppressed, context menu and copy/cut
 blocked, image drag blocked, Ctrl/Cmd+C/X/A/S intercepted.
 
-## Mobile responsive
-
-`app/globals.css` sets `overflow-x: hidden` on `html` and `body` to prevent any
-element from creating a horizontal scrollbar. The viewport export in layout.tsx
-sets `device-width`, `initialScale: 1`, `maximumScale: 5`.
-
-On small screens (`sm:` breakpoint), the desktop nav is hidden and a
-horizontal-scroll nav strip appears below the header with `.scrollbar-none`.
-The "রিপোর্ট করুন" button becomes a dropdown (`MobileReportMenu.tsx`): a 2×2 grid
-of quick actions (হিসাব, তথ্যচিত্র, আবেদন, রিপোর্ট খুঁজুন) with a direct "নতুন
-রিপোর্ট শুরু করুন" link. The panel slides down with a scale+fade animation,
-backdrop blur, and closes on outside click, Escape, or navigation.
-
 **It is friction, not a control**, and it is documented that way so nobody later
 mistakes it for a security boundary. View Source, curl, reader mode or a phone
 camera defeat it in seconds. The real protections are provenance: evidence
@@ -318,6 +407,25 @@ Three exemptions, all load-bearing:
   the evidence PDF is produced by the browser's print engine.
 - Suppression is CSS, not a cancelled `selectstart`, so screen readers are
   unaffected: they do not use the selection API.
+
+## Mobile responsive
+
+`app/globals.css` sets `overflow-x: hidden` on `html` and `body` so no element can
+create a horizontal scrollbar. The viewport export in layout.tsx sets
+`device-width`, `initialScale: 1`, `maximumScale: 5`.
+
+Below `sm`, the dropdown under "রিপোর্ট করুন" (`MobileReportMenu.tsx`) **is** the
+nav: five tiles from `lib/nav.ts` plus a direct "নতুন রিপোর্ট শুরু করুন" link,
+sliding down over a blurred backdrop, closing on outside click, Escape or
+navigation. An odd fifth tile spans both columns rather than leaving a gap.
+
+There was also a horizontal-scroll strip under the masthead. It is gone: every
+link it carried is in the dropdown, so it was showing the same five twice on one
+screen, and removing it gives the header back a row.
+
+Long lists wrap instead of stacking. The category kinds on the front page are
+chips below `sm` and a plain stacked list above it, because a phone column is full
+width and a desktop column is a quarter of one.
 
 ## Escalation
 
@@ -383,6 +491,23 @@ invented numbers to make a chart work is how a ledger loses the right to be
 believed. The field and code path exist; import BBS 2022 when available.
 
 **Upazila stays free text** until a vetted 495-row list exists.
+
+**The live feed polls; Realtime is not used for report data.** Presence is
+memoryless and safe to push; `reports` rows are not.
+
+**The report form submits from `onSubmit`, not `action=`.** React resets an
+uncontrolled form on every action dispatch. Reverting this silently deletes
+reporters' work on any validation failure.
+
+**Validation messages are i18n keys.** A sentence hard-coded in a schema is a
+sentence shown in the wrong language to half the readers.
+
+**Icons and share images are raster, committed, and font-baked.** Anything that
+shapes Bangla at request time or on the viewer's machine will eventually show
+boxes where the brand should be.
+
+**One nav list.** The header, footer and mobile menu read `lib/nav.ts`. They each
+kept their own copy until one of them silently lost দপ্তর.
 
 ## Infrastructure
 

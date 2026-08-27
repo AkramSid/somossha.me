@@ -1,233 +1,332 @@
-# Session handoff — 2026-08-26 (updated evening, final)
+# Session handoff — 2026-08-27
 
 Everything below is committed and deployed. Start at **Next steps**.
 
-## Session 2 (evening 2026-08-26)
+Previous sessions (1–4: build-out, security, bilingual, moderation, mobile) are
+summarised in git log and `ARCHITECTURE.md`. This file covers session 5 and the
+state it left behind.
 
-**Banner copy fix.** The moderation banner used পতাকা (cloth-flag noun, reads oddly
-for "report/flag an objection"). Changed to আপত্তি (objection) in the i18n
-dictionary, the report model label, and the flag review copy. Committed `5018891`.
+---
 
-**Docs refresh.** README, ARCHITECTURE and this handoff brought up to date with the
-publish-then-verify moderation model that replaced pre-publish review. Committed
-`6bc4214`.
+## Session 5 (2026-08-26 evening → 2026-08-27)
 
-**Deployed.** `npx vercel --prod --scope somossha` — build clean, all 22 routes
-prerendered, aliased to somossha.me. 27 seconds.
+Seven commits, `c21d4e5..da3730d`. All deployed and verified live.
 
-**Still true from session 1:** no git remote (local only), no flag review console,
-no face detection, no PDF scrub, no right-of-reply flow.
+```
+da3730d Brand: the title line names the purpose, not the owner
+2a2f8c2 Home: stop the counter jumping, retitle the feed, close the footer gap
+b4f28dd Brand: a real favicon, and a share card that is ours
+924cb04 Report form: keep what was typed, and say what is wrong in Bangla
+e752903 Home: a live feed, a report read in place, and a reordered page
+7488cef Offices: type to search instead of scrolling 196 of them
+1f86b10 Nav: one list behind the header, footer and mobile menu
+```
 
-## Session 3 (mobile responsiveness)
+### 1. One nav list (`1f86b10`)
 
-**Mobile overflow fix.** Root cause: no `overflow-x: hidden` on html/body. Any
-element extending 1px past the viewport created a horizontal scrollbar on all
-pages. Fixed in `app/globals.css`.
+**New: `lib/nav.ts`.** The header, the footer and the mobile dropdown each kept
+their own copy of the nav, which is how দপ্তর ended up in the header and missing
+from the mobile menu. All three read `navLinks(s)` now.
 
-**Viewport export.** Added `export const viewport` to layout.tsx with
-`device-width`, `initialScale: 1`, `maximumScale: 5` for controlled mobile
-behavior.
+The mobile horizontal-scroll strip under the masthead is **gone**. Every link it
+held is in the dropdown, so it was rendering the same five twice on one screen.
 
-**Header restructured for mobile.** Desktop nav (5 links) is hidden on small
-screens; a horizontal-scroll nav strip appears below the header on mobile with
-`.scrollbar-none` utility. No hamburger menu was added (that would change the
-content); the scroll strip keeps all links accessible without wrapping into 4+
-lines.
+Descriptions moved into the dictionary (`nav.desc.*`) instead of inline ternaries.
 
-**Donut chart legend.** Removed `min-w-48` so the legend can shrink below 192px
-on narrow screens without forcing overflow.
+### 2. Office search (`7488cef`)
 
-**Escalation path overflow.** Added `max-w-full truncate` to office-name pills
-on report detail and petition detail pages, preventing long Bangla office names
-from pushing the layout past the viewport.
+**New: `components/OfficePicker.tsx`**, replacing the 196-option `<select>` on
+both the report form and the petition form. Type to search, or scroll the same
+grouped registry as before.
 
-**Committed** `2638637`, deployed to production.
+`searchOffices()` added to `lib/registry/offices.ts`. It finally reads the
+`alias` field, which had existed unused since the registry was written; 31
+offices carry aliases, so দুদক and ACC both reach the ACC.
 
-## Session 4 (mobile dropdown)
+Ranking detail worth not rediscovering: plain prefix matching answers "পুলিশ"
+with পুলিশ সুপারের কার্যালয় and "ভূমি" with ভূমি মন্ত্রণালয়. Commonly reported
+offices are promoted one tier and ties break toward `kind: 'counter'`, which puts
+the thana and the union land office first. See ARCHITECTURE.md § Office search.
 
-**Creative dropdown under the report button.** New client component
-`components/MobileReportMenu.tsx` — a slide-down 2×2 grid of quick actions,
-visible only on mobile (`sm:hidden`). Desktop keeps the plain button.
+The chosen id still leaves in a hidden input under the same field name, so both
+server actions read it unchanged.
 
-Four items in the grid, each with an SVG icon, label, and one-line description:
-- **হিসাব** (ledger) — সব হিসাব এক জায়গায়
-- **তথ্যচিত্র** (explore) — তথ্যচিত্র ও প্যাটার্ন
-- **আবেদন** (petitions) — কর্তৃপক্ষের কাছে আবেদন
-- **রিপোর্ট খুঁজুন** (track) — রিপোর্টের অবস্থা খুঁজুন
+### 3. Live feed + in-place report view (`e752903`)
 
-Plus a "নতুন রিপোর্ট শুরু করুন" direct link at the bottom. Interaction:
-- Tap the orange button → panel slides down with scale+fade animation
-- Backdrop blur overlay, closes on outside click or Escape
-- Arrow chevron rotates on open/close
-- `useEffect` closes on `popstate` (navigation via next/link)
+**New: `components/LiveFeed.tsx`, `components/ReportPeek.tsx`,
+`fetchRecentReports()` in `lib/db.ts`, `ago()` in `lib/format.ts`.**
 
-Layout.tsx updated: `MobileReportMenu` imported, desktop button gets
-`hidden sm:inline-block`.
+Feed sits under the three ledgers. Newest reports, office, district, taka, and
+how long ago. Clicking one opens it over the page in a glass overlay rather than
+navigating away.
 
-**Committed** `a176f2b`, deployed to production.
+**Polled every 30s, not pushed. This is a privacy decision, see Decisions below.**
 
-## What got done
+Same commit: coverage section ("কী কী রিপোর্ট করা যায়") moved **below** the two
+charts, its paragraph no longer opens on the word ঘুষ, and the category kinds
+wrap as chips on mobile instead of stacking one per line.
 
-The platform went from a narrow "citizen at a service counter" ledger to a
-bilingual accountability platform covering the whole of public office, and then
-its moderation model was replaced.
+### 4. Report form fixes (`924cb04`)
 
-**Data model** (`lib/registry/`, `lib/model/`)
-- 8 divisions, 64 districts, 12 city corporations, 190 offices in 8 branches,
-  41 categories in 8 groups. Closed sets, all bilingual.
-- The **escalation ladder**: who you go to when an office fails you.
-- Three ledgers, log-weighted ranking, FMTI-style transparency index, statistical
-  pattern detection.
+Two faults, both reported from the live site.
 
-**Features**
-- Evidence upload (submission and on any published report): private bucket,
-  per-request signed URLs, EXIF stripped, watermarked, SHA-256 published
-- Corroboration (confirm / dispute), one per person per report
-- Petitions: escalation ladder, thresholds, **inherited support** from a source
-  report, filed আবেদনপত্র PDF with QR
-- Statistical patterns on `/explore` (PMI + Poisson z)
-- Live viewer count via Realtime presence (nothing stored)
-- Branded bilingual email from two identities, delivery verified
-- Two-step category picker (cut the report form from four screens)
-- **Publish-then-verify moderation**: flags, asymmetric thresholds, automatic
-  takedown, public `/flagged`
-- **Copy discouragement** (`components/CopyGuard.tsx`)
+**Raw Zod text on the page.** "Too small: expected array to have >=1 items" was
+being shown to reporters. **New: `lib/model/report-errors.ts`.** The schema now
+returns i18n keys, the form posts a hidden `lang`, and each issue maps to a
+sentence in the reader's language. The refines had the mirror bug (hard-coded
+Bangla shown to English readers) and were converted too.
 
-**Bilingual**: Bengali at `/`, English at `/en`. 400+ strings, both prerendered.
+**A rejected submit wiped the form.** Root cause confirmed in React's source:
+`startHostTransition` in `react-dom` calls `requestFormReset` *before* running
+the action, unconditionally, for any form whose `action` prop is a function. The
+form now dispatches the same server action from `onSubmit` inside
+`startTransition`, which never enters that path.
 
-**Brand**: solid-block logotype, motto wall that settles and separates, isometric
-mark, favicon, `#ff3d00` palette.
+**Verified end to end against the database** (Chrome extension was not connected,
+so this was done directly): anon insert with the exact payload the action builds
+→ accepted, published immediately as `documented`, derived columns correct
+(৩০০০ paid − ১০০০ fee = ২০০০ citizen loss), visible in `ranked_reports`,
+readable as a full report, counters updated. Test row deleted with the service
+key and confirmed gone. **The database is empty again.**
+
+### 5. Favicon and share cards (`b4f28dd`)
+
+`app/favicon.ico` was still **create-next-app's default Next.js icon** — every
+tab showed somebody else's mark on this domain. Replaced with the brand cube at
+six sizes (16–256), plus `apple-icon.png` (180) and `icon.png` (512).
+
+`app/icon.svg` **deleted, not updated**: it drew the স with a system font stack,
+so it rendered correctly here and as a tofu box on any machine without a Bangla
+font, and browsers prefer SVG when offered.
+
+**New: `public/og.png`, `public/og-en.png`** (1200×630, light, brand orange, the
+real block wordmark) plus full `openGraph` and `twitter` metadata with
+`metadataBase`. Also removed the create-next-app leftovers from `public/`,
+`vercel.svg` included.
+
+### 6. Polish (`2a2f8c2`, `da3730d`)
+
+- `LiveCount` rendered nothing until its socket connected, then appeared and
+  shoved the heading beside it, so the counter panel jumped on every refresh. The
+  pill now holds its box from first paint and fades its contents in.
+- Feed heading → সদ্য জমা পড়া রিপোর্ট / "Latest reports". The old one
+  ("এইমাত্র যা এসেছে") contradicted the empty state under it.
+- Footer margin `mt-24` → `mt-12`.
+- Title line: `brand.aCitizensLedger` renamed to `brand.titleLine`, value changed
+  from নাগরিকের হিসাব to **সরকারি দপ্তরের জবাবদিহি** / "Public offices, held to
+  account". Used only in the tab title and the share-card alt text.
+
+---
 
 ## Current state
 
-**Works.** Everything above, verified live. All routes 200 in both languages,
-build clean, `npm run verify` passes, all 8 English pages scan free of Bangla.
+**Works, verified live on somossha.me:**
 
-**Mobile responsive.** Horizontal-scroll nav strip, overflow containment,
-viewport export, and a creative 2×2 dropdown under the report button. All
-deployed, all committed (`2638637`, `a176f2b`).
+- All 23 routes, both languages, build clean, `npm run verify` passes
+- Live feed renders (empty state, since there are no reports)
+- Report form: no `action` attribute, carries `name="lang"`, errors localised
+- Office search on both forms
+- `og:image`, `og:title`, `twitter:card` all served; `og.png` 200 as `image/png`
+- `favicon.ico` 200 as `image/vnd.microsoft.icon`; `/vercel.svg` now 404
+- Mobile: no duplicated nav strip
 
-**The database is genuinely empty.** I purged leftover rows from an interrupted
-test script; counters read zero because nothing has been filed, not because
-anything is held.
+**The database is genuinely empty.** Counters read zero because nothing has been
+filed, not because anything is held. The one test row from this session was
+deleted and its absence confirmed.
 
-**Not built**
-- **Flag review console.** Flags auto-hide at threshold, but nobody can mark a
-  flag `upheld` or dismissed. The columns exist (`flags.upheld`, `handled_at`);
-  there is no UI. This is now the top gap.
-- Face detection: the `shows_face` flag (threshold 2) is the backstop.
-- PDF metadata scrub: sharp cannot rewrite PDFs; `names_person` is the backstop.
-- Right of reply: `lib/email/templates.ts` has the office notice built and
-  delivery-verified; the flow that sends it and appends the reply is not wired.
-- AI trend notes: key configured, no surface. Deliberate, see decisions.
+**Not built** (unchanged from last session, in priority order below):
+flag review console, face detection, PDF metadata scrub, right of reply,
+per-office/per-district pages, BBS populations, AI trend notes, romanised Bangla
+search.
+
+**Known cosmetic limit:** at 16px the স in the favicon softens to a shape on the
+orange cube. At 32px (what most displays actually use) it is clean. Fixable by
+dropping the glyph from the two smallest ICO entries if it ever bothers you.
+
+---
 
 ## Decisions — please don't relitigate
 
-1. **The three ledgers are never summed** (`lib/model/ledger.ts`). If one headline
-   number is ever wanted it is a *count of reports*.
-2. **Publish-then-verify, not pre-publish review.** There is no reviewer; a queue
-   nobody staffs guarantees the counter reads zero forever. The editorial-diligence
-   defence moved to automated gates plus a flag circuit breaker.
-3. **Flag thresholds are asymmetric.** `names_person` / `shows_face` at 2 (legal
-   exposure, reversible takedown); `false_claim` at 5 **plus a written note**,
-   because a low bar there is a delete button for reports about one's own office.
-4. **`/flagged` omits subject and narrative.** Republishing the text of a report
-   pulled for naming a person defeats the takedown on the page explaining it.
-5. **Public-funds figures require a stated basis**; the ranking discounts an
-   unsourced figure to zero.
-6. **Reporter email is never plaintext.** `contact_sealed` is what makes lawful
-   co-operation possible without holding a target list.
-7. **Column-level grants**, because they fail closed for columns added later.
-8. **The filing PDF is browser-printed and stays Bangla in both languages.**
-9. **Copy protection is friction, not a control**, and is documented as such.
-   Provenance (watermark, hash, QR) is the real protection.
-10. **Bengali keeps the clean URLs**; English is prefixed via a middleware rewrite.
-11. **The logotype is solid and static.** Outlined and animated versions both lose
-    legibility at masthead size.
-12. **An office with <5 reviewed reports gets no transparency score**, not a good one.
+Carried forward from earlier sessions: three ledgers never summed;
+publish-then-verify with asymmetric flag thresholds; `/flagged` omits subject and
+narrative; public-funds figures need a stated basis; reporter email never
+plaintext; column-level grants; browser-printed Bangla PDF; copy protection is
+friction not a control; Bengali keeps the clean URLs; the logotype is solid and
+static; <5 reviewed reports means no transparency score.
+
+New this session:
+
+1. **The live feed polls; Realtime is not used for report data.** Presence is
+   memoryless and safe to push. `postgres_changes` on `reports` would put whole
+   rows of that table on a socket held open by anonymous clients, and it carries
+   `contact_sealed` and `contact_hash`. The published view is the access control,
+   as everywhere else in `lib/db.ts`.
+2. **The report form submits from `onSubmit`, not `action=`.** Reverting this
+   silently deletes reporters' work on every validation failure. The tradeoff
+   (no submission without JS) was already true: the category picker and evidence
+   list are browser-built.
+3. **Validation messages are i18n keys, never sentences in the schema.** The
+   schema runs server-side with no idea which language is being read.
+4. **Icons and share images are raster, committed, font-baked.** Anything that
+   shapes Bangla at request time or on the viewer's machine eventually shows
+   boxes where the brand should be. This is why `ImageResponse`/Satori was not
+   used for OG images and why `icon.svg` was deleted.
+5. **One nav list in `lib/nav.ts`.** Three copies is how দপ্তর went missing.
+6. **The mobile dropdown is the whole mobile nav.** The scroll strip duplicated
+   it. If nav discoverability becomes a complaint, the fix is a menu affordance
+   on the button, not bringing the strip back.
+7. **The title line names the purpose, not the owner.** সরকারি দপ্তরের জবাবদিহি.
+
+---
 
 ## Waiting on you
 
-**1. A separate Cloudflare account for `somossha.me`. Highest priority.**
+**1. The git remote. Now the top risk.**
 
-`somossha.me` and `pliho.com` resolve to the **same Cloudflare nameserver pair**
-(`alberto` / `michelle`). Cloudflare assigns those per ACCOUNT, not per zone, so
-the pair is a public fingerprint. Verified live this session.
+27 commits, all local. Today's seven exist on one machine with no backup. A fresh
+GitHub account registered with `ops@somossha.me` is the plan; pushing to your
+existing account recreates exactly the identity linkage the Cloudflare item below
+is about. Account creation needs a password, so it is yours to do.
 
-WHOIS privacy is working correctly and is irrelevant here: anyone can read the
-nameservers from WHOIS or `dig NS`, query a reverse-NS dataset for the same pair,
-and reach the real-name entity. **No code change can compensate.** Moving the zone
-to a fresh Cloudflare account yields a different pair.
+Once it exists:
 
-**2. The git remote.** Still none. 19 commits are local only, so nothing is
-backed up off this machine. Pushing to your existing GitHub account would recreate
-exactly the linkage problem above; a fresh account registered with
-`ops@somossha.me` is the consistent route. Account creation needs a password, so
-it is yours to do.
+```bash
+git remote add origin git@github.com:<new-account>/somossha-web.git
+git push -u origin main
+```
 
-**3. Cloudflare DNS**: apex and `www` are still DNS-only. Re-proxy and set SSL to
-**Full (strict)** in the same pass. DNSSEC is unsigned; worth enabling.
+**2. A separate Cloudflare account for `somossha.me`.**
+
+`somossha.me` and `pliho.com` still resolve to the **same Cloudflare nameserver
+pair** (`alberto` / `michelle`). Cloudflare assigns those per ACCOUNT, so the
+pair is a public fingerprint: anyone can read them from WHOIS or `dig NS`, query
+a reverse-NS dataset, and reach the real-name entity. WHOIS privacy is working
+and is irrelevant to this. No code change compensates; moving the zone to a fresh
+account yields a different pair.
+
+**3. Cloudflare DNS.** Apex and `www` are still DNS-only. Re-proxy and set SSL to
+Full (strict) in the same pass. DNSSEC is unsigned; worth enabling.
+
+**4. Chrome extension is not connected**, so browser-driven verification was
+unavailable this session (`tabs_context_mcp` returns "Browser extension is not
+connected"). Screenshots were done with headless Chrome instead. If you want
+interactive verification next session, reconnect it.
+
+---
 
 ## Next steps, in priority order
 
-1. **Flag review console** (`/admin`, service_role). Mark a flag upheld or
-   dismissed, restore a wrongly-pulled report, and see the queue. Auto-takedown
-   works without it, but nothing can currently be *un*-done except by hand in SQL.
-2. **Face detection on upload.** The content rule is legal exposure; the flag is
-   only a backstop.
-3. **PDF metadata scrubber** in the evidence pipeline.
-4. **Right of reply** — the template is ready, the flow is not.
-5. **Per-office and per-district pages** — registries and views already support them.
-6. **BBS 2022 district populations** → per-capita normalisation on the scatter.
-7. **AI trend notes**, once there is data worth explaining.
-8. **Romanised Bangla search** — "duduk" does not reach দুদক. Latin acronyms work
-   via the alias field.
+1. **Push to a remote.** Everything else is a preference; this is the only item
+   where waiting has a cost that cannot be undone.
+2. **Flag review console** (`/admin`, service_role). Flags auto-hide at
+   threshold, but nothing can be marked upheld or dismissed and nothing can be
+   restored except by hand in SQL. Columns already exist (`flags.upheld`,
+   `handled_at`).
+3. **Face detection on upload.** The content rule is legal exposure; the
+   `shows_face` flag (threshold 2) is only a backstop.
+4. **PDF metadata scrubber** in the evidence pipeline.
+5. **Right of reply** — the office notice template in `lib/email/templates.ts` is
+   built and delivery-verified; the flow that sends it and appends the reply is
+   not wired.
+6. **Per-office and per-district pages** — registries and views already support
+   them.
+7. **BBS 2022 district populations** → per-capita normalisation on the scatter.
+8. **Romanised Bangla search** — "duduk" still does not reach দুদক. Latin
+   acronyms work through `alias`; a transliteration table is the missing piece,
+   and `searchOffices()` is now the obvious place to put it.
+9. **Robots.** Pages are still `noindex` pre-launch. Most chat apps fetch link
+   previews regardless, but a crawler that honours robots for preview generation
+   may skip the share card. Revisit at launch.
 
-## Credentials
+---
+
+## Credentials and deploy
 
 All rotated. Installed in `.env.local`, `~/.somossha/credentials.env`, and Vercel
-production. **Legacy Supabase JWTs are disabled** (verified 401).
-
-Seven variables, documented in `.env.local.example`.
+production. **Legacy Supabase JWTs are disabled** (verified 401). Seven variables,
+documented in `.env.local.example`.
 
 > **`SOMOSSHA_CONTACT_KEY` is unrecoverable.** Lose it and every sealed reporter
 > address is permanently unreadable. That is the design.
 
+**Deploying (this took real time to work out):**
+
+```bash
+set -a && . ~/.somossha/credentials.env && set +a   # VERCEL_TOKEN lives here
+npx vercel --prod --scope somossha
+```
+
+The Vercel CLI is **not logged in** on this machine — `npx vercel whoami` returns
+`Not authorized`. Without the token sourced first, the deploy fails with
+**`The specified scope does not exist`**, which reads like a wrong `--scope`
+argument and is not. `~/.somossha/credentials.env` holds `VERCEL_TOKEN` for this
+project specifically; do not deploy this project with any other account's token.
+
+A successful run prints `▲ Aliased  https://somossha.me`. If it prints
+"Promote to production" in the next-steps block, check the alias line anyway —
+it aliased correctly both times this session.
+
+---
+
 ## Gotchas worth not rediscovering
 
-- **`'use server'` modules may only export async functions.** Exporting a constant
-  object does not fail the build; it silently arrives empty on the client. This is
-  why the suggest dropdown rendered with zero options.
-- **A `security_invoker` view cannot read what its invoker cannot.** `flag_counts`
-  aggregates `flagger_hash` (no anon column grant) and `hidden_reports` reads
-  hidden rows (excluded by policy). Both failed silently — one 401'd, one returned
-  an empty list forever. Owner-run views are correct when the view *is* the access
-  control, and both omit the columns that would make that unsafe.
-- **`select=*` is denied for the anon role.** Name columns explicitly; a `*` does
-  not degrade, it 401s.
-- **Supabase's new keys do not disable the old ones.** Disable via
-  `PUT /v1/projects/<ref>/api-keys/legacy?enabled=false` — that is a **query
-  parameter**; a JSON body is ignored and returns a misleading error. ~20s to propagate.
-- **Statement-level triggers have no `NEW`/`OLD`.** The corroboration sync silently
-  left every count at zero until it became `FOR EACH ROW`.
-- **`sb_secret_` in the client bundle is NOT a leak.** It is supabase-js's own
-  format check (`e.startsWith("sb_secret_")`). The live key appears zero times.
-  Anyone re-running the bundle scan will hit this.
-- **QR format info is `(x, y)`, the matrix is `[row][col]`.** Transposing yields
-  perfect finder patterns nothing can decode.
-- **`--virtual-time-budget` does not drive CSS animations.** To check an animated
-  state, render the end states directly.
-- **`qlmanage` forces a square canvas and flattens transparency to white**; it
-  produced an invisible white-on-white logo. Use `chrome --headless=new --screenshot`.
-- **Gmail strips inline SVG and blocks `data:` URIs**, so email logos must be raster.
-- **`--include=*.ts` needs quoting in zsh**, or grep silently scans nothing.
-- **`~/Downloads` is blocked by macOS TCC** for this process.
-- Supabase Management API rejects Python `urllib`'s UA; use `curl -H "User-Agent: curl/8.7.1"`.
-- Node's `--experimental-strip-types` cannot handle **parameter properties**.
+New this session:
+
+- **React 19 resets uncontrolled forms on every action dispatch.**
+  `startHostTransition` → `requestFormReset`, before the action runs, for any
+  `<form action={fn}>`. Not conditional on success. Verified in
+  `node_modules/react-dom/cjs/react-dom-client.development.js`.
+- **Zod v4 issue codes** are `too_small` / `too_big` / `invalid_type` /
+  `invalid_value` / `invalid_format` / `custom`. A refine surfaces as `custom`
+  with its `message` intact, which is how i18n keys survive to
+  `report-errors.ts`.
+- **`git diff -U0` + `git apply --cached --unidiff-zero`** is how the shared
+  files (`lib/i18n.ts`, `app/[lang]/report/page.tsx`) were split across commits
+  without interactive staging. Hunk numbers shift after each commit, so re-list
+  them between commits.
+- **Chrome headless has a minimum window width of ~500px on macOS.** A
+  `--window-size=390,…` screenshot renders a ~500px layout and crops it, which
+  looks exactly like a horizontal-overflow bug and is not. Shoot at 500 and
+  trust the media queries.
+- **`sips -c H W --cropOffset Y X`** crops a tall screenshot to a region; useful
+  for reviewing one section of a long page without reading a 3000px image.
+- **A server component cannot pass `onClose` to a client component.** The
+  throwaway preview route used to screenshot `ReportPeek` had to be
+  `'use client'`.
+- **Deleting a route leaves a stale entry in `.next/types/validator.ts`**, so
+  `tsc --noEmit` fails until the next `next build`. Rebuild, then typecheck.
+- **Vercel deploy: see the scope-not-existent note above.**
+
+Still true from earlier sessions:
+
+- `'use server'` modules may only export async functions; a constant object
+  silently arrives empty on the client.
+- A `security_invoker` view cannot read what its invoker cannot. `flag_counts`
+  and `hidden_reports` are owner-run for that reason, and both omit the columns
+  that would make that unsafe.
+- `select=*` is denied for anon; name columns explicitly or it 401s.
+- Supabase's new keys do not disable the old ones. Disable via
+  `PUT /v1/projects/<ref>/api-keys/legacy?enabled=false` — a **query parameter**;
+  a JSON body is ignored and returns a misleading error.
+- Statement-level triggers have no `NEW`/`OLD`.
+- `sb_secret_` in the client bundle is supabase-js's own format check, not a leak.
+- QR format info is `(x, y)`, the matrix is `[row][col]`.
+- `--virtual-time-budget` does not drive CSS animations; render end states directly.
+- `qlmanage` forces a square canvas and flattens transparency to white; use
+  `chrome --headless=new --screenshot`.
+- Gmail strips inline SVG and blocks `data:` URIs, so email logos must be raster.
+- `--include=*.ts` needs quoting in zsh.
+- `~/Downloads` is blocked by macOS TCC for this process.
+- Supabase Management API rejects Python `urllib`'s UA; use curl with a curl UA.
+- Node's `--experimental-strip-types` cannot handle parameter properties;
   `scripts/ts-resolve.mjs` handles extensionless and `@/` imports for test scripts.
-- **Nested heredocs abort the whole zsh command at parse time.**
+- Nested heredocs abort the whole zsh command at parse time.
+
+---
 
 ## House style
 
 - **No em dashes anywhere.** Chat, UI copy, email, docs.
-- Bengali is the source language; English is written as its own copy.
+- Bengali is the source language; English is written as its own copy, never a
+  translation. `npm run verify` fails if an English value contains Bangla.
+- Comments explain *why*, and name the alternative that was rejected.

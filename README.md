@@ -26,7 +26,7 @@ Deliberately much broader than bribery. **41 categories** across 8 groups:
 | পরিবেশ ও জনসম্পদ | নদী দখল, অবৈধ বালু উত্তোলন, বন ধ্বংস |
 | তথ্য ও স্বচ্ছতা | তথ্য অধিকারে অস্বীকৃতি, বাধ্যতামূলক তথ্য গোপন |
 
-Filed against any of **190 offices** in 8 branches: 39 ministries with their
+Filed against any of **196 offices** in 8 branches: 39 ministries with their
 divisions and agencies, PM / Cabinet / MP / Mayor / UP chairman and member, the
 Supreme Court and lower courts, ACC / EC / CAG / PSC, BSEC / DSE / NBR /
 Bangladesh Bank, police and RAB, and the field counters citizens stand at.
@@ -51,8 +51,8 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | | |
 |---|---|
 | Bilingual | Bengali at `/`, English at `/en`, both prerendered |
-| Homepage | victim count, three live ledgers, live viewer count |
-| `/report` | two-step category picker, 190 offices, 64 districts, evidence upload |
+| Homepage | victim count, three live ledgers, live viewer count, live report feed |
+| `/report` | two-step category picker, searchable office field, 64 districts, evidence upload |
 | `/explore` | log-log scatter, donut, division bars, statistical patterns |
 | `/offices` | office tree by branch plus transparency index |
 | `/petition` | escalation ladder, signatures, inherited support, filed PDF |
@@ -64,7 +64,10 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Moderation | publish-then-verify: flags, thresholds, automatic takedown, public `/flagged` |
 | Security | RLS plus column grants, rate limiting, full header set |
 | Mail | branded bilingual email from two identities, delivery verified |
-| Mobile | responsive overflow, horizontal-scroll nav, creative report dropdown |
+| Office search | type to match Bangla, English or acronym; দুদক and ACC both reach the ACC |
+| Live feed | newest reports on the front page, polled, opened in a glass overlay in place |
+| Share cards | per-language 1200x630 Open Graph images, brand favicon at six sizes |
+| Mobile | responsive overflow, dropdown menu carrying the whole nav, wrapped category chips |
 
 **Not built yet**
 
@@ -113,8 +116,14 @@ Migrations in `supabase/migrations/`, applied in order.
 ## Deploy
 
 ```bash
+set -a && . ~/.somossha/credentials.env && set +a   # VERCEL_TOKEN lives here
 npx vercel --prod --scope somossha
 ```
+
+The Vercel CLI is not logged in on this machine; the token in
+`~/.somossha/credentials.env` is what authorises the deploy. Without it the CLI
+reports `The specified scope does not exist`, which reads like a wrong `--scope`
+and is not.
 
 There is **no git remote**, see `SESSION_CONTEXT.md`. Deploys are CLI-driven.
 
