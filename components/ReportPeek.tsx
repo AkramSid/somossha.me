@@ -8,7 +8,7 @@ import { fetchReport, type FeedRow, type FullReport } from '@/lib/db'
 import { duration, fmt, stamp } from '@/lib/format'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
-import { districtById } from '@/lib/registry/geography'
+import { districtById, divisionById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
 import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
 import Lightbox from '@/components/Lightbox'
@@ -94,6 +94,25 @@ export default function ReportPeek({
 
   const chips = row.serviceResult || row.serviceCost || wasAbused(row.abuse) || row.categories.length > 0
 
+  /**
+   * The facts a reader checks before believing any of it.
+   *
+   * This column used to hold a chip and a single figure and nothing else, which
+   * is why it kept reading as empty however the layout was rearranged: there was
+   * no content in it, and empty space cannot be designed away. `full` fills in
+   * the specific office and upazila once the fetch lands; until then the
+   * registry names alone are already correct, so nothing shifts meaningfully.
+   */
+  const facts = [
+    { k: s.rv.office, v: [pick(office, lang), full?.officeDetail, full?.role].filter(Boolean).join(' · ') },
+    {
+      k: s.rv.location,
+      v: [full?.upazila, pick(district, lang), pick(divisionById(row.divisionId), lang)]
+        .filter(Boolean).join(', '),
+    },
+    { k: s.rv.occurred, v: f.date(row.occurredOn) + (full?.ongoing ? `, ${s.rv.ongoing}` : '') },
+  ].filter(x => x.v)
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6"
@@ -170,7 +189,7 @@ export default function ReportPeek({
               <div className="mb-7 overflow-hidden rounded-2xl border border-brand/25 bg-brand-tint/45">
                 <div className={`grid ${shots.length > 0 ? 'sm:grid-cols-2' : ''}`}>
                   {(chips || figures.length > 0) && (
-                    <div className="flex flex-col justify-center p-4 sm:p-5">
+                    <div className="p-4 sm:p-5">
                       {chips && (
                         <div className="flex flex-wrap gap-1.5">
                           <ResultChip id={row.serviceResult} lang={lang} size="xs" />
@@ -184,8 +203,17 @@ export default function ReportPeek({
                         </div>
                       )}
 
+                      <dl className={`grid gap-x-6 gap-y-3 sm:grid-cols-2 ${chips ? 'mt-4 border-t border-brand/15 pt-4' : ''}`}>
+                        {facts.map(x => (
+                          <div key={x.k} className="min-w-0">
+                            <dt className="mb-0.5 text-[11px] tracking-wide text-ink-mute uppercase">{x.k}</dt>
+                            <dd className="mb-0 text-sm leading-snug font-semibold break-words text-ink">{x.v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+
                       {figures.length > 0 && (
-                        <dl className={`flex flex-wrap gap-x-8 gap-y-4 ${chips ? 'mt-4 border-t border-brand/15 pt-4' : ''}`}>
+                        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-4 border-t border-brand/15 pt-4">
                           {figures.map(x => (
                             <div key={x.k} className="min-w-[7rem]">
                               <dt className="mb-0.5 text-[11px] tracking-wide text-ink-mute uppercase">{x.k}</dt>
@@ -198,25 +226,31 @@ export default function ReportPeek({
                   )}
 
                   {shots.length > 0 && (
-                    <div className="border-t border-brand/15 p-4 sm:border-t-0 sm:border-l sm:p-5">
+                    <div className="flex flex-col border-t border-brand/15 p-4 sm:border-t-0 sm:border-l sm:p-5">
                       <Heading>{s.rv.evidence}</Heading>
                       {/* Column count follows the photograph count, so one
                           photograph fills the half rather than sitting in the
                           corner of it. This is the dead space, removed at its
                           actual cause. */}
-                      <ul className={`grid gap-2 ${
+                      {/* A single photograph STRETCHES to the row height rather
+                          than holding an aspect ratio. Whichever column is
+                          taller drives the row, and a fixed ratio on the other
+                          one leaves a gap under it: that see-saw is what made
+                          the empty space keep moving from side to side. Two or
+                          more tile, where a ratio is what keeps them even. */}
+                      <ul className={`grid flex-1 gap-2 ${
                         shots.length === 1 ? 'grid-cols-1'
-                        : shots.length === 2 ? 'grid-cols-2'
-                        : 'grid-cols-3'
+                        : shots.length === 2 ? 'grid-cols-2 content-start'
+                        : 'grid-cols-3 content-start'
                       }`}>
                         {shots.slice(0, 6).map((sh, i) => (
-                          <li key={sh.id}>
+                          <li key={sh.id} className={shots.length === 1 ? 'min-h-0' : undefined}>
                             <button
                               type="button"
                               onClick={() => setShotAt(i)}
                               aria-label={`${f.num(i + 1)} / ${f.num(shots.length)}`}
                               className={`group relative block w-full overflow-hidden rounded-lg border border-brand/20 bg-paper/60 transition hover:border-brand/60 ${
-                                shots.length === 1 ? 'aspect-16/9'
+                                shots.length === 1 ? 'h-full min-h-40'
                                 : shots.length === 2 ? 'aspect-4/3'
                                 : 'aspect-square'
                               }`}

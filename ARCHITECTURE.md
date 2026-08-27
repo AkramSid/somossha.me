@@ -616,12 +616,20 @@ in a fixed half-column leaves the rest of that column empty however the tiles
 are sized. The chrome came off, the block took the brand edge, and a brand
 hairline does the dividing that two borders were doing.
 
-The dead space was fixed at its cause rather than trimmed. **The tile grid
-follows the photograph count** (1 fills the column as a letterbox, 2 go side by
-side, 3+ tile as squares), and the facts column centres itself vertically so a
-short left side does not sit pinned above a void. The letterbox matters: a
-single 4:3 tile filled the width but then towered over the figures beside it,
-which only moved the empty space to the other column.
+**The column was empty because it held nothing.** It carried a chip and a single
+figure, which is why the space kept reading as wrong however the layout was
+rearranged: empty space cannot be designed away, only filled. It now carries the
+facts a reader checks before believing any of it, the office, the full location
+and the date, the same set the report page leads with.
+
+The dead space was then fixed at its cause rather than trimmed. **The tile grid
+follows the photograph count** (2 go side by side, 3+ tile as squares), and **a
+single photograph stretches to the row height instead of holding a ratio.**
+
+That last part is the one that actually settles it. Whichever column is taller
+drives the row, so any fixed ratio on the other one leaves a gap beneath it, and
+chasing that with a different ratio just moves the gap to the opposite side.
+Letting the lone photograph fill whatever height it is given ends the see-saw.
 
 Both the thumbnails and the expanded image bypass Next's image optimiser
 (`unoptimized`, and a plain `<img>` for the large one). The `src` is a signed
