@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { useActionState, useMemo, useState } from 'react'
+import { startTransition, useActionState, useMemo, useState } from 'react'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { submitReport, type SubmitResult } from './actions'
@@ -33,12 +33,36 @@ export default function ReportPage() {
 
   const err = (k: string) => (result && !result.ok ? result.errors[k]?.[0] : undefined)
 
+  /**
+   * Submitted by hand rather than through `<form action={...}>`.
+   *
+   * React resets an uncontrolled form once its action prop returns, which on a
+   * rejected submission threw away everything the reporter had typed: a form
+   * this long is not something anyone fills in twice. Dispatching the same
+   * action from onSubmit skips that reset, so a failed attempt comes back with
+   * every field exactly as it was left and only the errors added. A reload
+   * still starts a blank report, which is the one case where starting over is
+   * what was asked for.
+   *
+   * The cost is that the form no longer submits without JavaScript, which it
+   * could not do anyway: the category picker and the evidence list are both
+   * built in the browser.
+   */
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    startTransition(() => action(data))
+  }
+
   return (
     <main className="mx-auto max-w-3xl px-5 py-14 sm:px-6">
       <h1 className="text-3xl">{s.form.title}</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">{s.form.lead}</p>
 
-      <form action={action} encType="multipart/form-data" className="mt-10 space-y-12">
+      <form onSubmit={onSubmit} encType="multipart/form-data" className="mt-10 space-y-12">
+        {/* Which language the errors should come back in. */}
+        <input type="hidden" name="lang" value={lang} />
+
         <Field label={s.form.qKind} hint={s.form.qKindHint} error={err('categories')}>
           <select
             value={group}

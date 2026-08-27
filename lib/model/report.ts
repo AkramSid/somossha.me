@@ -100,16 +100,21 @@ export const reportSchema = z.object({
    *  for why the plaintext never reaches the database. */
   contactEmail: z.string().trim().email().max(160).optional().or(z.literal('').transform(() => undefined)),
 })
+  // Refine messages are i18n KEYS, not sentences: the schema runs on the server
+  // with no idea which language the reporter is reading, and a Bangla sentence
+  // hard-coded here is what put an English page's errors in Bangla. Every key
+  // resolves through lib/model/report-errors.ts.
+  //
   // The load-bearing rule, generalised. Previously "টাকা or দিন"; a rigged
   // election has neither, so the rule is now "at least one unit in any ledger".
   .refine(r => countedUnits(r) > 0, {
-    message: 'অন্তত একটি হিসাব দিতে হবে: টাকা, দিন, সরকারি অর্থের অঙ্ক, বা ক্ষতিগ্রস্ত মানুষের সংখ্যা।',
+    message: 'needUnit',
     path: ['amountPaid'],
   })
   // A large public figure with no stated source is exactly what the ledger must
   // not publish. Cheap to enforce here, impossible to retrofit later.
   .refine(r => !r.publicAmount || r.publicAmount <= 0 || !!r.publicBasis, {
-    message: 'সরকারি অর্থের অঙ্ক দিলে তার উৎস জানাতে হবে।',
+    message: 'needBasis',
     path: ['publicBasis'],
   })
   // Only offer categories whose loss classes the reporter actually filled in, so
@@ -120,7 +125,7 @@ export const reportSchema = z.object({
       return allowed.has('citizen_money') || allowed.has('citizen_time')
     return true
   }, {
-    message: 'নির্বাচিত ধরনের সঙ্গে দেওয়া হিসাব মিলছে না।',
+    message: 'kindMismatch',
     path: ['categories'],
   })
 

@@ -1,6 +1,8 @@
 'use server'
 
 import { daysLost, reportSchema, takaLost } from '@/lib/model/report'
+import { fieldErrors } from '@/lib/model/report-errors'
+import { isLang, strings, type Lang } from '@/lib/i18n'
 import { contactEnabled, contactHash, seal } from '@/lib/model/contact'
 import { db } from '@/lib/db'
 import { allow, tooMany } from '@/lib/ratelimit'
@@ -45,6 +47,11 @@ export async function submitReport(
   _prev: SubmitResult | null,
   form: FormData,
 ): Promise<SubmitResult> {
+  // The page the reporter is on. Errors must come back in the language they are
+  // reading, and a server action is not otherwise told which that is.
+  const rawLang = String(form.get('lang') ?? 'bn')
+  const lang: Lang = isLang(rawLang) ? rawLang : 'bn'
+
   // Checked before validation so a flood of malformed payloads is just as cheap
   // to reject as a flood of valid ones.
   if (!(await allow('report'))) {
@@ -78,9 +85,9 @@ export async function submitReport(
   })
 
   if (!parsed.success) {
-    return { ok: false, errors: parsed.error.flatten().fieldErrors as Record<string, string[]> }
+    return { ok: false, errors: fieldErrors(parsed.error.issues, lang) }
   }
-  if (!db) return { ok: false, errors: { narrative: ['ডেটাবেস সংযোগ নেই। কিছুক্ষণ পর আবার চেষ্টা করুন।'] } }
+  if (!db) return { ok: false, errors: { narrative: [strings(lang).err.noDb] } }
 
   const r = parsed.data
   const id = shortId()
@@ -115,7 +122,7 @@ export async function submitReport(
   })
 
   if (error) {
-    return { ok: false, errors: { narrative: ['জমা দেওয়া যায়নি। আবার চেষ্টা করুন।'] } }
+    return { ok: false, errors: { narrative: [strings(lang).err.submitFailed] } }
   }
 
   // Files are processed after the row exists, so a slow or failed upload can
