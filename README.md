@@ -115,6 +115,7 @@ Node 20+.
 | `npm run i18n` | fails if any English string contains Bengali characters |
 | `npm run keys` | generate `SOMOSSHA_CONTACT_KEY` and `SOMOSSHA_CONTACT_PEPPER` |
 | `node scripts/en-scan.mjs` | fetch the live English pages, flag rendered Bangla |
+| `node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs [id]` | prove the watermark on the LIVE runtime: downloads the newest stored evidence image and compares its mark against a local Noto Sans reference (see `ARCHITECTURE.md`) |
 
 ## Database
 

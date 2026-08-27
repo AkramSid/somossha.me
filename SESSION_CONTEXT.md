@@ -1,131 +1,105 @@
-# Session handoff: 2026-08-27 (session 8)
+# Session handoff: 2026-08-27 (session 9)
 
-Everything below is committed, pushed and **deployed**. The one production data
-fix is still not applied. Start at **What is waiting on you**.
+The c861c4 upazila fix is applied to production and verified. The watermark is
+fixed in code but still **unproven on the serving runtime**; a one-command check
+now inspects a stored image's pixels. Everything below is committed, pushed and
+deployed. Start at **What is waiting on you**.
 
-Sessions 1 to 7 are summarised in git log, `README.md` and `ARCHITECTURE.md`.
+Sessions 1 to 8 are summarised in git log, `README.md` and `ARCHITECTURE.md`.
 
 ---
 
 ## What is waiting on you
 
-1. **One row on production.** Complaint `c861c4` holds `upazila = 'শ্রীরামপুর'`,
-   which is the UNION, not the upazila. Sreerampur Union is in **Nabinagar**, so
-   the value should be the registry id `brahmanbaria-nabinagar`; the union name
-   is already carried correctly in `office_detail`. The statement:
+1. **Prove the watermark on the live runtime. This is the one thing left from
+   session 8, and it now needs one real upload.** File a complaint with a
+   photograph through the live site, then run:
 
-   ```sql
-   update reports set upazila = 'brahmanbaria-nabinagar'
-    where id = 'c861c4' and upazila = 'শ্রীরামপুর';
+   ```bash
+   node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs
    ```
 
-2. **The watermark is fixed but unproven on the runtime that serves it.** The
-   code is live; what is missing is one image pushed through the live pipeline.
-   File a complaint with a photograph and look at the stored copy, or put the
-   probe route back for a single deploy. See below for why neither this machine
-   nor a preview deployment can answer the question.
+   It downloads the newest stored evidence image from the private bucket,
+   crops the mark box and compares its column-ink profile to a local Noto Sans
+   reference. The pre-fix `c861c4` image reads tofu (`inkRatio≈0.99`, low ink
+   spread); a correct one reads closer to the local `inkRatio≈0.89` with a
+   visibly wider spread. Passing = the code that stamps every image from now on
+   burns a legible mark. **Every image uploaded BEFORE session 8 still carries a
+   tofu mark and cannot be repaired** (only the processed copy is kept).
+
+2. **Decide the deploy identity so deploys stop needing the rsync workaround.**
+   The Vercel git author is blocked (see below). Two permanent fixes, both your
+   call: add the GitHub account to the Somossha Vercel team, or
+   `git config --local user.email ops@somossha.me`.
 
 ---
 
-## 1. The watermark: a font ships with the code now
+## What got done this session
 
-`lib/evidence.ts` builds the mark as SVG `<text>` and composites it with sharp.
-sharp carries its own fontconfig, pango, harfbuzz and freetype, so the call
-succeeded and returned an image every time. **Vercel's runtime carries no font
-FILES**, so every glyph fell back to `.notdef` and the mark burned in as boxes.
-Already-stored images cannot be repaired: only the processed copy is kept.
+- **Applied the `c861c4` upazila fix to production.** The complaint held
+  `upazila = 'শ্রীরামপুর'`, which is the UNION, not the upazila. Sreerampur Union
+  is in Nabinagar, so it now reads `brahmanbaria-nabinagar` (a real registry id,
+  verified to exist before the UPDATE). The union name was already carried
+  correctly in `office_detail` and is untouched. One-line UPDATE, guarded by the
+  original value, applied and re-verified. This was a production data fix with
+  no code footprint.
 
-- `assets/fonts/NotoSans-ascii.ttf`, 15 KB, printable ASCII only, OFL.
-- `next.config.ts` force-includes it via `outputFileTracingIncludes`, because
-  nothing imports it and the tracer cannot see a file only a native library
-  reads. Verified in `.next/server/**/*.nft.json`: present on all 21 routes.
-- `fonts.conf` is written into the temp directory at first use. `<dir>` takes an
-  absolute path and the absolute path is only known at runtime.
-- `watermarkAvailable()` draws an `i` and an `m` and weighs the ink. Every
-  `.notdef` box is the same box; a real font draws an `m` several times heavier.
-  On failure the mark is **skipped**, not burned in.
-
-**Why it is not proven.** macOS pango uses CoreText and ignores fontconfig, so
-locally the mark renders with or without the bundled font. The Vercel PREVIEW
-hostname is unreachable from this network (TLS reset at `*.vercel.app`, while
-`somossha.me` and `vercel.com` are fine), so the probe route could not be
-reached on a preview deploy. Two ways to close it after deploying:
-
-- file a complaint with a photograph through the live site, then look at the
-  stored image, or
-- put back a token-gated `app/api/font-probe/route.ts` for exactly one deploy.
-  It renders the mark on a grey canvas and returns the PNG plus the fontconfig
-  state in a header. It was written and then removed this session.
-
-## 2. The header was sticky and still scrolled away
-
-`overflow-x: hidden` on `html` and `body` makes them scroll containers, and a
-scroll container ends every `position: sticky` inside it. That rule arrived with
-the mobile overflow fix and had been cancelling the header since. It says `clip`
-now: same clipping, no scroll container. Verified with Playwright at 390, 768,
-1500: `headerTop === 0` after scrolling 1400px, and `scrollWidth === clientWidth`
-at every width, so nothing scrolls sideways.
-
-The bar is thinner too: 52% tint under 26px blur, saturation 200%.
-
-## 3. The shell, and the feed
-
-The page shell went from 72rem to 96rem (`.shell` in `globals.css`, used by the
-header, the footer, the home page, `/explore` and `/offices`). `/r/[id]` keeps
-its own narrower measure: it is a document, not a grid.
-
-The feed list is `repeat(auto-fill, minmax(min(19rem,100%), 1fr))`. Measured:
-1024 → 3 columns, 1280 → 3, 1500 → 4, 1800 and 2200 → 4 (the shell caps it).
-Cards carry a 3px brand spine, solid when new.
-
-Approved photographs are now ON the card. `evidenceThumbs()` in
-`app/[lang]/r/[id]/actions.ts` signs the whole visible page in one query and one
-`createSignedUrls` call, thumbnails only, four per card. Nothing is reserved
-before they arrive, because `has_evidence` is the reporter's declaration that a
-receipt exists rather than a count of approved files.
-
-## 4. Upazilas: the last free-text location is closed
-
-`lib/registry/upazilas.ts`, 509 rows: 494 upazilas in both scripts plus Dhaka's
-15 thana election offices. Ids are `district-name`.
-
-The Election Commission's 514-office PDF is NOT the source of the names. It has
-been through a global find-and-replace of "th" with "Thana" (SalThanaa,
-PaThanaorghata, JhalokaThanai) and its two-column table does not survive text
-extraction in row order. It was used to confirm which offices exist.
-
-`components/WherePicker.tsx` replaces three drifting copies of the same three
-fields. Both schemas refuse an upazila outside the chosen district. Legacy free
-text still renders through `upazilaLabel()` and is offered back as an option when
-a petition imports an old complaint.
-
-**Open:** metropolitan thanas outside Dhaka. Chattogram, Khulna and the rest have
-only their rural upazilas. Adding them needs a clean per-city source; inventing
-the names is the exact failure this registry exists to end.
+- **New diagnostic: `scripts/evidence-check.mjs`.** The watermark can never be
+  proven locally (macOS pango uses CoreText and ignores fontconfig, so the mark
+  renders here with or without the bundled font). This script is what closes the
+  gap on the runtime that actually serves: it reads the newest processed image
+  out of the private `evidence` bucket with the service-role client, and compares
+  the stored mark's column-ink profile against a reference rendered here with
+  the bundled Noto Sans. Used once to characterise the known-tofu pre-fix
+  `c861c4` image: stored `inkRatio=0.9949` / spread `0.191` vs ref `0.8900` /
+  `0.447`, MAD `0.115`. That is the "this is tofu" signature the next run is
+  checked against.
 
 ---
 
 ## Current state
 
-Build, `tsc`, `eslint`, `npm run verify` (9 QR tests, 300/300 id sweep) and
-`npm run i18n` are all clean. The local production build was driven with
-Playwright and headless Chrome at five widths.
+**Verified and deployed:** build, `tsc`, `eslint`, `npm run verify` (9 QR tests,
+300/300 id sweep) and `npm run i18n` are clean; `scripts/evidence-check.mjs`
+lint-clean. Live site verified with Playwright at 1500px: sticky header holds
+`top: 0`, no horizontal overflow, four feed columns, evidence thumbnails on the
+cards; seven routes return 200.
 
-**Verified on the live site after deploying** (Playwright against
-`https://somossha.me/en`, 1500px viewport): the header holds `top: 0` after
-scrolling 1200px, there is no horizontal overflow, the feed draws four columns,
-and the evidence thumbnail loads from storage onto the card. Seven routes return
-200. The shipped CSS carries `overflow-x: clip`, `.shell` at 96rem and the
-auto-fill grid.
+**Works:** everything session 8 shipped. The header is sticky (the
+`overflow-x: clip` fix, see ARCHITECTURE.md), the shell is 96rem, the feed grid
+decides column count itself, the upazila registry (494 + 15 thanas) is the only
+way in, evidence photographs sit on the cards, and a font ships with the code so
+the watermark renders on the Vercel runtime.
 
-**Known and unfixed**
+**Broken / half-finished:** nothing regressed this session. The watermark is
+**unproven** (above). The flag review console is still the launch blocker.
 
-- The watermark fix is unproven on the serving runtime (above). Every image
-  uploaded BEFORE this deploy still carries a tofu mark and cannot be repaired.
-- **Flag review console** is still the launch blocker. Flags auto-hide at
-  threshold; nothing can be marked upheld or dismissed except by hand in SQL.
+**Still true from session 8:** every image uploaded before the font shipped has
+a tofu mark; the flag review console (`/admin`, service_role) is the launch
+blocker; anon still holds an `insert` grant on `reports` (deliberate, see below).
 
-**Deliberately open, not forgotten**
+---
+
+## Key decisions and why (do not relitigate)
+
+- **The c861c4 fix was a data change, not a code change.** The registry id
+  `brahmanbaria-nabinagar` was already the correct target; only the row was
+  wrong. If a similar mis-keyed row appears, prefer fixing the value over
+  widening the registry.
+- **The live-runtime watermark proof is pixel-based, not file-based.**
+  `watermarkAvailable()` checks `i` vs `m` ink weight because tofu's identical
+  boxes are indistinguishable from a real font by file presence. `evidence-check.mjs`
+  extends the same reasoning to images already stored: tofu = uniform,
+  near-saturated columns; real glyphs = spread ink.
+- **Session-8 decisions stand** (see `ARCHITECTURE.md` "Decisions not to
+  relitigate" and the watermark/upazila sections): three ledgers never summed;
+  publish-then-verify; asymmetric flag thresholds; `overflow-x: clip` not
+  `hidden`; column-level grants; time as hours with parts never exceeding the
+  whole.
+
+---
+
+## Deliberately open, not forgotten
 
 - **Anon holds an `insert` grant on `reports`.** Filing runs through a server
   action using the ANON key, so a request posted straight at the REST endpoint
@@ -134,29 +108,34 @@ auto-fill grid.
   the insert to the service-role client, which changes the documented
   publish-then-verify shape. Your call.
 - **Vercel git author is BLOCKED.** `193161772+AkramSid@users.noreply.github.com`
-  has no access to the `Somossha` team. Worked around by deploying from a
-  `.git`-free rsync copy. Two permanent fixes, both yours: add the GitHub account
-  to the Vercel team, or `git config --local user.email ops@somossha.me`.
+  has no access to the `Somossha` team. Worked around each deploy by pushing the
+  repo and then deploying from a `.git`-free rsync copy. Permanent fixes: add the
+  GitHub account to the Vercel team, or set the local git email to
+  `ops@somossha.me`.
 
 ---
 
 ## Next steps, in priority order
 
-1. **Prove the watermark on the live runtime.** One upload answers it.
-2. **Apply the `c861c4` upazila fix.**
-3. **Flag review console** (`/admin`, service_role). The launch blocker.
-4. **Decide the deploy identity** so deploys stop needing the rsync workaround.
-5. **Seed the denominator.** The rates panel reads zero and stays mute below 20.
-6. **Metro thanas for the other city corporations.**
-7. **Silence map**: offices reporting far below TIB's per-sector rates.
-8. **Face detection on upload.** The content rule is legal exposure.
-9. **PDF metadata scrubber.**
-10. **Right of reply**: template built and delivery-verified, flow not wired.
-11. **Per-office and per-district pages**, now more useful because the upazila is
-    a real id and `charter_gap` and `office_totals` both key on `office_id`.
-12. **BBS 2022 district populations** for per-capita normalisation.
-13. **Romanised Bangla search**: "duduk" still does not reach দুদক.
-14. **Robots.** Pages are `noindex` pre-launch. Revisit at launch.
+1. **Prove the watermark: one upload through the live site, then
+   `scripts/evidence-check.mjs`.** This is the only thing left from session 8.
+2. **Flag review console** (`/admin`, service_role). THE launch blocker. Flags
+   auto-hide at threshold; nothing can be marked upheld or dismissed except by
+   hand in SQL.
+3. **Decide the deploy identity** so deploys stop needing the rsync workaround.
+4. **Seed the denominator.** The rates panel reads zero and stays mute below 20.
+5. **Metro thanas for the other city corporations** (Chattogram, Khulna, ...).
+   Needs a clean per-city source; the EC's PDF is unusable; inventing names is
+   the exact failure the registry exists to end.
+6. **Silence map**: offices reporting far below TIB's per-sector rates.
+7. **Face detection on upload.** The content rule is legal exposure.
+8. **PDF metadata scrubber.**
+9. **Right of reply**: template built and delivery-verified, flow not wired.
+10. **Per-office and per-district pages**, now easier because the upazila is a
+    real id and `charter_gap` / `office_totals` both key on `office_id`.
+11. **BBS 2022 district populations** for per-capita normalisation.
+12. **Romanised Bangla search**: "duduk" still does not reach দুদক.
+13. **Robots.** Pages are `noindex` pre-launch. Revisit at launch.
 
 Carried and still open: a separate Cloudflare account for somossha.me (the
 nameservers still correlate with pliho.com), and re-proxying apex/www with SSL
@@ -167,15 +146,15 @@ Full (strict) plus DNSSEC.
 ## Repository
 
 `git@github.com:AkramSid/somossha-web.git`, private, `main` tracks `origin/main`,
-61 commits, working tree clean. Session 8 pushed as `260a171..673fed0`, five
-commits, 30 files. Deploys are CLI-driven and not tied to the push; this session
-deployed after pushing and the alias resolved to `https://somossha.me`.
+working tree clean. Session 9 pushed as one commit adding
+`scripts/evidence-check.mjs` plus doc updates to `README.md` and
+`ARCHITECTURE.md`. Deploys are CLI-driven and not tied to the push.
 
 ## Credentials and deploy
 
 `NEXT_PUBLIC_SUPABASE_URL` is in `.env.local` and **not** in
 `~/.somossha/credentials.env`. A script sourcing only the latter gets an empty
-URL and silently fails.
+URL and silently fails. `scripts/evidence-check.mjs` reads `.env.local` itself.
 
 **Deploying** (the git-author block means deploying from the repo directly gets
 `BLOCKED`, so deploy from a `.git`-free copy):
@@ -214,65 +193,42 @@ psql "$DB" -v ON_ERROR_STOP=1 -f supabase/migrations/00XX_x.sql
 
 New this session:
 
-- **`overflow-x: hidden` on `html` or `body` kills `position: sticky` inside
-  it.** It makes the element a scroll container. `clip` does not.
-- **Vercel's serverless runtime has no fonts.** Anything rendering text through
-  sharp, canvas or librsvg has to bring its own and point fontconfig at it.
-- **A file only a native library reads is invisible to Next's tracer.** It has to
-  be named in `outputFileTracingIncludes` or the bundle ships without it.
-- **`lib/evidence.ts` exports `process()`**, which shadows the global inside the
-  module. `process.cwd()` there is a TypeError. Import `cwd`/`env` from
-  `node:process`.
-- **macOS pango uses CoreText and ignores fontconfig entirely**, so no font
-  configuration can be tested locally. Only the Linux runtime answers.
+- **A production data fix has no git footprint.** The `c861c4` upazila UPDATE is
+  in the live database only. Any future session reading git history for "what
+  changed" will not see it; it is documented here.
+- **`evidence-check.mjs` must run through `ts-resolve`** (same as the other
+  scripts) because `lib/evidence.ts` imports `./db-admin` extensionlessly and is
+  an ES module. Running it bare with `node script.mjs` fails `ERR_MODULE_NOT_FOUND`.
+- **The watermark can only be proven on the serving runtime.** Locally
+  `watermarkAvailable()` returns true no matter what, because macOS pango uses
+  CoreText. Never claim the watermark is fixed on the strength of a local run.
+
+Still true from earlier sessions (the durable ones):
+
+- **`overflow-x: hidden` on `html`/`body` kills `position: sticky` inside it**;
+  use `clip`.
+- **Vercel's serverless runtime has no fonts**; the watermark font is shipped
+  via `outputFileTracingIncludes` and pointed at by a runtime-written `fonts.conf`.
+- **`lib/evidence.ts` exports `process()`**, shadowing the global; `cwd`/`env`
+  are imported from `node:process` inside it.
 - **`*.vercel.app` is unreachable from this network** (TLS reset on the preview
   hostname while the apex is fine), so preview deploys cannot be inspected from
   here. Verify on the production domain or not at all.
-- **The EC's 514-office PDF is corrupted** by a global "th" → "Thana" replace.
-  Anything extracted from it has to be cross-checked against another source.
-- **`sips -c` crops from the centre**, so a "top" crop of a screenshot silently
-  shows the middle of the page. It made a painted header look missing.
-- **`has_evidence` is a declaration, not a count.** It is generated from
-  `evidence_kinds`, which the reporter fills in, and says nothing about whether
-  any file was uploaded or approved.
-
-Still true from earlier sessions:
-
-- Chrome re-samples a `backdrop-filter` surface against a MOVING ANCESTOR, even
-  when the filtered element is still. Do not filter anything while anything is
-  animating.
-- A centred modal that loads content asynchronously appears to shake. Anchor it.
-- `backdrop-filter` makes an element a containing block for fixed descendants.
-  Anything inside the blurred header that needs the viewport must portal out.
-- A portal that renders `null` on the server is a hydration mismatch unless it is
-  mounted only on interaction.
-- `explain()`-style model functions must not hold display strings.
-- `z.enum(X)` where X is a const tuple infers `string`.
-- Postgres will not let you ALTER a generated column's expression. Drop and
-  re-add, which cascades to dependent views and their grants.
-- Generated columns cannot appear in a CHECK on the same table.
-- `git status` clean does not mean deployed. Deploys are CLI-driven here.
-- Unlayered CSS beats layered CSS regardless of specificity; Tailwind v4 emits
-  utilities in `@layer utilities`, so element rules must live in `@layer base`.
+- **The EC's 514-office PDF is corrupted** by a global "th" → "Thana" replace; it
+  confirms which offices exist, never what they are called.
+- **`has_evidence` is a declaration, not a count.**
+- **`git status` clean does not mean deployed.** Deploys are CLI-driven here.
+- Chrome re-samples a `backdrop-filter` surface against a MOVING ANCESTOR; never
+  filter anything while anything animates.
 - A new view 404s with `PGRST205` until `notify pgrst, 'reload schema';`.
-- `CREATE OR REPLACE VIEW` can only APPEND columns.
-- `react-hooks/set-state-in-effect` rejects read-localStorage-on-mount;
-  `useSyncExternalStore` with a cached client snapshot is the fix.
-- A `<form action={fn}>` must not also set `encType`.
+- `CREATE OR REPLACE VIEW` can only APPEND columns; dropping a view drops its
+  grants.
 - A `BLOCKED` Vercel deployment is not a build failure; the cause is in
   `readyStateReason`.
 - Piping a deploy through `tail` hides it: `tail` buffers until the pipe closes.
 - React 19 resets uncontrolled forms on every action dispatch.
-- Zod v4 issue codes: `too_small` / `too_big` / `invalid_type` /
-  `invalid_value` / `invalid_format` / `custom`.
-- Chrome headless has a ~500px minimum window width on macOS.
-- `'use server'` modules may only export async functions.
-- A `security_invoker` view cannot read what its invoker cannot.
-- `select=*` is denied for anon; name columns explicitly.
-- Statement-level triggers have no `NEW`/`OLD`.
-- QR format info is `(x, y)`, the matrix is `[row][col]`.
-- Gmail strips inline SVG and blocks `data:` URIs.
-- Nested heredocs abort the whole zsh command at parse time.
+- Unlayered CSS beats layered CSS regardless of specificity (Tailwind v4); element
+  rules live in `@layer base`.
 
 ---
 

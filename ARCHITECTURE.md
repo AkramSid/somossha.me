@@ -66,6 +66,7 @@ scripts/
   qr-verify.mjs        round-trip every QR through an independent decoder
   i18n-check.mjs       fail on Bengali codepoints in English values
   watermark-verify.mjs render the mark and weigh the ink, so tofu cannot ship again
+  evidence-check.mjs  prove the mark on the LIVE runtime, from a stored image's pixels
   en-scan.mjs          fetch live English pages, flag rendered Bangla
 assets/fonts/          Noto Sans, ASCII subset, for the evidence watermark
 supabase/migrations/   0001 → 0018
@@ -694,6 +695,19 @@ ignores fontconfig entirely: locally the mark renders whether or not the bundled
 font is present. `node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/watermark-verify.mjs`
 draws a sample to `/tmp` for eyeballing, and the cold-start self-check is what
 speaks on the runtime that actually serves.
+
+**The only convincing proof is the pixels of an image that went through Vercel,**
+and `scripts/evidence-check.mjs` is how that is checked. It downloads the newest
+processed image from the private `evidence` bucket, crops the mark box with the
+same geometry `lib/evidence.ts` uses, and compares its column-ink profile against
+a reference rendered here with the bundled Noto Sans. Tofu and real text are
+told apart the same way the self-check does: every `.notdef` box is the same box,
+so a tofu mark has a near-uniform, near-saturated column profile, while real
+glyphs spread their ink. Reported against the pre-fix `c861c4` image the stored
+mark read `inkRatio≈0.99` with a low spread, versus `≈0.89` and a visibly wider
+spread for the local reference; run it again after any upload through the live
+site and the two should sit within reach of each other. Callers pass nothing to
+inspect the newest image, or a report id to inspect one specifically.
 
 ## Upazilas: the level below the district
 
