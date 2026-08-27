@@ -133,6 +133,70 @@ export async function evidenceFor(reportId: string): Promise<{
   }))
 }
 
+/**
+ * Approved photographs for many reports at once, thumbnails only.
+ *
+ * The feed shows what a complaint looks like, not only that it has evidence,
+ * and a card that says "Evidence" without showing any is a claim the reader has
+ * to take on trust. One query and one batch signing call for the whole visible
+ * page, because the obvious shape (evidenceFor per card) is one round trip per
+ * card and the feed holds twenty of them.
+ *
+ * Thumbnails only, and never the full image: the card is 300px wide and the
+ * full copy is up to 1920px, so serving it here would cost a reader on a phone
+ * connection several megabytes to look at a list. The full image is minted when
+ * the peek opens, which is also where the watermark is legible.
+ *
+ * `state = 'approved'` is the same gate evidenceFor uses. Pending files are not
+ * public, and the feed is the most public surface there is.
+ */
+export async function evidenceThumbs(
+  reportIds: string[],
+): Promise<Record<string, { id: string; thumb: string; kind: string }[]>> {
+  const out: Record<string, { id: string; thumb: string; kind: string }[]> = {}
+  if (!admin) return out
+  const ids = [...new Set(reportIds.filter(id => ID_RE.test(id)))].slice(0, 60)
+  if (!ids.length) return out
+
+  const { data } = await admin.from('evidence')
+    .select('id,report_id,kind,thumb_path')
+    .in('report_id', ids).eq('state', 'approved').eq('kind', 'image')
+    .order('created_at', { ascending: true })
+  if (!data?.length) return out
+
+  // Four per card at most. A fifth tile would not be looked at from a list, and
+  // every path here costs a signature.
+  const wanted: { reportId: string; id: string; path: string }[] = []
+  const seen: Record<string, number> = {}
+  for (const e of data) {
+    const row = e as unknown as Record<string, string | null>
+    const rid = String(row.report_id)
+    const path = row.thumb_path
+    if (!path) continue
+    seen[rid] = (seen[rid] ?? 0) + 1
+    if (seen[rid] > 4) continue
+    wanted.push({ reportId: rid, id: String(row.id), path: String(path) })
+  }
+  if (!wanted.length) return out
+
+  // createSignedUrls, plural: one HTTP call for the whole page rather than one
+  // per photograph. The order of the answer is not promised, so it is matched
+  // back by path.
+  const signed = await admin.storage.from('evidence')
+    .createSignedUrls(wanted.map(w => w.path), 1800)
+  const byPath = new Map<string, string>()
+  for (const r of signed.data ?? []) {
+    if (r.path && r.signedUrl) byPath.set(r.path, r.signedUrl)
+  }
+
+  for (const w of wanted) {
+    const url = byPath.get(w.path)
+    if (!url) continue
+    ;(out[w.reportId] ??= []).push({ id: w.id, thumb: url, kind: 'image' })
+  }
+  return out
+}
+
 export type FlagResult = { ok: boolean; message: string }
 
 /**

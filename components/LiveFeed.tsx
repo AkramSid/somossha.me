@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { evidenceThumbs } from '@/app/[lang]/r/[id]/actions'
 import { fetchRecentReports, type FeedRow } from '@/lib/db'
 import { ago, duration, fmt, stamp } from '@/lib/format'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
@@ -34,7 +35,13 @@ import FeedFilters, { applyFilters, EMPTY_FILTERS, hasAnyFilter, type Filters } 
  * page sideways.
  */
 const POLL_MS = 30_000
+/** Signed thumbnail URLs last 30 minutes. Re-minted well before that, because a
+ *  reader who leaves the tab open should not come back to broken images. */
+const SHOTS_TTL_MS = 20 * 60_000
 const VIEW_KEY = 'somossha.feed.view'
+
+/** Photographs already signed for this page, keyed by complaint id. */
+export type Shots = Record<string, { id: string; thumb: string; kind: string }[]>
 
 type View = 'cards' | 'table'
 
@@ -121,6 +128,40 @@ export default function LiveFeed({
 
   const open = useCallback((r: FeedRow) => setPeek(r), [])
 
+  /**
+   * Photographs for the cards on screen.
+   *
+   * Asked for in one batch per page of rows rather than per card, and only for
+   * ids not already held. `has_evidence` on the row is the reporter's own
+   * declaration ("I have a receipt"), not a count of approved files, so it
+   * cannot be used to reserve space: a card that draws a skeleton and then
+   * collapses is worse than one that grows. Nothing is reserved, and the tile
+   * appears when the picture does.
+   */
+  const [shots, setShots] = useState<Shots>({})
+  const shotsAt = useRef(0)
+
+  useEffect(() => {
+    const ids = visible.slice(0, 48).map(r => r.id)
+    const stale = Date.now() - shotsAt.current > SHOTS_TTL_MS
+    const missing = stale ? ids : ids.filter(id => !(id in shots))
+    if (!missing.length) return
+    let live = true
+    evidenceThumbs(missing).then(got => {
+      if (!live) return
+      shotsAt.current = Date.now()
+      // Ids that came back with nothing are recorded as empty, or every poll
+      // would ask again for the same reports that have no photographs.
+      const blanks: Shots = {}
+      for (const id of missing) blanks[id] = got[id] ?? []
+      setShots(prev => (stale ? blanks : { ...prev, ...blanks }))
+    }).catch(() => {
+      // A failed signing round leaves the cards as they are. The peek still
+      // mints its own URLs when a card is opened.
+    })
+    return () => { live = false }
+  }, [visible, shots])
+
   return (
     <section className="mt-24">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -195,7 +236,7 @@ export default function LiveFeed({
           )}
         </div>
       ) : view === 'cards' ? (
-        <Cards rows={visible} fresh={fresh} lang={lang} onOpen={open} />
+        <Cards rows={visible} fresh={fresh} lang={lang} onOpen={open} shots={shots} />
       ) : (
         <Table rows={visible} fresh={fresh} lang={lang} onOpen={open} />
       )}
@@ -215,6 +256,49 @@ export default function LiveFeed({
   )
 }
 
+/**
+ * The photographs on a card, laid out the way a timeline lays them out.
+ *
+ * One picture gets the full width and a landscape frame; two split it; three put
+ * the first one tall beside a stacked pair; four make a square of it. The frame
+ * is a fixed 16/10 whatever the count, so a row of cards keeps its rhythm and a
+ * portrait photograph cannot stretch one card to twice the height of its
+ * neighbours. Cropping to fill is the cost, and it is the right one here: this
+ * is a thumbnail whose job is to say what kind of thing was filed. The full,
+ * uncropped, watermarked image is one click away in the peek.
+ *
+ * Thumbnails are the 480px copies, so four of them cost less than one full
+ * image would.
+ */
+function CardShots({ shots, lang }: { shots: { id: string; thumb: string }[]; lang: Lang }) {
+  const s = strings(lang)
+  const f = fmt(lang)
+  if (!shots.length) return null
+  const list = shots.slice(0, 4)
+  const n = list.length
+
+  return (
+    <div className="mt-3 overflow-hidden rounded-xl border border-line bg-paper-dim">
+      <div className={`grid aspect-[16/10] gap-px ${n > 1 ? 'grid-cols-2' : ''} ${n > 2 ? 'grid-rows-2' : ''}`}>
+        {list.map((sh, i) => (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            key={sh.id}
+            src={sh.thumb}
+            alt={`${s.rv.evidence} ${f.num(i + 1)}`}
+            loading="lazy"
+            draggable={false}
+            onContextMenu={e => e.preventDefault()}
+            className={`h-full w-full bg-paper-dim object-cover select-none ${
+              n === 3 && i === 0 ? 'row-span-2' : ''
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 type ListProps = {
   rows: FeedRow[]
   fresh: Set<string>
@@ -230,11 +314,20 @@ type ListProps = {
  * narrative is deliberately not here. It is fetched when the card is opened,
  * which keeps the front page's payload flat as the ledger grows.
  */
-function Cards({ rows, fresh, lang, onOpen }: ListProps) {
+function Cards({ rows, fresh, lang, onOpen, shots }: ListProps & { shots: Shots }) {
   const s = strings(lang)
   const f = fmt(lang)
   return (
-    <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+    /**
+     * Columns are counted by the grid, not by breakpoints.
+     *
+     * `auto-fill` with a 19rem floor means the row holds as many cards as the
+     * screen has room for and every one of them keeps a readable width: one on
+     * a phone, two on a tablet, three or four on a laptop, four on the widest
+     * shell. The rejected alternative was sm/lg/xl column classes, which fix the
+     * count at four arbitrary widths and get it wrong at every width in between.
+     */
+    <ul className="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(19rem,100%),1fr))]">
       {rows.map(r => {
         const isNew = fresh.has(r.id)
         const office = pick(officeById(r.officeId), lang)
@@ -244,10 +337,14 @@ function Cards({ rows, fresh, lang, onOpen }: ListProps) {
             <button
               type="button"
               onClick={() => onOpen(r)}
-              className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border p-5 text-left transition ${
+              /* The brand edge down the left is the card's spine: it is what
+                 makes a wall of four columns read as a column of filed
+                 complaints rather than a grid of tiles. Solid on a new arrival,
+                 softened otherwise, so "new" still has somewhere to go. */
+              className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl rounded-l-md border border-l-[3px] p-5 pl-4 text-left transition ${
                 isNew
-                  ? 'border-brand/40 bg-brand-tint'
-                  : 'border-line bg-paper hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_12px_30px_-12px_rgba(17,17,17,0.18)]'
+                  ? 'border-brand/40 border-l-brand bg-brand-tint'
+                  : 'border-line border-l-brand/55 bg-paper hover:-translate-y-0.5 hover:border-brand/40 hover:border-l-brand hover:shadow-[0_12px_30px_-12px_rgba(17,17,17,0.18)]'
               }`}
               style={isNew ? { animation: 'feed-in 520ms cubic-bezier(0.16, 1, 0.3, 1)' } : undefined}
             >
@@ -269,6 +366,8 @@ function Cards({ rows, fresh, lang, onOpen }: ListProps) {
               <h3 className="mt-3 mb-0 line-clamp-3 text-lg leading-snug font-bold tracking-tight text-ink transition group-hover:text-brand">
                 {r.subject}
               </h3>
+
+              <CardShots shots={shots[r.id] ?? []} lang={lang} />
 
               {r.categories.length > 0 && (
                 <ul className="mt-3 flex flex-wrap gap-1.5">
