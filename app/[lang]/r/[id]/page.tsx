@@ -151,7 +151,12 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
             {/* The exact moment, not just the day. A ledger entry that is going
                 to be cited has to say when it was filed to the minute. */}
             <span className="tnum font-semibold text-ink">{stamp(r.createdAt, lang)}</span>
-            <span className="mt-0.5 block font-mono text-xs text-ink-mute">{r.id}</span>
+            {/* Labelled. A bare hex string under a date reads as debug output;
+                the reader needs to know it is the number they quote to find
+                this complaint again. */}
+            <span className="mt-1 block text-[11px] text-ink-mute">
+              {s.rv.reportId}: <span className="font-mono text-ink-soft">{r.id}</span>
+            </span>
           </Fact>
         </dl>
 
