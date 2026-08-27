@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { fetchCategoryTotals, fetchDistrictTotals, fetchTopReports, fetchTotals } from '@/lib/db'
+import { fetchCategoryTotals, fetchDistrictTotals, fetchRecentReports, fetchTopReports, fetchTotals } from '@/lib/db'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { CATEGORIES, GROUPS, categoriesIn, categoryById } from '@/lib/registry/categories'
@@ -10,6 +10,7 @@ import { Donut } from '@/components/Charts'
 import { Mark } from '@/components/Logo'
 import BlockMotto from '@/components/BlockMotto'
 import LiveCount from '@/components/LiveCount'
+import LiveFeed from '@/components/LiveFeed'
 
 // The counters are the product, so they are re-read often but never per-request:
 // a front page that hits the database on every hit is a front page that falls
@@ -24,8 +25,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const f = fmt(lang)
   const p = (href: string) => path(lang, href)
 
-  const [{ totals: t, ok }, cats, districts, top] = await Promise.all([
-    fetchTotals(), fetchCategoryTotals(), fetchDistrictTotals(), fetchTopReports(6),
+  const [{ totals: t, ok }, cats, districts, top, recent] = await Promise.all([
+    fetchTotals(), fetchCategoryTotals(), fetchDistrictTotals(), fetchTopReports(6), fetchRecentReports(8),
   ])
   const preLaunch = t.reports === 0
 
@@ -95,25 +96,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </Link>
       </div>
 
-      <section className="mt-20">
-        <h2 className="text-2xl">{s.home.coverage}</h2>
-        <p className="mt-2 max-w-3xl text-ink-soft">{s.home.coverageNote}</p>
-        <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-          {GROUPS.map(g => (
-            <div key={g.id}>
-              <h3 className="text-sm font-semibold text-brand">{pick(g, lang)}</h3>
-              <ul className="mt-2 space-y-1">
-                {categoriesIn(g.id).slice(0, 6).map(c => (
-                  <li key={c.id} className="text-sm text-ink-soft">{pick(c, lang)}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <p className="mt-6 text-sm text-ink-mute">
-          {s.home.coverageCount(f.num(CATEGORIES.length), f.num(BRANCHES.length))}
-        </p>
-      </section>
+      {/* The feed sits directly under the ledgers: the figures say how much,
+          this says what is arriving, and it is the reason to come back. */}
+      <LiveFeed initial={recent} lang={lang} />
+
 
       {top.length > 0 && (
         <section className="mt-20">
@@ -185,6 +171,35 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             )}
           </div>
         </div>
+      </section>
+
+      <section className="mt-20">
+        <h2 className="text-2xl">{s.home.coverage}</h2>
+        <p className="mt-2 max-w-3xl text-ink-soft">{s.home.coverageNote}</p>
+        <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          {GROUPS.map(g => (
+            <div key={g.id}>
+              <h3 className="text-sm font-semibold text-brand">{pick(g, lang)}</h3>
+              {/* On a phone the column is full width, so the kinds run side by
+                  side as chips (the same shape the report form uses) instead of
+                  one per line. From sm up the column is narrow and a plain
+                  stacked list reads better. */}
+              <ul className="mt-2 flex flex-wrap gap-1.5 sm:block sm:space-y-1">
+                {categoriesIn(g.id).slice(0, 6).map(c => (
+                  <li
+                    key={c.id}
+                    className="rounded-full border border-line px-2.5 py-1 text-sm text-ink-soft sm:rounded-none sm:border-0 sm:px-0 sm:py-0"
+                  >
+                    {pick(c, lang)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-ink-mute">
+          {s.home.coverageCount(f.num(CATEGORIES.length), f.num(BRANCHES.length))}
+        </p>
       </section>
     </main>
   )

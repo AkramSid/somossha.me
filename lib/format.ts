@@ -91,6 +91,26 @@ function dateEn(iso: string): string {
   return `${d.getUTCDate()} ${EN_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
 }
 
+/**
+ * "এইমাত্র", "৭ মিনিট আগে", "৩ ঘণ্টা আগে", then the date.
+ *
+ * Takes a timestamp, not a date: this is for the live feed, where the whole
+ * point is that the last entry arrived minutes ago. Anything past a day falls
+ * back to the plain date, because "৪৭ ঘণ্টা আগে" is arithmetic, not a time.
+ */
+export function ago(iso: string, lang: Lang): string {
+  const t = new Date(iso).getTime()
+  if (Number.isNaN(t)) return ''
+  const mins = Math.floor((Date.now() - t) / 60_000)
+  const n = (v: number) => (lang === 'bn' ? toBn(v) : String(v))
+  if (mins < 1)  return lang === 'bn' ? 'এইমাত্র' : 'just now'
+  if (mins < 60) return lang === 'bn' ? `${n(mins)} মিনিট আগে` : `${mins}m ago`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24)  return lang === 'bn' ? `${n(hrs)} ঘণ্টা আগে` : `${hrs}h ago`
+  const iso10 = iso.slice(0, 10)
+  return lang === 'bn' ? bnDate(iso10) : dateEn(iso10)
+}
+
 export type Fmt = {
   taka: (n: number) => string
   days: (n: number) => string

@@ -206,3 +206,23 @@ export async function fetchReportsForPicker(limit = 200): Promise<PickerReport[]
     occurredOn: String(r.occurred_on),
   }))
 }
+
+export type FeedRow = RankedRow & { createdAt: string }
+
+/**
+ * The newest published reports, for the live feed on the front page.
+ *
+ * Read from `ranked_reports`, never from `reports` directly, and polled from
+ * the browser rather than pushed over Realtime. Realtime's postgres_changes
+ * would put whole `reports` rows on a socket anonymous clients hold open, and
+ * that table carries `contact_sealed` and `contact_hash`. The view is the
+ * access control here, exactly as it is everywhere else in this file, and it
+ * cannot leak a column it does not select.
+ */
+export async function fetchRecentReports(limit = 8): Promise<FeedRow[]> {
+  if (!db) return []
+  const { data, error } = await db.from('ranked_reports').select(`${RANKED_COLS},created_at`)
+    .order('created_at', { ascending: false }).limit(limit)
+  if (error || !data) return []
+  return rows(data).map(r => ({ ...toRanked(r), createdAt: String(r.created_at) }))
+}
