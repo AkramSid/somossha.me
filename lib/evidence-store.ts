@@ -46,7 +46,7 @@ export async function attach(
   const existing = await countFor(reportId)
   let budget = Math.max(0, MAX_PER_REPORT - existing)
   if (budget === 0) {
-    out.errors.push(`এই রিপোর্টে সর্বোচ্চ ${MAX_PER_REPORT} টি ফাইল দেওয়া যায়। Limit reached.`)
+    out.errors.push(`এই অভিযোগে সর্বোচ্চ ${MAX_PER_REPORT} টি ফাইল দেওয়া যায়। Limit reached.`)
     return out
   }
 

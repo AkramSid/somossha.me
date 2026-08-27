@@ -20,14 +20,14 @@ export type EvidenceResult = { ok: boolean; message: string }
  */
 export async function addEvidence(_prev: EvidenceResult | null, form: FormData): Promise<EvidenceResult> {
   const id = String(form.get('reportId') ?? '').trim().toLowerCase()
-  if (!ID_RE.test(id)) return { ok: false, message: 'রিপোর্ট আইডি ঠিক নয়। Invalid report id.' }
+  if (!ID_RE.test(id)) return { ok: false, message: 'অভিযোগ নম্বর ঠিক নয়। Invalid complaint number.' }
   if (!(await allow('evidence'))) return { ok: false, message: tooMany('evidence') }
 
   // Never trust the id from the form alone: confirm the report is published
   // before touching storage, or this becomes an upload endpoint for any string.
   if (!db) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
   const { data: report } = await db.from('reports').select('id').eq('id', id).maybeSingle()
-  if (!report) return { ok: false, message: 'এই রিপোর্টটি পাওয়া যায়নি। Report not found.' }
+  if (!report) return { ok: false, message: 'এই অভিযোগটি পাওয়া যায়নি। Complaint not found.' }
 
   const files = filesFrom(form)
   if (!files.length) return { ok: false, message: 'কোনো ফাইল বেছে নেওয়া হয়নি। No file selected.' }
@@ -57,7 +57,7 @@ export type VoteResult = { ok: boolean; message: string }
 export async function corroborate(_prev: VoteResult | null, form: FormData): Promise<VoteResult> {
   const id = String(form.get('reportId') ?? '').trim().toLowerCase()
   const kind = String(form.get('kind') ?? '')
-  if (!ID_RE.test(id)) return { ok: false, message: 'রিপোর্ট আইডি ঠিক নয়।' }
+  if (!ID_RE.test(id)) return { ok: false, message: 'অভিযোগ নম্বর ঠিক নয়।' }
   if (kind !== 'confirm' && kind !== 'dispute') return { ok: false, message: 'ভুল অনুরোধ।' }
   if (!(await allow('evidence'))) return { ok: false, message: tooMany('evidence') }
   if (!db) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
@@ -82,7 +82,7 @@ export async function corroborate(_prev: VoteResult | null, form: FormData): Pro
     // 23505 is the once-per-report unique index, which is a normal outcome
     // rather than a failure worth alarming the reader about.
     if (String(error.code) === '23505') {
-      return { ok: false, message: 'আপনি ইতিমধ্যে এই রিপোর্টে মত দিয়েছেন। You have already responded to this report.' }
+      return { ok: false, message: 'আপনি ইতিমধ্যে এই অভিযোগে মত দিয়েছেন। You have already responded to this complaint.' }
     }
     return { ok: false, message: 'জমা দেওয়া যায়নি। Could not record your response.' }
   }
@@ -146,7 +146,7 @@ export type FlagResult = { ok: boolean; message: string }
 export async function flagReport(_prev: FlagResult | null, form: FormData): Promise<FlagResult> {
   const id = String(form.get('reportId') ?? '').trim().toLowerCase()
   const reason = String(form.get('reason') ?? '')
-  if (!ID_RE.test(id)) return { ok: false, message: 'রিপোর্ট আইডি ঠিক নয়। Invalid report id.' }
+  if (!ID_RE.test(id)) return { ok: false, message: 'অভিযোগ নম্বর ঠিক নয়। Invalid complaint number.' }
   if (!FLAG_IDS.includes(reason)) return { ok: false, message: 'ভুল অনুরোধ। Invalid request.' }
   if (!(await allow('evidence'))) return { ok: false, message: tooMany('evidence') }
   if (!db) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }

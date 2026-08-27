@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { isLang, path, strings, type Lang } from '@/lib/i18n'
 import { navLinks, type NavIcon } from '@/lib/nav'
+import Portal from '@/components/Portal'
 
 /**
  * The mobile nav, hung under the "রিপোর্ট করুন" button.
@@ -113,18 +114,30 @@ export default function MobileReportMenu() {
         </svg>
       </button>
 
-      {/* Backdrop */}
-      <div
-        className={`fixed inset-0 z-30 bg-ink/20 backdrop-blur-sm transition-opacity duration-200 sm:hidden ${
-          open ? 'opacity-100' : 'pointer-events-none opacity-0'
-        }`}
-        onClick={() => setOpen(false)}
-        aria-hidden="true"
-      />
+      {/* Backdrop.
+          Portalled to the body. The header it sits in carries a backdrop-filter,
+          which makes that header the containing block for every fixed
+          descendant, so written in place this `fixed inset-0` covered the header
+          strip and nothing below it. A scrim that dims an inch of the page is
+          not a scrim. */}
+      {/* Mounted only while open. A portal renders nothing on the server and
+          something on the client, so keeping it permanently in the tree and
+          toggling opacity is a hydration mismatch. The fade-in survives as an
+          animation; the fade-out does not, which is a fair trade for a scrim. */}
+      {open && (
+        <Portal>
+          <div
+            className="fixed inset-0 z-40 bg-ink/25 backdrop-blur-sm sm:hidden"
+            style={{ animation: 'scrim-in 200ms ease-out' }}
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+          />
+        </Portal>
+      )}
 
       {/* Panel */}
       <div
-        className={`absolute right-0 top-full z-40 mt-2 w-[calc(100vw-2rem)] max-w-sm origin-top-right rounded-xl border border-line bg-paper shadow-xl transition-all duration-200 ease-out sm:hidden ${
+        className={`absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm origin-top-right rounded-xl border border-line bg-paper shadow-xl transition-all duration-200 ease-out sm:hidden ${
           open
             ? 'scale-100 opacity-100'
             : 'scale-95 opacity-0 pointer-events-none'
@@ -171,7 +184,7 @@ export default function MobileReportMenu() {
             <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
               <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
             </svg>
-            {lang === 'bn' ? 'নতুন রিপোর্ট শুরু করুন' : 'Start a new report'}
+            {lang === 'bn' ? 'নতুন অভিযোগ শুরু করুন' : 'Start a new complaint'}
           </Link>
         </div>
       </div>

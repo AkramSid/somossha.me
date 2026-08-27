@@ -46,7 +46,7 @@ export async function trackReport(_prev: TrackResult | null, form: FormData): Pr
   // purpose. Distinguishing them would turn this box into an oracle for probing
   // which ids exist.
   if (error || !data) {
-    return { ok: false, message: 'এই আইডিতে কোনো রিপোর্ট পাওয়া যায়নি।' }
+    return { ok: false, message: 'এই নম্বরে কোনো অভিযোগ পাওয়া যায়নি।' }
   }
 
   const state = String(data.state)

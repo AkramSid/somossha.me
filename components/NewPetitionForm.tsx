@@ -57,8 +57,8 @@ export default function NewPetitionForm({
     // they are asking for, which is the part no report contains.
     const where = [r.upazila, pick(districtById(r.districtId), lang)].filter(Boolean).join(', ')
     setBody(lang === 'bn'
-      ? `${pick(officeById(r.officeId), lang)} (${where}) সম্পর্কে রিপোর্ট ${r.id}:\n${r.subject}\n\nএকই সমস্যায় আরও অনেকে ভুগছেন। আমরা কর্তৃপক্ষের কাছে অনুরোধ করছি যে, `
-      : `Concerning ${pick(officeById(r.officeId), lang)} (${where}), report ${r.id}:\n${r.subject}\n\nOthers face the same problem. We ask the authority to `)
+      ? `${pick(officeById(r.officeId), lang)} (${where}) সম্পর্কে অভিযোগ ${r.id}:\n${r.subject}\n\nএকই সমস্যায় আরও অনেকে ভুগছেন। আমরা কর্তৃপক্ষের কাছে অনুরোধ করছি যে, `
+      : `Concerning ${pick(officeById(r.officeId), lang)} (${where}), complaint ${r.id}:\n${r.subject}\n\nOthers face the same problem. We ask the authority to `)
   }
 
   if (res?.ok) {

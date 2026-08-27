@@ -85,7 +85,7 @@ export default async function RootLayout({
     <html lang={lang === 'bn' ? 'bn' : 'en'} className={bengali.variable}>
       <body className="min-h-dvh bg-paper text-ink antialiased">
         <CopyGuard />
-        <header className="no-print sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
+        <header className="glass-bar no-print sticky top-0 z-30">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5 sm:gap-x-6 sm:gap-y-3">
             <Link href={p('/')} className="shrink-0">
               <Lockup motto={false} />

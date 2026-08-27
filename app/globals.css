@@ -114,6 +114,36 @@
   transform: translateZ(0);
 }
 
+/**
+ * The sticky header bar.
+ *
+ * Heavier blur and saturation than `.glass-soft`, because a bar an inch tall has
+ * to stay legible over whatever scrolls beneath it: photographs, charts, orange
+ * counters. The saturation boost is what keeps the colour underneath alive
+ * instead of turning the page grey as it passes.
+ *
+ * A hairline of white along the top edge and an inked one along the bottom. The
+ * two together are what read as a pane of glass rather than a translucent
+ * rectangle: light catches the near edge, the far edge sits in shadow.
+ *
+ * NOTE: `backdrop-filter` makes this element a containing block for every fixed
+ * descendant. Anything inside the header that needs the viewport (the mobile
+ * menu's full-screen scrim) has to portal out of it. See components/Portal.tsx.
+ */
+.glass-bar {
+  background: color-mix(in srgb, var(--color-paper) 60%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.75),
+    0 10px 26px -22px rgb(17 17 17 / 0.55);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar { background: color-mix(in srgb, var(--color-paper) 96%, transparent); }
+}
+
 /* The highlight that separates glass from frosted plastic. Decorative only. */
 .glass-sheen {
   position: absolute;
@@ -150,6 +180,11 @@
 
 /* Bengali numerals should never be broken across lines mid-figure. */
 .tnum { font-variant-numeric: tabular-nums; }
+
+@keyframes scrim-in { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  [style*="scrim-in"] { animation: none !important }
+}
 
 /* Hide scrollbar on mobile nav while keeping scroll functional. */
 .scrollbar-none::-webkit-scrollbar { display: none; }
