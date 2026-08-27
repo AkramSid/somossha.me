@@ -159,83 +159,97 @@ export default function ReportPeek({
           </header>
 
           <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-7 sm:px-8">
-            {/* Facts and proof, side by side.
-                They answer the reader's two first questions at once: how much
-                did this cost, and is there anything backing it up. Stacking the
-                gallery below the narrative buried the second one under a screen
-                of text. Collapses to one column below `sm`, where two columns of
-                ~150px would be worse than either. */}
-            <div className={`mb-7 grid items-start gap-4 ${shots.length > 0 ? 'sm:grid-cols-2' : ''}`}>
-              {(chips || figures.length > 0) && (
-                <div className="rounded-2xl border border-line/70 bg-paper/55 p-4 sm:p-5">
-                  {chips && (
-                    <div className="flex flex-wrap gap-1.5">
-                      <ResultChip id={row.serviceResult} lang={lang} size="xs" />
-                      <CostChip id={row.serviceCost} lang={lang} size="xs" />
-                      <AbuseChip id={row.abuse} lang={lang} size="xs" />
-                      {row.categories.map(c => (
-                        <span key={c} className="rounded-full border border-line/80 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
-                          {pick(categoryById(c), lang) || c}
-                        </span>
-                      ))}
+            {/* Facts and proof, side by side, in ONE brand-edged block.
+                Two white cards on a light glass panel were three nested boxes
+                deep and still could not fill themselves: a single photograph in
+                a fixed half-column leaves the rest of that column empty no
+                matter how the tiles are sized. So the chrome goes, the block
+                takes the brand edge, and a hairline does the dividing that two
+                borders were doing before. */}
+            {(chips || figures.length > 0 || shots.length > 0) && (
+              <div className="mb-7 overflow-hidden rounded-2xl border border-brand/25 bg-brand-tint/45">
+                <div className={`grid ${shots.length > 0 ? 'sm:grid-cols-2' : ''}`}>
+                  {(chips || figures.length > 0) && (
+                    <div className="flex flex-col justify-center p-4 sm:p-5">
+                      {chips && (
+                        <div className="flex flex-wrap gap-1.5">
+                          <ResultChip id={row.serviceResult} lang={lang} size="xs" />
+                          <CostChip id={row.serviceCost} lang={lang} size="xs" />
+                          <AbuseChip id={row.abuse} lang={lang} size="xs" />
+                          {row.categories.map(c => (
+                            <span key={c} className="rounded-full border border-brand/20 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
+                              {pick(categoryById(c), lang) || c}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {figures.length > 0 && (
+                        <dl className={`flex flex-wrap gap-x-8 gap-y-4 ${chips ? 'mt-4 border-t border-brand/15 pt-4' : ''}`}>
+                          {figures.map(x => (
+                            <div key={x.k} className="min-w-[7rem]">
+                              <dt className="mb-0.5 text-[11px] tracking-wide text-ink-mute uppercase">{x.k}</dt>
+                              <dd className="tnum mb-0 text-2xl leading-none font-extrabold text-brand">{x.v}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
                     </div>
                   )}
 
-                  {figures.length > 0 && (
-                    <dl className={`flex flex-wrap gap-x-8 gap-y-4 ${chips ? 'mt-4 border-t border-line/70 pt-4' : ''}`}>
-                      {figures.map(x => (
-                        <div key={x.k} className="min-w-[7rem]">
-                          <dt className="mb-0.5 text-[11px] tracking-wide text-ink-mute uppercase">{x.k}</dt>
-                          <dd className="tnum mb-0 text-2xl leading-none font-extrabold text-brand">{x.v}</dd>
-                        </div>
-                      ))}
-                    </dl>
+                  {shots.length > 0 && (
+                    <div className="border-t border-brand/15 p-4 sm:border-t-0 sm:border-l sm:p-5">
+                      <Heading>{s.rv.evidence}</Heading>
+                      {/* Column count follows the photograph count, so one
+                          photograph fills the half rather than sitting in the
+                          corner of it. This is the dead space, removed at its
+                          actual cause. */}
+                      <ul className={`grid gap-2 ${
+                        shots.length === 1 ? 'grid-cols-1'
+                        : shots.length === 2 ? 'grid-cols-2'
+                        : 'grid-cols-3'
+                      }`}>
+                        {shots.slice(0, 6).map((sh, i) => (
+                          <li key={sh.id}>
+                            <button
+                              type="button"
+                              onClick={() => setShotAt(i)}
+                              aria-label={`${f.num(i + 1)} / ${f.num(shots.length)}`}
+                              className={`group relative block w-full overflow-hidden rounded-lg border border-brand/20 bg-paper/60 transition hover:border-brand/60 ${
+                                shots.length === 1 ? 'aspect-16/9'
+                                : shots.length === 2 ? 'aspect-4/3'
+                                : 'aspect-square'
+                              }`}
+                            >
+                              {/* Unoptimised: the src is a short-lived signed
+                                  URL, so Next's optimiser would cache a link
+                                  that is dead within the hour and then serve a
+                                  broken image to everyone after it. */}
+                              <Image
+                                src={sh.thumb as string}
+                                alt=""
+                                fill
+                                unoptimized
+                                sizes="(max-width: 640px) 90vw, 300px"
+                                className="object-cover transition duration-300 group-hover:scale-[1.05]"
+                              />
+                              {/* The overflow count sits on the last visible
+                                  tile, so the panel never grows a row to say
+                                  "and three more". */}
+                              {i === 5 && shots.length > 6 && (
+                                <span className="absolute inset-0 flex items-center justify-center bg-ink/55 text-sm font-semibold text-white">
+                                  +{f.num(shots.length - 6)}
+                                </span>
+                              )}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </div>
-              )}
-
-              {shots.length > 0 && (
-                <div className="rounded-2xl border border-line/70 bg-paper/55 p-4 sm:p-5">
-                  <Heading>{s.rv.evidence}</Heading>
-                  {/* Fixed-size and packed left, not a stretched grid. Three
-                      equal columns holding one photograph left two thirds of
-                      the panel empty, which is the space that had to go. */}
-                  <ul className="flex flex-wrap gap-2">
-                    {shots.slice(0, 8).map((sh, i) => (
-                      <li key={sh.id}>
-                        <button
-                          type="button"
-                          onClick={() => setShotAt(i)}
-                          aria-label={`${f.num(i + 1)} / ${f.num(shots.length)}`}
-                          className="group relative block h-20 w-20 overflow-hidden rounded-lg border border-white/60 bg-paper-dim transition hover:border-brand/60"
-                        >
-                          {/* Unoptimised: the src is a short-lived signed URL,
-                              so Next's optimiser would cache a link that is
-                              dead within the hour and then serve a broken
-                              image to everyone after it. */}
-                          <Image
-                            src={sh.thumb as string}
-                            alt=""
-                            fill
-                            unoptimized
-                            sizes="80px"
-                            className="object-cover transition duration-300 group-hover:scale-[1.06]"
-                          />
-                          {/* The count sits on the last visible tile rather than
-                              on a line below, so the panel does not grow a row
-                              to say "and four more". */}
-                          {i === 7 && shots.length > 8 && (
-                            <span className="absolute inset-0 flex items-center justify-center bg-ink/55 text-sm font-semibold text-white">
-                              +{f.num(shots.length - 8)}
-                            </span>
-                          )}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <Heading>{s.rv.whatHappened}</Heading>
             {state === 'loading' && <SkeletonLines />}

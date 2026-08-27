@@ -610,9 +610,18 @@ a photograph never also closes the panel underneath and loses the reader's place
 in a long complaint. It does not touch `body.overflow` either: the panel already
 locked it, and two components racing to restore it leaves the page unscrollable.
 
-**Thumbnails are fixed-size and packed left**, not a stretched grid, and the row
-uses `items-start`. Equal-height columns plus a three-column grid meant one
-photograph left two thirds of the evidence panel empty.
+**One brand-edged block, not two white cards.** Two cards on a light glass panel
+was three nested boxes deep and still could not fill itself: a single photograph
+in a fixed half-column leaves the rest of that column empty however the tiles
+are sized. The chrome came off, the block took the brand edge, and a brand
+hairline does the dividing that two borders were doing.
+
+The dead space was fixed at its cause rather than trimmed. **The tile grid
+follows the photograph count** (1 fills the column as a letterbox, 2 go side by
+side, 3+ tile as squares), and the facts column centres itself vertically so a
+short left side does not sit pinned above a void. The letterbox matters: a
+single 4:3 tile filled the width but then towered over the figures beside it,
+which only moved the empty space to the other column.
 
 Both the thumbnails and the expanded image bypass Next's image optimiser
 (`unoptimized`, and a plain `<img>` for the large one). The `src` is a signed
