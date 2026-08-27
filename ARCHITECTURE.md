@@ -38,6 +38,7 @@ components/
   Logo.tsx             solid-block logotype + isometric mark
   BlockMotto.tsx       the motto wall, settles and separates
   Charts.tsx           Scatter / Donut / BarList, server-rendered SVG
+  MobileReportMenu.tsx mobile-only 2×2 quick-action dropdown (client component)
   EvidencePicker · ReportActions · SignPetition · NewPetitionForm · LangSwitch · LiveCount
 lib/
   registry/            geography, offices (+ escalation ladder), categories
@@ -288,6 +289,19 @@ page that explains it.
 
 `components/CopyGuard.tsx`. Selection suppressed, context menu and copy/cut
 blocked, image drag blocked, Ctrl/Cmd+C/X/A/S intercepted.
+
+## Mobile responsive
+
+`app/globals.css` sets `overflow-x: hidden` on `html` and `body` to prevent any
+element from creating a horizontal scrollbar. The viewport export in layout.tsx
+sets `device-width`, `initialScale: 1`, `maximumScale: 5`.
+
+On small screens (`sm:` breakpoint), the desktop nav is hidden and a
+horizontal-scroll nav strip appears below the header with `.scrollbar-none`.
+The "রিপোর্ট করুন" button becomes a dropdown (`MobileReportMenu.tsx`): a 2×2 grid
+of quick actions (হিসাব, তথ্যচিত্র, আবেদন, রিপোর্ট খুঁজুন) with a direct "নতুন
+রিপোর্ট শুরু করুন" link. The panel slides down with a scale+fade animation,
+backdrop blur, and closes on outside click, Escape, or navigation.
 
 **It is friction, not a control**, and it is documented that way so nobody later
 mistakes it for a security boundary. View Source, curl, reader mode or a phone

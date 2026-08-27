@@ -1,4 +1,4 @@
-# Session handoff — 2026-08-26 (updated evening)
+# Session handoff — 2026-08-26 (updated evening, final)
 
 Everything below is committed and deployed. Start at **Next steps**.
 
@@ -43,6 +43,29 @@ from pushing the layout past the viewport.
 
 **Committed** `2638637`, deployed to production.
 
+## Session 4 (mobile dropdown)
+
+**Creative dropdown under the report button.** New client component
+`components/MobileReportMenu.tsx` — a slide-down 2×2 grid of quick actions,
+visible only on mobile (`sm:hidden`). Desktop keeps the plain button.
+
+Four items in the grid, each with an SVG icon, label, and one-line description:
+- **হিসাব** (ledger) — সব হিসাব এক জায়গায়
+- **তথ্যচিত্র** (explore) — তথ্যচিত্র ও প্যাটার্ন
+- **আবেদন** (petitions) — কর্তৃপক্ষের কাছে আবেদন
+- **রিপোর্ট খুঁজুন** (track) — রিপোর্টের অবস্থা খুঁজুন
+
+Plus a "নতুন রিপোর্ট শুরু করুন" direct link at the bottom. Interaction:
+- Tap the orange button → panel slides down with scale+fade animation
+- Backdrop blur overlay, closes on outside click or Escape
+- Arrow chevron rotates on open/close
+- `useEffect` closes on `popstate` (navigation via next/link)
+
+Layout.tsx updated: `MobileReportMenu` imported, desktop button gets
+`hidden sm:inline-block`.
+
+**Committed** `a176f2b`, deployed to production.
+
 ## What got done
 
 The platform went from a narrow "citizen at a service counter" ledger to a
@@ -79,6 +102,10 @@ mark, favicon, `#ff3d00` palette.
 
 **Works.** Everything above, verified live. All routes 200 in both languages,
 build clean, `npm run verify` passes, all 8 English pages scan free of Bangla.
+
+**Mobile responsive.** Horizontal-scroll nav strip, overflow containment,
+viewport export, and a creative 2×2 dropdown under the report button. All
+deployed, all committed (`2638637`, `a176f2b`).
 
 **The database is genuinely empty.** I purged leftover rows from an interrupted
 test script; counters read zero because nothing has been filed, not because
@@ -132,7 +159,7 @@ nameservers from WHOIS or `dig NS`, query a reverse-NS dataset for the same pair
 and reach the real-name entity. **No code change can compensate.** Moving the zone
 to a fresh Cloudflare account yields a different pair.
 
-**2. The git remote.** Still none. Nine commits are local only, so nothing is
+**2. The git remote.** Still none. 19 commits are local only, so nothing is
 backed up off this machine. Pushing to your existing GitHub account would recreate
 exactly the linkage problem above; a fresh account registered with
 `ops@somossha.me` is the consistent route. Account creation needs a password, so

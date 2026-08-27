@@ -64,6 +64,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Moderation | publish-then-verify: flags, thresholds, automatic takedown, public `/flagged` |
 | Security | RLS plus column grants, rate limiting, full header set |
 | Mail | branded bilingual email from two identities, delivery verified |
+| Mobile | responsive overflow, horizontal-scroll nav, creative report dropdown |
 
 **Not built yet**
 
