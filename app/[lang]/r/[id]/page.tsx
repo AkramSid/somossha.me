@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchReport } from '@/lib/db'
-import { fmt, daysSince } from '@/lib/format'
+import { duration, fmt, daysSince, stamp } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, STATES } from '@/lib/model/report'
 import { categoryById, gravityOf } from '@/lib/registry/categories'
@@ -11,7 +11,7 @@ import { evidenceFor, flagsFor } from './actions'
 import EvidenceCard from '@/components/EvidenceCard'
 import FlagReport from '@/components/FlagReport'
 import { AddEvidence, Corroborate } from '@/components/ReportActions'
-import { CostChip, ResultChip } from '@/components/ServiceChip'
+import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
 import { basisConfidence, evidenceScore } from '@/lib/model/report'
 import { explain, rank } from '@/lib/model/severity'
 
@@ -80,9 +80,11 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
         ? s.rv.paidAgainst(`${f.cur}${f.taka(r.amountPaid ?? 0)}`, `${f.cur}${f.taka(r.officialFee)}`)
         : undefined,
     },
-    r.daysCounted > 0 && {
+    // Hours, eight to a working day. A morning at a counter is not a lost day,
+    // and rounding it up to one is how the দিন figure inflates. See 0017.
+    r.hoursCounted > 0 && {
       label: s.rv.timeLost,
-      value: `${f.days(r.daysCounted)} ${s.common.days}`,
+      value: duration(r.hoursCounted, lang),
       note: r.trips ? s.rv.tripsMade(f.num(r.trips)) : undefined,
     },
     r.publicAmount > 0 && {
@@ -115,6 +117,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
         <ul className="mt-5 flex flex-wrap gap-2">
           <ResultChip id={r.serviceResult} lang={lang} />
           <CostChip id={r.serviceCost} lang={lang} />
+          <AbuseChip id={r.abuse} lang={lang} />
           {r.categories.map(c => (
             <li key={c} className="rounded-full border border-line bg-paper px-3 py-1 text-sm text-ink-soft">
               {pick(categoryById(c), lang) || c}
@@ -145,7 +148,9 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
             {r.ongoing && <span className="mt-0.5 block text-brand">{s.rv.ongoing}</span>}
           </Fact>
           <Fact label={s.rv.filed}>
-            <span className="tnum font-semibold text-ink">{f.date(r.createdAt.slice(0, 10))}</span>
+            {/* The exact moment, not just the day. A ledger entry that is going
+                to be cited has to say when it was filed to the minute. */}
+            <span className="tnum font-semibold text-ink">{stamp(r.createdAt, lang)}</span>
             <span className="mt-0.5 block font-mono text-xs text-ink-mute">{r.id}</span>
           </Fact>
         </dl>

@@ -5,12 +5,13 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { evidenceFor } from '@/app/[lang]/r/[id]/actions'
 import { fetchReport, type FeedRow, type FullReport } from '@/lib/db'
-import { fmt } from '@/lib/format'
+import { duration, fmt, stamp } from '@/lib/format'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
-import { CostChip, ResultChip } from '@/components/ServiceChip'
+import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
+import { wasAbused } from '@/lib/model/service'
 
 type Shot = Awaited<ReturnType<typeof evidenceFor>>[number]
 
@@ -80,10 +81,13 @@ export default function ReportPeek({
 
   const figures = [
     row.takaLost > 0       && { k: s.rv.citizenLoss,    v: `${f.cur}${f.taka(row.takaLost)}` },
-    row.daysCounted > 0    && { k: s.rv.timeLost,       v: `${f.days(row.daysCounted)} ${s.common.days}` },
+    // Hours, not days. A morning at a counter is not a lost day.
+    row.hoursCounted > 0   && { k: s.rv.timeLost,       v: duration(row.hoursCounted, lang) },
     row.publicAmount > 0   && { k: s.rv.publicEstimate, v: `${f.cur}${f.taka(row.publicAmount)}` },
     row.peopleAffected > 0 && { k: s.rv.peopleAffected, v: `${f.people(row.peopleAffected)} ${s.common.people}` },
   ].filter(Boolean) as { k: string; v: string }[]
+
+  const chips = row.serviceResult || row.serviceCost || wasAbused(row.abuse) || row.categories.length > 0
 
   return (
     <div
@@ -116,10 +120,10 @@ export default function ReportPeek({
           {/* Grab handle: this opens as a sheet from the bottom on a phone. */}
           <div aria-hidden="true" className="relative mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-ink/15 sm:hidden" />
 
-          <header className="relative flex items-start gap-3 px-5 pt-4 pb-4 sm:px-7 sm:pt-6">
+          <header className="relative flex items-start gap-4 px-6 pt-5 pb-5 sm:px-8 sm:pt-7">
             <div className="min-w-0 flex-1">
-              <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
-                <span className="font-medium text-ink-soft">
+              <p className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
+                <span className="font-semibold text-ink-soft">
                   {[pick(office, lang), pick(district, lang)].filter(Boolean).join(' · ')}
                 </span>
                 {row.hasEvidence && (
@@ -131,6 +135,11 @@ export default function ReportPeek({
               <h3 className="mb-0 text-lg leading-snug font-bold tracking-tight text-ink sm:text-xl">
                 {row.subject}
               </h3>
+              <p className="tnum mt-2.5 mb-0 text-xs text-ink-mute">
+                {s.rv.filedAt} {stamp(row.createdAt, lang)}
+                <span className="mx-1.5 opacity-50">·</span>
+                <span className="font-mono">{row.id}</span>
+              </p>
             </div>
             <button
               type="button"
@@ -144,28 +153,37 @@ export default function ReportPeek({
             </button>
           </header>
 
-          <div className="relative min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-7">
-            {(row.serviceResult || row.serviceCost || row.categories.length > 0) && (
-              <div className="mb-5 flex flex-wrap gap-1.5">
-                <ResultChip id={row.serviceResult} lang={lang} size="xs" />
-                <CostChip id={row.serviceCost} lang={lang} size="xs" />
-                {row.categories.map(c => (
-                  <span key={c} className="rounded-full border border-line/80 bg-paper/60 px-2.5 py-1 text-[11px] text-ink-soft">
-                    {pick(categoryById(c), lang) || c}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {figures.length > 0 && (
-              <dl className="mb-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {figures.map(x => (
-                  <div key={x.k} className="glass-soft rounded-xl px-3 py-2.5">
-                    <dt className="text-[11px] text-ink-mute">{x.k}</dt>
-                    <dd className="tnum mb-0 text-base leading-tight font-bold text-brand">{x.v}</dd>
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-7 sm:px-8">
+            {/* Chips and figures in ONE panel, not two loose blocks. A lone
+                figure tile floating beside a chip row was the thing that made
+                this modal read as unorganised: two boxes of different widths
+                stacked with different gaps and no relationship between them. */}
+            {(chips || figures.length > 0) && (
+              <div className="mb-7 rounded-2xl border border-line/70 bg-paper/55 p-4 sm:p-5">
+                {chips && (
+                  <div className="flex flex-wrap gap-1.5">
+                    <ResultChip id={row.serviceResult} lang={lang} size="xs" />
+                    <CostChip id={row.serviceCost} lang={lang} size="xs" />
+                    <AbuseChip id={row.abuse} lang={lang} size="xs" />
+                    {row.categories.map(c => (
+                      <span key={c} className="rounded-full border border-line/80 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
+                        {pick(categoryById(c), lang) || c}
+                      </span>
+                    ))}
                   </div>
-                ))}
-              </dl>
+                )}
+
+                {figures.length > 0 && (
+                  <dl className={`flex flex-wrap gap-x-8 gap-y-4 ${chips ? 'mt-4 border-t border-line/70 pt-4' : ''}`}>
+                    {figures.map(x => (
+                      <div key={x.k} className="min-w-[7rem]">
+                        <dt className="mb-0.5 text-[11px] tracking-wide text-ink-mute uppercase">{x.k}</dt>
+                        <dd className="tnum mb-0 text-2xl leading-none font-extrabold text-brand">{x.v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
             )}
 
             <Heading>{s.rv.whatHappened}</Heading>
@@ -179,8 +197,8 @@ export default function ReportPeek({
 
             {shots.length > 0 && (
               <>
-                <Heading className="mt-7">{s.rv.evidence}</Heading>
-                <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                <Heading className="mt-8">{s.rv.evidence}</Heading>
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {shots.slice(0, 6).map(sh => (
                     <li key={sh.id}>
                       <Link
@@ -210,12 +228,12 @@ export default function ReportPeek({
               </>
             )}
 
-            <p className="mt-6 mb-0 text-xs text-ink-mute">
+            <p className="mt-8 mb-0 border-t border-line/70 pt-4 text-xs text-ink-mute">
               {s.rv.supportLine(f.num(row.confirms), f.num(row.disputes))}
             </p>
           </div>
 
-          <footer className="relative shrink-0 border-t border-white/60 bg-paper/40 px-5 py-3.5 sm:px-7">
+          <footer className="relative shrink-0 border-t border-white/60 bg-paper/40 px-6 py-4 sm:px-8">
             <Link
               href={path(lang, `/r/${row.id}`)}
               className="flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
