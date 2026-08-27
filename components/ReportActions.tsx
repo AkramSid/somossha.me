@@ -59,7 +59,9 @@ export function AddEvidence({ reportId }: { reportId: string }) {
   const s = strings(lang)
 
   return (
-    <form action={action} encType="multipart/form-data" className="rounded-lg border border-line p-5">
+    // No encType: React provides multipart automatically for a function
+    // action, and setting it makes React warn and override it anyway.
+    <form action={action} className="rounded-lg border border-line p-5">
       <h3 className="text-lg">{s.act.addEvTitle}</h3>
       <p className="mt-1 mb-4 text-sm text-ink-mute">{s.act.addEvNote}</p>
       <input type="hidden" name="reportId" value={reportId} />

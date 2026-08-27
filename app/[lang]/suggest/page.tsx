@@ -28,7 +28,9 @@ export default function Suggest() {
       <h1 className="text-3xl">{s.suggest.title}</h1>
       <p className="mt-3 text-ink-soft">{s.suggest.lead}</p>
 
-      <form action={action} encType="multipart/form-data" className="mt-8 space-y-6">
+      {/* No encType: React sets multipart itself for a function action, and
+          specifying one makes it warn and override. */}
+      <form action={action} className="mt-8 space-y-6">
         <label className="block">
           <span className="mb-1 block text-sm font-medium">{s.suggest.kind}</span>
           <select name="kind" required className={cls}>
