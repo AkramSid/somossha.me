@@ -34,7 +34,7 @@ const bn = {
     name: 'সমস্যা',
     motto: 'সমস্যাই সব সমস্যার সমাধান।',
     tagline: 'বাংলাদেশের সরকারি দপ্তর ও জনপ্রতিনিধিরা নাগরিকের সঙ্গে আসলে কী করে, তার একটি প্রকাশ্য, যাচাইযোগ্য হিসাব।',
-    aCitizensLedger: 'নাগরিকের হিসাব',
+    titleLine: 'সরকারি দপ্তরের জবাবদিহি',
   },
   nav: {
     ledger: 'হিসাব',
@@ -422,7 +422,7 @@ const en: typeof bn = {
     name: 'Somossha',
     motto: 'The problem is the solution to every problem.',
     tagline: "A public, verifiable account of how Bangladesh's government offices and elected representatives actually treat citizens.",
-    aCitizensLedger: "A citizen's ledger",
+    titleLine: 'Public offices, held to account',
   },
   nav: {
     ledger: 'Ledger',

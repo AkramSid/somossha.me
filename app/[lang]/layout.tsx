@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params
   const bn = !isLang(lang) || lang === 'bn'
   const s = strings(bn ? 'bn' : 'en')
-  const title = `${s.brand.name} | ${s.brand.aCitizensLedger}`
+  const title = `${s.brand.name} | ${s.brand.titleLine}`
   const url = bn ? '/' : '/en'
 
   return {
@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       images: [{
         url: bn ? '/og.png' : '/og-en.png',
         width: 1200, height: 630,
-        alt: `${s.brand.name}, ${s.brand.aCitizensLedger}`,
+        alt: `${s.brand.name}, ${s.brand.titleLine}`,
       }],
     },
     twitter: {
