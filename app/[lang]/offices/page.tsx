@@ -26,7 +26,7 @@ export default async function Offices({ params }: { params: Promise<{ lang: stri
   const byId = new Map(totals.map(t => [t.officeId, t]))
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-12">
+    <main className="shell py-12">
       <h1 className="text-3xl">{s.offices.title}</h1>
       <p className="mt-3 max-w-3xl text-ink-soft">{s.offices.lead(f.num(OFFICES.length), f.num(BRANCHES.length))}</p>
 

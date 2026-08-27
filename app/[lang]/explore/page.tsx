@@ -44,7 +44,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
   }).sort((a, b) => b.value - a.value)
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-12">
+    <main className="shell py-12">
       <h1 className="text-3xl">{s.explore.title}</h1>
       <p className="mt-3 max-w-3xl text-ink-soft">
         {s.explore.lead} <strong>{s.home.ledgerCitizen}</strong> {lang === 'bn' ? 'ও' : 'and'}{' '}

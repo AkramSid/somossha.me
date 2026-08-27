@@ -39,10 +39,18 @@
    this scale was added: every small-caps section heading on the site rendered
    at display size. Keep these rules inside the layer. */
 @layer base {
-  html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+  /* `clip`, never `hidden`.
+     overflow-x: hidden turns the element into a scroll container, and a scroll
+     container ends every `position: sticky` inside it: the header scrolled away
+     with the page for as long as this said hidden. `clip` cuts the same
+     horizontal overflow without becoming a scroll container, so the bar stays
+     locked to the top the way Apple's and X's do. The rejected alternative was
+     keeping `hidden` and making the header `fixed`, which costs a body offset
+     that has to be kept in sync with the bar's height at every breakpoint. */
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
   body {
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
     /* Bangla conjuncts sit taller than Latin at the same size and need more air
        between lines to stay readable. 1.75 is where ্র and ্য stop colliding
        with the line above on a phone. Latin defaults (1.5) look cramped. */
@@ -147,9 +155,13 @@
  * menu's full-screen scrim) has to portal out of it. See components/Portal.tsx.
  */
 .glass-bar {
-  background: color-mix(in srgb, var(--color-paper) 60%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(190%);
-  backdrop-filter: blur(22px) saturate(190%);
+  /* Thin enough to read the page through. The tint carries the legibility on
+     its own once the blur is this wide: 26px of blur turns whatever passes
+     underneath into colour rather than shapes, and the saturation lift keeps
+     that colour alive instead of letting it wash out to grey. */
+  background: color-mix(in srgb, var(--color-paper) 52%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  backdrop-filter: blur(26px) saturate(200%);
   border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
   box-shadow:
     inset 0 1px 0 0 rgb(255 255 255 / 0.75),
@@ -158,6 +170,23 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-bar { background: color-mix(in srgb, var(--color-paper) 96%, transparent); }
+}
+
+/* The page shell.
+   ------------------------------------------------------------------------
+   96rem rather than the old 72rem, because the feed is a grid now and 72rem
+   could only ever hold two columns while a laptop had room for four. The side
+   space that was being thrown away on a wide screen is the space the fourth
+   column lives in.
+   The gutter is fluid rather than fixed so that widening the shell does not
+   push the first column against the edge of a small laptop, and prose blocks
+   inside still set their own measure (max-w-3xl and friends): a shell is a
+   bound on the layout, never on a line of text. */
+.shell {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 96rem;
+  padding-inline: clamp(1.25rem, 2.6vw, 2.75rem);
 }
 
 /* The highlight that separates glass from frosted plastic. Decorative only. */

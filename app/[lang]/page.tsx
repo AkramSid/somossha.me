@@ -33,7 +33,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const preLaunch = t.reports === 0
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-12">
+    <main className="shell py-12">
       {preLaunch && (
         <p className="mb-6 rounded-lg border border-brand/30 bg-brand-tint px-4 py-2.5 text-sm leading-relaxed text-ink-soft">
           <strong className="text-brand">{s.home.preLaunchLead}</strong> {s.home.preLaunch}

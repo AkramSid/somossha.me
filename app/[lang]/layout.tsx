@@ -86,7 +86,7 @@ export default async function RootLayout({
       <body className="min-h-dvh bg-paper text-ink antialiased">
         <CopyGuard />
         <header className="glass-bar no-print sticky top-0 z-30">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5 sm:gap-x-6 sm:gap-y-3">
+          <div className="shell flex flex-wrap items-center gap-x-4 gap-y-2 py-3 sm:gap-x-6 sm:gap-y-3">
             <Link href={p('/')} className="shrink-0">
               <Lockup motto={false} />
             </Link>
@@ -114,7 +114,7 @@ export default async function RootLayout({
         {children}
 
         <footer className="no-print mt-12 border-t border-line bg-paper-dim">
-          <div className="mx-auto max-w-6xl px-5 py-14">
+          <div className="shell py-14">
 
             {/* The creed leads. A footer that opens with a legal disclaimer tells
                 the reader what the project is afraid of; this one says what it is for. */}
