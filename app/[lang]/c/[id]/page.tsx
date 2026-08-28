@@ -127,7 +127,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
         <Link href={p('/report')} className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
           {s.cat.file}
         </Link>
-        <Link href={p('/#kinds')} className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
+        {/* The directory is in the footer of every page now, so this is an
+            anchor on the page you are already on. */}
+        <Link href="#kinds" className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
           {s.cat.allKinds}
         </Link>
       </div>

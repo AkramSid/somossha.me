@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation'
 import { fetchCategoryTotals, fetchDistrictTotals, fetchRecentReports, fetchServiceGrid, fetchServiceTotals, fetchTopReports, fetchTotals } from '@/lib/db'
 import { duration, fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
-import { CATEGORIES, GROUPS, categoriesIn, categoryById } from '@/lib/registry/categories'
+import { categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
-import { BRANCHES, officeById } from '@/lib/registry/offices'
+import { officeById } from '@/lib/registry/offices'
 import { Donut } from '@/components/Charts'
 import { Mark } from '@/components/Logo'
 import BlockMotto from '@/components/BlockMotto'
@@ -186,56 +186,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      {/* mb-16 is load-bearing: this is the last section on the page and the
-          footer opens with the creed at full weight. Without it the taxonomy
-          and the creed read as one block. */}
-      <section id="kinds" className="mt-20 mb-16 scroll-mt-24">
-        <h2 className="text-2xl">{s.home.coverage}</h2>
-        <p className="mt-2 max-w-3xl text-ink-soft">{s.home.coverageNote}</p>
-
-        {/* Two columns split by a rule, each group a muted label over a wrapped
-            row of chips.
-
-            It was four fixed columns of stacked text, and the shape fought the
-            data: the groups hold between two and ten kinds, so a column-per-
-            group left the short ones as stubs beside a tall one and forced the
-            list to be sliced to six to stay level. Chips wrap, so a group is as
-            wide as the row and as tall as it needs to be, and all 43 fit
-            without truncation. Each chip is also a link, and a bordered box is
-            a target a thumb can hit; a line of plain text is not.
-
-            The label is muted and the chips carry the weight, because the chips
-            are the thing you click. */}
-        <div className="mt-8 grid gap-y-10 lg:grid-cols-2 lg:gap-x-0">
-          {[GROUPS.slice(0, 4), GROUPS.slice(4)].map((column, i) => (
-            <div key={i} className={i === 0 ? 'lg:pr-10' : 'lg:border-l lg:border-line lg:pl-10'}>
-              <div className="space-y-7">
-                {column.map(g => (
-                  <div key={g.id}>
-                    <h3 className="text-xs tracking-[0.12em] text-ink-mute uppercase">{pick(g, lang)}</h3>
-                    <ul className="mt-2.5 flex flex-wrap gap-2">
-                      {categoriesIn(g.id).map(c => (
-                        <li key={c.id}>
-                          <Link
-                            href={p(`/c/${c.id}`)}
-                            className="block border border-line px-3 py-1.5 text-sm text-ink-soft transition hover:border-brand hover:bg-brand-tint hover:text-brand"
-                          >
-                            {pick(c, lang)}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-10 text-sm text-ink-mute">
-          {s.home.coverageCount(f.num(CATEGORIES.length), f.num(BRANCHES.length))}
-        </p>
-      </section>
     </main>
   )
 }

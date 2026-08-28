@@ -6,6 +6,7 @@ import { Lockup, Mark } from '@/components/Logo'
 import LangSwitch from '@/components/LangSwitch'
 import CopyGuard from '@/components/CopyGuard'
 import MobileReportMenu from '@/components/MobileReportMenu'
+import KindDirectory from '@/components/KindDirectory'
 import { LANGS, isLang, path, strings, type Lang } from '@/lib/i18n'
 import { navLinks } from '@/lib/nav'
 import '../globals.css'
@@ -116,9 +117,14 @@ export default async function RootLayout({
         <footer className="no-print mt-12 border-t border-line bg-paper-dim">
           <div className="shell py-14">
 
+            {/* The directory first, the creed second. The taxonomy is the
+                site's map: forty-three ways in, and it used to exist on the
+                front page only. */}
+            <KindDirectory lang={lang} />
+
             {/* The creed leads. A footer that opens with a legal disclaimer tells
                 the reader what the project is afraid of; this one says what it is for. */}
-            <div className="flex flex-wrap items-start gap-x-10 gap-y-6 border-b border-line pb-10">
+            <div className="mt-10 flex flex-wrap items-start gap-x-10 gap-y-6 border-b border-line pb-10">
               <Mark className="h-16 w-auto shrink-0 text-brand/70" />
               <div className="max-w-2xl flex-1">
                 <p className="mb-2 text-xl leading-snug font-extrabold tracking-tight text-ink sm:text-2xl">
