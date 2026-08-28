@@ -163,8 +163,12 @@ export default function Dropdown({
           style={{ maxHeight: room }}
           // min-w-max so a narrow field (the feed filters are 11rem) does not
           // truncate its own options; capped at the viewport so it cannot.
+          // Flush against the field, not floating 6px off it: the list is the
+          // field's own list and a gap makes it read as a separate surface
+          // hovering over the form. The shared edge is why the border collapses
+          // to three sides on the side it meets.
           className={`absolute left-0 z-30 w-full max-w-[calc(100vw-2.5rem)] min-w-max overflow-y-auto border border-line bg-paper py-1 shadow-lg ${
-            drop === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+            drop === 'up' ? 'bottom-full border-b-0' : 'top-full border-t-0'
           }`}
         >
           {all.map((o, i) => (
@@ -177,9 +181,15 @@ export default function Dropdown({
                 tabIndex={-1}
                 onClick={() => choose(i)}
                 onMouseMove={() => setActive(i)}
+                // The chosen row is filled, not tinted. A tint is what the
+                // keyboard cursor uses as it moves, and when the two were a
+                // shade apart the list could not answer "which one is set" at
+                // a glance. Solid brand for the answer, tint for the cursor.
                 className={`block w-full px-3.5 py-2 text-left text-sm transition ${
-                  o.value === value ? 'font-medium text-brand' : 'text-ink'
-                } ${i === active ? 'bg-brand-tint' : ''} ${o.value ? '' : 'text-ink-mute'}`}
+                  o.value === value
+                    ? 'bg-brand font-medium text-white'
+                    : `${o.value ? 'text-ink' : 'text-ink-mute'} ${i === active ? 'bg-brand-tint' : ''}`
+                }`}
               >
                 {o.label}
               </button>
