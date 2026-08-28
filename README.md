@@ -97,6 +97,41 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Silence map | under-reporting against TIB's per-sector rates; needs the benchmark entered |
 | Charter registry | promised days are reporter-stated; there is no machine-readable charter to join against |
 
+## AI, and the line it does not cross
+
+The free tier of every Gemini model states, on Google's own pricing page,
+**"Content used to improve our products: Yes"**. So the boundary is not which model,
+it is which data.
+
+| | Public documents | Anything a citizen submitted |
+|---|---|---|
+| What | ministry PDFs, EC lists, citizen charters, the office registry's own names | complaint narratives, evidence photographs, contact details |
+| Where | Gemini 3.7 Flash, free tier, from `scripts/` | a model we host ourselves, or nowhere |
+| Key | `GEMINI_KEY_PUBLIC_DOCS_ONLY` | never this one |
+
+A ministry's own PDF is already public and training on it costs nobody anything. One line
+a reporter wrote about an official who took money from them is the thing `/privacy` makes
+a promise about, and sending it to a tier that trains on it would make that page false.
+
+That rule is enforced, not remembered: `scripts/key-guard.mjs` fails the build if the
+free-tier key or `scripts/ai.mjs` appears anywhere under `app/`, `lib/` or `components/`,
+and it runs inside `npm run verify`. Same instinct as checking i18n for Bangla leaking into
+English, and as the overcharge rule living in both Zod and Postgres: the rule that must not
+break gets a second enforcement that does not depend on care.
+
+Documents are converted by [anydoc](https://github.com/firecrawl/anydoc) before the model
+sees them. Pure Rust, local, no network, no OCR. Text and tables cost a fraction of what the
+same page costs as an image, and a rerun feeds the model identical input. A scanned PDF fails
+with `NeedsOcr` and `npm run extract` stops rather than reaching for hosted OCR, which would
+send the file to a third party.
+
+Model ids are pinned, never `gemini-flash-latest`. Google repoints aliases without notice,
+which would change extraction behaviour with no deploy and no commit. Registry ids are pinned
+here for the same reason.
+
+Nothing extracted reaches `lib/registry/` automatically. Every run writes JSON to `out/ai/`
+for a human to check against the source document first.
+
 ## Run it
 
 ```bash
@@ -111,9 +146,14 @@ Node 20+.
 | Script | Does |
 |---|---|
 | `npm run build` | production build |
-| `npm run verify` | i18n check plus QR round-trip against an independent decoder |
+| `npm run verify` | i18n check, AI key guard, plus QR round-trip against an independent decoder |
 | `npm run i18n` | fails if any English string contains Bengali characters |
 | `npm run keys` | generate `SOMOSSHA_CONTACT_KEY` and `SOMOSSHA_CONTACT_PEPPER` |
+| `npm run guard` | fails if the free-tier AI key or its client reaches `app/`, `lib/` or `components/` |
+| `npm run extract -- <file> --profile charter\|upazila\|tender` | a public government document into registry JSON: anydoc converts it locally, then Gemini 3.7 Flash extracts against a fixed schema. `--dry` converts only |
+| `npm run audit:offices` | reads the 196-office registry and reports transliteration, bn/en mismatch and missing-acronym problems. Reports only, never edits |
+| `npm run eval:search` | the office-search benchmark: 51 queries a citizen would really type, and the office each means. No model, no network. The number every AI change is judged against |
+| `npm run fix:aliases` | proposes aliases for failing queries, then keeps only the ones that fix the query and break none of the other 50. `--dry` self-tests the verifier with no API call |
 | `node scripts/en-scan.mjs` | fetch the live English pages, flag rendered Bangla |
 | `node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs [id]` | prove the watermark on the LIVE runtime: downloads the newest stored evidence image and compares its mark against a local Noto Sans reference (see `ARCHITECTURE.md`) |
 

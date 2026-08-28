@@ -8,8 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "keys": "node scripts/keys.mjs",
-    "verify": "node scripts/i18n-check.mjs && node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/qr-verify.mjs",
-    "i18n": "node scripts/i18n-check.mjs"
+    "verify": "node scripts/i18n-check.mjs && node scripts/key-guard.mjs && node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/qr-verify.mjs",
+    "i18n": "node scripts/i18n-check.mjs",
+    "guard": "node scripts/key-guard.mjs",
+    "audit:offices": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/office-audit.mjs",
+    "extract": "node scripts/doc-extract.mjs",
+    "eval:search": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/search-eval.mjs",
+    "fix:aliases": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/alias-fix.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",
@@ -21,6 +26,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@firecrawl/anydoc": "^0.2.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
