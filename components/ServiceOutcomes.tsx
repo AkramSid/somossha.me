@@ -3,10 +3,11 @@ import type { GridRow } from '@/lib/db'
 import { path, pick, strings, type Lang } from '@/lib/i18n'
 import { fmt } from '@/lib/format'
 import {
-  SERVICE_COSTS, SERVICE_RESULTS,
+  MIN_FOR_RATE, SERVICE_COSTS, SERVICE_RESULTS,
   rateIsShowable, serviceRates,
   type Rate, type ServiceTotals,
 } from '@/lib/model/service'
+import { SegmentBar } from '@/components/Charts'
 
 /**
  * "Did people actually get served, and what did it cost them."
@@ -79,7 +80,37 @@ export default function ServiceOutcomes({
         </p>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+      {/* Every attempt lands in exactly one of these three, so unlike the
+          Stat cards below (which overlap: someone can be counted in both
+          hadToGive and notReceived) these sum to the denominator and can
+          honestly be drawn as one bar. servedWithCost is derived rather than
+          queried, because attempts minus clean minus notReceived IS the
+          definition and a separate column could drift from it.
+
+          Clean takes no colour. Receiving the service you are entitled to is
+          the baseline, not an achievement worth a badge, and only the
+          shortfall is marked. See ARCHITECTURE.md. */}
+      <div className="mt-8">
+        <SegmentBar
+          lang={lang}
+          denominator={totals.attempts}
+          denominatorLabel={s.svc.attempts}
+          minForRate={MIN_FOR_RATE}
+          caption={s.svc.splitCaption}
+          segments={[
+            { id: 'clean', label: s.svc.clean, note: s.svc.cleanNote, value: totals.clean, neutral: true },
+            {
+              id: 'servedWithCost',
+              label: s.svc.servedWithCost,
+              note: s.svc.servedWithCostNote,
+              value: Math.max(0, totals.attempts - totals.clean - totals.notReceived),
+            },
+            { id: 'notReceived', label: s.svc.notReceived, note: s.svc.notReceivedNote, value: totals.notReceived },
+          ]}
+        />
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
         {headline.map(h => (
           <Stat key={h.key} rate={h.rate} label={h.label} note={h.note} good={h.good} lang={lang} />
         ))}

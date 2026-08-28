@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchCategoryTotals, fetchDistrictTotals, fetchOfficeTotals, fetchPatternRows, fetchTotals } from '@/lib/db'
 import { MIN_CORPUS, detectPatterns } from '@/lib/model/patterns'
-import { BarList, Donut, Scatter } from '@/components/Charts'
+import { BarList, Donut, Scatter, SegmentBar } from '@/components/Charts'
+import { MIN_FOR_RATE } from '@/lib/model/service'
 import { duration, fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
@@ -73,6 +74,30 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
               id: d.districtId,
               label: pick(districtById(d.districtId), lang) || d.districtId,
               x: d.reports, y: d.citizenTaka, r: d.citizenHours,
+            }))}
+          />
+        </div>
+      </section>
+
+      <section className="mt-16">
+        <h2 className="text-2xl">{s.explore.mixTitle}</h2>
+        <div className="mt-6">
+          {/* The same numbers the donut carries, read as shares of ONE
+              denominator. The donut answers "what is the mix" and answers it
+              badly at small N; this answers "how much of the whole", degrades
+              honestly to a single block at N=1, and withholds percentages
+              until there are MIN_FOR_RATE of them. */}
+          <SegmentBar
+            lang={lang}
+            emptyLabel={s.home.noReports}
+            denominator={totals.reports}
+            denominatorLabel={s.explore.complaints}
+            minForRate={MIN_FOR_RATE}
+            caption={s.explore.mixCaption}
+            segments={cats.map(c => ({
+              id: c.category,
+              label: pick(categoryById(c.category), lang) || c.category,
+              value: c.reports,
             }))}
           />
         </div>

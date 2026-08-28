@@ -186,3 +186,145 @@ export function BarList({
     </ul>
   )
 }
+
+// ---------------------------------------------------------------------------
+
+export type Segment = {
+  id: string
+  label: string
+  value: number
+  /** Rendered under the legend row. Say what the segment MEANS, not its size. */
+  note?: string
+  /** Left unmarked. A good outcome is the baseline, not an achievement. */
+  neutral?: boolean
+}
+
+/**
+ * One denominator, split into named parts, drawn as a single bar.
+ *
+ * A donut answers "what is the mix" and answers it badly at small N, where two
+ * slices and a hairline look like a finding. A segmented bar answers "how much
+ * of the whole is this part", which is the question that actually gets asked of
+ * this data, and it degrades honestly: at N=1 it is one full-width block that
+ * obviously says nothing, rather than a pie chart implying a distribution.
+ *
+ * THE DENOMINATOR IS PART OF THE CHART. `denominatorLabel` prints beside the
+ * headline, not under a heading where a screenshot can crop it off, and below
+ * `minForRate` observations **no percentage is drawn at all** — the bar still
+ * renders, labelled in counts. Same rule as ServiceOutcomes and for the same
+ * reason: a share over three reports is noise wearing a number's clothes. See
+ * lib/model/service.ts, MIN_FOR_RATE.
+ *
+ * COLOUR. The ramp is deliberately desaturated. The saturated RAMP above is for
+ * charts that are read as a set of categories; this one is read as a judgement,
+ * and a bar of five bright oranges reads as an accusation with a confidence the
+ * data does not have. A segment marked `neutral` takes no colour at all, which
+ * is how "served cleanly" is rendered: receiving what you are entitled to is
+ * the baseline, and only the shortfall is marked. Green, red and blue stay out
+ * of this file entirely, because all three are Bangladeshi party palettes.
+ *
+ * Server-rendered HTML, no client JS, prints as vector like the rest.
+ */
+const MUTED_NEUTRAL = '#dedad4'
+const MUTED = ['#e6c0ae', '#d3937a', '#bd6a4c', '#9e4b2e', '#7d3620']
+
+export function SegmentBar({
+  segments, denominator, denominatorLabel, lang = 'bn',
+  headlineId, minForRate = 0, caption, emptyLabel,
+}: {
+  segments: Segment[]
+  denominator: number
+  /** What the N counts, already pluralised by the caller. */
+  denominatorLabel: string
+  lang?: Lang
+  /** Which segment gets the large treatment. Defaults to the first. */
+  headlineId?: string
+  minForRate?: number
+  caption?: string
+  emptyLabel?: string
+}) {
+  const t = strings(lang)
+  const f = fmt(lang)
+
+  if (denominator <= 0) return <Empty label={emptyLabel ?? t.home.noReports} />
+
+  const shown = segments.filter(s => s.value > 0)
+  // Percentages are withheld below the threshold; the counts never are.
+  const showPct = denominator >= minForRate
+  const pct = (v: number) => (v / denominator) * 100
+  const head = shown.find(s => s.id === headlineId) ?? shown[0]
+
+  // Each marked segment takes the next ramp tone; neutral ones take none and
+  // do not advance it. A running `let` accumulator reads better and is a lint
+  // error under react-hooks/immutability, so the index is the count of marked
+  // segments before this one. Same shape as the Donut's sweep offsets above,
+  // and the list is a handful long, so the quadratic scan costs nothing.
+  const filled = shown.map((s, i) => ({
+    ...s,
+    share: pct(s.value),
+    colour: s.neutral
+      ? MUTED_NEUTRAL
+      : MUTED[shown.slice(0, i).filter(x => !x.neutral).length % MUTED.length],
+  }))
+
+  return (
+    <div className="rounded-xl border border-line bg-paper-dim p-5 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0">
+          <p className="mb-1.5 text-xs tracking-[0.12em] text-ink-mute uppercase">{head?.label}</p>
+          <p className="tnum mb-0 text-4xl leading-none font-semibold text-ink">
+            {showPct
+              ? `${f.num(Math.round(pct(head?.value ?? 0)))}%`
+              : f.num(head?.value ?? 0)}
+          </p>
+        </div>
+        <p className="tnum mb-0 text-sm text-ink-mute">
+          {f.num(denominator)} {denominatorLabel}
+        </p>
+      </div>
+
+      <div className="mt-5 flex h-11 w-full overflow-hidden rounded-lg" role="img"
+           aria-label={filled.map(s => `${s.label}: ${f.num(s.value)}`).join(', ')}>
+        {filled.map((s, i) => (
+          <div
+            key={s.id}
+            className="flex items-center justify-center"
+            style={{
+              width: `${s.share}%`,
+              background: s.colour,
+              // A hairline, not a gap: a gap would make the segments stop
+              // summing to the whole, which is the one thing this chart claims.
+              boxShadow: i === 0 ? undefined : 'inset 1px 0 0 rgba(255,255,255,0.55)',
+            }}
+            title={`${s.label}: ${f.num(s.value)}`}
+          >
+            {s.share >= 12 && (
+              <span className={`tnum text-xs font-medium ${s.neutral ? 'text-ink-soft' : 'text-white'}`}>
+                {showPct ? `${f.num(Math.round(s.share))}%` : f.num(s.value)}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <ul className="mt-4 space-y-2">
+        {filled.map(s => (
+          <li key={s.id} className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-sm">
+            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-sm self-start"
+                  style={{ background: s.colour }} />
+            <span className="text-ink-soft">{s.label}</span>
+            <span className="tnum text-ink-mute">
+              {f.num(s.value)}{showPct && ` (${f.num(Math.round(s.share))}%)`}
+            </span>
+            {s.note && <span className="w-full pl-5 text-xs text-ink-mute">{s.note}</span>}
+          </li>
+        ))}
+      </ul>
+
+      {!showPct && (
+        <p className="mt-4 mb-0 text-xs text-ink-mute">{t.svc.tooFew}</p>
+      )}
+      {caption && <p className="mt-4 mb-0 text-xs leading-relaxed text-ink-mute">{caption}</p>}
+    </div>
+  )
+}
