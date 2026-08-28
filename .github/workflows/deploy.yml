@@ -1,0 +1,73 @@
+# Deploy on push to main, with nobody at a terminal.
+#
+# WHY THIS EXISTS. Production sat fifteen commits behind for three sessions
+# because deploying meant a person running the Vercel CLI by hand. A system
+# whose release step is "someone remembers to do it" is a system that stops
+# being released, and this one is meant to outlive whoever is paying attention
+# this month.
+#
+# THE CHECKS RUN FIRST, and the deploy is a needs: on them. The repo already
+# carries the gates that matter (i18n key parity across both languages, the key
+# guard, the QR round-trip); running them here is what makes an unattended
+# deploy safe rather than merely automatic. A red build stays undeployed.
+#
+# BUILDING HAPPENS ON VERCEL, not here. `vercel deploy --prod` uploads the
+# source and builds it there, using the environment variables already set on the
+# project. The alternative, `vercel build` in this runner, would mean copying
+# every Supabase and Resend secret into GitHub as well, so the same credential
+# would live in two places and rotate in one. See scripts/rotate.sh: they do
+# rotate.
+#
+# THIS FILE IS THE FALLBACK, NOT THE IDEAL. Vercel's own Git integration needs
+# no token here at all and cannot go stale. It could not be enabled from the
+# API because the Vercel account has no GitHub login connection yet. Once that
+# is connected in the Vercel dashboard, this workflow can be deleted.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  # A manual button, for redeploying without an empty commit.
+  workflow_dispatch:
+
+# One deploy at a time. Two pushes a minute apart would otherwise race and the
+# older build could land last.
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      # i18n parity, the key guard and the QR round-trip. These are the repo's
+      # own gates, not a generic CI template's idea of them.
+      - name: Verify
+        run: npm run verify
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://somossha.me
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy to production
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@latest deploy --prod --yes --token "${{ secrets.VERCEL_TOKEN }}"
