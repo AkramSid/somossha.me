@@ -9,6 +9,7 @@ import { submitReport, type SubmitResult } from './actions'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, needsServiceGrid } from '@/lib/model/report'
 import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
 import { GROUPS, categoriesIn, categoryById, lossesFor, type CategoryGroup } from '@/lib/registry/categories'
+import CopyId from '@/components/CopyId'
 import Dropdown from '@/components/Dropdown'
 import EvidencePicker from '@/components/EvidencePicker'
 import OfficePicker from '@/components/OfficePicker'
@@ -373,9 +374,22 @@ function Success({
   return (
     <main className="mx-auto max-w-2xl px-5 py-20">
       <h1 className="text-3xl">{s.form.doneTitle}</h1>
+      {/* The one screen where the number has to be copyable. It is shown here
+          once, it is the only way back to the complaint, and asking someone to
+          drag-select six characters of tracking-widest monospace on a phone is
+          how a number gets written down wrong. */}
       <div className="mt-8 border border-line bg-paper-dim p-6">
         <p className="mb-1 text-sm text-ink-mute">{s.form.yourId}</p>
-        <p className="tnum mb-0 font-mono text-4xl font-extrabold tracking-widest text-brand">{id}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p className="tnum mb-0 font-mono text-4xl font-extrabold tracking-widest text-brand">{id}</p>
+          <CopyId
+            id={id}
+            lang={lang}
+            label={s.rv.copyId}
+            mono={false}
+            className="border border-line bg-paper px-4 py-2.5 text-sm font-medium text-ink-soft hover:border-brand"
+          />
+        </div>
       </div>
       <p className="mt-6 text-ink-soft">{s.form.keepId}</p>
       <p className="text-ink-soft">

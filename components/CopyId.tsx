@@ -15,10 +15,17 @@ import { strings, type Lang } from '@/lib/i18n'
  * icon is always rendered and only its opacity changes, and on a touch screen
  * (no hover) it simply shows. The whole thing is one button, so the target is
  * the number itself rather than a 12px icon beside it.
+ *
+ * `label` switches it to an explicit button that reads "copy" instead of
+ * showing the number, and keeps the icon visible at all times. Hover-to-reveal
+ * is right beside a number the reader has already seen and can come back to; it
+ * is wrong on the confirmation screen, where this is the first and only time
+ * the number is shown and an affordance nobody notices is an affordance nobody
+ * has. Same clipboard call, same live region, one component.
  */
 export default function CopyId({
-  id, lang, className = '', mono = true,
-}: { id: string; lang: Lang; className?: string; mono?: boolean }) {
+  id, lang, className = '', mono = true, label,
+}: { id: string; lang: Lang; className?: string; mono?: boolean; label?: string }) {
   const s = strings(lang)
   const [copied, setCopied] = useState(false)
 
@@ -41,10 +48,14 @@ export default function CopyId({
       aria-label={`${s.rv.copyId}: ${id}`}
       className={`group inline-flex items-center gap-1.5 transition hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none ${className}`}
     >
-      <span className={mono ? 'font-mono' : undefined}>{id}</span>
+      <span className={label ? undefined : mono ? 'font-mono' : undefined}>
+        {label ? (copied ? s.rv.copied : label) : id}
+      </span>
       <span
         aria-hidden="true"
-        className="opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        className={label
+          ? undefined
+          : 'opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100'}
       >
         {copied ? <Tick /> : <Clipboard />}
       </span>

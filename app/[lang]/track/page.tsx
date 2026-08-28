@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useActionState } from 'react'
+import CopyId from '@/components/CopyId'
 import { trackReport, type TrackResult } from './actions'
 import { isLang, path, strings, type Lang } from '@/lib/i18n'
 
@@ -50,7 +51,19 @@ export default function TrackPage() {
       {result?.ok && (
         <section className="mt-8 border border-line bg-paper-dim p-6">
           <p className="mb-1 text-sm text-ink-mute">{s.track.id}</p>
-          <p className="mb-4 font-mono text-2xl font-bold tracking-widest text-brand">{result.id}</p>
+          {/* Same card, same number, same control as the confirmation screen.
+              The two surfaces showing a complaint number have disagreed before
+              and it cost a session to find. */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <p className="mb-0 font-mono text-2xl font-bold tracking-widest text-brand">{result.id}</p>
+            <CopyId
+              id={result.id}
+              lang={lang}
+              label={s.rv.copyId}
+              mono={false}
+              className="border border-line bg-paper px-4 py-2.5 text-sm font-medium text-ink-soft hover:border-brand"
+            />
+          </div>
 
           <dl className="space-y-2 text-sm">
             <Row k={s.track.state} v={lang === 'bn' ? result.stateBn : result.stateEn} />
