@@ -114,10 +114,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
 
       {top.length > 0 && (
-        <section className="mt-20">
-          <h2 className="text-2xl">{s.home.mostSerious}</h2>
-          <p className="mt-2 max-w-3xl text-ink-soft">{s.home.mostSeriousNote}</p>
-          <ul className="mt-6 divide-y divide-line border-y border-line">
+        <Block title={s.home.mostSerious} note={s.home.mostSeriousNote} className="mt-14">
+          <ul className="divide-y divide-line border-t border-line">
             {top.map(r => {
               const d = districtById(r.districtId)
               const o = officeById(r.officeId)
@@ -139,17 +137,16 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               )
             })}
           </ul>
-        </section>
+        </Block>
       )}
 
-      <section className="mt-20 grid gap-x-12 gap-y-10 lg:grid-cols-2 lg:items-start">
-        <div>
-          <h2 className="text-2xl">{s.home.byCategory}</h2>
-          <p className="mt-2 text-sm text-ink-mute lg:min-h-10">
-            {s.home.byCategoryNote}{' '}
-            <Link href={p('/explore')} className="text-brand underline">{s.home.inData}</Link>.
-          </p>
-          <div className="mt-6">
+      <div className="mt-14 grid gap-6 lg:grid-cols-2 lg:items-stretch">
+        <Block
+          title={s.home.byCategory}
+          note={<>{s.home.byCategoryNote}{' '}<Link href={p('/explore')} className="text-brand underline">{s.home.inData}</Link>.</>}
+          flush
+        >
+          <div>
             <Donut
               lang={lang}
               emptyLabel={s.home.noReports}
@@ -160,14 +157,13 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               }))}
             />
           </div>
-        </div>
-        <div>
-          <h2 className="text-2xl">{s.home.byDistrict}</h2>
-          <p className="mt-2 text-sm text-ink-mute lg:min-h-10">
-            {s.home.byDistrictNote}{' '}
-            <Link href={p('/explore')} className="text-brand underline">{s.home.inData}</Link>.
-          </p>
-          <div className="mt-6">
+        </Block>
+        <Block
+          title={s.home.byDistrict}
+          note={<>{s.home.byDistrictNote}{' '}<Link href={p('/explore')} className="text-brand underline">{s.home.inData}</Link>.</>}
+          flush
+        >
+          <div>
             {districts.length === 0 ? (
               <div className="flex h-56 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
                 {s.home.noReports}
@@ -183,10 +179,38 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               </ul>
             )}
           </div>
-        </div>
-      </section>
+        </Block>
+      </div>
 
     </main>
+  )
+}
+
+/**
+ * A titled panel.
+ *
+ * The page below the ledgers was a run of bare headings with paragraphs and
+ * charts hanging off them, separated by nothing but vertical space. At the
+ * widths this site is read at that reads as one long column of unrelated
+ * things, and the eye cannot tell where "most serious" stops and "by category"
+ * begins. A border does what the whitespace was being asked to do.
+ *
+ * `flush` drops the top margin under the note, for a panel whose first child
+ * brings its own spacing. Two panels side by side also need to be the same
+ * height, which is why the grid stretches them and this fills.
+ */
+function Block({
+  title, note, children, flush = false, className = '',
+}: {
+  title: string; note?: React.ReactNode; children: React.ReactNode
+  flush?: boolean; className?: string
+}) {
+  return (
+    <section className={`flex h-full flex-col border border-line p-6 sm:p-8 ${className}`}>
+      <h2 className="text-2xl">{title}</h2>
+      {note && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-soft">{note}</p>}
+      <div className={flush ? 'mt-5 flex-1' : 'mt-6 flex-1'}>{children}</div>
+    </section>
   )
 }
 
