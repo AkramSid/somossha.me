@@ -1,27 +1,23 @@
-import { createClient } from '@supabase/supabase-js'
+import { restGet, restOne, restReady } from './rest'
 import { ZERO_TOTALS, type Totals } from './model/ledger'
 import { ZERO_SERVICE, type CharterGap, type ServiceTotals } from './model/service'
 
-const url  = process.env.NEXT_PUBLIC_SUPABASE_URL
-const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-/**
- * Anonymous client. RLS plus column-level grants let it insert an unreviewed
- * report and read reviewed ones, nothing else.
- *
- * NOTE: `select('*')` is denied for this role by design, because contact_hash
- * and contact_sealed live on the same table. Every query below names its columns
- * explicitly. A `*` here does not degrade, it 401s.
- */
-export const db = url && anon ? createClient(url, anon, { auth: { persistSession: false } }) : null
+// The anonymous WRITE client is deliberately not here. It lives in
+// lib/db-write.ts, imported only by 'use server' actions, because a static
+// import of @supabase/supabase-js anywhere in this module's graph puts 63 KB
+// gzipped into the bundle of every client component that imports a reader from
+// this file, and several do. Reads go through lib/rest.ts, which is fetch.
+//
+// If you add a read here, add it to lib/rest.ts. Re-introducing a
+// `db.from(...).select` in this file silently puts that 63 KB back.
 
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0)
 
 /** Fails closed: any error yields zeros and ok:false, never a partial figure. */
 export async function fetchTotals(): Promise<{ totals: Totals; ok: boolean }> {
-  if (!db) return { totals: ZERO_TOTALS, ok: false }
-  const { data, error } = await db.from('public_totals').select('*').single()
-  if (error || !data) return { totals: ZERO_TOTALS, ok: false }
+  if (!restReady) return { totals: ZERO_TOTALS, ok: false }
+  const data = await restOne('public_totals', { select: '*' })
+  if (!data) return { totals: ZERO_TOTALS, ok: false }
   return {
     ok: true,
     totals: {
@@ -51,9 +47,8 @@ export type DistrictRow = {
 }
 
 export async function fetchDistrictTotals(): Promise<DistrictRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('district_totals').select('*')
-  if (error || !data) return []
+  if (!restReady) return []
+  const data = await restGet('district_totals', { select: '*' })
   return data.map(r => ({
     districtId: String(r.district_id), divisionId: String(r.division_id),
     reports: num(r.reports), citizenTaka: num(r.citizen_taka),
@@ -67,9 +62,8 @@ export async function fetchDistrictTotals(): Promise<DistrictRow[]> {
 export type CategoryRow = { category: string; reports: number; citizenTaka: number; publicTaka: number }
 
 export async function fetchCategoryTotals(): Promise<CategoryRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('category_totals').select('*').order('reports', { ascending: false })
-  if (error || !data) return []
+  if (!restReady) return []
+  const data = await restGet('category_totals', { select: '*', order: { column: 'reports', ascending: false } })
   return data.map(r => ({
     category: String(r.category), reports: num(r.reports),
     citizenTaka: num(r.citizen_taka), publicTaka: num(r.public_taka),
@@ -82,9 +76,8 @@ export type OfficeRow = {
 }
 
 export async function fetchOfficeTotals(): Promise<OfficeRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('office_totals').select('*').order('reports', { ascending: false })
-  if (error || !data) return []
+  if (!restReady) return []
+  const data = await restGet('office_totals', { select: '*', order: { column: 'reports', ascending: false } })
   return data.map(r => ({
     officeId: String(r.office_id), reports: num(r.reports),
     citizenTaka: num(r.citizen_taka), publicTaka: num(r.public_taka),
@@ -119,11 +112,9 @@ const RANKED_COLS =
   'confirms,disputes,rank_score,state,service_result,service_cost,hours_counted,abuse,' +
   'travel_hours,wait_hours,leave_days'
 
-// supabase-js infers GenericStringError for a string select when no generated
-// database types are present. Widening through `unknown` at the boundary keeps
-// the row mappers honestly typed instead of scattering `any` through them.
+// The row shape at the boundary. `lib/rest.ts` hands back parsed JSON, so the
+// mappers below stay honestly typed instead of scattering `any` through them.
 type Row = Record<string, unknown>
-const rows = (d: unknown): Row[] => (Array.isArray(d) ? (d as Row[]) : [])
 
 const toRanked = (r: Row): RankedRow => ({
   id: String(r.id), subject: String(r.subject),
@@ -146,11 +137,11 @@ const toRanked = (r: Row): RankedRow => ({
 /** Top reports by the published ranking. Ordering happens in SQL so a large
  *  ledger does not have to be pulled into the request to sort it. */
 export async function fetchTopReports(limit = 12): Promise<RankedRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('ranked_reports').select(RANKED_COLS)
-    .order('rank_score', { ascending: false }).limit(limit)
-  if (error || !data) return []
-  return rows(data).map(toRanked)
+  if (!restReady) return []
+  const data = await restGet('ranked_reports', {
+    select: RANKED_COLS, order: { column: 'rank_score', ascending: false }, limit,
+  })
+  return data.map(toRanked)
 }
 
 /**
@@ -162,12 +153,13 @@ export async function fetchTopReports(limit = 12): Promise<RankedRow[]> {
  * same reason every other read in this file does.
  */
 export async function fetchReportsInCategory(category: string, limit = 60): Promise<FeedRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('ranked_reports').select(`${RANKED_COLS},created_at`)
-    .contains('categories', [category])
-    .order('rank_score', { ascending: false }).limit(limit)
-  if (error || !data) return []
-  return rows(data).map(r => ({ ...toRanked(r), createdAt: String(r.created_at) }))
+  if (!restReady) return []
+  const data = await restGet('ranked_reports', {
+    select: `${RANKED_COLS},created_at`,
+    contains: { column: 'categories', value: category },
+    order: { column: 'rank_score', ascending: false }, limit,
+  })
+  return data.map(r => ({ ...toRanked(r), createdAt: String(r.created_at) }))
 }
 
 export type FullReport = RankedRow & {
@@ -184,19 +176,19 @@ export type FullReport = RankedRow & {
 /** One reviewed report. Returns null for an unreviewed id, RLS makes those
  *  invisible, so an unpublished report cannot be probed for by guessing ids. */
 export async function fetchReport(id: string): Promise<FullReport | null> {
-  if (!db) return null
-  const { data, error } = await db.from('reports')
-    .select(
+  if (!restReady) return null
+  const data = await restOne('reports', {
+    select:
       'id,subject,narrative,district_id,division_id,upazila,office_id,office_detail,role,' +
       'categories,occurred_on,ongoing,official_fee,amount_asked,amount_paid,trips,days_lost,' +
       'public_amount,public_basis,project_ref,people_affected,outcome,evidence_kinds,' +
       'service_result,service_cost,charter_days,hours_lost,hours_counted,abuse,' +
       'travel_hours,wait_hours,leave_days,' +
-      'taka_lost,days_counted,has_evidence,confirms,disputes,resolved,review_note,created_at,state,severity_base'
-    )
-    .eq('id', id).maybeSingle()
-  if (error || !data) return null
-  const d = data as unknown as Row
+      'taka_lost,days_counted,has_evidence,confirms,disputes,resolved,review_note,created_at,state,severity_base',
+    eq: { id },
+  })
+  if (!data) return null
+  const d = data
   return {
     ...toRanked(d),
     rankScore: num(d.severity_base),
@@ -218,11 +210,11 @@ export type PatternRowDb = { officeId: string; districtId: string; divisionId: s
 
 /** Minimal projection for pattern detection: no narrative, no figures. */
 export async function fetchPatternRows(limit = 5000): Promise<PatternRowDb[]> {
-  if (!db) return []
-  const { data, error } = await db.from('ranked_reports')
-    .select('office_id,district_id,division_id,categories').limit(limit)
-  if (error || !data) return []
-  return rows(data).map(r => ({
+  if (!restReady) return []
+  const data = await restGet('ranked_reports', {
+    select: 'office_id,district_id,division_id,categories', limit,
+  })
+  return data.map(r => ({
     officeId: String(r.office_id),
     districtId: String(r.district_id),
     divisionId: String(r.division_id),
@@ -244,12 +236,12 @@ export type PickerReport = {
  * can view, so it carries only what the form needs to prefill.
  */
 export async function fetchReportsForPicker(limit = 200): Promise<PickerReport[]> {
-  if (!db) return []
-  const { data, error } = await db.from('reports')
-    .select('id,subject,office_id,division_id,district_id,upazila,categories,confirms,taka_lost,days_counted,occurred_on')
-    .order('created_at', { ascending: false }).limit(limit)
-  if (error || !data) return []
-  return rows(data).map(r => ({
+  if (!restReady) return []
+  const data = await restGet('reports', {
+    select: 'id,subject,office_id,division_id,district_id,upazila,categories,confirms,taka_lost,days_counted,occurred_on',
+    order: { column: 'created_at', ascending: false }, limit,
+  })
+  return data.map(r => ({
     id: String(r.id), subject: String(r.subject),
     officeId: String(r.office_id), divisionId: String(r.division_id),
     districtId: String(r.district_id), upazila: (r.upazila as string | null) ?? null,
@@ -272,11 +264,12 @@ export type FeedRow = RankedRow & { createdAt: string }
  * cannot leak a column it does not select.
  */
 export async function fetchRecentReports(limit = 8): Promise<FeedRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('ranked_reports').select(`${RANKED_COLS},created_at`)
-    .order('created_at', { ascending: false }).limit(limit)
-  if (error || !data) return []
-  return rows(data).map(r => ({ ...toRanked(r), createdAt: String(r.created_at) }))
+  if (!restReady) return []
+  const data = await restGet('ranked_reports', {
+    select: `${RANKED_COLS},created_at`,
+    order: { column: 'created_at', ascending: false }, limit,
+  })
+  return data.map(r => ({ ...toRanked(r), createdAt: String(r.created_at) }))
 }
 
 // ---------------------------------------------------------------------------
@@ -291,9 +284,9 @@ export async function fetchRecentReports(limit = 8): Promise<FeedRow[]> {
 
 /** Fails closed, same contract as fetchTotals: zeros and ok:false, never partial. */
 export async function fetchServiceTotals(): Promise<{ totals: ServiceTotals; ok: boolean }> {
-  if (!db) return { totals: ZERO_SERVICE, ok: false }
-  const { data, error } = await db.from('service_outcome_totals').select('*').single()
-  if (error || !data) return { totals: ZERO_SERVICE, ok: false }
+  if (!restReady) return { totals: ZERO_SERVICE, ok: false }
+  const data = await restOne('service_outcome_totals', { select: '*' })
+  if (!data) return { totals: ZERO_SERVICE, ok: false }
   return {
     ok: true,
     totals: {
@@ -334,11 +327,11 @@ export type CauseRow = {
 }
 
 export async function fetchDenialByCause(): Promise<CauseRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('denial_by_cause').select('*')
-    .order('not_received', { ascending: false })
-  if (error || !data) return []
-  return rows(data).map(r => ({
+  if (!restReady) return []
+  const data = await restGet('denial_by_cause', {
+    select: '*', order: { column: 'not_received', ascending: false },
+  })
+  return data.map(r => ({
     category: String(r.category),
     notReceived: num(r.not_received),
     pending: num(r.pending),
@@ -353,10 +346,9 @@ const orNull = (v: unknown): number | null =>
 
 /** Promise against reality, per office. An absent office is UNMEASURED, not compliant. */
 export async function fetchCharterGaps(): Promise<CharterGap[]> {
-  if (!db) return []
-  const { data, error } = await db.from('charter_gap').select('*')
-  if (error || !data) return []
-  return rows(data).map(r => ({
+  if (!restReady) return []
+  const data = await restGet('charter_gap', { select: '*' })
+  return data.map(r => ({
     officeId: String(r.office_id),
     daysN: num(r.days_n),
     promisedDays: orNull(r.promised_days),
@@ -385,10 +377,9 @@ export type GridRow = {
  * this payload flat as the ledger grows.
  */
 export async function fetchServiceGrid(): Promise<GridRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('service_grid').select('*')
-  if (error || !data) return []
-  return rows(data).map(r => ({
+  if (!restReady) return []
+  const data = await restGet('service_grid', { select: '*' })
+  return data.map(r => ({
     result: String(r.service_result),
     cost: String(r.service_cost),
     n: num(r.n),
@@ -439,12 +430,12 @@ export type PlaceReportRow = {
  * asks. See supabase/migrations/0003, `grant select (...)`.
  */
 export async function fetchPlaceRows(limit = PLACE_ROW_CAP): Promise<PlaceReportRow[]> {
-  if (!db) return []
-  const { data, error } = await db.from('reports')
-    .select('division_id,district_id,upazila,state,resolved,has_evidence,taka_lost,official_fee,amount_paid')
-    .order('created_at', { ascending: false }).limit(limit)
-  if (error || !data) return []
-  return rows(data).map(r => ({
+  if (!restReady) return []
+  const data = await restGet('reports', {
+    select: 'division_id,district_id,upazila,state,resolved,has_evidence,taka_lost,official_fee,amount_paid',
+    order: { column: 'created_at', ascending: false }, limit,
+  })
+  return data.map(r => ({
     divisionId: String(r.division_id),
     districtId: String(r.district_id),
     upazila: (r.upazila as string | null) ?? null,

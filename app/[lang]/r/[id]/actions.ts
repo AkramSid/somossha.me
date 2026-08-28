@@ -3,7 +3,7 @@
 import { randomUUID, createHmac } from 'node:crypto'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
-import { db } from '@/lib/db'
+import { db } from '@/lib/db-write'
 import { admin } from '@/lib/db-admin'
 import { attach, filesFrom } from '@/lib/evidence-store'
 import { allow, tooMany } from '@/lib/ratelimit'

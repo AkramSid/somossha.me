@@ -1,6 +1,6 @@
 'use server'
 
-import { db } from '@/lib/db'
+import { db } from '@/lib/db-write'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 import { serviceLogSchema } from '@/lib/model/service-log'
 import { totalHours } from '@/lib/model/report'

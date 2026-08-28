@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { db } from '@/lib/db'
 
 /**
  * How many people are on the site right now.
@@ -16,6 +15,18 @@ import { db } from '@/lib/db'
  * An analytics product would answer the same question by storing a row per
  * visitor. On a site whose users are reporting the government, that row is the
  * liability the whole project is built to avoid.
+ *
+ * THE CLIENT IS IMPORTED LAZILY, INSIDE THE EFFECT, and that is the whole
+ * reason this file no longer imports it at the top. `@supabase/supabase-js` is
+ * 63 KB gzipped, and a static import here put all of it in the shared chunk of
+ * every route on the site. Presence is a nicety on one page; the reader on a
+ * metered 2G connection was paying for its websocket stack on the report form,
+ * the ledger and every category page as well. Now the library is fetched after
+ * first paint, only on the page that shows the counter, and a reader who leaves
+ * before it arrives never pays for it at all.
+ *
+ * The counter is hidden until it connects, so a failed or slow import is
+ * indistinguishable from not having loaded yet, which is what it is.
  */
 export default function LiveCount({
   className = '',
@@ -26,22 +37,35 @@ export default function LiveCount({
   const prev = useRef<number | null>(null)
 
   useEffect(() => {
-    // Captured locally: the null-check does not narrow inside the cleanup closure.
-    const client = db
-    if (!client) return
-    const key = (globalThis.crypto?.randomUUID?.() ?? String(Math.random())).slice(0, 12)
-    const channel = client.channel('presence:site', { config: { presence: { key } } })
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    if (!url || !anon) return
 
-    channel
-      .on('presence', { event: 'sync' }, () => {
-        setCount(Object.keys(channel.presenceState()).length)
-      })
-      .subscribe(status => {
-        // track() with an empty payload: presence needs a member, not a profile.
-        if (status === 'SUBSCRIBED') void channel.track({})
-      })
+    // Held so the cleanup can tear down a channel the import may not have
+    // finished creating when the reader navigates away mid-download.
+    let teardown: (() => void) | null = null
+    let dead = false
 
-    return () => { void client.removeChannel(channel) }
+    void (async () => {
+      const { createClient } = await import('@supabase/supabase-js')
+      if (dead) return
+      const client = createClient(url, anon, { auth: { persistSession: false } })
+      const key = (globalThis.crypto?.randomUUID?.() ?? String(Math.random())).slice(0, 12)
+      const channel = client.channel('presence:site', { config: { presence: { key } } })
+
+      channel
+        .on('presence', { event: 'sync' }, () => {
+          setCount(Object.keys(channel.presenceState()).length)
+        })
+        .subscribe(status => {
+          // track() with an empty payload: presence needs a member, not a profile.
+          if (status === 'SUBSCRIBED') void channel.track({})
+        })
+
+      teardown = () => { void client.removeChannel(channel) }
+    })()
+
+    return () => { dead = true; teardown?.() }
   }, [])
 
   // A number that changes with no visible transition reads as a static figure,

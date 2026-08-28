@@ -1,4 +1,4 @@
-import { db } from './db'
+import { restGet, restOne, restReady } from './rest'
 
 export type Petition = {
   id: string; reportId: string | null
@@ -41,26 +41,25 @@ const toPetition = (r: Row): Petition => ({
 })
 
 export async function fetchPetitions(limit = 50): Promise<Petition[]> {
-  if (!db) return []
-  const { data, error } = await db.from('petitions').select(COLS)
-    .order('created_at', { ascending: false }).limit(limit)
-  if (error || !data) return []
-  return (data as unknown as Row[]).map(toPetition)
+  if (!restReady) return []
+  const data = await restGet('petitions', {
+    select: COLS, order: { column: 'created_at', ascending: false }, limit,
+  })
+  return data.map(toPetition)
 }
 
 export async function fetchPetition(id: string): Promise<Petition | null> {
-  if (!db) return null
-  const { data, error } = await db.from('petitions').select(COLS).eq('id', id).maybeSingle()
-  if (error || !data) return null
-  return toPetition(data as unknown as Row)
+  if (!restReady) return null
+  const data = await restOne('petitions', { select: COLS, eq: { id } })
+  if (!data) return null
+  return toPetition(data)
 }
 
 export async function fetchPetitionTotals(id: string): Promise<PetitionTotals> {
   const zero = { signatures: 0, directSignatures: 0, inheritedSupport: 0, takaLost: 0, daysLost: 0, threshold: 25, ready: false }
-  if (!db) return zero
-  const { data, error } = await db.from('petition_totals').select('*').eq('petition_id', id).maybeSingle()
-  if (error || !data) return zero
-  const r = data as unknown as Row
+  if (!restReady) return zero
+  const r = await restOne('petition_totals', { select: '*', eq: { petition_id: id } })
+  if (!r) return zero
   return {
     signatures: n(r.signatures),
     directSignatures: n(r.direct_signatures),
@@ -73,9 +72,9 @@ export async function fetchPetitionTotals(id: string): Promise<PetitionTotals> {
 /** Totals for many petitions at once, so a list page is one round trip. */
 export async function fetchAllPetitionTotals(): Promise<Map<string, PetitionTotals>> {
   const out = new Map<string, PetitionTotals>()
-  if (!db) return out
-  const { data } = await db.from('petition_totals').select('*')
-  for (const r of ((data ?? []) as unknown as Row[])) {
+  if (!restReady) return out
+  const data = await restGet('petition_totals', { select: '*' })
+  for (const r of data) {
     out.set(String(r.petition_id), {
       signatures: n(r.signatures),
       directSignatures: n(r.direct_signatures),
@@ -88,11 +87,12 @@ export async function fetchAllPetitionTotals(): Promise<Map<string, PetitionTota
 }
 
 export async function fetchSignatures(id: string, limit = 50): Promise<Signature[]> {
-  if (!db) return []
-  const { data } = await db.from('petition_signatures')
-    .select('id,created_at,note,taka_lost,days_lost')
-    .eq('petition_id', id).order('created_at', { ascending: false }).limit(limit)
-  return ((data ?? []) as unknown as Row[]).map(r => ({
+  if (!restReady) return []
+  const data = await restGet('petition_signatures', {
+    select: 'id,created_at,note,taka_lost,days_lost',
+    eq: { petition_id: id }, order: { column: 'created_at', ascending: false }, limit,
+  })
+  return data.map(r => ({
     id: String(r.id), createdAt: String(r.created_at),
     note: (r.note as string | null) ?? null,
     takaLost: (r.taka_lost as number | null) ?? null,

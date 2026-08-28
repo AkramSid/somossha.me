@@ -1,7 +1,7 @@
 'use server'
 
 import { z } from 'zod'
-import { db } from '@/lib/db'
+import { db } from '@/lib/db-write'
 import { SUGGEST_KINDS } from '@/lib/suggest-kinds'
 import { process as processFile } from '@/lib/evidence'
 import { filesFrom } from '@/lib/evidence-store'
