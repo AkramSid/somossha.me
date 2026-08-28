@@ -226,7 +226,35 @@ export type Segment = {
  * Server-rendered HTML, no client JS, prints as vector like the rest.
  */
 const MUTED_NEUTRAL = '#dedad4'
-const MUTED = ['#e6c0ae', '#d3937a', '#bd6a4c', '#9e4b2e', '#7d3620']
+
+/**
+ * Ordered DARKEST FIRST, because the segments are ordered largest first.
+ *
+ * It used to run the other way, and at N=1 that put the palest tone in the
+ * ramp across the entire bar: a washed-out pink slab carrying a white number
+ * nobody could read. Giving the biggest share the faintest tone is backwards in
+ * every case, not only that one, so the order is the fix rather than the tone.
+ *
+ * There is a deliberate gap between the second and third tones. Anything in
+ * that band of lightness carries neither white nor ink text at 4.5:1, so the
+ * ramp skips it: the two dark tones take white, the three light ones take ink,
+ * and every combination clears the contrast floor. Widening the step also makes
+ * adjacent segments easier to tell apart, which is the other thing the old ramp
+ * was bad at.
+ */
+const MUTED = ['#a03f1c', '#b8542e', '#cf7a55', '#dfa082', '#eec6b1']
+
+/** Ink for a segment label, matched to the segment rather than to the palette,
+ *  so a recoloured ramp cannot silently lose its labels. */
+const INK_ON_LIGHT = '#40170a'
+const labelOn = (hex: string): string => {
+  const v = (i: number) => {
+    const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const L = 0.2126 * v(0) + 0.7152 * v(1) + 0.0722 * v(2)
+  return L < 0.2 ? '#ffffff' : INK_ON_LIGHT
+}
 
 export function SegmentBar({
   segments, denominator, denominatorLabel, lang = 'bn',
@@ -299,7 +327,7 @@ export function SegmentBar({
             title={`${s.label}: ${f.num(s.value)}`}
           >
             {s.share >= 12 && (
-              <span className={`tnum text-xs font-medium ${s.neutral ? 'text-ink-soft' : 'text-white'}`}>
+              <span className="tnum text-xs font-medium" style={{ color: labelOn(s.colour) }}>
                 {showPct ? `${f.num(Math.round(s.share))}%` : f.num(s.value)}
               </span>
             )}
