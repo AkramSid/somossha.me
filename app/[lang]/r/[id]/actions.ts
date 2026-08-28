@@ -116,20 +116,32 @@ export async function evidenceFor(reportId: string): Promise<{
     .order('created_at', { ascending: true })
   if (!data) return []
 
+  // ONE signing call for every path on the report, full copies and thumbnails
+  // together. The shape this replaced awaited the full URL and then the
+  // thumbnail inside a per-row async map: two serial round trips per piece of
+  // evidence, so a report with four photographs paid eight of them before the
+  // first pixel could be requested. createSignedUrls is plural for this reason.
   const bucket = admin.storage.from('evidence')
-  return Promise.all(data.map(async (e) => {
-    const row = e as unknown as Record<string, string | number | null>
-    const full = await bucket.createSignedUrl(String(row.path), 1800)
-    const th = row.thumb_path ? await bucket.createSignedUrl(String(row.thumb_path), 1800) : null
-    return {
-      id: String(row.id), kind: String(row.kind),
-      caption: (row.caption as string | null) ?? null,
-      sha256: String(row.sha256),
-      width: (row.width as number | null) ?? null,
-      height: (row.height as number | null) ?? null,
-      url: full.data?.signedUrl ?? null,
-      thumb: th?.data?.signedUrl ?? null,
-    }
+  const rows = data.map(e => e as unknown as Record<string, string | number | null>)
+  const paths = [
+    ...rows.map(r => String(r.path)),
+    ...rows.filter(r => r.thumb_path).map(r => String(r.thumb_path)),
+  ]
+  const signed = await bucket.createSignedUrls(paths, 1800)
+  // The order of the answer is not promised, so it is matched back by path.
+  const byPath = new Map<string, string>()
+  for (const r of signed.data ?? []) {
+    if (r.path && r.signedUrl) byPath.set(r.path, r.signedUrl)
+  }
+
+  return rows.map(row => ({
+    id: String(row.id), kind: String(row.kind),
+    caption: (row.caption as string | null) ?? null,
+    sha256: String(row.sha256),
+    width: (row.width as number | null) ?? null,
+    height: (row.height as number | null) ?? null,
+    url: byPath.get(String(row.path)) ?? null,
+    thumb: row.thumb_path ? byPath.get(String(row.thumb_path)) ?? null : null,
   }))
 }
 

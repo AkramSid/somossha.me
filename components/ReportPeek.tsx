@@ -19,6 +19,35 @@ import { wasAbused } from '@/lib/model/service'
 type Shot = Awaited<ReturnType<typeof evidenceFor>>[number]
 
 /**
+ * Evidence already asked for, kept for the life of the page.
+ *
+ * Opening a report used to start from nothing: the panel appeared, THEN asked
+ * the server to sign the URLs, and only then could the browser begin
+ * downloading the first photograph. Two waits in series, both after the reader
+ * had already committed to looking.
+ *
+ * The feed primes this on hover and on pointer-down, so by the time the panel
+ * mounts the signing round trip is usually finished or in flight, and the panel
+ * subscribes to a promise instead of starting one. A miss costs nothing: the
+ * panel asks exactly as it did before.
+ *
+ * Entries expire well inside the 30 minute signature, or a reader who leaves a
+ * tab open and comes back would reopen a card onto dead URLs.
+ */
+const EVIDENCE_TTL_MS = 20 * 60_000
+const evidenceCache = new Map<string, { at: number; p: Promise<Shot[]> }>()
+
+export function prefetchEvidence(id: string): Promise<Shot[]> {
+  const hit = evidenceCache.get(id)
+  if (hit && Date.now() - hit.at < EVIDENCE_TTL_MS) return hit.p
+  // A rejected fetch is not cached, or one bad round trip would leave the
+  // report permanently pictureless for as long as the tab is open.
+  const p = evidenceFor(id).catch(() => { evidenceCache.delete(id); return [] as Shot[] })
+  evidenceCache.set(id, { at: Date.now(), p })
+  return p
+}
+
+/**
  * A report read in place, over the front page.
  *
  * The feed is the hook and the report is the payoff, so sending the reader to
@@ -50,7 +79,7 @@ export default function ReportPeek({
   const f = fmt(lang)
   const [full, setFull] = useState<FullReport | null>(null)
   const [state, setState] = useState<'loading' | 'done' | 'gone'>('loading')
-  const [shots, setShots] = useState<Shot[]>([])
+  const [evidence, setEvidence] = useState<Shot[]>([])
   const [shotsLoaded, setShotsLoaded] = useState(false)
   /** Index of the photograph open in the lightbox, or null. */
   const [shotAt, setShotAt] = useState<number | null>(null)
@@ -86,8 +115,8 @@ export default function ReportPeek({
       .catch(() => { if (live) setState('gone') })
     // Photographs load independently. They are the slowest part of the panel
     // and the least important: the narrative must never wait on a signed URL.
-    evidenceFor(row.id)
-      .then(e => { if (live) setShots(e.filter(x => x.kind === 'image' && x.thumb)) })
+    prefetchEvidence(row.id)
+      .then(e => { if (live) setEvidence(e) })
       .catch(() => { /* the report is still readable without its pictures */ })
       .finally(() => { if (live) setShotsLoaded(true) })
     return () => { live = false }
@@ -129,8 +158,22 @@ export default function ReportPeek({
    * guess is right and is corrected on the same frame when it is wrong, since
    * `shotsLoaded` with no images drops the column again.
    */
+  /**
+   * Photographs and documents are separated here, not at the fetch.
+   *
+   * This used to filter the whole answer down to `kind === 'image' && thumb`,
+   * which silently threw away two things a reporter had actually uploaded: any
+   * document, since a PDF is never kind `image`, and any photograph whose
+   * thumbnail had not been generated, since those carry a full `url` and a null
+   * `thumb`. Both were approved evidence that the panel simply never mentioned.
+   *
+   * A photograph now falls back to its full copy when the thumbnail is missing,
+   * and a document gets a row of its own below the tiles.
+   */
+  const images = evidence.filter(x => x.kind === 'image' && (x.thumb || x.url))
+  const docs = evidence.filter(x => x.kind !== 'image' && x.url)
   const waitingForShots = row.hasEvidence && !shotsLoaded
-  const showShots = shots.length > 0 || waitingForShots
+  const showShots = images.length > 0 || docs.length > 0 || waitingForShots
 
   /**
    * The facts a reader checks before believing any of it.
@@ -289,27 +332,60 @@ export default function ReportPeek({
                         // looked like while the signed URL was in flight.
                         <div
                           aria-hidden="true"
-                          className="min-h-40 flex-1 animate-pulse rounded-lg border border-brand/15 bg-ink/6"
+                          className="min-h-40 flex-1 animate-pulse border border-brand/15 bg-ink/6"
                         />
                       ) : (
-                        <ul className={`grid flex-1 gap-2 ${
-                          shots.length === 1 ? 'grid-cols-1'
-                          : shots.length === 2 ? 'grid-cols-2 content-start'
-                          : 'grid-cols-3 content-start'
-                        }`}>
-                          {shots.slice(0, 6).map((sh, i) => (
-                            <li key={sh.id} className={shots.length === 1 ? 'min-h-0' : undefined}>
-                              <Tile
-                                shot={sh}
-                                single={shots.length === 1}
-                                pair={shots.length === 2}
-                                label={`${f.num(i + 1)} / ${f.num(shots.length)}`}
-                                more={i === 5 && shots.length > 6 ? f.num(shots.length - 6) : null}
-                                onOpen={() => setShotAt(i)}
-                              />
-                            </li>
-                          ))}
-                        </ul>
+                        <>
+                          {images.length > 0 && (
+                            <ul className={`grid flex-1 gap-2 ${
+                              images.length === 1 ? 'grid-cols-1'
+                              : images.length === 2 ? 'grid-cols-2 content-start'
+                              : 'grid-cols-3 content-start'
+                            }`}>
+                              {images.slice(0, 6).map((sh, i) => (
+                                <li key={sh.id} className={images.length === 1 ? 'min-h-0' : undefined}>
+                                  <Tile
+                                    shot={sh}
+                                    single={images.length === 1}
+                                    pair={images.length === 2}
+                                    label={`${f.num(i + 1)} / ${f.num(images.length)}`}
+                                    more={i === 5 && images.length > 6 ? f.num(images.length - 6) : null}
+                                    /* The first tile is the one the reader is
+                                       looking at. Lazy loading it costs an
+                                       intersection-observer tick on a panel
+                                       that is already on screen. */
+                                    eager={i === 0}
+                                    onOpen={() => setShotAt(i)}
+                                  />
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+
+                          {/* A document has no thumbnail to show, so it gets a
+                              row rather than a tile. Same treatment as the
+                              complaint page: it opens in its own tab, because
+                              nothing here can render a PDF. */}
+                          {docs.length > 0 && (
+                            <ul className={`space-y-1.5 ${images.length > 0 ? 'mt-2' : 'flex-1'}`}>
+                              {docs.map(d => (
+                                <li key={d.id}>
+                                  <a
+                                    href={d.url ?? '#'}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-2 border border-brand/20 bg-paper/70 px-2.5 py-2 text-xs font-medium text-brand transition hover:border-brand/60"
+                                  >
+                                    <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                                      <path d="M4 3a2 2 0 012-2h5.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V17a2 2 0 01-2 2H6a2 2 0 01-2-2V3z" />
+                                    </svg>
+                                    <span className="min-w-0 truncate">{d.caption ?? s.rv.viewPdf}</span>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </>
                       )}
                     </div>
                   )}
@@ -347,7 +423,7 @@ export default function ReportPeek({
 
       {shotAt !== null && (
         <Lightbox
-          shots={shots}
+          shots={images}
           index={shotAt}
           onIndex={setShotAt}
           onClose={() => setShotAt(null)}
@@ -384,32 +460,33 @@ function Heading({ children, className = '' }: { children: React.ReactNode; clas
 function SkeletonLines() {
   return (
     <div aria-hidden="true" className="space-y-2.5">
-      <div className="h-3.5 w-full rounded bg-ink/8" />
-      <div className="h-3.5 w-[92%] rounded bg-ink/8" />
-      <div className="h-3.5 w-[70%] rounded bg-ink/8" />
+      <div className="h-3.5 w-full bg-ink/8" />
+      <div className="h-3.5 w-[92%] bg-ink/8" />
+      <div className="h-3.5 w-[70%] bg-ink/8" />
     </div>
   )
 }
 
 /**
  * One evidence thumbnail.
- *
+   *
  * It fades in on load rather than appearing at once, and holds a tinted block
  * underneath until then. The src is a signed URL minted per request, so there
  * is always a round trip before the first pixel and the tile would otherwise
  * sit white for the length of it.
- *
+   *
  * `unoptimized` is deliberate: Next's optimiser would cache a link that expires
  * within the hour and then serve everyone after that a broken image.
- */
+   */
 function Tile({
-  shot, single, pair, label, more, onOpen,
+  shot, single, pair, label, more, eager, onOpen,
 }: {
   shot: Shot
   single: boolean
   pair: boolean
   label: string
   more: string | null
+  eager: boolean
   onOpen: () => void
 }) {
   const [loaded, setLoaded] = useState(false)
@@ -418,17 +495,23 @@ function Tile({
       type="button"
       onClick={onOpen}
       aria-label={label}
-      className={`group relative block w-full overflow-hidden rounded-lg border border-brand/20 bg-ink/6 transition hover:border-brand/60 ${
+      className={`group relative block w-full overflow-hidden border border-brand/20 bg-ink/6 transition hover:border-brand/60 ${
         single ? 'h-full min-h-40' : pair ? 'aspect-4/3' : 'aspect-square'
       } ${loaded ? '' : 'animate-pulse'}`}
     >
       <Image
-        src={shot.thumb as string}
+        /* The full copy is the fallback, not a failure state: a photograph whose
+           thumbnail was never generated is still evidence and still has to be
+           shown. It is heavier, which is why it is second. */
+        src={(shot.thumb ?? shot.url) as string}
         alt=""
         fill
         unoptimized
         draggable={false}
         onLoad={() => setLoaded(true)}
+        priority={eager}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'auto'}
         sizes="(max-width: 640px) 90vw, 300px"
         className={`object-cover transition duration-300 group-hover:scale-[1.05] ${
           loaded ? 'opacity-100' : 'opacity-0'
