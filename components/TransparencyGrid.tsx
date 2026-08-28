@@ -242,7 +242,11 @@ function Grid({ units, lang }: { units: PlaceUnit[]; lang: Lang }) {
     // The table scrolls inside its own box. The page body must never scroll
     // sideways, which is the rule globals.css sets with overflow-x: clip.
     <div className="mt-6 overflow-x-auto border border-line">
-      <table className="w-max border-collapse text-sm">
+      {/* `min-w-max` so the columns never squeeze below their content and the
+          box scrolls instead; `w-full` so that at eight divisions on a desktop
+          the table fills the border it is drawn inside rather than stopping
+          two thirds across with the rules running on past it. */}
+      <table className="w-full min-w-max border-collapse text-sm">
         <caption className="sr-only">{t.tableCaption}</caption>
         <thead>
           <tr>
