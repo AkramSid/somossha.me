@@ -14,7 +14,8 @@
     "audit:offices": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/office-audit.mjs",
     "extract": "node scripts/doc-extract.mjs",
     "eval:search": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/search-eval.mjs",
-    "fix:aliases": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/alias-fix.mjs"
+    "fix:aliases": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/alias-fix.mjs",
+    "backfill:severity": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/backfill-severity.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",

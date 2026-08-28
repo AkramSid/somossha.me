@@ -1,10 +1,14 @@
 'use server'
 
-import { daysLost, deriveOutcome, reportSchema, takaLost, totalHours } from '@/lib/model/report'
+import { daysLost, deriveOutcome, reportSchema, takaLost, totalHours, type ReportInput } from '@/lib/model/report'
 import { fieldErrors } from '@/lib/model/report-errors'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 import { contactEnabled, contactHash, seal } from '@/lib/model/contact'
-import { db } from '@/lib/db'
+import { db } from '@/lib/db-write'
+import { admin } from '@/lib/db-admin'
+import { basisConfidence, evidenceScore } from '@/lib/model/report'
+import { severity } from '@/lib/model/severity'
+import { gravityOf } from '@/lib/registry/categories'
 import { allow, tooMany } from '@/lib/ratelimit'
 import { attach, filesFrom } from '@/lib/evidence-store'
 import { send } from '@/lib/mail'
@@ -14,6 +18,53 @@ import { categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
 import { bnDate, taka, toBn } from '@/lib/format'
+
+/**
+ * Write the report's intrinsic ranking weight.
+ *
+ * `severity_base` was specified in 0003 as "written by the review pipeline
+ * under service_role" and no review pipeline was ever built, because migration
+ * 0010 established that there is no human to run one. The column therefore
+ * stayed 0 on every row ever inserted, and since the ranked view computes
+ * `severity_base * decay`, every report ranked exactly zero: the front page's
+ * "most serious" section has been ordering arbitrarily since the first report.
+ *
+ * IT IS COMPUTED HERE, IN TYPESCRIPT, AND NOT IN A TRIGGER. A Postgres trigger
+ * was the obvious shape and is the wrong one: it would need the category
+ * gravities, the evidence weights and the basis confidences copied out of the
+ * registries into SQL, and 0003 already says in as many words that the weights
+ * live in lib/model/severity.ts and must not be duplicated. Two copies of a
+ * formula is two formulas, and the one nobody is looking at is the one that
+ * drifts. This calls the real module, so there is exactly one definition of
+ * what "serious" means on this site.
+ *
+ * SEVERITY ONLY, not the full rank. The column is documented as the
+ * age-independent part, and severity() depends solely on fields that are fixed
+ * when the report is written, so computing it once at insert is not a snapshot
+ * that goes stale. Recency is applied by the view on every read. Corroboration
+ * is not yet: `rank()` multiplies by a Wilson bound over confirms and disputes,
+ * and the view does not, which is a smaller and separate gap.
+ *
+ * BEST EFFORT, exactly like the receipt email below. A missing service-role key
+ * or a failed update must never lose a report the citizen has already written
+ * out; it costs that report its ranking, not its existence.
+ */
+async function writeSeverity(id: string, r: ReportInput): Promise<void> {
+  if (!admin) return
+  const weight = severity({
+    gravity: gravityOf(r.categories),
+    takaLost: takaLost(r),
+    daysCounted: daysLost(r),
+    publicAmount: r.publicAmount ?? 0,
+    basisConfidence: basisConfidence(r.publicBasis ?? undefined),
+    peopleAffected: r.peopleAffected ?? 0,
+    evidenceScore: evidenceScore(r.evidenceKinds),
+    // Not part of severity(); named so the shape is the published Scorable and
+    // a reader can see that nothing age- or vote-dependent is being frozen in.
+    confirms: 0, disputes: 0, ageDays: 0,
+  })
+  await admin.from('reports').update({ severity_base: weight }).eq('id', id)
+}
 
 export type SubmitResult =
   | { ok: true; id: string; mailed: boolean; evidence: number; evidenceErrors: string[] }
@@ -151,6 +202,11 @@ export async function submitReport(
   if (error) {
     return { ok: false, errors: { narrative: [strings(lang).err.submitFailed] } }
   }
+
+  // Before the evidence and the email, because it is the only one of the three
+  // the reader can never repair themselves: an unranked report is invisible on
+  // every list that sorts, and nothing later goes back to look for it.
+  await writeSeverity(id, r)
 
   // Files are processed after the row exists, so a slow or failed upload can
   // never lose a report that the citizen has already written out.
