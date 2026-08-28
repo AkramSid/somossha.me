@@ -53,7 +53,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 |---|---|
 | Bilingual | Bengali at `/`, English at `/en`, both prerendered |
 | Homepage | victim count, three live ledgers, live viewer count, live report feed |
-| `/report` | two-step category picker, searchable office field, 64 districts and 509 upazilas and thanas, evidence upload |
+| `/report` | two-step category picker, searchable office field, 64 districts, upazila and thana as separate questions, evidence upload |
 | `/explore` | log-log scatter, donut, division bars, statistical patterns |
 | `/offices` | office tree by branch plus transparency index |
 | `/petition` | escalation ladder, signatures, inherited support, filed PDF |
@@ -83,6 +83,10 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Upazila registry | 494 upazilas and Dhaka's 15 thana offices, both scripts, chosen from a list rather than typed. Stored as ids, so one place is one row in every aggregate |
 | Feed cards | a brand spine, the evidence photographs on the card itself, and as many columns as the screen has room for |
 | Watermark | a font ships with the code, so the burned-in mark is legible on the runtime that serves it |
+| Dropdowns | every list opens **under** its field. A native `<select>` is drawn by the OS over the control, covering the question while it is being answered. No `<select>` is left in the app |
+| Upazila / thana | two fields, not one list. They are peers, not a hierarchy; the thana field appears only where thanas exist (Dhaka today) |
+| Office search | a 51-query benchmark, `npm run eval:search`, is the number any change to search has to move. Baseline 86.3% |
+| Share bar | one denominator split into named parts, on `/explore` and the সেবা পেয়েছি panel. Muted palette, denominator printed beside the headline, and no percentage at all below 20 observations |
 
 **Not built yet**
 
@@ -94,6 +98,8 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Flag review console | flags auto-hide, but nobody can mark one upheld or dismissed yet |
 | Right of reply | the office notice template is built and verified, the flow is not wired |
 | AI trend notes | key configured, no surface (needs data before it can explain anything) |
+| Runtime AI over citizen text | needs a self-hosted model (Gemma 4 has open weights). The free tier trains on its input, so it can never be this path |
+| Document extraction, proven | `npm run extract` works end to end on a fixture; it has not yet been run against a real government PDF |
 | Silence map | under-reporting against TIB's per-sector rates; needs the benchmark entered |
 | Charter registry | promised days are reporter-stated; there is no machine-readable charter to join against |
 

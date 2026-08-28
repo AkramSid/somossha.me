@@ -1,6 +1,6 @@
 # Architecture: somossha.me
 
-*Current as of 2026-08-26.*
+*Current as of 2026-08-27.*
 
 ## Stack
 
@@ -15,6 +15,8 @@
 | Images | sharp (server-side re-encode) |
 | Mail | Resend, two sender identities |
 | Hosting | Vercel, CLI-driven (no git integration) |
+| AI | Gemini 3.7 / 3.5 Flash, free tier, **offline tooling only** (`scripts/`, never a runtime path) |
+| Documents | anydoc (pure Rust, local, no network, no OCR) |
 
 Dependencies are deliberately few. Search, QR encoding, charts and the block logo
 system are all implemented here rather than pulled in, and each has a reason
@@ -40,7 +42,7 @@ components/
   BlockGrid.tsx        the cube primitive (paint-order occlusion)
   Logo.tsx             solid-block logotype + isometric mark
   BlockMotto.tsx       the motto wall, settles and separates
-  Charts.tsx           Scatter / Donut / BarList, server-rendered SVG
+  Charts.tsx           Scatter / Donut / BarList / SegmentBar, server-rendered
   MobileReportMenu.tsx the whole nav on small screens (client component)
   OfficePicker.tsx     type-to-search combobox over the office registry
   LiveFeed.tsx         newest reports, polled; cards or table; opens ReportPeek
@@ -48,6 +50,8 @@ components/
   ServiceOutcomes.tsx  the rates panel, and the denominator printed with them
   ServiceChip.tsx      "did they get served" / "what it cost" as chips
   EvidenceCard.tsx     one artefact; the sha256 sits behind a disclosure
+  Dropdown.tsx         a select whose list opens UNDER the field, not over it
+  WherePicker.tsx      division, district, upazila, thana; one question, three forms
   EvidencePicker · ReportActions · SignPetition · NewPetitionForm · LangSwitch · LiveCount
 lib/
   nav.ts               the one nav list: header, footer and mobile menu read it
@@ -68,6 +72,13 @@ scripts/
   watermark-verify.mjs render the mark and weigh the ink, so tofu cannot ship again
   evidence-check.mjs  prove the mark on the LIVE runtime, from a stored image's pixels
   en-scan.mjs          fetch live English pages, flag rendered Bangla
+  ai.mjs               the ONE free-tier Gemini client: pinned ids, circuit breaker
+  key-guard.mjs        fails the build if that key or client reaches app/, lib/, components/
+  doc-extract.mjs      anydoc → Gemini → out/ai/, for PUBLIC documents only
+  office-audit.mjs     naming problems in the office registry; reports, never edits
+  search-eval.mjs      51 real queries, the office each means; no model, no network
+  alias-fix.mjs        proposes aliases, keeps only those the benchmark accepts
+out/ai/                every extraction lands here for a human to check first
 assets/fonts/          Noto Sans, ASCII subset, for the evidence watermark
 supabase/migrations/   0001 → 0018
 ```
@@ -165,6 +176,40 @@ so on thin data the strongest-looking pattern is always a coincidence that happe
 twice. Nothing publishes below 25 reviewed reports or 3 occurrences, every finding
 shows observed vs expected, and the district finding says explicitly that it is a
 share of reports, not a rate of corruption (there is no population denominator yet).
+
+## The segmented share bar, and why the palette is dull
+
+`SegmentBar` in `components/Charts.tsx` takes one denominator and splits it into
+named parts. It is on `/explore` above the category and division charts, and it
+is the headline of the সেবা পেয়েছি panel.
+
+A donut answers *what is the mix*. This answers *how much of the whole is this
+part*, which is the question this data actually gets asked, and the difference
+matters most at small N. At one complaint a donut is a full circle in a single
+colour, which reads as a distribution; the bar is one full-width block, which
+reads as what it is. That behaviour is verified on the live page, not assumed.
+
+**The denominator is part of the chart**, printed beside the headline rather
+than under a heading a screenshot can crop away. Below `MIN_FOR_RATE`
+observations **no percentage is drawn at all**: the bar still renders, labelled
+in counts, with `svc.tooFew` under it. This is the same rule `ServiceOutcomes`
+already enforced, applied at the level of the chart primitive so a future caller
+cannot opt out of it by accident.
+
+**The palette is desaturated on purpose.** The `RAMP` above it is for charts read
+as a *set of categories*, where distinguishability is the whole job. This one is
+read as a *judgement*, and five saturated oranges assert a confidence the data
+does not have. A segment marked `neutral` takes no colour at all, which is how
+"served cleanly" renders: receiving what you are entitled to is the baseline,
+not an achievement worth a badge, so only the shortfall is marked. Green, red and
+blue stay out of this file for the reason they stay out of everything here.
+
+On the service panel the three segments are clean / served-but-it-cost /
+not-served. Those are mutually exclusive and sum to `attempts`, which is what
+makes a single bar honest; the `Stat` cards below them deliberately overlap
+(someone is counted in both `hadToGive` and `notReceived`) and must never be
+drawn this way. `servedWithCost` is derived as `attempts - clean - notReceived`
+because that IS its definition, and a separate column could drift from it.
 
 ## Transparency index
 
@@ -306,6 +351,47 @@ Both now carry i18n keys. The form posts a hidden `lang`, and
 `lib/model/report-errors.ts` maps each issue to a sentence, by field first
 (the field knows what the question was; the issue code does not) and by code as a
 fallback.
+
+## Dropdowns open under the field, not over it
+
+A native `<select>` does not draw its own list. It hands the job to the
+operating system, and on macOS the OS draws that list **over** the control,
+anchored so the currently selected item lands where the field was. The taller
+the list, the more of the page it eats: the upazila list is twenty items and it
+covered its own label, its own field, and most of the form behind it. Someone
+answering a question could not see the question.
+
+That is not a styling complaint. This form asks a citizen to describe an
+incident precisely, and a control that hides the surrounding answers while it is
+open makes the form harder to fill in correctly.
+
+`components/Dropdown.tsx` draws the list itself, in the page, below the trigger.
+The pattern already existed here: `ReportPicker` had to build a searchable
+combobox for the same reason a select could not do the job, and its panel is
+`absolute … mt-1.5 w-full`. Dropdown generalises that.
+
+- **Below by default.** It flips above only when the field sits within 200px of
+  the bottom of the window and there is more room above. Even flipped it opens
+  *beside* the trigger, never on top of it. Measured with `getBoundingClientRect`
+  at open, because the answer depends on the scroll position at that moment.
+- **The panel is capped** at the smaller of 288px and the space available, and
+  scrolls internally, so it can never run off the viewport.
+- **`min-w-max`, capped at `100vw`.** The feed filters are 11rem wide and their
+  options are longer than that; a panel that inherits the trigger's width would
+  truncate the choices it exists to show.
+- **The full native keyboard contract.** Arrows, Home, End, Enter, Space, Escape
+  and type-ahead. Focus stays on the trigger and the active option is announced
+  through `aria-activedescendant`, so a long list does not have to be walked with
+  Tab to reach the end of it.
+- **The value still leaves in a hidden input** under the same field name. Every
+  server action reads exactly what it read from the select, so this change is
+  invisible below the component.
+
+The trigger is a `<button>`, which is why two call sites changed their wrapping
+`<label>` to a `<div>`: a label does not associate with a button, and leaving it
+would have been an accessibility claim the markup could not honour.
+
+There is no `<select>` left in the app.
 
 ## Icons and share cards
 
@@ -737,6 +823,22 @@ only way in. Rows filed before the registry keep their free text and still
 render: `upazilaLabel()` falls back to the stored string, so history is not
 blanked to make new data tidy.
 
+**Upazila and thana are two fields on the form, and one column in the table.**
+They were one combined list, and that list asserted a hierarchy that does not
+exist: Savar and Dhanmondi appeared in the same column as though a thana were
+something inside an upazila. They are peers, the rural and the metropolitan name
+for the same administrative tier, and a place is one or the other, never both.
+
+So `WherePicker` renders two dropdowns, upazila first, thana second and optional.
+Choosing in either clears the other, because there is exactly one place being
+named. Only one hidden `upazila` field is submitted, so the column, the Zod
+refinement, the aggregates and every stored row are untouched: **no migration.**
+
+The thana field is rendered only where thanas exist, which today is Dhaka alone
+(5 upazilas, 15 thanas). Sixty-three districts do not get an empty control to
+wonder about, and the day another metropolitan list is entered the field appears
+there by itself.
+
 ## Liquid glass
 
 Four layers, in `app/globals.css`, and all four are load-bearing: a blurred and
@@ -877,6 +979,73 @@ still copyable, not shouted at everybody else. The watermark burned into the
 pixels already carries provenance for every other reader, which is what that
 control is actually for.
 
+## AI, and the boundary it is held to
+
+The decision that shaped everything else: **the free tier trains on what you send
+it.** Google's pricing page says so for every free-tier model, in a row headed
+"Content used to improve our products: Yes". There is no paid tier here, by
+instruction, so the boundary could not be "use the private tier for sensitive
+work". It had to be a boundary on *data*.
+
+| | Public documents | Anything a citizen submitted |
+|---|---|---|
+| Examples | ministry PDFs, EC lists, citizen charters, the office registry's own names | complaint narratives, evidence photographs, contact details |
+| Runs from | `scripts/`, by hand | nowhere, today |
+| Key | `GEMINI_KEY_PUBLIC_DOCS_ONLY` | never this one |
+
+A ministry's own PDF is already public and training on it costs nobody anything.
+One line a reporter wrote about an official who took money from them is precisely
+what `/privacy` makes a promise about, and sending it to a tier that trains on it
+would make that page false. Runtime AI over citizen text needs a model we host
+ourselves; Gemma 4 has open weights and is the intended path, and until it is
+actually hosted the honest state is *not built*.
+
+**The boundary is enforced, not remembered.** `scripts/key-guard.mjs` fails the
+build if `GEMINI_KEY_PUBLIC_DOCS_ONLY` or `scripts/ai.mjs` appears anywhere under
+`app/`, `lib/` or `components/`, and it runs inside `npm run verify`. This is the
+same instinct as the overcharge rule living in both Zod and Postgres, and as
+`i18n-check.mjs` scanning for Bangla codepoints in English values: a rule that
+must not break gets a second enforcement that does not depend on anyone
+remembering it. The failure it guards against is not malice, it is a future
+session adding a "summarise this complaint" button without reading this file.
+
+**Documents are converted before the model sees them.** anydoc is pure Rust,
+runs locally, opens no socket and does no OCR. A page as text and tables costs a
+fraction of the same page as an image, and a rerun feeds the model byte-identical
+input, which is what makes an extraction reproducible. A scanned PDF fails with
+`NeedsOcr` and the run **stops** rather than falling back to hosted OCR, because
+that fallback would ship the file to a third party to save a step.
+
+**Model ids are pinned.** Never `gemini-flash-latest`. Google repoints aliases
+without notice, which would change extraction behaviour with no deploy and no
+commit to point at. Measured on 2026-08-27: `gemini-3.7-flash` is the first
+choice and returns 503 under load, `gemini-3.5-flash` is the pinned fallback and
+answers in ~15s, and `gemini-2.5-flash` / `-lite` return **404, not served to
+this project**. They were in an earlier draft of this file on the strength of
+recall alone, and the live check is the only reason they are not still there.
+
+**Free-tier capacity is a design input, not an incident.** The first office audit
+lost all five batches to 503, printed "0 issues" and exited 0, which is
+indistinguishable from a clean audit. `ai.mjs` now carries a per-run circuit
+breaker (a model that has failed is struck off, so later batches do not each pay
+three minutes rediscovering it), and any run with a failed batch prints *this is
+not a complete audit* and exits non-zero.
+
+**The verifier comes before the model.** `search-eval.mjs` is 51 queries a
+citizen would really type, including romanised Bangla (`dudok` → ACC, `namjari` →
+land office), and the office each one means. No model, no network, no key.
+Baseline **44/51, 86.3%**. Only then does `alias-fix.mjs` let a model do one
+narrow job, propose alias strings, with every candidate accepted only if it
+fixes its own query and breaks none of the other 50. It mirrors production's
+`rank()` to test candidates, and `checkMirror()` refuses to certify anything
+until that mirror agrees with the real `searchOffices()` on every golden case.
+That guard immediately caught its own `norm()` missing production's punctuation
+substitution, before it could bless a single alias.
+
+**Nothing extracted reaches `lib/registry/` automatically.** Every run writes
+JSON to `out/ai/` for a human to check against the source document. A registry
+that a model can write to unattended is a registry nobody can cite.
+
 ## Decisions not to relitigate
 
 **Three ledgers, never summed.** If one headline number is ever wanted, it is a
@@ -913,7 +1082,9 @@ Provenance instead: watermark, published hash, QR trail, private bucket.
 invented numbers to make a chart work is how a ledger loses the right to be
 believed. The field and code path exist; import BBS 2022 when available.
 
-**Upazila stays free text** until a vetted 495-row list exists.
+**Upazila is a closed registry, and thana is its own field.** They are peers, not
+a hierarchy; one column stores whichever was chosen. Recombining them into one
+list would reassert a nesting that does not exist in Bangladeshi administration.
 
 **The live feed polls; Realtime is not used for report data.** Presence is
 memoryless and safe to push; `reports` rows are not.
@@ -958,6 +1129,17 @@ service you are entitled to is the baseline, not an achievement worth a badge.
 
 **The evidence hash is behind a disclosure, not on the card.** See above.
 
+**No native `<select>`.** Its list is drawn by the OS, over the control, hiding
+the question being answered. Every dropdown is `components/Dropdown.tsx`, which
+opens below the field and keeps the full keyboard contract.
+
+**The free tier is for public documents only.** Not a convention, a build guard.
+Reverting `key-guard.mjs` to ship a runtime AI feature would break the promise
+`/privacy` makes, and would do it silently.
+
+**A model change is judged by `npm run eval:search`, not by reading its output.**
+A number that moves, or the change does not land.
+
 ## Infrastructure
 
 **Apex CNAME, not an A record.** `somossha.me` and `www` are CNAMEs to
@@ -973,5 +1155,9 @@ because DKIM is published at the apex.
 so Vercel and Supabase could be registered from a domain address. They are the only
 two pieces of this stack with no real-name tie.
 
-**No git remote, on purpose.** Pushing to the operator's existing GitHub account
-would link the platform to a real identity through the account graph.
+**The GitHub remote is private, and stays private.** `git@github.com:AkramSid/somossha-web.git`.
+The earlier position here was *no remote at all*, for a real reason: the account
+is real-name, and a public repo under it links this domain to that identity
+through the account graph. A private repo keeps the backup without publishing the
+link. Making it public is the thing not to do casually: it is the same exposure
+class as the shared Cloudflare nameservers described in `SESSION_CONTEXT.md`.

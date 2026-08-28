@@ -210,7 +210,7 @@ export type Segment = {
  *
  * THE DENOMINATOR IS PART OF THE CHART. `denominatorLabel` prints beside the
  * headline, not under a heading where a screenshot can crop it off, and below
- * `minForRate` observations **no percentage is drawn at all** — the bar still
+ * `minForRate` observations **no percentage is drawn at all**: the bar still
  * renders, labelled in counts. Same rule as ServiceOutcomes and for the same
  * reason: a share over three reports is noise wearing a number's clothes. See
  * lib/model/service.ts, MIN_FOR_RATE.
