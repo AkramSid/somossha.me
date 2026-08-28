@@ -39,7 +39,7 @@ export default function CopyId({
       onClick={copy}
       title={s.rv.copyId}
       aria-label={`${s.rv.copyId}: ${id}`}
-      className={`group inline-flex items-center gap-1.5 rounded transition hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none ${className}`}
+      className={`group inline-flex items-center gap-1.5 transition hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none ${className}`}
     >
       <span className={mono ? 'font-mono' : undefined}>{id}</span>
       <span

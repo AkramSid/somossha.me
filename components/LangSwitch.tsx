@@ -17,7 +17,7 @@ export default function LangSwitch({ lang }: { lang: Lang }) {
     <Link
       href={swapPath(lang, pathname)}
       hrefLang={lang === 'bn' ? 'en' : 'bn'}
-      className="rounded-md border border-line px-2.5 py-1.5 text-xs font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+      className="border border-line px-2.5 py-1.5 text-xs font-medium text-ink-soft transition hover:border-brand hover:text-brand"
     >
       {strings(lang).nav.switchTo}
     </Link>

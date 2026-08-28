@@ -25,7 +25,7 @@ export default function PrintFrame() {
   return (
     <div
       aria-hidden="true"
-      className="doc-frame pointer-events-none absolute inset-0 rounded-sm border border-brand/60 print:border-brand"
+      className="doc-frame pointer-events-none absolute inset-0 border border-brand/60 print:border-brand"
     />
   )
 }
@@ -33,7 +33,7 @@ export default function PrintFrame() {
 /** The corner tag. Rendered in flow, at the head of the document. */
 export function PrintTag() {
   return (
-    <span className="print-ink inline-flex items-center gap-1.5 rounded-sm bg-brand px-2.5 py-1 text-[10px] font-bold tracking-wide text-white uppercase">
+    <span className="print-ink inline-flex items-center gap-1.5 bg-brand px-2.5 py-1 text-[10px] font-bold tracking-wide text-white uppercase">
       {/* The mark, drawn as three blocks rather than loaded as an image: a print
           stylesheet cannot depend on an external file resolving. */}
       <svg viewBox="0 0 24 10" aria-hidden="true" className="h-2.5 w-6" fill="currentColor">

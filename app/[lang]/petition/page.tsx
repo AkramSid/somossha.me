@@ -29,12 +29,12 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
       <h1 className="text-3xl">{s.petition.title}</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">{s.petition.lead}</p>
       <Link href={p('/petition/new')}
-            className="mt-6 inline-block rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+            className="mt-6 inline-block bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
         {s.petition.startNew}
       </Link>
 
       {list.length === 0 ? (
-        <p className="mt-12 rounded-lg border border-dashed border-line px-6 py-12 text-center text-sm text-ink-mute">{s.petition.none}</p>
+        <p className="mt-12 border border-dashed border-line px-6 py-12 text-center text-sm text-ink-mute">{s.petition.none}</p>
       ) : (
         <ul className="mt-10 space-y-4">
           {list.map(pt => {
@@ -43,15 +43,15 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
             const need = t?.threshold ?? pt.threshold
             const pct = Math.min(100, Math.round((sig / Math.max(1, need)) * 100))
             return (
-              <li key={pt.id} className="rounded-lg border border-line p-5 transition hover:border-brand">
+              <li key={pt.id} className="border border-line p-5 transition hover:border-brand">
                 <Link href={path(lang, `/petition/${pt.id}`)}>
                   <p className="mb-1 text-xs text-ink-mute">
                     {pick(officeById(pt.officeId), lang)} · {pick(districtById(pt.districtId), lang)}
                     {' › '}<span className="text-brand">{pick(officeById(pt.addressedTo), lang)}</span>
                   </p>
                   <h2 className="mb-2 text-lg font-semibold">{pt.title}</h2>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-line">
-                    <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+                  <div className="h-2 w-full overflow-hidden bg-line">
+                    <div className="h-full bg-brand" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="tnum mt-2 mb-0 text-sm text-ink-soft">
                     {f.num(sig)} / {f.num(need)} {s.petition.signatures}

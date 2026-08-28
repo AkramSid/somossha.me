@@ -64,7 +64,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
       <section className="mt-16">
         <h2 className="text-2xl">{s.explore.scatterTitle}</h2>
         <p className="mt-2 mb-6 max-w-3xl text-sm text-ink-mute">{s.explore.scatterNote}</p>
-        <div className="rounded-lg border border-line p-4">
+        <div className="border border-line p-4">
           <Scatter
             lang={lang}
             xLabel={s.explore.axisReports}
@@ -141,13 +141,13 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
         <h2 className="text-2xl">{s.explore.patterns}</h2>
         <p className="mt-2 mb-6 max-w-3xl text-sm text-ink-mute">{s.explore.patternsNote}</p>
         {patterns.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-line px-6 py-10 text-center text-sm text-ink-mute">
+          <p className="border border-dashed border-line px-6 py-10 text-center text-sm text-ink-mute">
             {s.explore.patternsThin(f.num(MIN_CORPUS))}
           </p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {patterns.map((pt, i) => (
-              <li key={i} className="rounded-lg border border-line p-5">
+              <li key={i} className="border border-line p-5">
                 <p className="mb-1.5 text-xs tracking-wide text-ink-mute uppercase">{patLabel[pt.kind]}</p>
                 <p className="mb-2 font-medium text-ink">
                   {nameOf(pt.a)}{pt.b && <> <span className="text-brand">+</span> {nameOf(pt.b)}</>}
@@ -221,7 +221,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-line bg-paper-dim p-5">
+    <div className="border border-line bg-paper-dim p-5">
       <p className="mb-1 text-xs tracking-wide text-ink-mute uppercase">{label}</p>
       <p className="tnum mb-0 text-2xl font-extrabold text-brand">{value}</p>
     </div>

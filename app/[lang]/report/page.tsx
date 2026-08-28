@@ -87,7 +87,7 @@ export default function ReportPage() {
                 <label
                   key={c.id}
                   title={c.hint}
-                  className={`cursor-pointer rounded-full border px-3.5 py-2 text-sm transition ${
+                  className={`cursor-pointer border px-3.5 py-2 text-sm transition ${
                     on ? 'border-brand bg-brand text-white' : 'border-line text-ink-soft hover:border-brand'
                   }`}
                 >
@@ -105,7 +105,7 @@ export default function ReportPage() {
           {/* Picks survive a group change, and stay visible so nothing is lost
               off-screen when the reporter moves to another group. */}
           {cats.length > 0 && (
-            <div className="mt-5 rounded-lg border border-line bg-paper-dim px-4 py-3">
+            <div className="mt-5 border border-line bg-paper-dim px-4 py-3">
               <p className="mb-2 text-xs tracking-wide text-ink-mute uppercase">{s.form.selected}</p>
               <ul className="flex flex-wrap gap-2">
                 {cats.map(id => (
@@ -113,7 +113,7 @@ export default function ReportPage() {
                     <button
                       type="button"
                       onClick={() => setCats(p => p.filter(x => x !== id))}
-                      className="flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-sm text-white"
+                      className="flex items-center gap-1.5 bg-brand px-3 py-1.5 text-sm text-white"
                     >
                       {pick(categoryById(id), lang) || id}
                       <span aria-hidden className="text-white/70">&times;</span>
@@ -163,7 +163,7 @@ export default function ReportPage() {
 
         {/* Everything below is conditional on the categories chosen above. */}
         {cats.length === 0 && (
-          <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-ink-mute">{s.form.pickKindFirst}</p>
+          <p className="border border-dashed border-line px-4 py-6 text-center text-sm text-ink-mute">{s.form.pickKindFirst}</p>
         )}
 
         {losses.has('citizen_money') && (
@@ -272,7 +272,7 @@ export default function ReportPage() {
         <Field label={s.form.qEvidence} error={err('evidenceKinds')}>
           <div className="flex flex-wrap gap-2">
             {EVIDENCE_KINDS.map(e => (
-              <label key={e.id} className="cursor-pointer rounded-full border border-line px-3 py-1.5 text-sm text-ink-soft transition has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
+              <label key={e.id} className="cursor-pointer border border-line px-3 py-1.5 text-sm text-ink-soft transition has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
                 <input type="checkbox" name="evidenceKinds" value={e.id} className="sr-only" />
                 {pick(e, lang)}
               </label>
@@ -291,12 +291,12 @@ export default function ReportPage() {
         </Field>
 
         {result && !result.ok && Object.keys(result.errors).length > 0 && (
-          <p className="rounded-md border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
+          <p className="border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
         )}
 
         <button
           type="submit" disabled={pending}
-          className="rounded-md bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+          className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
         >
           {pending ? s.form.submitting : s.form.submit}
         </button>
@@ -305,7 +305,7 @@ export default function ReportPage() {
   )
 }
 
-const inputCls  = 'w-full rounded-md border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand'
+const inputCls ='w-full border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand'
 const selectCls = inputCls
 
 function Field({
@@ -335,7 +335,7 @@ function Choice({
   return (
     <label className="group relative block cursor-pointer">
       <input type="radio" name={name} value={value} className="peer sr-only" />
-      <div className="rounded-xl border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
+      <div className="border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
@@ -373,7 +373,7 @@ function Success({
   return (
     <main className="mx-auto max-w-2xl px-5 py-20">
       <h1 className="text-3xl">{s.form.doneTitle}</h1>
-      <div className="mt-8 rounded-lg border border-line bg-paper-dim p-6">
+      <div className="mt-8 border border-line bg-paper-dim p-6">
         <p className="mb-1 text-sm text-ink-mute">{s.form.yourId}</p>
         <p className="tnum mb-0 font-mono text-4xl font-extrabold tracking-widest text-brand">{id}</p>
       </div>
@@ -393,10 +393,10 @@ function Success({
       )}
       <p className="text-ink-soft">{s.form.notPublished}</p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href={path(lang, `/track?id=${id}`)} className="rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+        <Link href={path(lang, `/track?id=${id}`)} className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
           {s.form.viewReport}
         </Link>
-        <Link href={path(lang, '/')} className="rounded-md border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
+        <Link href={path(lang, '/')} className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
           {s.form.backHome}
         </Link>
       </div>

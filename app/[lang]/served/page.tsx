@@ -48,7 +48,7 @@ export default function ServedPage() {
       <h1 className="text-3xl">{s.served.title}</h1>
       <p className="mt-3 text-lg leading-relaxed text-ink-soft">{s.served.lead}</p>
 
-      <div className="mt-8 rounded-2xl border border-line bg-paper-dim p-5 sm:p-6">
+      <div className="mt-8 border border-line bg-paper-dim p-5 sm:p-6">
         <h2 className="mb-2 text-sm font-semibold tracking-wide text-ink-mute uppercase">
           {s.served.whyTitle}
         </h2>
@@ -131,7 +131,7 @@ export default function ServedPage() {
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <button
             type="submit" disabled={pending}
-            className="rounded-lg bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-60"
+            className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-60"
           >
             {pending ? s.served.sending : s.served.submit}
           </button>
@@ -156,10 +156,10 @@ function Done({ lang }: { lang: Lang }) {
       <h1 className="text-3xl">{s.served.doneTitle}</h1>
       <p className="mt-4 text-ink-soft">{s.served.doneNote}</p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href={path(lang, '/served')} className="rounded-lg border border-line px-5 py-2.5 text-sm transition hover:border-brand hover:text-brand">
+        <Link href={path(lang, '/served')} className="border border-line px-5 py-2.5 text-sm transition hover:border-brand hover:text-brand">
           {s.served.another}
         </Link>
-        <Link href={path(lang, '/')} className="rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
+        <Link href={path(lang, '/')} className="bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
           {s.served.toLedger}
         </Link>
       </div>
@@ -167,7 +167,7 @@ function Done({ lang }: { lang: Lang }) {
   )
 }
 
-const inputCls  = 'w-full rounded-md border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand'
+const inputCls ='w-full border border-line bg-paper px-3 py-2.5 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand'
 const selectCls = inputCls
 
 function Field({
@@ -200,7 +200,7 @@ function Choice({
   return (
     <label className="group relative block cursor-pointer">
       <input type="radio" name={name} value={value} className="peer sr-only" />
-      <div className="rounded-xl border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
+      <div className="border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-line-firm/30">
             <span className="h-2 w-2 rounded-full bg-transparent transition group-has-[:checked]:bg-brand" />

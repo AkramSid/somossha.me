@@ -37,13 +37,13 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
       </p>
 
       {/* Progress is the engine: a visible gap is what makes someone share it. */}
-      <section className="mt-8 rounded-lg border border-line bg-paper-dim p-6">
+      <section className="mt-8 border border-line bg-paper-dim p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <p className="tnum mb-0 text-2xl font-extrabold text-brand">
             {f.num(t.signatures)} <span className="text-base font-normal text-ink-soft">/ {f.num(t.threshold)} {s.petition.signatures}</span>
           </p>
           {t.ready
-            ? <span className="rounded-full bg-brand px-3 py-1 text-xs font-medium text-white">{s.petition.ready}</span>
+            ? <span className="bg-brand px-3 py-1 text-xs font-medium text-white">{s.petition.ready}</span>
             : <span className="text-sm text-ink-mute">{s.petition.needMore} {f.num(Math.max(0, t.threshold - t.signatures))} {s.petition.needMoreSuffix}</span>}
         </div>
         {t.inheritedSupport > 0 && (
@@ -51,8 +51,8 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
             {f.num(t.inheritedSupport)} {s.petition.inherited} · {f.num(t.directSignatures)} {s.petition.directSign}
           </p>
         )}
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${pct}%` }} />
+        <div className="mt-3 h-2.5 w-full overflow-hidden bg-line">
+          <div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} />
         </div>
         {(t.takaLost > 0 || t.daysLost > 0) && (
           <p className="mt-4 mb-0 text-sm text-ink-soft">
@@ -70,15 +70,15 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
       </section>
 
       {chain.length > 0 && (
-        <section className="mt-8 rounded-lg border border-brand/30 bg-brand-tint p-5">
+        <section className="mt-8 border border-brand/30 bg-brand-tint p-5">
           <h2 className="text-lg">{s.petition.stepByStep}</h2>
           <p className="mt-1 mb-3 text-sm text-ink-soft">{s.petition.stepNote}</p>
           <ol className="flex flex-wrap items-center gap-2 text-sm">
-            <li className="max-w-full truncate rounded-full border border-line bg-paper px-3 py-1 text-ink-mute">{pick(office, lang)}</li>
+            <li className="max-w-full truncate border border-line bg-paper px-3 py-1 text-ink-mute">{pick(office, lang)}</li>
             {chain.map((o, i) => (
               <li key={o.id} className="flex items-center gap-2">
                 <span className="shrink-0 text-brand">›</span>
-                <span className={`max-w-full truncate rounded-full border px-3 py-1 ${i === p.rung ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
+                <span className={`max-w-full truncate border px-3 py-1 ${i === p.rung ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
                   {pick(o, lang)}
                 </span>
               </li>
@@ -94,7 +94,7 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
       {t.ready && (
         <div className="mt-6">
           <Link href={path(lang, `/petition/${p.id}/print`)}
-                className="inline-block rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+                className="inline-block bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
             {s.petition.makePdf}
           </Link>
         </div>
@@ -105,7 +105,7 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
           <h2 className="text-xl">{s.petition.whatSignersSaid}</h2>
           <ul className="mt-4 space-y-3">
             {sigs.filter(x => x.note).map(sg => (
-              <li key={sg.id} className="rounded-md border border-line p-4">
+              <li key={sg.id} className="border border-line p-4">
                 <p className="mb-1 text-sm text-ink-soft">{sg.note}</p>
                 <p className="mb-0 text-xs text-ink-mute">
                   {f.date(sg.createdAt.slice(0, 10))}

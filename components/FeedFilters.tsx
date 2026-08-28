@@ -88,7 +88,7 @@ export default function FeedFilters({
   const active = hasAnyFilter(filters)
 
   return (
-    <div className="glass-soft mt-6 rounded-2xl p-4 sm:p-5">
+    <div className="glass-soft mt-6 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="text-[11px] font-semibold tracking-[0.08em] text-ink-mute uppercase">
           {s.home.filters}
@@ -109,7 +109,7 @@ export default function FeedFilters({
             value={filters.q}
             onChange={e => set({ q: e.target.value })}
             placeholder={s.home.filterSearchHint}
-            className="w-full rounded-lg border border-line bg-paper py-2 pr-3 pl-9 text-sm text-ink outline-none transition placeholder:text-ink-mute focus:border-brand"
+            className="w-full border border-line bg-paper py-2 pr-3 pl-9 text-sm text-ink outline-none transition placeholder:text-ink-mute focus:border-brand"
           />
         </label>
 
@@ -151,7 +151,7 @@ export default function FeedFilters({
           <button
             type="button"
             onClick={() => onChange(EMPTY_FILTERS)}
-            className="shrink-0 rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+            className="shrink-0 border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:border-brand hover:text-brand"
           >
             {s.home.filterClear}
           </button>
@@ -178,7 +178,7 @@ function Select({
         label={label}
         placeholder={`${label}: ${all}`}
         options={options.map(o => ({ value: o.value, label: o.label }))}
-        className={`w-full rounded-lg border bg-paper px-3 py-2 text-sm outline-none transition focus:border-brand ${
+        className={`w-full border bg-paper px-3 py-2 text-sm outline-none transition focus:border-brand ${
           value ? 'border-brand bg-brand-tint font-medium text-brand' : 'border-line text-ink-soft'
         }`}
       />

@@ -120,7 +120,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
       {/* ---- header ------------------------------------------------------ */}
       <header className="mx-auto max-w-3xl lg:mx-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <span className="shrink-0 rounded-full border border-brand bg-brand-tint px-3 py-1 text-xs font-semibold text-brand">
+          <span className="shrink-0 border border-brand bg-brand-tint px-3 py-1 text-xs font-semibold text-brand">
             {pick(state, lang)}
           </span>
           <span className="text-xs text-ink-mute">
@@ -135,7 +135,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
           <CostChip id={r.serviceCost} lang={lang} />
           <AbuseChip id={r.abuse} lang={lang} />
           {r.categories.map(c => (
-            <li key={c} className="rounded-full border border-line bg-paper px-3 py-1 text-sm text-ink-soft">
+            <li key={c} className="border border-line bg-paper px-3 py-1 text-sm text-ink-soft">
               {pick(categoryById(c), lang) || c}
             </li>
           ))}
@@ -146,7 +146,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
           The facts a reader checks before deciding whether to believe any of
           it: which office, where exactly, when, and under what reference. Put
           above the account on purpose. */}
-      <section className="glass-soft relative mt-8 overflow-hidden rounded-2xl p-5 sm:p-6">
+      <section className="glass-soft relative mt-8 overflow-hidden p-5 sm:p-6">
         <div aria-hidden="true" className="glass-bloom -top-20 -left-10 h-44 w-44 bg-brand/15" />
         <h2 className="relative mb-4 text-[11px] font-semibold tracking-[0.08em] text-ink-mute uppercase">
           {s.rv.atAGlance}
@@ -187,7 +187,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
                 <div className="mb-1 flex items-center gap-2">
                   <p className="mb-0 text-[11px] tracking-wide text-ink-mute uppercase">{x.label}</p>
                   {x.estimate && (
-                    <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px] text-ink-mute">
+                    <span className="border border-line px-1.5 py-0.5 text-[10px] text-ink-mute">
                       {s.home.estimate}
                     </span>
                   )}
@@ -210,7 +210,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
       {/* ---- charter gap --------------------------------------------------
           Promise against reality, from the board on the office wall. */}
       {over != null && over > 0 && (
-        <section className="mt-5 rounded-2xl border border-brand/30 bg-brand-tint p-5 sm:p-6">
+        <section className="mt-5 border border-brand/30 bg-brand-tint p-5 sm:p-6">
           <h2 className="mb-3 text-[11px] font-semibold tracking-[0.08em] text-brand uppercase">
             {s.gap.title}
           </h2>
@@ -271,16 +271,16 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
           {/* The ladder. A report that names a remedy is worth more than one
               that only records a grievance. */}
           {escalationPath(r.officeId).length > 0 && (
-            <section className="no-print mt-12 rounded-2xl border border-brand/30 bg-brand-tint p-5 sm:p-6">
+            <section className="no-print mt-12 border border-brand/30 bg-brand-tint p-5 sm:p-6">
               <h3 className="mb-4 text-base">{s.rv.escalateTitle}</h3>
               <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
-                <li className="max-w-full truncate rounded-full border border-line bg-paper px-3 py-1 text-ink-mute">
+                <li className="max-w-full truncate border border-line bg-paper px-3 py-1 text-ink-mute">
                   {pick(office, lang)}
                 </li>
                 {escalationPath(r.officeId).map((o, i) => (
                   <li key={o.id} className="flex items-center gap-2">
                     <span className="shrink-0 text-brand" aria-hidden="true">›</span>
-                    <span className={`max-w-full truncate rounded-full border px-3 py-1 ${i === 0 ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
+                    <span className={`max-w-full truncate border px-3 py-1 ${i === 0 ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
                       {pick(o, lang)}
                     </span>
                   </li>
@@ -291,7 +291,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
           )}
 
           {/* If the ranking cannot be explained on the page it should not be used. */}
-          <section className="mt-12 rounded-2xl border border-line bg-paper-dim p-5 sm:p-6">
+          <section className="mt-12 border border-line bg-paper-dim p-5 sm:p-6">
             <h3 className="text-base">{s.rv.rankTitle}</h3>
             <ul className="mt-4 space-y-2 text-sm">
               {parts.map(part => (
@@ -313,7 +313,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
           </section>
 
           {r.reviewNote && (
-            <section className="mt-8 rounded-2xl border border-brand/30 bg-brand-tint p-5 sm:p-6">
+            <section className="mt-8 border border-brand/30 bg-brand-tint p-5 sm:p-6">
               <h3 className="text-base">{s.rv.reviewNote}</h3>
               <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{r.reviewNote}</p>
             </section>
@@ -337,7 +337,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
             a long narrative can still reach the PDF and the petition. Below
             that it is simply the last block on the page. */}
         <aside className="no-print lg:sticky lg:top-8">
-          <div className="glass-soft relative overflow-hidden rounded-2xl p-5">
+          <div className="glass-soft relative overflow-hidden p-5">
             <div aria-hidden="true" className="glass-bloom -top-16 -right-10 h-40 w-40 bg-brand/20" />
             <h2 className="relative mb-4 text-[11px] font-semibold tracking-[0.08em] text-ink-mute uppercase">
               {s.rv.actions}
@@ -392,7 +392,7 @@ function Action({
   return (
     <Link
       href={href}
-      className={`flex items-start gap-3 rounded-xl px-4 py-3 transition ${
+      className={`flex items-start gap-3 px-4 py-3 transition ${
         primary
           ? 'bg-brand text-white hover:bg-brand-deep'
           : 'border border-line bg-paper/70 text-ink hover:border-brand/50 hover:bg-brand-tint/50'

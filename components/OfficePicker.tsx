@@ -126,7 +126,7 @@ export default function OfficePicker({
           aria-autocomplete="list"
           aria-activedescendant={open && flat[active] ? `${listId}-${flat[active].id}` : undefined}
           autoComplete="off"
-          className={`w-full rounded-md border border-line bg-paper py-2.5 pr-9 pl-3 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand ${className}`}
+          className={`w-full border border-line bg-paper py-2.5 pr-9 pl-3 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand ${className}`}
           value={open ? query : label}
           placeholder={s.form.officeSearch}
           onFocus={open_}
@@ -154,7 +154,7 @@ export default function OfficePicker({
           ref={listRef}
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-line bg-paper shadow-xl"
+          className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto border border-line bg-paper shadow-xl"
         >
           {sections.length === 0 && (
             <p className="mb-0 px-3 py-4 text-sm text-ink-soft">{s.form.officeNoMatch}</p>

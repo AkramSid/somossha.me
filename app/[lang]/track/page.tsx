@@ -24,7 +24,7 @@ export default function TrackPage() {
           <span className="mb-1 block text-sm font-medium">{s.track.idLabel}</span>
           <input
             name="id" required placeholder="a1b2c3" maxLength={6} autoComplete="off" spellCheck={false}
-            className="w-full max-w-56 rounded-md border border-line px-3 py-2.5 font-mono tracking-widest outline-none focus:border-brand"
+            className="w-full max-w-56 border border-line px-3 py-2.5 font-mono tracking-widest outline-none focus:border-brand"
           />
         </label>
         <label className="block">
@@ -32,23 +32,23 @@ export default function TrackPage() {
           <span className="mb-2 block text-sm text-ink-mute">{s.track.emailHint}</span>
           <input
             type="email" name="email" placeholder="you@example.com"
-            className="w-full max-w-md rounded-md border border-line px-3 py-2.5 outline-none focus:border-brand"
+            className="w-full max-w-md border border-line px-3 py-2.5 outline-none focus:border-brand"
           />
         </label>
         <button
           type="submit" disabled={pending}
-          className="rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+          className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
         >
           {pending ? s.track.searching : s.track.search}
         </button>
       </form>
 
       {result && !result.ok && (
-        <p className="mt-8 rounded-md border border-brand bg-brand-tint px-4 py-3 text-sm">{result.message}</p>
+        <p className="mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm">{result.message}</p>
       )}
 
       {result?.ok && (
-        <section className="mt-8 rounded-lg border border-line bg-paper-dim p-6">
+        <section className="mt-8 border border-line bg-paper-dim p-6">
           <p className="mb-1 text-sm text-ink-mute">{s.track.id}</p>
           <p className="mb-4 font-mono text-2xl font-bold tracking-widest text-brand">{result.id}</p>
 
@@ -64,7 +64,7 @@ export default function TrackPage() {
 
           {result.published ? (
             <Link href={path(lang, `/r/${result.id}`)}
-                  className="mt-6 inline-block rounded-md bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
+                  className="mt-6 inline-block bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
               {s.track.viewPublished}
             </Link>
           ) : (

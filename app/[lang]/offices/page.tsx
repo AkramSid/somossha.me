@@ -30,7 +30,7 @@ export default async function Offices({ params }: { params: Promise<{ lang: stri
       <h1 className="text-3xl">{s.offices.title}</h1>
       <p className="mt-3 max-w-3xl text-ink-soft">{s.offices.lead(f.num(OFFICES.length), f.num(BRANCHES.length))}</p>
 
-      <div className="mt-6 rounded-lg border border-line bg-paper-dim p-5">
+      <div className="mt-6 border border-line bg-paper-dim p-5">
         <h2 className="text-lg">{s.offices.howTitle}</h2>
         <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.offices.how}</p>
         <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-soft">
@@ -61,7 +61,7 @@ export default async function Offices({ params }: { params: Promise<{ lang: stri
                   rtiRequests: 0, rtiAnswered: 0,
                 })
                 return (
-                  <article key={o.id} className="rounded-lg border border-line p-4">
+                  <article key={o.id} className="border border-line p-4">
                     <h3 className="text-sm font-semibold">{pick(o, lang)}</h3>
                     {/* The secondary name is a reading aid for the Bangla page.
                         On the English page it would just be untranslated text. */}

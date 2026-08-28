@@ -35,7 +35,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   return (
     <main className="shell py-12">
       {preLaunch && (
-        <p className="mb-6 rounded-lg border border-brand/30 bg-brand-tint px-4 py-2.5 text-sm leading-relaxed text-ink-soft">
+        <p className="mb-6 border border-brand/30 bg-brand-tint px-4 py-2.5 text-sm leading-relaxed text-ink-soft">
           <strong className="text-brand">{s.home.preLaunchLead}</strong> {s.home.preLaunch}
         </p>
       )}
@@ -47,7 +47,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       {/* The human number first. Taka and days are the accounting; this is who
           the accounting is about, and it is the figure a reader repeats. */}
-      <section className="relative mb-6 overflow-hidden rounded-lg border border-brand/30 bg-brand-tint px-6 py-5">
+      <section className="relative mb-6 overflow-hidden border border-brand/30 bg-brand-tint px-6 py-5">
         <Mark
           aria-hidden
           faceFill="none"
@@ -95,10 +95,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {!ok && <p className="mt-3 text-sm text-brand">{s.home.unavailable}</p>}
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href={p('/report')} className="rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+        <Link href={p('/report')} className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
           {s.home.ctaReport}
         </Link>
-        <Link href={p('/explore')} className="rounded-md border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
+        <Link href={p('/explore')} className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
           {s.home.ctaExplore}
         </Link>
       </div>
@@ -169,7 +169,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </p>
           <div className="mt-6">
             {districts.length === 0 ? (
-              <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-line text-sm text-ink-mute">
+              <div className="flex h-56 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
                 {s.home.noReports}
               </div>
             ) : (
@@ -201,7 +201,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 {categoriesIn(g.id).slice(0, 6).map(c => (
                   <li
                     key={c.id}
-                    className="rounded-full border border-line px-2.5 py-1 text-sm text-ink-soft sm:rounded-none sm:border-0 sm:px-0 sm:py-0"
+                    className="border border-line px-2.5 py-1 text-sm text-ink-soft sm:border-0 sm:px-0 sm:py-0"
                   >
                     {pick(c, lang)}
                   </li>
@@ -230,11 +230,11 @@ function Ledger({
   note: string; estimateLabel?: string
 }) {
   return (
-    <div className="rounded-lg border border-line bg-paper-dim p-6">
+    <div className="border border-line bg-paper-dim p-6">
       <div className="flex items-center gap-2">
         <h2 className="text-sm font-semibold tracking-wide text-ink-mute uppercase">{bn}</h2>
         {estimateLabel && (
-          <span className="rounded-full border border-line px-2 py-0.5 text-[10px] text-ink-mute">{estimateLabel}</span>
+          <span className="border border-line px-2 py-0.5 text-[10px] text-ink-mute">{estimateLabel}</span>
         )}
       </div>
       <p className="tnum mt-3 mb-0 text-3xl font-extrabold tracking-tight text-brand">{figure}</p>

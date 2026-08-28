@@ -55,7 +55,7 @@ export default function EvidencePicker({ name = 'evidence' }: { name?: string })
 
   return (
     <div>
-      <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-line px-6 py-8 text-center transition hover:border-brand">
+      <label className="flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-line px-6 py-8 text-center transition hover:border-brand">
         <input
           ref={input} type="file" name={name} multiple
           accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"
@@ -71,7 +71,7 @@ export default function EvidencePicker({ name = 'evidence' }: { name?: string })
       {files.length > 0 && (
         <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {files.map((f, i) => (
-            <li key={`${f.name}-${i}`} className="relative overflow-hidden rounded-md border border-line">
+            <li key={`${f.name}-${i}`} className="relative overflow-hidden border border-line">
               {f.type.startsWith('image/') ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={URL.createObjectURL(f)} alt="" className="h-24 w-full object-cover" />
@@ -81,7 +81,7 @@ export default function EvidencePicker({ name = 'evidence' }: { name?: string })
               <button
                 type="button" onClick={() => remove(i)}
                 aria-label={s.ev.remove}
-                className="absolute top-1 right-1 rounded-full bg-ink/75 px-2 py-0.5 text-xs text-white"
+                className="absolute top-1 right-1 bg-ink/75 px-2 py-0.5 text-xs text-white"
               >×</button>
               <span className="block truncate px-1.5 py-1 text-[10px] text-ink-mute">{f.name}</span>
             </li>

@@ -129,7 +129,7 @@ export default function LiveFeed({
           {/* The ping runs only while nothing is layered over it. A looping
               animation behind a backdrop-filter forces the blurred panel to
               re-sample every frame, which reads as the overlay vibrating. */}
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand">
+          <span className="inline-flex items-center gap-1.5 border border-brand/30 bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand">
             <span className="relative flex h-1.5 w-1.5">
               {!peek && (
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-70" />
@@ -144,7 +144,7 @@ export default function LiveFeed({
           <div
             role="group"
             aria-label={s.home.feedView}
-            className="glass-soft inline-flex shrink-0 rounded-full p-1"
+            className="glass-soft inline-flex shrink-0 p-1"
           >
             {(['cards', 'table'] as const).map(v => (
               <button
@@ -152,7 +152,7 @@ export default function LiveFeed({
                 type="button"
                 onClick={() => saveView(v)}
                 aria-pressed={view === v}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`px-3.5 py-1.5 text-xs font-medium transition ${
                   view === v
                     ? 'bg-brand text-white shadow-sm'
                     : 'text-ink-soft hover:text-brand'
@@ -224,12 +224,12 @@ type ListProps = {
 
 /**
  * The card view.
-   *
+ *
  * Every card shows enough to decide whether to open it and nothing more: what
  * happened, where, what it cost, and whether the service ever arrived. The
  * narrative is deliberately not here. It is fetched when the card is opened,
  * which keeps the front page's payload flat as the ledger grows.
-   */
+ */
 function Cards({ rows, fresh, lang, onOpen }: ListProps) {
   const s = strings(lang)
   const f = fmt(lang)
@@ -370,7 +370,7 @@ function Table({ rows, fresh, lang, onOpen }: ListProps) {
   const s = strings(lang)
   const f = fmt(lang)
   return (
-    <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
+    <div className="mt-8 overflow-x-auto border border-line">
       <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-line bg-paper-dim">
@@ -402,7 +402,7 @@ function Table({ rows, fresh, lang, onOpen }: ListProps) {
                   <span className="flex items-start gap-2">
                     <span className="font-medium text-ink">{r.subject}</span>
                     {r.hasEvidence && (
-                      <span className="mt-0.5 shrink-0 rounded-full border border-brand/30 bg-brand-tint px-1.5 py-0.5 text-[10px] font-medium text-brand">
+                      <span className="mt-0.5 shrink-0 border border-brand/30 bg-brand-tint px-1.5 py-0.5 text-[10px] font-medium text-brand">
                         {s.rv.evidence}
                       </span>
                     )}

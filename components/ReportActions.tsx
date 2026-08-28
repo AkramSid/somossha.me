@@ -22,25 +22,25 @@ export function Corroborate({ reportId }: { reportId: string }) {
   const s = strings(lang)
 
   return (
-    <form action={action} className="rounded-lg border border-line p-5">
+    <form action={action} className="border border-line p-5">
       <h3 className="text-lg">{s.act.happenedTitle}</h3>
       <p className="mt-1 mb-4 text-sm text-ink-mute">{s.act.happenedNote}</p>
       <input type="hidden" name="reportId" value={reportId} />
       <textarea
         name="note" rows={3} maxLength={1000}
         placeholder={s.act.notePlaceholder}
-        className="w-full rounded-md border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+        className="w-full border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
       />
       <div className="mt-3 flex flex-wrap gap-3">
         <button
           type="submit" name="kind" value="confirm" disabled={pending}
-          className="rounded-md bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+          className="bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
         >
           {s.act.confirm}
         </button>
         <button
           type="submit" name="kind" value="dispute" disabled={pending}
-          className="rounded-md border border-line px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand disabled:opacity-50"
+          className="border border-line px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand disabled:opacity-50"
         >
           {s.act.dispute}
         </button>
@@ -61,18 +61,18 @@ export function AddEvidence({ reportId }: { reportId: string }) {
   return (
     // No encType: React provides multipart automatically for a function
     // action, and setting it makes React warn and override it anyway.
-    <form action={action} className="rounded-lg border border-line p-5">
+    <form action={action} className="border border-line p-5">
       <h3 className="text-lg">{s.act.addEvTitle}</h3>
       <p className="mt-1 mb-4 text-sm text-ink-mute">{s.act.addEvNote}</p>
       <input type="hidden" name="reportId" value={reportId} />
       <EvidencePicker />
       <input
         name="caption" maxLength={300} placeholder={s.act.captionPlaceholder}
-        className="mt-3 w-full rounded-md border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+        className="mt-3 w-full border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
       />
       <button
         type="submit" disabled={pending}
-        className="mt-3 rounded-md bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+        className="mt-3 bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
       >
         {pending ? s.act.submittingEv : s.act.submitEv}
       </button>

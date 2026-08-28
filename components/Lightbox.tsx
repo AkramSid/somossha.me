@@ -97,7 +97,7 @@ export default function Lightbox({
           type="button"
           onClick={onClose}
           aria-label={s.home.peekClose}
-          className="rounded-full border border-white/25 bg-white/10 p-2 text-white transition hover:bg-white/20"
+          className="border border-white/25 bg-white/10 p-2 text-white transition hover:bg-white/20"
         >
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-4 w-4">
             <path d="M5 5l10 10M15 5L5 15" />
@@ -115,7 +115,7 @@ export default function Lightbox({
           onClick={e => e.stopPropagation()}
           draggable={false}
           onContextMenu={e => e.preventDefault()}
-          className="max-h-full max-w-full rounded-lg object-contain shadow-2xl select-none"
+          className="max-h-full max-w-full object-contain shadow-2xl select-none"
         />
 
         {many && (
@@ -149,7 +149,7 @@ export default function Lightbox({
               onClick={() => onIndex(i)}
               aria-label={`${f.num(i + 1)} / ${f.num(shots.length)}`}
               aria-current={i === index}
-              className={`h-12 w-12 shrink-0 overflow-hidden rounded-md border-2 transition ${
+              className={`h-12 w-12 shrink-0 overflow-hidden border-2 transition ${
                 i === index ? 'border-white' : 'border-white/25 opacity-60 hover:opacity-100'
               }`}
             >
@@ -179,7 +179,7 @@ function Arrow({
       type="button"
       aria-label={label}
       onClick={e => { e.stopPropagation(); onClick() }}
-      className={`absolute top-1/2 -translate-y-1/2 rounded-full border border-white/25 bg-white/10 p-2.5 text-white transition hover:bg-white/25 ${
+      className={`absolute top-1/2 -translate-y-1/2 border border-white/25 bg-white/10 p-2.5 text-white transition hover:bg-white/25 ${
         side === 'left' ? 'left-2 sm:left-4' : 'right-2 sm:right-4'
       }`}
     >

@@ -46,7 +46,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
         ))}
       </div>
 
-      <section className="glass-soft relative mt-12 overflow-hidden rounded-2xl p-5 sm:p-6">
+      <section className="glass-soft relative mt-12 overflow-hidden p-5 sm:p-6">
         <div aria-hidden="true" className="glass-bloom -top-16 -right-10 h-40 w-40 bg-brand/20" />
         <h2 className="relative mb-2 text-lg">{s.privacy.contactTitle}</h2>
         <p className="relative mb-0 text-sm text-ink-soft">

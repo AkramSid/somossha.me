@@ -69,11 +69,11 @@ export default function Suggest() {
         </label>
 
         {result && !result.ok && (
-          <p className="rounded-md border border-brand bg-brand-tint px-4 py-3 text-sm">{result.message}</p>
+          <p className="border border-brand bg-brand-tint px-4 py-3 text-sm">{result.message}</p>
         )}
 
         <button type="submit" disabled={pending}
-                className="rounded-md bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50">
+                className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50">
           {pending ? s.suggest.sending : s.suggest.send}
         </button>
       </form>
@@ -81,4 +81,4 @@ export default function Suggest() {
   )
 }
 
-const cls = 'w-full rounded-md border border-line bg-paper px-3 py-2.5 outline-none transition placeholder:text-ink-mute focus:border-brand'
+const cls ='w-full border border-line bg-paper px-3 py-2.5 outline-none transition placeholder:text-ink-mute focus:border-brand'

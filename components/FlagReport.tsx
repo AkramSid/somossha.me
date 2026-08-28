@@ -34,7 +34,7 @@ export default function FlagReport({
   const needsNote = !!flagById(reason)?.needsNote
 
   return (
-    <section className="no-print mt-10 rounded-lg border border-line p-5">
+    <section className="no-print mt-10 border border-line p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-xl">
           <h2 className="text-lg">{s.flag.title}</h2>
@@ -43,7 +43,7 @@ export default function FlagReport({
         {!open && (
           <button
             type="button" onClick={() => setOpen(true)}
-            className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+            className="border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand"
           >
             {s.flag.cta}
           </button>
@@ -56,7 +56,7 @@ export default function FlagReport({
           {counts.map(c => {
             const spec = flagById(c.reason)
             return (
-              <li key={c.reason} className="tnum rounded-full border border-brand/40 bg-brand-tint px-3 py-1 text-xs text-ink-soft">
+              <li key={c.reason} className="tnum border border-brand/40 bg-brand-tint px-3 py-1 text-xs text-ink-soft">
                 {spec ? pick(spec, lang) : c.reason}: <strong className="text-brand">{f.num(c.flaggers)}</strong>/{f.num(c.threshold)}
               </li>
             )
@@ -72,7 +72,7 @@ export default function FlagReport({
             {FLAG_REASONS.map(r => (
               <label
                 key={r.id}
-                className={`cursor-pointer rounded-full border px-3.5 py-2 text-sm transition ${
+                className={`cursor-pointer border px-3.5 py-2 text-sm transition ${
                   reason === r.id ? 'border-brand bg-brand text-white' : 'border-line text-ink-soft hover:border-brand'
                 }`}
               >
@@ -95,17 +95,17 @@ export default function FlagReport({
             name="note" rows={3} maxLength={1000}
             required={needsNote}
             placeholder={needsNote ? s.flag.notePlaceholderRequired : s.flag.notePlaceholder}
-            className="mt-3 w-full rounded-md border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+            className="mt-3 w-full border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
           />
           <input
             type="url" name="link" maxLength={500} placeholder="https://..."
-            className="mt-2 w-full rounded-md border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+            className="mt-2 w-full border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
           />
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
               type="submit" disabled={pending || !reason}
-              className="rounded-md bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+              className="bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
             >
               {pending ? s.flag.sending : s.flag.submit}
             </button>

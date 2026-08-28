@@ -21,7 +21,7 @@ const RAMP = ['#ffe0d6', '#ffb499', '#ff855c', '#ff3d00', '#b32b00']
 
 function Empty({ label }: { label: string }) {
   return (
-    <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-line text-sm text-ink-mute">
+    <div className="flex h-56 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
       {label}
     </div>
   )
@@ -149,7 +149,7 @@ export function Donut({
       <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
         {arcs.map(a => (
           <li key={a.id} className="flex items-center gap-2">
-            <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: a.fill }} />
+            <span className="h-3 w-3 shrink-0" style={{ background: a.fill }} />
             <span className="flex-1 text-ink-soft">{a.label}</span>
             <span className="tnum text-ink-mute">{f.num(a.value)}</span>
           </li>
@@ -177,8 +177,8 @@ export function BarList({
             <span className="truncate text-ink-soft">{i.label}</span>
             <span className="tnum shrink-0 text-ink">{f.num(i.value)}{unit}</span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-brand" style={{ width: `${(i.value / max) * 100}%` }} />
+          <div className="h-2 w-full overflow-hidden bg-line">
+            <div className="h-full bg-brand" style={{ width: `${(i.value / max) * 100}%` }} />
           </div>
           {i.sub && <p className="mt-1 mb-0 text-xs text-ink-mute">{i.sub}</p>}
         </li>
@@ -268,7 +268,7 @@ export function SegmentBar({
   }))
 
   return (
-    <div className="rounded-xl border border-line bg-paper-dim p-5 sm:p-6">
+    <div className="border border-line bg-paper-dim p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="mb-1.5 text-xs tracking-[0.12em] text-ink-mute uppercase">{head?.label}</p>
@@ -283,7 +283,7 @@ export function SegmentBar({
         </p>
       </div>
 
-      <div className="mt-5 flex h-11 w-full overflow-hidden rounded-lg" role="img"
+      <div className="mt-5 flex h-11 w-full overflow-hidden" role="img"
            aria-label={filled.map(s => `${s.label}: ${f.num(s.value)}`).join(', ')}>
         {filled.map((s, i) => (
           <div
@@ -310,7 +310,7 @@ export function SegmentBar({
       <ul className="mt-4 space-y-2">
         {filled.map(s => (
           <li key={s.id} className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-sm">
-            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-sm self-start"
+            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 self-start"
                   style={{ background: s.colour }} />
             <span className="text-ink-soft">{s.label}</span>
             <span className="tnum text-ink-mute">

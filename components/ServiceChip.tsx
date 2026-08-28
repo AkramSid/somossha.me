@@ -20,7 +20,7 @@ export function ResultChip({ id, lang, size = 'sm' }: { id: string | null; lang:
   return (
     <span
       className={[
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium whitespace-nowrap',
+        'inline-flex shrink-0 items-center gap-1.5 border font-medium whitespace-nowrap',
         size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs',
         bad
           ? 'border-brand/30 bg-brand-tint text-brand'
@@ -43,7 +43,7 @@ export function CostChip({ id, lang, size = 'sm' }: { id: string | null; lang: L
   return (
     <span
       className={[
-        'inline-flex shrink-0 items-center rounded-full border font-medium whitespace-nowrap',
+        'inline-flex shrink-0 items-center border font-medium whitespace-nowrap',
         size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs',
         c.clean
           ? 'border-line bg-paper/70 text-ink-soft'
@@ -72,7 +72,7 @@ export function AbuseChip({ id, lang, size = 'sm' }: { id: string | null; lang: 
   return (
     <span
       className={[
-        'inline-flex shrink-0 items-center gap-1 rounded-full border border-brand/40 bg-brand-tint font-semibold whitespace-nowrap text-brand',
+        'inline-flex shrink-0 items-center gap-1 border border-brand/40 bg-brand-tint font-semibold whitespace-nowrap text-brand',
         size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs',
       ].join(' ')}
     >

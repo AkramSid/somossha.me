@@ -220,7 +220,7 @@ export default function ReportPeek({
         className="relative flex max-h-[92dvh] w-full max-w-3xl flex-col sm:max-h-[86dvh]"
         style={{ animation: 'peek-rise 300ms cubic-bezier(0.16, 1, 0.3, 1)' }}
       >
-        <div className={`${settled ? 'glass' : 'glass-still'} relative flex min-h-0 flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl`}>
+        <div className={`${settled ? 'glass' : 'glass-still'} relative flex min-h-0 flex-col overflow-hidden`}>
           <div aria-hidden="true" className="glass-sheen" />
           <div
             aria-hidden="true"
@@ -228,7 +228,7 @@ export default function ReportPeek({
           />
 
           {/* Grab handle: this opens as a sheet from the bottom on a phone. */}
-          <div aria-hidden="true" className="relative mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-ink/15 sm:hidden" />
+          <div aria-hidden="true" className="relative mx-auto mt-2.5 h-1 w-10 shrink-0 bg-ink/15 sm:hidden" />
 
           <header className="relative flex items-start gap-4 px-6 pt-5 pb-5 sm:px-8 sm:pt-7">
             <div className="min-w-0 flex-1">
@@ -237,7 +237,7 @@ export default function ReportPeek({
                   {[pick(office, lang), pick(district, lang)].filter(Boolean).join(' · ')}
                 </span>
                 {row.hasEvidence && (
-                  <span className="rounded-full border border-brand/30 bg-brand-tint/80 px-2 py-0.5 font-medium text-brand">
+                  <span className="border border-brand/30 bg-brand-tint/80 px-2 py-0.5 font-medium text-brand">
                     {s.rv.evidence}
                   </span>
                 )}
@@ -255,7 +255,7 @@ export default function ReportPeek({
               type="button"
               onClick={onClose}
               aria-label={s.home.peekClose}
-              className="shrink-0 rounded-full border border-white/70 bg-paper/60 p-2 text-ink-soft shadow-sm transition hover:bg-paper hover:text-brand"
+              className="shrink-0 border border-white/70 bg-paper/60 p-2 text-ink-soft shadow-sm transition hover:bg-paper hover:text-brand"
             >
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-4 w-4">
                 <path d="M5 5l10 10M15 5L5 15" />
@@ -272,7 +272,7 @@ export default function ReportPeek({
                 takes the brand edge, and a hairline does the dividing that two
                 borders were doing before. */}
             {(chips || figures.length > 0 || showShots) && (
-              <div className="mb-6 overflow-hidden rounded-2xl border border-brand/25 bg-brand-tint/45">
+              <div className="mb-6 overflow-hidden border border-brand/25 bg-brand-tint/45">
                 <div className={`grid ${showShots ? 'sm:grid-cols-2' : ''}`}>
                   {(chips || figures.length > 0) && (
                     <div className="p-4 sm:p-5">
@@ -282,7 +282,7 @@ export default function ReportPeek({
                           <CostChip id={row.serviceCost} lang={lang} size="xs" />
                           <AbuseChip id={row.abuse} lang={lang} size="xs" />
                           {row.categories.map(c => (
-                            <span key={c} className="rounded-full border border-brand/20 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
+                            <span key={c} className="border border-brand/20 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
                               {pick(categoryById(c), lang) || c}
                             </span>
                           ))}
@@ -410,7 +410,7 @@ export default function ReportPeek({
           <footer className="relative shrink-0 border-t border-white/60 bg-paper/40 px-6 py-3.5 sm:px-8">
             <Link
               href={path(lang, `/r/${row.id}`)}
-              className="flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
+              className="flex items-center justify-center gap-2 bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
             >
               {s.home.peekFull}
               <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
@@ -469,15 +469,15 @@ function SkeletonLines() {
 
 /**
  * One evidence thumbnail.
-   *
+ *
  * It fades in on load rather than appearing at once, and holds a tinted block
  * underneath until then. The src is a signed URL minted per request, so there
  * is always a round trip before the first pixel and the tile would otherwise
  * sit white for the length of it.
-   *
+ *
  * `unoptimized` is deliberate: Next's optimiser would cache a link that expires
  * within the hour and then serve everyone after that a broken image.
-   */
+ */
 function Tile({
   shot, single, pair, label, more, eager, onOpen,
 }: {

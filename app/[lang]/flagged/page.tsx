@@ -58,7 +58,7 @@ export default async function Flagged({ params }: { params: Promise<{ lang: stri
       <h1 className="text-3xl">{s.flagged.title}</h1>
       <p className="mt-3 max-w-3xl text-ink-soft">{s.flagged.lead}</p>
 
-      <div className="mt-6 rounded-lg border border-line bg-paper-dim p-5">
+      <div className="mt-6 border border-line bg-paper-dim p-5">
         <h2 className="text-lg">{s.flagged.howTitle}</h2>
         <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.flagged.how}</p>
         <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-soft">
@@ -67,13 +67,13 @@ export default async function Flagged({ params }: { params: Promise<{ lang: stri
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-12 rounded-lg border border-dashed border-line px-6 py-12 text-center text-sm text-ink-mute">
+        <p className="mt-12 border border-dashed border-line px-6 py-12 text-center text-sm text-ink-mute">
           {s.flagged.none}
         </p>
       ) : (
         <ul className="mt-10 space-y-3">
           {rows.map(r => (
-            <li key={r.id} className="rounded-lg border border-line p-5">
+            <li key={r.id} className="border border-line p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <p className="mb-0 font-mono text-sm text-ink-mute">{r.id}</p>
                 <p className="tnum mb-0 text-sm text-ink-soft">
@@ -88,7 +88,7 @@ export default async function Flagged({ params }: { params: Promise<{ lang: stri
                 {r.reasons.map(x => {
                   const spec = flagById(x)
                   return (
-                    <li key={x} className="rounded-full border border-brand/40 bg-brand-tint px-3 py-1 text-xs text-ink-soft">
+                    <li key={x} className="border border-brand/40 bg-brand-tint px-3 py-1 text-xs text-ink-soft">
                       {spec ? pick(spec, lang) : x}
                     </li>
                   )
