@@ -192,42 +192,47 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <section id="kinds" className="mt-20 mb-16 scroll-mt-24">
         <h2 className="text-2xl">{s.home.coverage}</h2>
         <p className="mt-2 max-w-3xl text-ink-soft">{s.home.coverageNote}</p>
-        <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-          {GROUPS.map(g => (
-            <div key={g.id}>
-              <h3 className="text-sm font-semibold text-brand">{pick(g, lang)}</h3>
-              {/* On a phone the column is full width, so the kinds run side by
-                  side as chips (the same shape the report form uses) instead of
-                  one per line. From sm up the column is narrow and a plain
-                  stacked list reads better.
 
-                  Every kind is a link to its own page. This was the longest
-                  list on the site and the only one that went nowhere: a reader
-                  who recognised what happened to them had no way through from
-                  the word to the complaints filed under it.
+        {/* Two columns split by a rule, each group a muted label over a wrapped
+            row of chips.
 
-                  No slice. It used to show six per group, which was fine while
-                  the list was decoration and wrong the moment it became
-                  navigation: four of the ten service kinds had no link on the
-                  page at all. Showing all of them also makes the count below
-                  describe what is on screen rather than a total for a list the
-                  reader cannot see the end of. */}
-              <ul className="mt-2 flex flex-wrap gap-1.5 sm:block sm:space-y-1">
-                {categoriesIn(g.id).map(c => (
-                  <li key={c.id}>
-                    <Link
-                      href={p(`/c/${c.id}`)}
-                      className="block border border-line px-2.5 py-1 text-sm text-ink-soft transition hover:border-brand hover:text-brand sm:border-0 sm:px-0 sm:py-0.5 sm:hover:underline sm:hover:decoration-brand sm:hover:underline-offset-4"
-                    >
-                      {pick(c, lang)}
-                    </Link>
-                  </li>
+            It was four fixed columns of stacked text, and the shape fought the
+            data: the groups hold between two and ten kinds, so a column-per-
+            group left the short ones as stubs beside a tall one and forced the
+            list to be sliced to six to stay level. Chips wrap, so a group is as
+            wide as the row and as tall as it needs to be, and all 43 fit
+            without truncation. Each chip is also a link, and a bordered box is
+            a target a thumb can hit; a line of plain text is not.
+
+            The label is muted and the chips carry the weight, because the chips
+            are the thing you click. */}
+        <div className="mt-8 grid gap-y-10 lg:grid-cols-2 lg:gap-x-0">
+          {[GROUPS.slice(0, 4), GROUPS.slice(4)].map((column, i) => (
+            <div key={i} className={i === 0 ? 'lg:pr-10' : 'lg:border-l lg:border-line lg:pl-10'}>
+              <div className="space-y-7">
+                {column.map(g => (
+                  <div key={g.id}>
+                    <h3 className="text-xs tracking-[0.12em] text-ink-mute uppercase">{pick(g, lang)}</h3>
+                    <ul className="mt-2.5 flex flex-wrap gap-2">
+                      {categoriesIn(g.id).map(c => (
+                        <li key={c.id}>
+                          <Link
+                            href={p(`/c/${c.id}`)}
+                            className="block border border-line px-3 py-1.5 text-sm text-ink-soft transition hover:border-brand hover:bg-brand-tint hover:text-brand"
+                          >
+                            {pick(c, lang)}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           ))}
         </div>
-        <p className="mt-6 text-sm text-ink-mute">
+
+        <p className="mt-10 text-sm text-ink-mute">
           {s.home.coverageCount(f.num(CATEGORIES.length), f.num(BRANCHES.length))}
         </p>
       </section>
