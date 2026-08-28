@@ -6,13 +6,26 @@ import { pick, strings, type Lang } from '@/lib/i18n'
 import { BRANCHES, COMMON_OFFICES, OFFICES, officeById, searchOffices, type Office } from '@/lib/registry/offices'
 
 /**
- * The office field: type to search, or browse the same grouped list as before.
+ * The office field: browse the grouped list, or search it.
  *
  * A native <select> holding 190 offices is browsable in theory and unusable in
  * practice, so this keeps the grouping for anyone who wants to scroll and adds
  * the far faster path of typing a few letters. Matching runs over the Bangla
  * name, the English name and the `alias` acronyms, so দুদক and ACC both reach
  * the Anti-Corruption Commission.
+ *
+ * SHAPED LIKE components/Dropdown. The trigger is a button showing the current
+ * office, the search field lives inside the open panel, and the chosen row is
+ * ticked. It used to be one input that showed the office at rest and the query
+ * while open, which made the field the only one on the form whose text vanished
+ * when you clicked it, and left the answer unreadable for as long as you were
+ * choosing. Two controls, each doing one thing.
+ *
+ * It is not Dropdown itself, and the difference is the grouping: this list
+ * arrives in sections (the common offices, then a section per branch of the
+ * state) and Dropdown takes a flat list. Flattening 190 offices to make one
+ * component out of two would cost the reader the only structure the registry
+ * has. The look is shared; the list is not.
  *
  * The chosen id still leaves in a hidden input under the same field name, so
  * every server action reads it exactly as it read the select.
@@ -42,6 +55,7 @@ export default function OfficePicker({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
+  const btnRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const listId = useId()
@@ -74,6 +88,12 @@ export default function OfficePicker({
     return () => document.removeEventListener('mousedown', onDown)
   }, [open])
 
+  // Focus follows the panel: into the search field on open, back to the trigger
+  // on close. Anything else strands the keyboard on a control that is gone.
+  useEffect(() => {
+    if (open) inputRef.current?.focus()
+  }, [open])
+
   // Keep the highlighted row in view while arrowing through 190 offices.
   useEffect(() => {
     if (!open) return
@@ -85,20 +105,34 @@ export default function OfficePicker({
     setActive(0)
   }
 
+  /** Shut the panel. Focus is left where it is: an outside click has already
+   *  moved it somewhere the reader chose, and dragging it back to this field
+   *  would fight them for it. */
   function close() {
     setOpen(false)
     setQuery('')
   }
 
+  /** Shut it and take focus back to the trigger. For Escape and for choosing,
+   *  where the focused element is about to stop existing. */
+  function dismiss() {
+    close()
+    btnRef.current?.focus()
+  }
+
   function choose(o: Office) {
     if (value === undefined) setInner(o.id)
     onChange?.(o.id)
-    close()
-    inputRef.current?.blur()
+    dismiss()
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Escape') { close(); return }
+    // Escape is stopped, not just handled: this field sits inside a stepped
+    // form, and the panel must not close the step around it on the way out.
+    if (e.key === 'Escape') {
+      if (!open) return
+      e.stopPropagation(); e.preventDefault(); dismiss(); return
+    }
     if (e.key === 'Tab') { close(); return }
     if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) { open_(); e.preventDefault(); return }
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive(i => Math.min(i + 1, flat.length - 1)) }
@@ -116,45 +150,57 @@ export default function OfficePicker({
     <div ref={rootRef} className="relative">
       <input type="hidden" name={name} value={id} />
 
-      <div className="relative">
-        <input
-          ref={inputRef}
-          type="text"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={open && flat[active] ? `${listId}-${flat[active].id}` : undefined}
-          autoComplete="off"
-          className={`w-full border border-line bg-paper py-2.5 pr-9 pl-3 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand ${className}`}
-          value={open ? query : label}
-          placeholder={s.form.officeSearch}
-          onFocus={open_}
-          onClick={open_}
-          onChange={e => { setQuery(e.target.value); setActive(0); setOpen(true) }}
-          onKeyDown={onKeyDown}
-        />
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-ink-mute">
-          {/* A magnifier while typing, a chevron at rest: the field says which it is. */}
-          {open ? (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-4 w-4">
+      <button
+        ref={btnRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        onClick={() => (open ? close() : open_())}
+        onKeyDown={onKeyDown}
+        className={`relative w-full cursor-pointer border border-line bg-paper py-2.5 pr-9 pl-3 text-left text-ink outline-none transition focus:border-brand ${className}`}
+      >
+        <span className={`block truncate ${label ? '' : 'text-ink-mute'}`}>
+          {label || s.form.officeSearch}
+        </span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true"
+             className={`pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-ink-mute transition-transform ${open ? 'rotate-180' : ''}`}>
+          <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      {open && (
+        <div className="absolute top-full left-0 z-30 flex max-h-72 w-full flex-col border border-line border-t-0 bg-paper shadow-lg">
+          <div className="relative shrink-0 border-b border-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
+                 strokeLinecap="round" aria-hidden="true"
+                 className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-mute">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.8-3.8" />
             </svg>
-          ) : (
-            <svg viewBox="0 0 16 16" fill="currentColor" className="h-3.5 w-3.5">
-              <path d="M4.427 6.427l3.396 3.396a.25.25 0 00.354 0l3.396-3.396A.25.25 0 0011.396 6H4.604a.25.25 0 00-.177.427z" />
-            </svg>
-          )}
-        </span>
-      </div>
+            <input
+              ref={inputRef}
+              type="text"
+              role="combobox"
+              aria-expanded
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={flat[active] ? `${listId}-${flat[active].id}` : undefined}
+              autoComplete="off"
+              spellCheck={false}
+              className="w-full bg-transparent py-2.5 pr-3 pl-9 text-sm text-ink outline-none placeholder:text-ink-mute"
+              value={query}
+              placeholder={s.form.officeSearch}
+              onChange={e => { setQuery(e.target.value); setActive(0) }}
+              onKeyDown={onKeyDown}
+            />
+          </div>
 
-      {open && (
         <div
           ref={listRef}
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto border border-line bg-paper shadow-xl"
+          className="min-h-0 flex-1 overflow-y-auto"
         >
           {sections.length === 0 && (
             <p className="mb-0 px-3 py-4 text-sm text-ink-soft">{s.form.officeNoMatch}</p>
@@ -188,6 +234,7 @@ export default function OfficePicker({
               })}
             </div>
           ))}
+        </div>
         </div>
       )}
     </div>
