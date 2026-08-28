@@ -74,10 +74,19 @@ export default function WherePicker({
   }
   const opts = (of: typeof list) => of.map(u => ({ value: u.id, label: label(u.id) }))
 
+  // Three fields or four, and the row has to divide evenly either way. At a
+  // fixed three columns the thana field dropped onto a second row on its own,
+  // a single box under three, which read as a different question rather than
+  // the fourth part of this one.
+  const cols = thanas.length > 0 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
+
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className={`grid gap-3 ${cols}`}>
+      {/* Division and district both carried the label "কোথায়?", so a screen
+          reader announced the same question twice and, in Dhaka, twice over
+          the same word. Each field names its own tier. */}
       <Dropdown
-        name="division" value={division} className={selectClass} label={s.form.qWhere}
+        name="division" value={division} className={selectClass} label={s.explore.thDivision}
         options={DIVISIONS.map(d => ({ value: d.id, label: pick(d, lang) }))}
         onChange={v => {
           setDivision(v as DivisionId)
@@ -87,7 +96,7 @@ export default function WherePicker({
       />
 
       <Dropdown
-        name="district" value={activeDistrict} className={selectClass} label={s.form.qWhere}
+        name="district" value={activeDistrict} className={selectClass} label={s.explore.thDistrict}
         options={districts.map(d => ({ value: d.id, label: pick(d, lang) }))}
         onChange={v => { setDistrict(v); setPlace('') }}
       />
