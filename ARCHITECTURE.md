@@ -1135,6 +1135,157 @@ substitution, before it could bless a single alias.
 JSON to `out/ai/` for a human to check against the source document. A registry
 that a model can write to unattended is a registry nobody can cite.
 
+## Every kind of wrongdoing is a page
+
+The taxonomy is 43 kinds across 8 branches, and for ten sessions it was a list
+that went nowhere: the longest list on the site and the only one a reader could
+not act on. Someone who recognised what had happened to them had no route from
+the word to the complaints filed under it.
+
+`/c/<id>` is that route. Three decisions inside it:
+
+**The registry id, not a slug and not a query string.** `/c/ghush` is stable and
+citable no matter how the front page is laid out, and it prerenders: all 43 in
+both languages, 86 static pages, because the set is a compile-time constant.
+
+**An unknown id is a 404, never an empty list.** A filtered page that renders
+"no complaints" for a kind that does not exist tells the reader that nothing has
+happened, when what happened is that they mistyped. This is the same rule the
+peek broke with its evidence filter: a missing thing must never look identical
+to an absent thing.
+
+**`contains`, not equality.** `categories` is a `text[]` and most reports carry
+two or three. `fetchReportsInCategory` uses `.contains('categories', [id])`; an
+`eq` filter would have matched only the single-kind rows and been wrong in a way
+that produces plausible-looking output.
+
+The Bangla `hint` field prints on the Bangla page only. There is no English
+`hint`, and putting untranslated source copy under an English heading is worse
+than leaving the line out. Same rule as everywhere else here: English is its own
+copy, never a translation.
+
+## The taxonomy lives in the footer
+
+It was a section at the bottom of the front page, which meant 43 ways into the
+site existed on exactly one page, the one page that already carries fourteen
+other things. As `components/KindDirectory.tsx` in the layout it is in the
+footer of every page: all 43 category pages, every complaint, every form. That
+is where a reader is most likely to want a different kind than the one in front
+of them.
+
+**Chips, not columns of stacked text.** The branches hold between two and ten
+kinds, so a column per branch leaves তথ্য ও স্বচ্ছতা as a two-line stub beside a
+ten-line সেবা ও ঘুষ. The only way to level that row is to truncate, and the
+front page did exactly that: six per branch, which was harmless while the list
+was decoration and wrong the moment it became navigation, because four of the
+ten service kinds then had no link anywhere. Chips wrap. A branch is as wide as
+the row and as tall as it needs to be, all 43 fit, and the count underneath
+finally describes what is on the screen.
+
+**A border, not a hover underline.** Every one of these is a link, and a
+bordered box is a target a thumb can hit before the pointer arrives. A rule
+drawn under one item at a time, in a list this long, reads as an error state.
+
+## The report form is six steps, and every step stays mounted
+
+The form asked twenty-odd questions in one column, roughly six screens tall, and
+admitted it: a panel halfway down read "choose a kind above and the figure boxes
+will appear here", which is a form apologising for being too long to see. It
+gave no indication of how much was left.
+
+Six steps now, with a rail: kind, office and place, what happened, the figures,
+evidence, submit.
+
+**Panels are hidden, never unmounted.** `hidden` on the container, so
+`new FormData(form)` still collects the whole report from the last step.
+Unmounting would have meant lifting every field into React state and rewriting
+the server action's contract in order to change a layout. The form is the most
+load-bearing surface on the site; a layout change must not reach the action.
+
+**Which is why the form carries `noValidate`.** `subject`, `narrative` and
+`occurredOn` are `required` and sit inside a `display:none` panel by the time
+submit is pressed. A browser refuses to submit a form holding an invalid control
+it cannot focus, and it does so silently, with no error visible anywhere. So
+constraint validation runs per step on the way out of it, where the field is on
+screen and `reportValidity()` can point at it, and the action's Zod schema stays
+the authority it already was. Client validation here is a courtesy; the server
+schema is the contract.
+
+**A rejected submission lands on the step holding the first error.** `STEP_FIELDS`
+maps the action's error keys to step indices. "Please fix the errors" while the
+offending field is two steps away is a failure with no way to act on it.
+
+It is adjusted **during render**, against the last result seen, not in an
+effect. An effect paints the final step and then jumps, and
+`react-hooks/set-state-in-effect` rejects it outright. This is React's own
+pattern for deriving state from a changed input.
+
+**Step one will not release you without a category**, which deletes the dead
+zone the apologetic panel existed to cover.
+
+**The rail fits a phone.** Six Bangla labels do not go on one line at 320px, so
+labels appear from `md` up; below that the dots shrink and the step is named in
+a line of text underneath, `ধাপ ৩ / ৬ · ঘটনা`. Re-laid out, not truncated. The
+dots are circles in a codebase where every surface is square, for the same
+reason the radio rings are: a control showing state is not a panel, and squaring
+it would read as a row of checkboxes.
+
+## The segment bar ramp runs darkest first
+
+The ramp ran palest first while the segments run largest first, so the biggest
+share always took the faintest tone. At N=1 that painted the palest colour in
+the ramp across the entire bar under a white numeral nobody could read.
+
+The order was the defect, not the tones. Giving the largest share the weakest
+colour is backwards at every N; the single-segment case only made it impossible
+to ignore.
+
+There is a deliberate gap in lightness between the second and third tones.
+Anything in that band carries neither white nor ink text at 4.5:1, so the ramp
+skips it: two dark tones take white, three light ones take ink, every
+combination clears the floor, and the wider step makes adjacent segments easier
+to tell apart. Label colour is computed from each segment's own luminance rather
+than from its `neutral` flag, which answered a different question and would let
+a recoloured ramp silently lose its labels.
+
+The desaturation rationale is unchanged: this chart is read as a judgement, and
+five bright oranges claim a confidence the data does not have.
+
+## Small surfaces that had to agree
+
+**The complaint number.** Brand-coloured and medium weight on the complaint
+page, its sidebar and the peek. It was ink-soft grey under a grey label, which
+made the one string on the page worth writing down look like the least important
+thing there.
+
+`CopyId` gained two props rather than a second implementation. `label` turns it
+into an explicit button that says "copy" with the icon always visible;
+hover-to-reveal is right beside a number the reader has already seen and can
+return to, and wrong on the confirmation screen, where the number is issued
+once, is the only route back to the complaint, and an affordance nobody notices
+is an affordance nobody has. `what` supplies the accessible name, which was
+hardcoded to "copy the complaint number" and is wrong the moment it copies the
+privacy page's address. A second component is how two surfaces start disagreeing.
+
+**The dropdown list.** Flush against its field with the shared edge unbordered.
+Six pixels of daylight made it read as a separate surface hovering over the
+form rather than the field's own list. The chosen option is a solid brand fill;
+it used to be a tint one shade from the tint the keyboard cursor paints, so a
+list open on its own value could not answer "which one is set".
+
+**The where row.** `sm:grid-cols-3` was fixed while the field count is not:
+where thanas exist, which is Dhaka and therefore the form's default, the fourth
+dropdown dropped onto a second row alone, and one box under three reads as a
+separate question. The column count follows the field count. বিভাগ and জেলা also
+carry their own accessible labels; both announced "কোথায়?", and on the Dhaka
+default they announced it twice over the same word.
+
+**The home page below the ledgers.** Bordered panels rather than bare headings
+separated by whitespace alone, matching the ledger cards at the top so the page
+is made of one object. Side-by-side panels stretch to a shared height; they had
+been faking alignment with `lg:min-h-10` on the note, which held only while both
+notes happened to wrap the same way.
+
 ## Decisions not to relitigate
 
 **Three ledgers, never summed.** If one headline number is ever wanted, it is a
