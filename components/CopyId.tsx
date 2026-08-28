@@ -24,9 +24,15 @@ import { strings, type Lang } from '@/lib/i18n'
  * has. Same clipboard call, same live region, one component.
  */
 export default function CopyId({
-  id, lang, className = '', mono = true, label,
-}: { id: string; lang: Lang; className?: string; mono?: boolean; label?: string }) {
+  id, lang, className = '', mono = true, label, what,
+}: {
+  id: string; lang: Lang; className?: string; mono?: boolean; label?: string
+  /** The accessible name. Defaults to the complaint number, which is what this
+   *  copies almost everywhere; the privacy page copies an address. */
+  what?: string
+}) {
   const s = strings(lang)
+  const name = what ?? s.rv.copyId
   const [copied, setCopied] = useState(false)
 
   async function copy() {
@@ -44,8 +50,8 @@ export default function CopyId({
     <button
       type="button"
       onClick={copy}
-      title={s.rv.copyId}
-      aria-label={`${s.rv.copyId}: ${id}`}
+      title={name}
+      aria-label={`${name}: ${id}`}
       className={`group inline-flex items-center gap-1.5 transition hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none ${className}`}
     >
       <span className={label ? undefined : mono ? 'font-mono' : undefined}>

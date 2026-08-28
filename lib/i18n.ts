@@ -632,6 +632,7 @@ const bn = {
     people: 'জন',
     loading: 'অপেক্ষা করুন…',
     optional: 'ঐচ্ছিক',
+    copyAddress: 'ঠিকানাটি কপি করুন',
     back: 'ফিরে যান',
   },
 }
@@ -1227,6 +1228,7 @@ const en: typeof bn = {
     people: 'people',
     loading: 'Please wait…',
     optional: 'optional',
+    copyAddress: 'Copy the address',
     back: 'Go back',
   },
 }

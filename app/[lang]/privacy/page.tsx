@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { isLang, strings, type Lang } from '@/lib/i18n'
+import CopyId from '@/components/CopyId'
 
 /**
  * The privacy page.
@@ -51,9 +52,18 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
         <h2 className="relative mb-2 text-lg">{s.privacy.contactTitle}</h2>
         <p className="relative mb-0 text-sm text-ink-soft">
           {s.privacy.contactNote}{' '}
-          {/* Written out rather than mailto-linked: the address is the project's
-              own, and a plain string is one less thing for a scraper to lift. */}
-          <span className="font-medium text-brand">ops@somossha.me</span>
+          {/* Written out rather than mailto-linked: the address is the
+              project's own, and a plain string is one less thing for a scraper
+              to lift. That choice is why it needs a copy control: without a
+              mailto there is nothing to click, and an address you have to
+              transcribe by hand is an address that gets typed wrong. */}
+          <CopyId
+            id="ops@somossha.me"
+            lang={lang}
+            what={s.common.copyAddress}
+            mono={false}
+            className="align-baseline font-medium text-brand"
+          />
         </p>
       </section>
     </main>

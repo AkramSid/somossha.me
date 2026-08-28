@@ -171,7 +171,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
                 the reader needs to know it is the number they quote to find
                 this complaint again. */}
             <span className="mt-1 block text-[11px] text-ink-mute">
-              {s.rv.reportId}: <CopyId id={r.id} lang={lang} className="align-baseline text-ink-soft" />
+              {s.rv.reportId}: <CopyId id={r.id} lang={lang} className="align-baseline font-medium text-brand" />
             </span>
           </Fact>
         </dl>
@@ -368,7 +368,7 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
             </div>
 
             <p className="relative mt-4 mb-0 border-t border-line/70 pt-3 text-[11px] text-ink-mute">
-              {s.rv.reportId}: <CopyId id={r.id} lang={lang} className="align-baseline text-ink-soft" />
+              {s.rv.reportId}: <CopyId id={r.id} lang={lang} className="align-baseline font-medium text-brand" />
             </p>
           </div>
         </aside>

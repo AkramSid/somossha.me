@@ -248,7 +248,7 @@ export default function ReportPeek({
               <p className="tnum mt-2.5 mb-0 text-xs text-ink-mute">
                 {s.rv.filedAt} {stamp(row.createdAt, lang)}
                 <span className="mx-1.5 opacity-50">·</span>
-                {s.rv.reportId}: <CopyId id={row.id} lang={lang} className="align-baseline" />
+                {s.rv.reportId}: <CopyId id={row.id} lang={lang} className="align-baseline font-medium text-brand" />
               </p>
             </div>
             <button
