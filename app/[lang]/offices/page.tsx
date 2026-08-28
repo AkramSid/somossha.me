@@ -49,7 +49,7 @@ export default async function Offices({ params }: { params: Promise<{ lang: stri
                 const t = byId.get(o.id)
                 const kids = childrenOf(o.id)
                 const idx = transparencyIndex({
-                  officeId: o.id,
+                  id: o.id,
                   reports: t?.reports ?? 0,
                   repliesRequested: t?.reports ?? 0,
                   repliesReceived: t?.replied ?? 0,

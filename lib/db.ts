@@ -396,3 +396,63 @@ export async function fetchServiceGrid(): Promise<GridRow[]> {
     fromLogs: num(r.from_logs),
   }))
 }
+
+// ---------------------------------------------------------------------------
+// Place-level transparency: one row per published report, aggregated in JS.
+//
+// WHY NOT A VIEW. Every other aggregate on this page is a Postgres view, and
+// this one deliberately is not. The grid rolls the same rows up three ways
+// (division, district, upazila) and the reader switches between them, so a view
+// per level would be three views computing one thing, and the roll-up from
+// upazila to district would still have to happen somewhere. It happens once,
+// here, over a projection thin enough to ship: no narrative, no subject, no
+// contact column, nine small fields.
+//
+// The row cap is the honest limit. Past it the grid would be computed over a
+// sample and would say so; `fetchPlaceRows` returns what it read and the caller
+// compares the length against the cap rather than assuming completeness.
+// ---------------------------------------------------------------------------
+
+export const PLACE_ROW_CAP = 5000
+
+export type PlaceReportRow = {
+  divisionId: string
+  districtId: string
+  upazila: string | null
+  /** 'replied' is the state an office answering the report puts it in. */
+  state: string
+  resolved: boolean
+  hasEvidence: boolean
+  /** Overcharge above the printed fee, already computed by the database. */
+  takaLost: number
+  officialFee: number | null
+  amountPaid: number | null
+}
+
+/**
+ * Published reports, projected to what the place index needs.
+ *
+ * Read from `reports` and not from `ranked_reports`, because the ranked view
+ * has no `upazila` column and the whole point of this grid is the level below
+ * the district. The anon role's column grants are what keep that safe: it may
+ * select these nine and cannot select the sealed contact, whichever table it
+ * asks. See supabase/migrations/0003, `grant select (...)`.
+ */
+export async function fetchPlaceRows(limit = PLACE_ROW_CAP): Promise<PlaceReportRow[]> {
+  if (!db) return []
+  const { data, error } = await db.from('reports')
+    .select('division_id,district_id,upazila,state,resolved,has_evidence,taka_lost,official_fee,amount_paid')
+    .order('created_at', { ascending: false }).limit(limit)
+  if (error || !data) return []
+  return rows(data).map(r => ({
+    divisionId: String(r.division_id),
+    districtId: String(r.district_id),
+    upazila: (r.upazila as string | null) ?? null,
+    state: String(r.state),
+    resolved: r.resolved === true,
+    hasEvidence: r.has_evidence === true,
+    takaLost: num(r.taka_lost),
+    officialFee: r.official_fee === null || r.official_fee === undefined ? null : num(r.official_fee),
+    amountPaid: r.amount_paid === null || r.amount_paid === undefined ? null : num(r.amount_paid),
+  }))
+}
