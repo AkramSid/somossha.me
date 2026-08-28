@@ -1,0 +1,53 @@
+# The repo's own gates, on every push and every pull request.
+#
+# WHAT THIS IS NOT, ANY MORE. This file briefly also deployed, because the
+# Vercel project had no Git integration and releasing meant a person running the
+# CLI by hand: production sat fifteen commits behind for three sessions. The
+# project is now connected to AkramSid/somossha-web with main as its production
+# branch, so Vercel builds and releases every push itself, with no token stored
+# here to go stale and nothing to remember. The deploy job was deleted the hour
+# that connection was made.
+#
+# WHY IT SURVIVES AS CHECKS. Vercel's build runs `next build` and nothing else,
+# so it catches a type error and is blind to everything this project actually
+# gets wrong. `npm run verify` is the part worth keeping: i18n key parity across
+# both languages, which is the check that stops an English page rendering Bangla
+# or a missing key rendering nothing; the key guard, which stops a free-tier API
+# key whose terms permit training on its input from reaching a file that ships;
+# and the QR round-trip. None of those are inferable from a build succeeding.
+#
+# It gates nothing, and that is deliberate rather than an omission. Vercel
+# deploys in parallel on its own trigger, so a red run here does not hold a
+# release; it puts a failed check on the commit where somebody will see it. The
+# alternative, routing the deploy back through this file to make it a gate,
+# means storing a Vercel token in GitHub secrets and rotating it in two places.
+# scripts/rotate.sh exists because these do rotate.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Verify
+        run: npm run verify
+      - name: Build
+        run: npm run build
