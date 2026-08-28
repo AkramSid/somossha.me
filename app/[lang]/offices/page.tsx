@@ -36,6 +36,13 @@ export default async function Offices({ params }: { params: Promise<{ lang: stri
         <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-soft">
           <strong className="text-brand">{s.offices.guardLead}</strong> {s.offices.guard(f.num(MIN_REPORTS))}
         </p>
+        {/* The same index over places rather than offices. Linked from here and
+            not only from the nav, because this is the page where a reader has
+            just met the score and is most likely to want the other cut of it. */}
+        <p className="mt-3 mb-0 text-sm">
+          <Link href={p('/transparency')} className="text-brand underline">{s.grid.title}</Link>
+          <span className="text-ink-mute"> · {s.nav.desc.grid}</span>
+        </p>
       </div>
 
       {BRANCHES.map(b => {

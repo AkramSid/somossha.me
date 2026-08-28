@@ -12,7 +12,7 @@ import type { Strings } from '@/lib/i18n'
  * SVG.
  */
 
-export type NavIcon = 'ledger' | 'data' | 'offices' | 'petitions' | 'track' | 'served'
+export type NavIcon = 'ledger' | 'data' | 'grid' | 'offices' | 'petitions' | 'track' | 'served'
 
 export type NavItem = {
   href: string
@@ -24,6 +24,9 @@ export type NavItem = {
 export const NAV: readonly NavItem[] = [
   { href: '/',         icon: 'ledger',    label: s => s.nav.ledger,    desc: s => s.nav.desc.ledger },
   { href: '/explore',  icon: 'data',      label: s => s.nav.data,      desc: s => s.nav.desc.data },
+  // Between the charts and the office list, because it is the bridge: the same
+  // index the office cards carry, laid out over places instead.
+  { href: '/transparency', icon: 'grid', label: s => s.nav.grid, desc: s => s.nav.desc.grid },
   { href: '/offices',  icon: 'offices',   label: s => s.nav.offices,   desc: s => s.nav.desc.offices },
   { href: '/petition', icon: 'petitions', label: s => s.nav.petitions, desc: s => s.nav.desc.petitions },
   { href: '/track',    icon: 'track',     label: s => s.nav.track,     desc: s => s.nav.desc.track },

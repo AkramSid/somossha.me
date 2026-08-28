@@ -1,0 +1,66 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import TransparencyGrid from '@/components/TransparencyGrid'
+import { fetchPlaceRows } from '@/lib/db'
+import { fmt } from '@/lib/format'
+import { isLang, path, strings, type Lang } from '@/lib/i18n'
+import { MIN_REPORTS } from '@/lib/model/transparency'
+
+/**
+ * The place-level index.
+ *
+ * `revalidate = 0` rather than the 60 the rest of the site uses. Every other
+ * page here is a document that happens to carry figures and is fine a minute
+ * stale; this one is a live instrument the reader filters and re-filters, and
+ * an ISR copy would hand two people at the same URL two different grids with no
+ * way to tell which was older. The client re-reads on its own interval from
+ * here on, so the cost is one query per visit, over a nine-column projection.
+ */
+export const revalidate = 0
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params
+  const s = strings(isLang(lang) ? lang : 'bn')
+  return { title: `${s.grid.title} | ${s.brand.name}`, description: s.grid.lead }
+}
+
+export default async function Transparency({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: raw } = await params
+  if (!isLang(raw)) notFound()
+  const lang: Lang = raw
+  const s = strings(lang)
+  const f = fmt(lang)
+  const p = (href: string) => path(lang, href)
+
+  const rows = await fetchPlaceRows()
+
+  return (
+    <main className="shell py-12">
+      <h1 className="text-3xl">{s.grid.title}</h1>
+      <p className="mt-3 max-w-3xl text-ink-soft">{s.grid.lead}</p>
+
+      <div className="mt-6 grid gap-3 border border-line bg-paper-dim p-5 sm:grid-cols-2">
+        <div>
+          <h2 className="text-lg">{s.offices.howTitle}</h2>
+          <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.grid.method}</p>
+        </div>
+        <div>
+          <h2 className="text-lg">{s.grid.level.upazila}</h2>
+          <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.grid.noMunicipality}</p>
+        </div>
+      </div>
+
+      <div className="mt-10">
+        <TransparencyGrid initialRows={rows} lang={lang} fetchedAt={new Date().toISOString()} />
+      </div>
+
+      <p className="mt-16 text-sm text-ink-mute">
+        {s.offices.title}:{' '}
+        <Link href={p('/offices')} className="text-brand underline">{s.nav.offices}</Link>
+        {' · '}
+        <Link href={p('/explore')} className="text-brand underline">{s.nav.data}</Link>
+      </p>
+      <p className="mt-2 mb-0 text-xs text-ink-mute">{s.offices.guard(f.num(MIN_REPORTS))}</p>
+    </main>
+  )
+}
