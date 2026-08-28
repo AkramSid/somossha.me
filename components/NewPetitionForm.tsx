@@ -12,6 +12,7 @@ import { districtById } from '@/lib/registry/geography'
 import { upazilaLabel } from '@/lib/registry/upazilas'
 import { nextAuthority, officeById } from '@/lib/registry/offices'
 import OfficePicker from '@/components/OfficePicker'
+import Dropdown from '@/components/Dropdown'
 import WherePicker from '@/components/WherePicker'
 
 /**
@@ -37,6 +38,7 @@ export default function NewPetitionForm({
   const [officeId, setOfficeId] = useState('up_chairman')
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
+  const [threshold, setThreshold] = useState('25')
 
   const to = useMemo(() => nextAuthority(officeId), [officeId])
   const source = useMemo(() => reports.find(r => r.id === reportId), [reports, reportId])
@@ -143,11 +145,13 @@ export default function NewPetitionForm({
         </Field>
 
         <Field label={s.petition.thresholdQ} hint={s.petition.thresholdHint}>
-          <select name="threshold" defaultValue="25" className={`${cls} max-w-48`}>
-            {[10, 25, 50, 100, 250, 500].map(v => (
-              <option key={v} value={v}>{f.num(v)}</option>
-            ))}
-          </select>
+          <div className="max-w-48">
+            <Dropdown
+              name="threshold" value={threshold} onChange={setThreshold}
+              className={cls} label={s.petition.thresholdQ}
+              options={[10, 25, 50, 100, 250, 500].map(v => ({ value: String(v), label: f.num(v) }))}
+            />
+          </div>
         </Field>
 
         {res && !res.ok && (

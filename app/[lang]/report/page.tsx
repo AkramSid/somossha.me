@@ -9,6 +9,7 @@ import { submitReport, type SubmitResult } from './actions'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, needsServiceGrid } from '@/lib/model/report'
 import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
 import { GROUPS, categoriesIn, categoryById, lossesFor, type CategoryGroup } from '@/lib/registry/categories'
+import Dropdown from '@/components/Dropdown'
 import EvidencePicker from '@/components/EvidencePicker'
 import OfficePicker from '@/components/OfficePicker'
 import WherePicker from '@/components/WherePicker'
@@ -19,6 +20,7 @@ export default function ReportPage() {
   // Two-step selection: pick a group, then only that group's kinds are shown.
   // All 41 at once made the form four screens tall before the first real question.
   const [group, setGroup] = useState<CategoryGroup>('service')
+  const [basis, setBasis] = useState('')
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
@@ -68,16 +70,15 @@ export default function ReportPage() {
         <input type="hidden" name="lang" value={lang} />
 
         <Field label={s.form.qKind} hint={s.form.qKindHint} error={err('categories')}>
-          <select
-            value={group}
-            onChange={e => setGroup(e.target.value as CategoryGroup)}
-            className={`${inputCls} max-w-md`}
-            aria-label={s.form.qKindGroup}
-          >
-            {GROUPS.map(g => (
-              <option key={g.id} value={g.id}>{pick(g, lang)}</option>
-            ))}
-          </select>
+          <div className="max-w-md">
+            <Dropdown
+              value={group}
+              onChange={v => setGroup(v as CategoryGroup)}
+              options={GROUPS.map(g => ({ value: g.id, label: pick(g, lang) }))}
+              className={inputCls}
+              label={s.form.qKindGroup}
+            />
+          </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
             {categoriesIn(group).map(c => {
@@ -204,13 +205,16 @@ export default function ReportPage() {
                  error={err('publicBasis')}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Num name="publicAmount" label={s.form.amount} />
-              <label className="block">
+              {/* A div, not a label: a label does not associate with a button,
+                  and the dropdown's trigger is one. The name is on the field. */}
+              <div>
                 <span className="mb-1 block text-sm text-ink-soft">{s.form.basis}</span>
-                <select name="publicBasis" className={selectCls}>
-                  <option value="">{s.form.choose}</option>
-                  {AMOUNT_BASIS.map(b => <option key={b.id} value={b.id}>{pick(b, lang)}</option>)}
-                </select>
-              </label>
+                <Dropdown
+                  name="publicBasis" value={basis} onChange={setBasis}
+                  placeholder={s.form.choose} className={selectCls} label={s.form.basis}
+                  options={AMOUNT_BASIS.map(b => ({ value: b.id, label: pick(b, lang) }))}
+                />
+              </div>
             </div>
             <input name="projectRef" placeholder={s.form.projectRef} className={`${inputCls} mt-3`} />
           </Field>

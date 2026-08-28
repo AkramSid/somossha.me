@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import Dropdown from '@/components/Dropdown'
 import type { FeedRow } from '@/lib/db'
 import { fmt } from '@/lib/format'
 import { pick, strings, type Lang } from '@/lib/i18n'
@@ -170,20 +171,17 @@ function Select({
   all: string
 }) {
   return (
-    <label className="min-w-0">
-      <span className="sr-only">{label}</span>
-      <select
+    <div className="min-w-0 max-w-[11rem]">
+      <Dropdown
         value={value}
-        onChange={e => onChange(e.target.value)}
-        className={`max-w-[11rem] truncate rounded-lg border bg-paper px-3 py-2 text-sm outline-none transition focus:border-brand ${
+        onChange={onChange}
+        label={label}
+        placeholder={`${label}: ${all}`}
+        options={options.map(o => ({ value: o.value, label: o.label }))}
+        className={`w-full rounded-lg border bg-paper px-3 py-2 text-sm outline-none transition focus:border-brand ${
           value ? 'border-brand bg-brand-tint font-medium text-brand' : 'border-line text-ink-soft'
         }`}
-      >
-        <option value="">{label}: {all}</option>
-        {options.map(o => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-    </label>
+      />
+    </div>
   )
 }

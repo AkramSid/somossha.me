@@ -1,9 +1,10 @@
 'use client'
 
 import { useParams } from 'next/navigation'
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { submitSuggestion, type SuggestResult } from './actions'
 import { KIND_LABELS, KIND_LABELS_EN } from '@/lib/suggest-kinds'
+import Dropdown from '@/components/Dropdown'
 import EvidencePicker from '@/components/EvidencePicker'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 
@@ -13,6 +14,7 @@ export default function Suggest() {
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
   const kinds = lang === 'bn' ? KIND_LABELS : KIND_LABELS_EN
+  const [kind, setKind] = useState(Object.keys(KIND_LABELS)[0])
 
   if (result?.ok) {
     return (
@@ -31,12 +33,13 @@ export default function Suggest() {
       {/* No encType: React sets multipart itself for a function action, and
           specifying one makes it warn and override. */}
       <form action={action} className="mt-8 space-y-6">
-        <label className="block">
+        <div>
           <span className="mb-1 block text-sm font-medium">{s.suggest.kind}</span>
-          <select name="kind" required className={cls}>
-            {Object.entries(kinds).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-          </select>
-        </label>
+          <Dropdown
+            name="kind" value={kind} onChange={setKind} className={cls} label={s.suggest.kind}
+            options={Object.entries(kinds).map(([k, label]) => ({ value: k, label }))}
+          />
+        </div>
         <label className="block">
           <span className="mb-1 block text-sm font-medium">{s.suggest.oneLine}</span>
           <input name="subject" required minLength={4} maxLength={160} className={cls}
