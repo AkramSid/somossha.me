@@ -153,6 +153,23 @@ export async function fetchTopReports(limit = 12): Promise<RankedRow[]> {
   return rows(data).map(toRanked)
 }
 
+/**
+ * Every published report carrying one category, by the published ranking.
+ *
+ * `contains` is the array operator, and it is the whole point: `categories` is
+ * a text[] and a report usually carries two or three, so an equality filter
+ * would silently find only the single-kind rows. Reads `ranked_reports` for the
+ * same reason every other read in this file does.
+ */
+export async function fetchReportsInCategory(category: string, limit = 60): Promise<FeedRow[]> {
+  if (!db) return []
+  const { data, error } = await db.from('ranked_reports').select(`${RANKED_COLS},created_at`)
+    .contains('categories', [category])
+    .order('rank_score', { ascending: false }).limit(limit)
+  if (error || !data) return []
+  return rows(data).map(r => ({ ...toRanked(r), createdAt: String(r.created_at) }))
+}
+
 export type FullReport = RankedRow & {
   charterDays: number | null
   hoursLost: number | null

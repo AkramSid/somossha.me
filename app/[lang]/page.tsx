@@ -186,7 +186,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      <section className="mt-20">
+      {/* mb-16 is load-bearing: this is the last section on the page and the
+          footer opens with the creed at full weight. Without it the taxonomy
+          and the creed read as one block. */}
+      <section id="kinds" className="mt-20 mb-16 scroll-mt-24">
         <h2 className="text-2xl">{s.home.coverage}</h2>
         <p className="mt-2 max-w-3xl text-ink-soft">{s.home.coverageNote}</p>
         <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -196,14 +199,28 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               {/* On a phone the column is full width, so the kinds run side by
                   side as chips (the same shape the report form uses) instead of
                   one per line. From sm up the column is narrow and a plain
-                  stacked list reads better. */}
+                  stacked list reads better.
+
+                  Every kind is a link to its own page. This was the longest
+                  list on the site and the only one that went nowhere: a reader
+                  who recognised what happened to them had no way through from
+                  the word to the complaints filed under it.
+
+                  No slice. It used to show six per group, which was fine while
+                  the list was decoration and wrong the moment it became
+                  navigation: four of the ten service kinds had no link on the
+                  page at all. Showing all of them also makes the count below
+                  describe what is on screen rather than a total for a list the
+                  reader cannot see the end of. */}
               <ul className="mt-2 flex flex-wrap gap-1.5 sm:block sm:space-y-1">
-                {categoriesIn(g.id).slice(0, 6).map(c => (
-                  <li
-                    key={c.id}
-                    className="border border-line px-2.5 py-1 text-sm text-ink-soft sm:border-0 sm:px-0 sm:py-0"
-                  >
-                    {pick(c, lang)}
+                {categoriesIn(g.id).map(c => (
+                  <li key={c.id}>
+                    <Link
+                      href={p(`/c/${c.id}`)}
+                      className="block border border-line px-2.5 py-1 text-sm text-ink-soft transition hover:border-brand hover:text-brand sm:border-0 sm:px-0 sm:py-0.5 sm:hover:underline sm:hover:decoration-brand sm:hover:underline-offset-4"
+                    >
+                      {pick(c, lang)}
+                    </Link>
                   </li>
                 ))}
               </ul>
