@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import Dropdown from '@/components/Dropdown'
+import Dropdown, { type DropdownOption } from '@/components/Dropdown'
 import type { FeedRow } from '@/lib/db'
 import { fmt } from '@/lib/format'
 import { pick, strings, type Lang } from '@/lib/i18n'
@@ -119,7 +119,8 @@ export default function FeedFilters({
             value={filters.division}
             onChange={v => set({ division: v })}
             all={s.home.filterAll}
-            options={divisions.map(d => ({ value: d.id, label: pick(d, lang) }))}
+            lang={lang}
+            options={divisions.map(d => ({ value: d.id, label: pick(d, lang), keywords: `${d.bn} ${d.en}` }))}
           />
         )}
 
@@ -129,7 +130,8 @@ export default function FeedFilters({
             value={filters.category}
             onChange={v => set({ category: v })}
             all={s.home.filterAll}
-            options={categories.map(c => ({ value: c.id, label: pick(c, lang) }))}
+            lang={lang}
+            options={categories.map(c => ({ value: c.id, label: pick(c, lang), keywords: `${c.bn} ${c.en}` }))}
           />
         )}
 
@@ -139,7 +141,8 @@ export default function FeedFilters({
             value={filters.result}
             onChange={v => set({ result: v })}
             all={s.home.filterAll}
-            options={results.map(r => ({ value: r.id, label: pick(r, lang) }))}
+            lang={lang}
+            options={results.map(r => ({ value: r.id, label: pick(r, lang), keywords: `${r.bn} ${r.en}` }))}
           />
         )}
 
@@ -162,14 +165,16 @@ export default function FeedFilters({
 }
 
 function Select({
-  label, value, onChange, options, all,
+  label, value, onChange, options, all, lang,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
-  options: { value: string; label: string }[]
+  options: DropdownOption[]
   all: string
+  lang: Lang
 }) {
+  const s = strings(lang)
   return (
     <div className="min-w-0 max-w-[11rem]">
       <Dropdown
@@ -177,7 +182,9 @@ function Select({
         onChange={onChange}
         label={label}
         placeholder={`${label}: ${all}`}
-        options={options.map(o => ({ value: o.value, label: o.label }))}
+        options={options}
+        searchPlaceholder={s.grid.search}
+        noMatchLabel={s.grid.noMatch}
         className={`w-full border bg-paper px-3 py-2 text-sm outline-none transition focus:border-brand ${
           value ? 'border-brand bg-brand-tint font-medium text-brand' : 'border-line text-ink-soft'
         }`}

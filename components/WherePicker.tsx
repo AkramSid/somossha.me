@@ -72,7 +72,11 @@ export default function WherePicker({
     const u = upazilaById(id)
     return u ? (lang === 'bn' ? u.bn : u.en) : id
   }
-  const opts = (of: typeof list) => of.map(u => ({ value: u.id, label: label(u.id) }))
+  // Both scripts go in the keywords, so the search field inside the dropdown
+  // finds নরসিংদী from "narsingdi" and back again. The label stays in one
+  // language: a row reading "সাভার Savar" is a field that cannot decide.
+  const opts = (of: typeof list) =>
+    of.map(u => ({ value: u.id, label: label(u.id), keywords: `${u.bn} ${u.en}` }))
 
   // Three fields or four, and the row has to divide evenly either way. At a
   // fixed three columns the thana field dropped onto a second row on its own,
@@ -87,7 +91,7 @@ export default function WherePicker({
           the same word. Each field names its own tier. */}
       <Dropdown
         name="division" value={division} className={selectClass} label={s.explore.thDivision}
-        options={DIVISIONS.map(d => ({ value: d.id, label: pick(d, lang) }))}
+        options={DIVISIONS.map(d => ({ value: d.id, label: pick(d, lang), keywords: `${d.bn} ${d.en}` }))}
         onChange={v => {
           setDivision(v as DivisionId)
           setDistrict(districtsIn(v as DivisionId)[0].id)
@@ -97,7 +101,7 @@ export default function WherePicker({
 
       <Dropdown
         name="district" value={activeDistrict} className={selectClass} label={s.explore.thDistrict}
-        options={districts.map(d => ({ value: d.id, label: pick(d, lang) }))}
+        options={districts.map(d => ({ value: d.id, label: pick(d, lang), keywords: `${d.bn} ${d.en}` }))}
         onChange={v => { setDistrict(v); setPlace('') }}
       />
 
@@ -111,6 +115,8 @@ export default function WherePicker({
         className={selectClass}
         label={s.form.upazila}
         options={legacy ? [{ value: legacy, label: legacy }, ...opts(upazilas)] : opts(upazilas)}
+        searchPlaceholder={s.grid.search}
+        noMatchLabel={s.grid.noMatch}
         onChange={setPlace}
       />
 
@@ -121,6 +127,8 @@ export default function WherePicker({
           className={selectClass}
           label={s.form.thana}
           options={opts(thanas)}
+          searchPlaceholder={s.grid.search}
+          noMatchLabel={s.grid.noMatch}
           onChange={setPlace}
         />
       )}

@@ -195,7 +195,7 @@ export default function ReportPage() {
               <Dropdown
                 value={group}
                 onChange={v => setGroup(v as CategoryGroup)}
-                options={GROUPS.map(g => ({ value: g.id, label: pick(g, lang) }))}
+                options={GROUPS.map(g => ({ value: g.id, label: pick(g, lang), keywords: `${g.bn} ${g.en}` }))}
                 className={inputCls}
                 label={s.form.qKindGroup}
               />
@@ -344,7 +344,7 @@ export default function ReportPage() {
                   <Dropdown
                     name="publicBasis" value={basis} onChange={setBasis}
                     placeholder={s.form.choose} className={selectCls} label={s.form.basis}
-                    options={AMOUNT_BASIS.map(b => ({ value: b.id, label: pick(b, lang) }))}
+                    options={AMOUNT_BASIS.map(b => ({ value: b.id, label: pick(b, lang), keywords: `${b.bn} ${b.en}` }))}
                   />
                 </div>
               </div>
