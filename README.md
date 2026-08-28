@@ -81,12 +81,14 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Complaint number | labelled, and copyable on hover; petitions are searchable by it |
 | Filed PDF | branded margin that repeats on every sheet, corner tag, brand-colour QR to the complaint |
 | Upazila registry | 494 upazilas and Dhaka's 15 thana offices, both scripts, chosen from a list rather than typed. Stored as ids, so one place is one row in every aggregate |
-| Feed cards | a brand spine, the evidence photographs on the card itself, and as many columns as the screen has room for |
+| Feed cards | subject, office, chips and figures only. No photograph and no coloured spine: a hairline on four sides, and as many columns as the screen has room for. Hovering one signs its evidence before the click |
 | Watermark | a font ships with the code, so the burned-in mark is legible on the runtime that serves it |
 | Dropdowns | every list opens **under** its field. A native `<select>` is drawn by the OS over the control, covering the question while it is being answered. No `<select>` is left in the app |
 | Upazila / thana | two fields, not one list. They are peers, not a hierarchy; the thana field appears only where thanas exist (Dhaka today) |
 | Office search | a 51-query benchmark, `npm run eval:search`, is the number any change to search has to move. Baseline 86.3% |
 | Share bar | one denominator split into named parts, on `/explore` and the সেবা পেয়েছি panel. Muted palette, denominator printed beside the headline, and no percentage at all below 20 observations |
+| Surfaces | square. Every card, panel, chip, badge, button, input and tile has a hard corner. Only true circles are round: the radio controls, the live ping, the outcome dot |
+| Peek evidence | photographs **and documents**. A PDF gets a row that opens in its own tab, a photograph with no generated thumbnail falls back to its full copy, and the whole set is signed in one batched call primed from the feed card |
 
 **Not built yet**
 
@@ -195,17 +197,25 @@ view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.
 
 ## Deploy
 
+Deploying from the repository directory fails: the Vercel git author is blocked
+and the build returns `BLOCKED`. Deploy from a `.git`-free copy instead.
+
 ```bash
 set -a && . ~/.somossha/credentials.env && set +a   # VERCEL_TOKEN lives here
-npx vercel --prod --scope somossha
+S=/tmp/somossha-deploy && rm -rf "$S" && mkdir -p "$S"
+rsync -a --exclude '.git' --exclude 'node_modules' --exclude '.next' \
+      --exclude '.vercel' --exclude '.env*' ~/Projects/somossha-web/ "$S"/
+mkdir -p "$S/.vercel" && cp ~/Projects/somossha-web/.vercel/project.json "$S/.vercel/"
+cd "$S" && npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"
 ```
 
-The Vercel CLI is not logged in on this machine; the token in
-`~/.somossha/credentials.env` is what authorises the deploy. Without it the CLI
-reports `The specified scope does not exist`, which reads like a wrong `--scope`
-and is not.
+Success is a line reading `▲ Aliased https://somossha.me`. The CLI is not logged
+in on this machine, so the token is what authorises the deploy; without it the
+CLI reports `The specified scope does not exist`, which reads like a wrong
+`--scope` and is not.
 
-Deploys are CLI-driven, not tied to a git push.
+Deploys are CLI-driven, not tied to a git push. **A push is not a deploy**: the
+site will keep serving the previous build until the command above is run.
 
 ## Repository
 

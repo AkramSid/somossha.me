@@ -291,26 +291,37 @@ that is not one of them. The old shell was 72rem, which could never hold more
 than two columns; the side space it was throwing away on a wide screen is where
 the third and fourth columns live.
 
-**The brand spine.** A 3px brand edge down the left of every card, solid on a
-new arrival and softened otherwise. Four columns of bordered rectangles read as a
-grid of tiles; the spine is what makes them read as filed complaints.
+**No spine, and no photographs.** Both were tried and both came off, and the
+reasoning that put them there is recorded because it was not wrong, it was
+outweighed.
 
-**The photographs are on the card.** A card that says "Evidence" and shows none
-is a claim the reader has to take on trust, so approved images are signed and
-laid out the way a timeline lays them out: one fills the frame, two split it,
-three put the first tall beside a stacked pair, four make a square. The frame is
-a fixed 16/10 whatever the count, so one portrait photograph cannot stretch a
-card to twice the height of its neighbours.
+The spine was a 3px brand edge down the left of every card, solid on a new
+arrival and softened otherwise, on the argument that four columns of bordered
+rectangles read as a grid of tiles and the edge makes them read as filed
+complaints. What it actually did was style a public record as a product card:
+one coloured side, one asymmetric radius, and a shape that belongs to a
+marketing site. The card is now a hairline on four sides with square corners,
+which is what a filed document looks like. "New" lost the escalation the solid
+edge gave it and is carried by the tint and the brand-tinted border alone.
 
-Three things about how they are fetched. They come from `evidenceThumbs()`, one
-query and ONE batch signing call for the whole visible page, because the obvious
-shape (`evidenceFor` per card) is a round trip per card and the feed holds
-twenty. They are the 480px thumbnails, never the full copies, so a reader on a
-phone connection does not pay several megabytes to look at a list. And nothing is
-reserved before they arrive: `has_evidence` on the row is the reporter's own
-declaration that a receipt exists, not a count of approved files, so a skeleton
-drawn from it would collapse on the cards where the two disagree. Ids that come
-back with no photographs are cached as empty, or every poll would ask again.
+The photographs were there because a card that says "Evidence" and shows none is
+a claim the reader has to take on trust. They were removed on the reader's
+judgement that the front page is an index, not a gallery. The whole fetch path
+went with them: `CardShots`, the `shots` state, the `evidenceThumbs()` batch and
+its 20 minute re-signing timer. Rendering nothing while still signing up to 48
+thumbnails on every 30 second poll is pure waste, so nothing is signed for the
+feed at all now.
+
+`evidenceThumbs()` survives in `app/[lang]/r/[id]/actions.ts` with no caller. It
+is gated to `state='approved'`, so an unused export is dead code and not
+exposure, and it makes putting the photographs back a one-line change.
+
+**What the card does instead: it primes the peek.** `onPointerEnter`,
+`onPointerDown` and `onFocus` all call `prefetchEvidence(id)`, so the signing
+round trip starts while the pointer is still travelling and the panel opens onto
+an image that is already downloading. Three entry points because hover does not
+exist on touch and neither exists for the keyboard; they fold into one cached
+promise per report, and a miss costs nothing.
 
 `ReportPeek.tsx` opens one report over the page instead of navigating: the feed is
 the hook and the report is the payoff, and a route change loses most readers at
@@ -967,6 +978,84 @@ URL that expires within the hour, so the optimiser would cache a link that is
 dead by the time the next reader arrives and then serve a broken image to
 everyone.
 
+### Every approved file, not only the photographs with thumbnails
+
+The panel used to reduce its evidence to `kind === 'image' && thumb`, and that
+one filter dropped two classes of approved file without saying so.
+
+`evidence_kind` is an enum of `image | document` (migration `0006`), so **no PDF
+has ever been rendered in the peek**. A reporter could upload the receipt that
+proves the whole complaint, have it approved, and find the panel showing nothing.
+The complaint page at `/r/[id]` rendered it correctly the entire time, which is
+why this survived: the two surfaces disagreed and only one of them was looked at.
+
+The second was quieter. A photograph whose thumbnail was never generated comes
+back with a valid `url` and a null `thumb`, and `&& thumb` discarded it as though
+it did not exist.
+
+So the split happens at the render, not at the fetch. `images` takes anything of
+kind `image` with either source and falls back to the full copy when the
+thumbnail is missing; `docs` takes the rest and gets a row that opens in its own
+tab, the same treatment `EvidenceCard` already gave it. The lightbox is indexed
+over `images` alone, because a PDF has no frame to step onto.
+
+For a site whose entire claim is "here is the proof", silently not showing the
+proof is the most expensive class of bug available, and it was invisible because
+the failure looked exactly like a report that had no evidence.
+
+### Three waits in series, removed
+
+Opening a report was slow for three independent reasons, and fixing one without
+the others would have moved nothing a reader could feel.
+
+**One signing call, not two per file.** `evidenceFor()` awaited the full URL and
+then the thumbnail inside a per-row async map. Four photographs meant eight
+serial round trips to storage before the browser could request a single pixel. It
+is now one `createSignedUrls()` over every path on the report, full copies and
+thumbnails together, matched back by path because the order of the answer is not
+promised. This is the same shape `evidenceThumbs()` already used for the feed;
+the per-row version predated it and was never revisited.
+
+**The fetch starts before the panel exists.** `prefetchEvidence()` in
+`ReportPeek.tsx` holds a promise per report, and the feed card calls it on
+approach. The panel subscribes to that promise instead of starting one, so the
+signing round trip and the image download stop running back to back after the
+reader has already committed to looking. Entries expire at 20 minutes, inside the
+30 minute signature, or a reader who leaves a tab open would reopen a card onto
+dead URLs. A rejected fetch is deliberately not cached: one bad round trip would
+otherwise leave a report pictureless for the life of the tab.
+
+**The first tile is eager.** It sat behind `next/image`'s default lazy loading,
+which costs an intersection-observer tick on a panel that is already on screen.
+It carries `priority` and `fetchPriority="high"`; the rest stay lazy.
+
+## Square corners, and the one exception
+
+Every surface on the site has a hard corner: cards, panels, chips, badges,
+buttons, inputs, tiles, the peek, the lightbox, the dropdowns, the meters. 173
+`rounded-*` classes came out across 34 files.
+
+This is not a taste preference, it is the same argument as the spine. A rounded
+surface with a soft shadow is the visual grammar of a product tile, and this site
+publishes filed complaints against government offices. It should read like a
+document, and the previous state was not even consistently rounded: a chip was a
+pill in the feed and a pill again in the peek while the card holding both had a
+different radius on one side.
+
+**What stays round is what is a circle rather than a corner:** the radio rings
+and their dots on `/report` and `/served`, where a square control reads as a
+checkbox and changes what it promises; the live-count ping and its dot; the
+outcome dot inside `ResultChip`; and `.glass-bloom`, a 48px-blurred colour blob
+with no visible edge at all. `.doc-frame` keeps a 1.5mm radius on the printed
+PDF's border, which is print-only and was left alone.
+
+A mechanical sweep over class strings is worth one warning: the pass that removed
+these also collapsed the leading indentation of every line it rewrote, because
+the same regex that squeezed doubled spaces inside a class list squeezed the
+indent in front of it. It was repaired by matching each damaged line back to its
+`HEAD` original. If this is ever repeated, anchor the substitution inside the
+quoted class string.
+
 ## Evidence integrity, and where the hash goes
 
 The sha256 used to be printed across the face of every evidence card, which put
@@ -1085,6 +1174,21 @@ believed. The field and code path exist; import BBS 2022 when available.
 **Upazila is a closed registry, and thana is its own field.** They are peers, not
 a hierarchy; one column stores whichever was chosen. Recombining them into one
 list would reassert a nesting that does not exist in Bangladeshi administration.
+
+**Surfaces are square.** A hard corner everywhere except things that are
+genuinely circles. A rounded card with a soft shadow is product-tile grammar and
+this site publishes filed complaints; it should read as a document. Reversing it
+means putting a radius back on 34 files, so it is a decision, not a default.
+
+**The feed card carries no photograph.** The front page is an index, not a
+gallery, and thumbnails on cards cost a batch signing call on every 30 second
+poll for images nobody asked to see. `evidenceThumbs()` is kept with no caller so
+this is one line to undo if the judgement changes.
+
+**Evidence is never filtered by what is convenient to render.** The peek showed
+photographs with thumbnails and silently dropped documents and thumbnail-less
+images. Any surface that displays evidence shows every approved file or says why
+it cannot; a missing file must never look identical to a report with no evidence.
 
 **The live feed polls; Realtime is not used for report data.** Presence is
 memoryless and safe to push; `reports` rows are not.
