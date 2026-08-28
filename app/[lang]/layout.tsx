@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Noto_Sans_Bengali } from 'next/font/google'
-import { Lockup, Mark } from '@/components/Logo'
+import { Lockup } from '@/components/Logo'
 import LangSwitch from '@/components/LangSwitch'
 import CopyGuard from '@/components/CopyGuard'
 import MobileReportMenu from '@/components/MobileReportMenu'
-import KindDirectory from '@/components/KindDirectory'
+import SiteFooter from '@/components/SiteFooter'
 import { LANGS, isLang, path, strings, type Lang } from '@/lib/i18n'
 import { navLinks } from '@/lib/nav'
 import '../globals.css'
@@ -114,73 +114,8 @@ export default async function RootLayout({
 
         {children}
 
-        <footer className="no-print mt-12 border-t border-line bg-paper-dim">
-          <div className="shell py-14">
+        <SiteFooter lang={lang} />
 
-            {/* The directory first, the creed second. The taxonomy is the
-                site's map: forty-three ways in, and it used to exist on the
-                front page only. */}
-            <KindDirectory lang={lang} />
-
-            {/* The creed leads. A footer that opens with a legal disclaimer tells
-                the reader what the project is afraid of; this one says what it is for. */}
-            <div className="mt-10 flex flex-wrap items-start gap-x-10 gap-y-6 border-b border-line pb-10">
-              <Mark className="h-16 w-auto shrink-0 text-brand/70" />
-              <div className="max-w-2xl flex-1">
-                <p className="mb-2 text-xl leading-snug font-extrabold tracking-tight text-ink sm:text-2xl">
-                  {s.footer.creed}
-                </p>
-                <p className="mb-0 text-sm leading-relaxed text-ink-soft">{s.footer.creedNote}</p>
-              </div>
-            </div>
-
-            <div className="grid gap-10 py-10 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="lg:col-span-2">
-                <h2 className="mb-3 text-xs font-semibold tracking-wider text-ink-mute uppercase">
-                  {s.footer.about}
-                </h2>
-                <p className="mb-3 text-sm leading-relaxed text-ink-soft">{s.footer.disclaimer}</p>
-                <p className="mb-0 text-sm leading-relaxed text-ink-mute">{s.footer.privacy}</p>
-              </div>
-
-              <nav>
-                <h2 className="mb-3 text-xs font-semibold tracking-wider text-ink-mute uppercase">
-                  {s.footer.browse}
-                </h2>
-                <ul className="space-y-2 text-sm">
-                  {navLinks(s).map(n => (
-                    <li key={n.href}>
-                      <Link href={p(n.href)} className="text-ink-soft transition hover:text-brand">{n.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
-              <nav>
-                <h2 className="mb-3 text-xs font-semibold tracking-wider text-ink-mute uppercase">
-                  {s.footer.take}
-                </h2>
-                <ul className="space-y-2 text-sm">
-                  {[{ href: '/report', label: s.nav.report },
-                    { href: '/petition/new', label: s.petition.startNew },
-                    { href: '/flagged', label: s.nav.flagged },
-                  { href: '/suggest', label: s.nav.suggest },
-                    { href: '/privacy', label: s.nav.privacy }].map(n => (
-                    <li key={n.href}>
-                      <Link href={p(n.href)} className="text-ink-soft transition hover:text-brand">{n.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
-
-            {/* The domain is the wordmark in Latin, so it gets the brand split:
-                the name in ink, the TLD in brand orange. */}
-            <p className="mb-0 border-t border-line pt-6 text-sm tracking-tight">
-              <span className="font-semibold text-ink">somossha</span><span className="font-semibold text-brand">.me</span>
-            </p>
-          </div>
-        </footer>
       </body>
     </html>
   )
