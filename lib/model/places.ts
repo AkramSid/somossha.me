@@ -126,6 +126,57 @@ export type Sort = 'score' | 'reports' | 'name'
 export const SORTS: readonly Sort[] = ['score', 'reports', 'name']
 export const isSort = (v: string): v is Sort => (SORTS as readonly string[]).includes(v)
 
+// ---------------------------------------------------------------------------
+
+/**
+ * How the reader has narrowed the grid.
+ *
+ * THIS LIVES IN THE URL, and therefore in the model rather than in the
+ * component, because two places have to agree on it: the page reads it out of
+ * the query string on the server so the first paint is already the requested
+ * view, and the grid writes it back as the reader changes the dropdowns. A
+ * parser and a serialiser that disagree produce a link that does not reopen the
+ * thing it was copied from, which is the one failure this exists to prevent.
+ *
+ * It is also what the citation under the grid points at. A figure quoted from
+ * the districts of one division has to cite that table and not the national
+ * default, or the person checking the citation finds different numbers.
+ */
+export type PlaceView = { level: Level; parent: string; sort: Sort; scoredOnly: boolean }
+
+export const DEFAULT_VIEW: PlaceView = {
+  level: 'division', parent: '', sort: 'score', scoredOnly: false,
+}
+
+export function parseView(q: Record<string, string | string[] | undefined>): PlaceView {
+  const one = (k: string): string => {
+    const v = q[k]
+    return (Array.isArray(v) ? v[0] : v) ?? ''
+  }
+  const level = one('level')
+  const lv: Level = isLevel(level) ? level : DEFAULT_VIEW.level
+  const sort = one('sort')
+  return {
+    level: lv,
+    // A parent id is only honoured at a level that offers the dropdown. Under
+    // `level=division` there is no such control on screen, so an id from the URL
+    // would filter every column away with nothing to explain why or undo it.
+    parent: lv === 'division' ? '' : one('in'),
+    sort: isSort(sort) ? sort : DEFAULT_VIEW.sort,
+    scoredOnly: one('scored') === '1',
+  }
+}
+
+/** Only what differs from the default, so an untouched grid keeps a clean URL. */
+export function viewQuery(v: PlaceView): string {
+  const q = new URLSearchParams()
+  if (v.level !== DEFAULT_VIEW.level) q.set('level', v.level)
+  if (v.parent) q.set('in', v.parent)
+  if (v.sort !== DEFAULT_VIEW.sort) q.set('sort', v.sort)
+  if (v.scoredOnly) q.set('scored', '1')
+  return q.toString()
+}
+
 /**
  * Ordering for the grid's columns and the league table.
  *

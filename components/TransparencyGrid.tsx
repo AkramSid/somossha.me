@@ -8,8 +8,8 @@ import { ago, fmt } from '@/lib/format'
 import { path, strings, type Lang } from '@/lib/i18n'
 import { DISTRICTS, DIVISIONS } from '@/lib/registry/geography'
 import {
-  cellValue, isLevel, isSort, LEVELS, parentName, placeUnits, rowAverage, sortUnits,
-  type Level, type PlaceUnit, type Sort,
+  cellValue, isLevel, isSort, LEVELS, parentName, placeUnits, rowAverage, sortUnits, viewQuery,
+  type Level, type PlaceUnit, type PlaceView, type Sort,
 } from '@/lib/model/places'
 import { INDEX_ROWS, MIN_REPORTS, band } from '@/lib/model/transparency'
 
@@ -64,12 +64,20 @@ const HATCH =
   'repeating-linear-gradient(45deg, #f4f4f5 0 5px, #fafafa 5px 10px)'
 
 export default function TransparencyGrid({
-  initialRows, lang, fetchedAt,
+  initialRows, lang, fetchedAt, view,
 }: {
   initialRows: PlaceReportRow[]
   lang: Lang
   /** When the server read the rows. ISO. */
   fetchedAt: string
+  /**
+   * The filters, parsed from the query string on the server. They arrive as a
+   * prop rather than being read from `location` here so that the first paint is
+   * already the requested view: reading the URL during render would disagree
+   * with the server's HTML, and reading it in an effect would paint the default
+   * grid first and correct it afterwards.
+   */
+  view: PlaceView
 }) {
   const s = strings(lang)
   const f = fmt(lang)
@@ -77,10 +85,10 @@ export default function TransparencyGrid({
 
   const [rows, setRows] = useState(initialRows)
   const [at, setAt] = useState(fetchedAt)
-  const [level, setLevel] = useState<Level>('division')
-  const [parent, setParent] = useState('')
-  const [sort, setSort] = useState<Sort>('score')
-  const [scoredOnly, setScoredOnly] = useState(false)
+  const [level, setLevel] = useState<Level>(view.level)
+  const [parent, setParent] = useState(view.parent)
+  const [sort, setSort] = useState<Sort>(view.sort)
+  const [scoredOnly, setScoredOnly] = useState(view.scoredOnly)
   // `ago()` reads the clock, not state, so the freshness line needs a nudge to
   // re-render between polls. A number nobody reads is cheaper than a Date.
   const [, tick] = useState(0)
@@ -97,6 +105,23 @@ export default function TransparencyGrid({
     }, POLL_MS)
     return () => clearInterval(id)
   }, [])
+
+  /**
+   * THE VIEW GOES BACK INTO THE URL, because the citation under the grid points
+   * at it. A reader who narrows this to the districts of one division and then
+   * quotes the figure is quoting that table, and a citation URL that lands the
+   * person checking it on all eight divisions is a false citation.
+   *
+   * `replaceState` and not a router push: a filter is not a page, and twelve of
+   * them in the back button is a trap rather than a history. It also keeps this
+   * off the server, which would otherwise re-run the page query per dropdown.
+   */
+  const query = viewQuery({ level, parent, sort, scoredOnly })
+
+  useEffect(() => {
+    const { pathname } = window.location
+    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname)
+  }, [query])
 
   const units = useMemo(() => placeUnits(rows, level), [rows, level])
 
@@ -138,6 +163,18 @@ export default function TransparencyGrid({
     setParent('')
   }
 
+  /**
+   * The same narrowing in words, for the citation sentence. `sort` is left out
+   * of it deliberately: it reorders the columns and changes no number, so it
+   * belongs in the URL that reproduces the view and not in the sentence that
+   * describes the data.
+   */
+  const scope = [
+    t.level[level],
+    parent ? parentOpts.find(o => o.value === parent)?.label : null,
+    scoredOnly ? t.scoredOnly : null,
+  ].filter(Boolean).join(', ')
+
   return (
     <div>
       <div className="flex flex-wrap items-end gap-3 border border-line bg-paper-dim p-4">
@@ -178,14 +215,11 @@ export default function TransparencyGrid({
       <Summary lang={lang} shown={shown.length} scored={scored.length} mean={mean}
                capped={rows.length >= PLACE_ROW_CAP} rows={rows.length} />
 
-      {/* Cited and exported at the level being shown, so the spreadsheet a
-          reader takes away is the table they were looking at rather than a
-          different cut of it. The `level` goes to the route because that is the
-          only filter that changes what the rows ARE; the parent filter narrows
-          which of them are on screen, and the export carries a `within` column
-          so the same narrowing can be done in the spreadsheet. */}
+      {/* Cited at the view being shown: the sentence names the narrowing and
+          the URL carries it, so a reader who quotes the districts of one
+          division cites that table rather than the national default. */}
       <ChartCite lang={lang} title={t.title} page={path(lang, '/transparency')}
-                 set="transparency" level={level}>
+                 set="transparency" scope={scope} query={query}>
         <Grid units={shown} lang={lang} />
         <Legend lang={lang} />
       </ChartCite>
@@ -193,7 +227,7 @@ export default function TransparencyGrid({
       <h2 className="mt-14 text-2xl">{t.totalsTitle}</h2>
       <p className="mt-2 max-w-3xl text-sm text-ink-soft">{t.totalsLead}</p>
       <ChartCite lang={lang} title={t.totalsTitle} page={path(lang, '/transparency')}
-                 set="transparency" level={level}>
+                 set="transparency" scope={scope} query={query}>
         <ScoreBars units={shown} lang={lang} />
       </ChartCite>
 

@@ -4,6 +4,7 @@ import TransparencyGrid from '@/components/TransparencyGrid'
 import { fetchPlaceRows } from '@/lib/db'
 import { fmt } from '@/lib/format'
 import { isLang, path, strings, type Lang } from '@/lib/i18n'
+import { parseView } from '@/lib/model/places'
 import { MIN_REPORTS } from '@/lib/model/transparency'
 
 /**
@@ -15,6 +16,11 @@ import { MIN_REPORTS } from '@/lib/model/transparency'
  * an ISR copy would hand two people at the same URL two different grids with no
  * way to tell which was older. The client re-reads on its own interval from
  * here on, so the cost is one query per visit, over a nine-column projection.
+ *
+ * IT READS THE FILTERS OUT OF THE QUERY STRING, so a link to a narrowed grid
+ * opens narrowed on its first paint rather than opening the national default
+ * and correcting itself. That is what makes the citation under the grid a real
+ * one: the URL in the sentence reopens the table the sentence describes.
  */
 export const revalidate = 0
 
@@ -24,7 +30,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return { title: `${s.grid.title} | ${s.brand.name}`, description: s.grid.lead }
 }
 
-export default async function Transparency({ params }: { params: Promise<{ lang: string }> }) {
+export default async function Transparency({
+  params, searchParams,
+}: {
+  params: Promise<{ lang: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const { lang: raw } = await params
   if (!isLang(raw)) notFound()
   const lang: Lang = raw
@@ -32,7 +43,7 @@ export default async function Transparency({ params }: { params: Promise<{ lang:
   const f = fmt(lang)
   const p = (href: string) => path(lang, href)
 
-  const rows = await fetchPlaceRows()
+  const [rows, view] = await Promise.all([fetchPlaceRows(), searchParams.then(parseView)])
 
   return (
     <main className="shell py-12">
@@ -51,7 +62,8 @@ export default async function Transparency({ params }: { params: Promise<{ lang:
       </div>
 
       <div className="mt-10">
-        <TransparencyGrid initialRows={rows} lang={lang} fetchedAt={new Date().toISOString()} />
+        <TransparencyGrid initialRows={rows} lang={lang} view={view}
+                          fetchedAt={new Date().toISOString()} />
       </div>
 
       <p className="mt-16 text-sm text-ink-mute">
