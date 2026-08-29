@@ -382,7 +382,23 @@ export function encode(text: string): boolean[][] {
  */
 export function toSvg(
   text: string,
-  opts: { margin?: number; size?: number; dark?: string; light?: string } = {},
+  opts: {
+    margin?: number; size?: number; dark?: string; light?: string
+    /**
+     * Colour for the three FINDER PATTERNS, the 7x7 squares in the corners, when
+     * it should differ from the rest of the code.
+     *
+     * Those three squares are what a scanner locates the symbol by, before it
+     * has decoded anything: it hunts for the 1:1:3:1:1 dark-light run that only
+     * they produce. They are therefore the part of a QR whose contrast is worth
+     * spending, and the part where a brand colour costs the most. Painting the
+     * body in brand and the finders in black keeps the mark and keeps the
+     * anchor, which is why this is split out rather than a single `dark`.
+     *
+     * Omit it and the whole code is drawn in `dark`, as before.
+     */
+    finder?: string
+  } = {},
 ): string {
   const m = encode(text)
   const margin = opts.margin ?? 4
@@ -390,12 +406,27 @@ export function toSvg(
   const light = opts.light ?? '#fff'
   const n = m.length
   const dim = n + margin * 2
-  let d = ''
-  for (let r = 0; r < n; r++)
-    for (let c = 0; c < n; c++)
-      if (m[r][c]) d += `M${c + margin} ${r + margin}h1v1h-1z`
+
+  // The three finder patterns, top-left, top-right and bottom-left. There is
+  // deliberately none at bottom-right: its absence is how a scanner works out
+  // the symbol's rotation.
+  const inFinder = (r: number, c: number): boolean =>
+    (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7)
+
+  let body = ''
+  let eyes = ''
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (!m[r][c]) continue
+      const cell = `M${c + margin} ${r + margin}h1v1h-1z`
+      if (opts.finder && inFinder(r, c)) eyes += cell
+      else body += cell
+    }
+  }
+
   const px = opts.size ? ` width="${opts.size}" height="${opts.size}"` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}"${px} shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${dim}" height="${dim}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`
+  const eyePath = eyes ? `<path d="${eyes}" fill="${opts.finder}"/>` : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}"${px} shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${dim}" height="${dim}" fill="${light}"/><path d="${body}" fill="${dark}"/>${eyePath}</svg>`
 }
 
 /** The darkest tone in the brand ramp. Brand family, and it still scans. */

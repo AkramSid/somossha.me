@@ -151,6 +151,9 @@ const bn = {
     stepCount: 'হিসাব',
     stepProof: 'প্রমাণ',
     stepSend: 'জমা',
+    /** The served form's second step. The complaint form calls its equivalent
+     *  ঘটনা, which is the wrong word for a visit that went fine. */
+    stepVisit: 'সেবা',
     stepOf: (a: string, b: string) => `ধাপ ${a} / ${b}`,
     next: 'পরবর্তী',
     back: 'আগের ধাপ',
@@ -864,6 +867,7 @@ const en: typeof bn = {
     stepCount: 'The figures',
     stepProof: 'Evidence',
     stepSend: 'Submit',
+    stepVisit: 'The visit',
     stepOf: (a: string, b: string) => `Step ${a} of ${b}`,
     next: 'Next',
     back: 'Back',

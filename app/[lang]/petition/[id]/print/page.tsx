@@ -37,7 +37,7 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
   // Brand-coloured, but the DARKEST tone in the ramp rather than #ff3d00. These
   // are photocopied in offices, and a scanner needs luminance contrast, not hue.
   // See QR_BRAND in lib/qr.ts.
-  const qr = toSvg(url, { margin: 2, dark: QR_BRAND })
+  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: '#000' })
   const office = officeById(p.officeId)
   const to = officeById(p.addressedTo)
   const chain = escalationPath(p.officeId)
@@ -211,7 +211,7 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
       <footer className="mt-8 border-t-2 border-brand pt-4 text-[10px] leading-snug text-neutral-600">
         <p className="mb-1">
           <span className="font-semibold text-black">যাচাই:</span>{' '}
-          <span className="font-mono">{url}</span>
+          <a href={url} className="print-ink font-mono text-brand no-underline">{url}</a>
         </p>
         <p className="mb-0">
           সমস্যা একটি স্বাধীন নাগরিক হিসাব, কোনো সরকারি অভিযোগ কর্তৃপক্ষ নয়। এই আবেদনপত্রটি

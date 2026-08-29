@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { fetchReport } from '@/lib/db'
-import { toSvg } from '@/lib/qr'
+import { QR_BRAND, toSvg } from '@/lib/qr'
 import { bnDate, days, people, taka, toBn } from '@/lib/format'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, STATES } from '@/lib/model/report'
 import { categoryById } from '@/lib/registry/categories'
@@ -35,7 +35,10 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
   if (!r) notFound()
 
   const url = `${SITE}/r/${r.id}`
-  const qr = toSvg(url, { margin: 2 })
+  // Brand body, black finders. The three corner squares are what a scanner
+  // locates the symbol by before it decodes anything, so they keep the strongest
+  // contrast available while the rest of the code carries the mark. See `toSvg`.
+  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: '#000' })
   const office = officeById(r.officeId)
   const state = Object.values(STATES).find(s => s.id === r.state)
 
@@ -57,17 +60,32 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
     <main className="mx-auto max-w-[820px] bg-white px-10 py-10 text-[13px] leading-relaxed text-black">
       <PrintButton />
 
-      <header className="flex items-start justify-between gap-8 border-b-2 border-black pb-5">
+      {/* Brand rules, not black. The header rule ran into the brand page frame at
+          the corner and the two read as a mistake; the document now has one
+          accent colour and black is left to the text. */}
+      <header className="print-ink flex items-start justify-between gap-8 border-b-2 border-brand pb-5">
         <div>
-          <p className="mb-1 text-[22px] font-extrabold tracking-tight">সমস্যা</p>
-          <p className="mb-2 text-[11px] text-neutral-600">নাগরিকের হিসাব · somossha.me</p>
+          {/* `print-ink` on everything coloured here: a print engine drops
+              backgrounds and tints by default, and a masthead that is brand
+              orange on screen and grey on paper is not a masthead. */}
+          <p className="print-ink mb-1 text-[22px] font-extrabold tracking-tight text-brand">সমস্যা</p>
+          {/* The domain in the two tones it carries everywhere else, and a
+              sub-line that says what the document is FOR. It read "নাগরিকের
+              হিসাব", which describes the website to somebody already holding a
+              page from it; this names the thing the office receiving it is being
+              asked to answer to, and matches the site's own title line. */}
+          <p className="mb-2 text-[11px] text-neutral-600">
+            সরকারি দপ্তরের জবাবদিহি ·{' '}
+            <span className="font-semibold text-black">somossha</span>
+            <span className="print-ink font-semibold text-brand">.me</span>
+          </p>
           <h1 className="mb-1 text-[17px] font-bold">নাগরিক অভিযোগ প্রতিবেদন</h1>
           <p className="mb-0 text-[11px] text-neutral-600">
             প্রতিবেদন আইডি <span className="font-mono font-bold">{r.id}</span> · অবস্থা: {state?.bn}
           </p>
         </div>
         <div className="shrink-0 text-center">
-          <div className="h-[104px] w-[104px]" dangerouslySetInnerHTML={{ __html: qr }} />
+          <div className="print-ink h-[104px] w-[104px]" dangerouslySetInnerHTML={{ __html: qr }} />
           <p className="mt-1 mb-0 text-[9px] text-neutral-600">স্ক্যান করে<br />সরাসরি যাচাই করুন</p>
         </div>
       </header>
@@ -133,10 +151,15 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
         </p>
       </Section>
 
-      <footer className="mt-8 border-t-2 border-black pt-4 text-[10px] leading-snug text-neutral-600">
+      <footer className="print-ink mt-8 border-t-2 border-brand pt-4 text-[10px] leading-snug text-neutral-600">
+        {/* A real anchor, so the address is clickable in the PDF rather than a
+            string to retype. Browser print engines carry <a href> through to the
+            PDF as a live link. No underline: the brand colour already says it is
+            one, and an underline under a monospace URL at 10px closes up the
+            descenders. */}
         <p className="mb-1">
           <span className="font-semibold text-black">যাচাই:</span>{' '}
-          <span className="font-mono">{url}</span>
+          <a href={url} className="print-ink font-mono text-brand no-underline">{url}</a>
         </p>
         <p className="mb-0">
           সমস্যা একটি স্বাধীন নাগরিক হিসাব, কোনো সরকারি অভিযোগ কর্তৃপক্ষ নয়। অভিযোগ মানেই

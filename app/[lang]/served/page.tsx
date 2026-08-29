@@ -2,12 +2,23 @@
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { startTransition, useActionState } from 'react'
+import { startTransition, useActionState, useRef, useState } from 'react'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
+import FormSteps, { type StepDef } from '@/components/FormSteps'
 import OfficePicker from '@/components/OfficePicker'
 import WherePicker from '@/components/WherePicker'
 import { submitServiceLog, type LogResult } from './actions'
+
+/** Which server-side field belongs to which panel, so a rejected submission can
+ *  land on the step holding the first problem rather than on the last one. Same
+ *  construction as the complaint form. */
+const STEP_FIELDS: readonly (readonly string[])[] = [
+  ['officeId', 'district', 'upazila'],
+  ['service', 'occurredOn', 'serviceResult', 'serviceCost'],
+  ['visits', 'daysTaken', 'travelHours', 'waitHours', 'otherHours', 'leaveDays', 'officialFee', 'amountPaid', 'charterDays'],
+  ['abuse', 'note'],
+]
 
 /**
  * The positive path: a visit to a public office that carried no accusation.
@@ -19,15 +30,85 @@ import { submitServiceLog, type LogResult } from './actions'
  * complaint box and nothing else. Widening the pool is what lets the front page
  * publish a percentage at all.
  *
- * Kept deliberately short. The report form is four screens because a complaint
- * has to stand up; this one has to be finishable by somebody who had a perfectly
- * ordinary morning and has no particular reason to bother.
+ * Kept deliberately short. The complaint form is six steps because a complaint
+ * has to stand up; this one is four, because it has to be finishable by somebody
+ * who had a perfectly ordinary morning and has no particular reason to bother.
+ *
+ * IT IS STEPPED FOR THE SAME REASON THE COMPLAINT FORM IS. This was one column
+ * of nine question groups, which on a phone is a page you scroll and scroll and
+ * never appear to be finishing. The rail replaces "how much more of this is
+ * there" with an answer, and that matters more here than on the complaint form:
+ * nobody abandons a complaint about being robbed, and everybody abandons a
+ * survey about a morning that went fine.
+ *
+ * Every panel stays mounted, hidden rather than unrendered, so the whole thing
+ * still submits as one FormData and nothing typed on step one is lost by the
+ * time step four is reached.
  */
 export default function ServedPage() {
   const [result, action, pending] = useActionState<LogResult | null, FormData>(submitServiceLog, null)
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
+
+  const [step, setStep] = useState(0)
+  const [furthest, setFurthest] = useState(0)
+  const [stepError, setStepError] = useState<string | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  const steps: StepDef[] = [
+    { id: 'where', label: s.form.stepWhere },
+    { id: 'visit', label: s.form.stepVisit },
+    { id: 'count', label: s.form.stepCount },
+    { id: 'send',  label: s.form.stepSend },
+  ]
+  const last = steps.length - 1
+
+  // Derived during render against the last result seen, not in an effect: an
+  // effect would paint the wrong step first and then jump, and
+  // react-hooks/set-state-in-effect rejects it outright. See the long note on
+  // the same block in app/[lang]/report/page.tsx.
+  const [seen, setSeen] = useState(result)
+  if (result !== seen) {
+    setSeen(result)
+    if (result && !result.ok) {
+      const bad = Object.keys(result.errors)
+      const at = STEP_FIELDS.findIndex(keys => keys.some(k => bad.includes(k)))
+      if (at >= 0) {
+        setStep(at)
+        setFurthest(f => Math.max(f, at))
+      }
+    }
+  }
+
+  /** The browser's own constraint validation, over the panel on screen only. */
+  function stepValid(i: number): boolean {
+    const panel = formRef.current?.querySelector<HTMLElement>(`[data-step="${i}"]`)
+    const controls = panel?.querySelectorAll<HTMLInputElement>('input, textarea, select') ?? []
+    for (const c of Array.from(controls)) {
+      if (!c.checkValidity()) {
+        setStepError(s.form.stepIncomplete)
+        c.reportValidity()
+        return false
+      }
+    }
+    setStepError(null)
+    return true
+  }
+
+  function go(i: number) {
+    setStepError(null)
+    setStep(i)
+    // Otherwise step three opens halfway down step two on a phone.
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function next() {
+    if (!stepValid(step)) return
+    const to = Math.min(last, step + 1)
+    setFurthest(f => Math.max(f, to))
+    go(to)
+  }
 
   if (result?.ok) return <Done lang={lang} />
 
@@ -56,9 +137,12 @@ export default function ServedPage() {
         <p className="mb-0 text-sm font-medium text-ink">{s.served.notAccusation}</p>
       </div>
 
-      <form onSubmit={onSubmit} className="mt-10 space-y-9">
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-10">
         <input type="hidden" name="lang" value={lang} />
 
+        <FormSteps steps={steps} current={step} furthest={furthest} onGo={go} lang={lang} />
+
+        <div data-step="0" hidden={step !== 0} className="mt-10 space-y-9">
         <Field label={s.served.qOffice} error={err('officeId')}>
           <OfficePicker lang={lang} />
         </Field>
@@ -66,7 +150,9 @@ export default function ServedPage() {
         <Field label={s.form.qWhere} error={err('district')}>
           <WherePicker lang={lang} selectClass={selectCls} />
         </Field>
+        </div>
 
+        <div data-step="1" hidden={step !== 1} className="mt-10 space-y-9">
         <Field label={s.served.qService} hint={s.served.qServiceHint}>
           <input name="service" maxLength={120} className={inputCls} autoComplete="off" />
         </Field>
@@ -94,11 +180,13 @@ export default function ServedPage() {
             ))}
           </div>
         </Field>
+        </div>
 
         {/* The same time questions the complaint form asks. A rate is only
             comparable if both sides of it are measured the same way: "people
             who got served spent N hours, people who did not spent M" is the
             whole point of keeping this denominator. See migration 0018. */}
+        <div data-step="2" hidden={step !== 2} className="mt-10 space-y-9">
         <Field label={s.form.money}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Num name="visits" label={s.served.qVisits} />
@@ -115,7 +203,9 @@ export default function ServedPage() {
         <Field label={s.form.charterDays} hint={s.form.charterHint}>
           <Num name="charterDays" label={s.form.charterUnit} />
         </Field>
+        </div>
 
+        <div data-step="3" hidden={step !== 3} className="mt-10 space-y-9">
         <Field label={s.form.qAbuse} hint={s.form.qAbuseHint}>
           <div className="grid gap-2 sm:grid-cols-2">
             {ABUSE_KINDS.map(a => (
@@ -128,16 +218,50 @@ export default function ServedPage() {
           <input name="note" maxLength={280} className={inputCls} autoComplete="off" />
         </Field>
 
-        <div className="flex flex-wrap items-center gap-4 pt-2">
-          <button
-            type="submit" disabled={pending}
-            className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-60"
-          >
-            {pending ? s.served.sending : s.served.submit}
-          </button>
+        <p className="mb-0">
           <Link href={path(lang, '/report')} className="text-sm text-ink-mute underline-offset-4 hover:text-brand hover:underline">
             {s.served.problemInstead}
           </Link>
+        </p>
+        </div>
+
+        {stepError && (
+          <p className="mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{stepError}</p>
+        )}
+        {result && !result.ok && (
+          <p className="mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
+        )}
+
+        {/* Back left, forward right, and the submit exists only on the last
+            step. A submit sitting under step two is a submit somebody presses. */}
+        <div className="mt-10 flex items-center gap-3 border-t border-line pt-6">
+          {step > 0 && (
+            <button
+              type="button"
+              onClick={() => go(step - 1)}
+              className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+            >
+              {s.form.back}
+            </button>
+          )}
+          <div className="ml-auto">
+            {step < last ? (
+              <button
+                type="button"
+                onClick={next}
+                className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep"
+              >
+                {s.form.next}
+              </button>
+            ) : (
+              <button
+                type="submit" disabled={pending}
+                className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-60"
+              >
+                {pending ? s.served.sending : s.served.submit}
+              </button>
+            )}
+          </div>
         </div>
       </form>
     </main>
