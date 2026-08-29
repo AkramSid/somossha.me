@@ -158,6 +158,17 @@ end $$;
 -- `reply_days` is the median turnaround in whole days, null until somebody has
 -- actually answered. It replaces the hardcoded null that lib/model/transparency
 -- has been passing for medianReplyDays since the index was written.
+--
+-- THE NEW COLUMNS GO AT THE END, and that is not a style choice. CREATE OR
+-- REPLACE VIEW may only append; it cannot reorder or rename. Putting
+-- `notices_sent` before `with_evidence` reads to Postgres as renaming column
+-- seven, and it refuses:
+--
+--   42P16: cannot change name of view column "with_evidence" to "notices_sent"
+--
+-- The same constraint is noted at the top of 0015. Changing what an existing
+-- column MEANS is fine, which is why `replied` can move off `state` here; only
+-- its name and position are pinned.
 
 create or replace view public.office_totals with (security_invoker = true) as
   select office_id,
@@ -165,12 +176,12 @@ create or replace view public.office_totals with (security_invoker = true) as
          coalesce(sum(taka_lost), 0)::bigint      as citizen_taka,
          coalesce(sum(public_amount), 0)::bigint  as public_taka,
          count(*) filter (where resolved)::int    as resolved,
-         count(*) filter (where replied_at is not null)::int         as replied,
+         count(*) filter (where replied_at is not null)::int as replied,
+         count(*) filter (where has_evidence)::int as with_evidence,
          count(*) filter (where reply_requested_at is not null)::int as notices_sent,
          percentile_cont(0.5) within group (
            order by extract(epoch from (replied_at - reply_requested_at)) / 86400.0
-         ) filter (where replied_at is not null)                     as reply_days,
-         count(*) filter (where has_evidence)::int as with_evidence
+         ) filter (where replied_at is not null)                     as reply_days
   from public.reports
   where state in ('documented', 'corroborated', 'replied')
   group by office_id;

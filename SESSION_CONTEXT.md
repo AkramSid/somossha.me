@@ -33,55 +33,55 @@ a fairness problem before it is a missing feature.
 
 ## What is waiting on you
 
-### 1. Run migration `0019` against Supabase. Nothing below works until you do.
+### 1. DONE. Migration `0019` is applied, and the fallbacks are gone.
 
-It is `supabase/migrations/0019_right_of_reply.sql`. There is no linked CLI in
-this repo, so it goes in the Supabase SQL editor the way every migration here
-has. It is idempotent (`add column if not exists`, `create table if not exists`,
-`create or replace`), so a re-run is safe.
+Applied 2026-08-29 through the Supabase SQL editor against project `somossha`,
+branch `main PRODUCTION`. Verified from the anon key afterwards: the five reply
+columns read 200, `office_totals.notices_sent` and `reply_days` read 200, and
+`reply_tokens` answers **401** to anon, which is the whole point of it living in
+its own ungranted table.
 
-**The code is already deployed and this is fine.** Asking PostgREST for a column
-that does not exist is a 400 for the whole request, not a null in one field, so
-the naive version of this change would have 404'd every report page for however
-long the SQL sat unapplied, and a push to `main` deploys on its own.
-`readReport` and `fetchPlaceRows` therefore ask through `restTry`, which tells a
-failed request apart from an empty result, and fall back to the 0018 column set.
-Verified against the live unmigrated database before pushing: `/r/c861c4`
-answered 200, and the transparency grid still had its numbers.
+The first run **failed and rolled back cleanly**, which is worth knowing:
 
-Check it landed:
-
-```sql
-select reply_requested_at, reply_deadline, replied_at, reply_body, reply_designation
-  from reports limit 1;                          -- 5 columns, no error
-select count(*) from reply_tokens;               -- 0
-select notices_sent, reply_days from office_totals limit 1;   -- exists
+```
+42P16: cannot change name of view column "with_evidence" to "notices_sent"
 ```
 
-**Then delete the two fallbacks**, in `lib/db.ts`: `readReport` and the
-`restTry`/`restGet` pair in `fetchPlaceRows`. They are marked. Left in place they
-would silently swallow the next missing column too, which is exactly the class of
-bug this session was fixing.
+`CREATE OR REPLACE VIEW` may only append columns; it cannot reorder or rename.
+The new columns had been inserted before `with_evidence`, which Postgres reads as
+renaming column seven. The same constraint is noted at the top of 0015. Changing
+what an existing column MEANS is fine, which is why `replied` could move off
+`state`; only its name and position are pinned. Fixed by appending.
 
-### 2. Send one real notice, end to end. The reply has never been answered by anyone.
+The two schema fallbacks in `lib/db.ts` have been removed, along with `restTry`,
+which existed only to serve them.
 
-Built and typechecked and never once exercised against a live mailbox, which is
-the same hole items 5 to 8 describe for the petition and the PDF.
+### 2. DONE. The reply was exercised end to end on production, and it was broken.
+
+A token was minted directly in the database (no mail sent to anybody), the page
+opened on production, the form filled and submitted. The reply landed correctly:
+`state` moved to `replied`, `replied_at`, `reply_body` and `reply_designation`
+were stored, the token was burned, and the answer rendered on `/r/c861c4` under
+the narrative with the designation and the verbatim note. Every test row was then
+deleted and the report is back to `documented`.
+
+**And the officer was told their link was broken.** `revalidatePath` refreshes the
+route the action was called from, so the page re-ran its own loader, found the
+token it had just burned, and replaced the success card with "This link is not
+working". The reply was published; the person who sent it had no way to know.
+
+Two fixes. The action now redirects to `/r/{id}?replied=1`, which sidesteps the
+stale render and lands them on their published answer. And `used` became a state
+of its own, so an officer who clicks the mailed link twice is told their reply is
+in, not that their link is broken.
+
+Nobody has yet received a real notice by email. `npm run notice` is written and
+its dry run works, but no mail has been sent to any address:
 
 ```bash
-npm run notice -- --report c861c4 --to you@yourdomain --dry   # prints the link, writes nothing
-npm run notice -- --report c861c4 --to you@yourdomain         # sends for real
+npm run notice -- --report c861c4 --to you@yourdomain --dry
+npm run notice -- --report c861c4 --to you@yourdomain
 ```
-
-Send it to **yourself** first, not to the Brahmanbaria UP. Then open the link,
-submit a reply, and check three things: it appears on `/r/c861c4` under the
-narrative, the link is dead on a second visit, and `/transparency` moves that
-office's Reply rate off unmeasured. Then delete the row's reply columns and the
-token if you want the ledger clean before a real notice goes out.
-
-Note what `--dry` does NOT do: it mints a link that resolves to nothing, because
-no token row is written. That is deliberate, so a dry run cannot leave a live
-credential lying in a terminal buffer.
 
 ### 3. Set `SOMOSSHA_EXPORT_KEY` in Vercel, or accept that `/data` stays shut.
 
@@ -467,28 +467,25 @@ fetch the unprefixed path.
 
 ## Next steps, in priority order
 
-1. **Run migration `0019`** (waiting-on-you 1), then delete the two schema
-   fallbacks in `lib/db.ts`. Everything this session shipped is inert until this
-   happens, and the fallbacks are a trap if they outlive it.
-2. **Send one notice to yourself and answer it** (waiting-on-you 2). This is the
-   whole feature's first real run.
-3. **Set `SOMOSSHA_EXPORT_KEY` in Vercel** (waiting-on-you 3). Until then the
+1. **Send one notice by email to yourself** (waiting-on-you 2). The reply
+   mechanism is proven end to end, but `npm run notice` has never put a message
+   in a real mailbox, so the Resend path for the office identity is the one link
+   in the chain still untested.
+2. **Set `SOMOSSHA_EXPORT_KEY` in Vercel** (waiting-on-you 3). Until then the
    keyed route has never served production traffic.
-4. **Decide `--contacts`** (waiting-on-you 4). Keeping it is a decision worth
+3. **Decide `--contacts`** (waiting-on-you 4). Keeping it is a decision worth
    making on purpose rather than by default.
-5. **Look at a PNG export as a file** (waiting-on-you 6).
-6. **Sign the petition on production** (waiting-on-you 7), then **upload a PDF**
+4. **Look at a PNG export as a file** (waiting-on-you 6).
+5. **Sign the petition on production** (waiting-on-you 7), then **upload a PDF**
    (8), which unblocks **the watermark proof** (9).
-7. **Give `Dropdown`'s `noMatchLabel` a default**, or set it at every call site.
-   A bare em dash is the current empty state on every dropdown but one.
-8. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
+6. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
    values.
-9. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
+7. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
    zero regressions. Treat the 9 aliases separately and sceptically: 7 are the
    failing query verbatim.
-10. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
+8. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
    key.
-11. **Rotate the Gemini key**, at your timing. Never a blocker on anything.
+9. **Rotate the Gemini key**, at your timing. Never a blocker on anything.
 
 ---
 

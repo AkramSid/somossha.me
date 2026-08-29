@@ -301,13 +301,30 @@ written by the accused party.
 says so, rather than leaving a silence the reader has to read as either "nobody
 asked them" or "they ignored it".
 
-**The reads tolerate an unmigrated database, temporarily.** Asking PostgREST for a
-column that does not exist is a 400 for the whole request, so shipping this code
-before running 0019 would have 404'd every report page, and a push to `main` deploys
-on its own. `readReport` and `fetchPlaceRows` ask for the reply columns through
-`restTry`, which distinguishes a failed request from an empty result, and fall back
-to the 0018 column set. **Delete both fallbacks once 0019 is applied**: left in
-place they would silently hide the next missing column too.
+**A successful reply redirects, and that is load-bearing.** `revalidatePath`
+refreshes the route the action was called from, so this page re-rendered, ran its
+own loader again, found the token it had just burned and replaced the success card
+with "This link is not working". The reply was safely published and the officer who
+sent it was told their link was broken. Found by submitting one on production, not
+by reading the code. The action now redirects to the complaint with `?replied=1`,
+which sidesteps the stale render and lands them on the better page anyway: their
+answer, published, under the account it answers.
+
+**"Already used" is a state of its own, not an error.** An officer who clicks the
+link in the mail a second time, or hits back, has done nothing wrong. Telling them
+the link is broken invites a second attempt and a support mail about a reply that
+landed perfectly. `replyState` returns `used` separately, which leaks nothing:
+distinguishing it only tells the holder of a real 256-bit token something they
+already know. `invalid` still covers "no such token", "withdrawn" and "hidden" with
+one message, because those distinctions help only somebody probing.
+
+**Deploying this needed the code to survive an unmigrated database**, since a push
+to `main` deploys on its own and asking PostgREST for a column that does not exist
+is a 400 for the whole request, which `restGet` turns into an empty result and the
+page into a 404. The reads went out through a `restTry` that told a failed request
+apart from an empty one, and fell back to the 0018 column set. 0019 was applied on
+2026-08-29 and **both fallbacks were then removed**, along with `restTry` itself:
+left in place they would have silently hidden the next missing column too.
 
 ## Search
 

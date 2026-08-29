@@ -10,18 +10,15 @@ export default function ReplyForm({ token, lang }: { token: string; lang: Lang }
   const [result, action, pending] = useActionState<ReplyResult | null, FormData>(submitReply, null)
   const s = strings(lang)
 
-  if (result?.ok) {
-    return (
-      <section className="mt-8 border border-brand p-5">
-        <h2 className="mt-0 text-2xl">{s.reply.thanks}</h2>
-        <p className="mt-3 mb-0 text-ink-soft">{s.reply.received}</p>
-      </section>
-    )
-  }
+  // No success branch. A successful submit redirects to the complaint, because
+  // `revalidatePath` re-runs this route's loader and the loader would find the
+  // token it had just burned. See the note on the redirect in actions.ts.
 
   return (
     <form action={action} className="mt-8 space-y-6">
       <input type="hidden" name="token" value={token} />
+      {/* Decides only which language the redirect lands in. */}
+      <input type="hidden" name="lang" value={lang} />
 
       <label className="block">
         <span className="mb-1 block text-sm font-medium">{s.reply.designation}</span>

@@ -34,8 +34,16 @@ export const revalidate = 60
  * back to the end of the flow, which is where someone who has finished reading
  * will look for them.
  */
-export default async function ReportView({ params }: { params: Promise<{ lang: string; id: string }> }) {
+export default async function ReportView({ params, searchParams }: {
+  params: Promise<{ lang: string; id: string }>
+  searchParams: Promise<{ replied?: string }>
+}) {
   const { lang: rawLang, id } = await params
+  // Set by the redirect at the end of the reply action. Presentation only: the
+  // reply itself is rendered from the report's own columns either way, so a
+  // shared or bookmarked link with this parameter shows a stale banner and
+  // nothing more.
+  const justReplied = (await searchParams).replied === '1'
   if (!isLang(rawLang)) notFound()
   const lang: Lang = rawLang
   const s = strings(lang)
@@ -248,6 +256,13 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
               {r.narrative}
             </div>
           </section>
+
+          {justReplied && r.replyBody && (
+            <section className="mt-12 border border-brand bg-brand-tint p-5 sm:p-6">
+              <h2 className="mt-0 text-xl">{s.reply.thanks}</h2>
+              <p className="mt-2 mb-0 text-sm text-ink-soft">{s.reply.received}</p>
+            </section>
+          )}
 
           {/* ---- the office's reply ----------------------------------------
               Directly under the account it answers, not at the foot of the page

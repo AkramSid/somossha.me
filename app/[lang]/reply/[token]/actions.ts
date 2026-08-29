@@ -2,6 +2,7 @@
 
 import { createHash } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { admin } from '@/lib/db-admin'
 import { allow, tooMany } from '@/lib/ratelimit'
 
@@ -36,12 +37,47 @@ export type ReplyTarget = {
   deadline: string | null
 }
 
+export type ReplyState =
+  | { kind: 'open'; target: ReplyTarget }
+  /** The token is real and has been spent. The holder already answered. */
+  | { kind: 'used'; reportId: string }
+  | { kind: 'invalid' }
+
+/**
+ * What this token can do, in three states rather than two.
+ *
+ * `used` is separated out because "this link is not working" is a lie to the one
+ * person most likely to see it: an officer who answered, then clicked the link in
+ * the mail again, or hit back. Telling them their link is broken invites a second
+ * attempt and an email to ops@ about a reply that landed perfectly.
+ *
+ * It leaks nothing. Distinguishing `used` from `invalid` only tells the holder of
+ * a real token something they already know, and a token is 256 bits, so nobody
+ * reaches this state by guessing. `invalid` still covers "no such token", "the
+ * report was withdrawn" and "the report was hidden" with one message, because
+ * those distinctions are useful only to somebody probing.
+ */
+export async function replyState(raw: string): Promise<ReplyState> {
+  if (!TOKEN_RE.test(raw) || !admin) return { kind: 'invalid' }
+
+  const { data: tok } = await admin
+    .from('reply_tokens')
+    .select('token_hash,report_id,used_at')
+    .eq('token_hash', hashToken(raw))
+    .maybeSingle()
+  if (!tok) return { kind: 'invalid' }
+  if (tok.used_at) return { kind: 'used', reportId: String(tok.report_id) }
+
+  const target = await resolveToken(raw)
+  return target ? { kind: 'open', target } : { kind: 'invalid' }
+}
+
 /**
  * Resolve a token to the report it may answer, or null.
  *
- * Null for every failure and never a reason, because the difference between
- * "no such token", "already used" and "the report was withdrawn" is only useful
- * to somebody probing, and the page shows one honest message covering all three.
+ * Null for every failure and never a reason. `replyState` above is what the page
+ * calls; this stays null-or-target because the ACTION needs exactly that, and a
+ * write path should not be reasoning about display states.
  */
 export async function resolveToken(raw: string): Promise<ReplyTarget | null> {
   if (!TOKEN_RE.test(raw)) return null
@@ -80,6 +116,9 @@ export async function submitReply(_prev: ReplyResult | null, form: FormData): Pr
   const raw = String(form.get('token') ?? '')
   const body = String(form.get('body') ?? '').trim()
   const designation = String(form.get('designation') ?? '').trim()
+  // Only decides which language the redirect lands in, so an unrecognised value
+  // is Bengali rather than an error.
+  const lang = String(form.get('lang') ?? 'bn') === 'en' ? 'en' : 'bn'
 
   if (!(await allow('reply'))) return { ok: false, message: tooMany('reply') }
   if (!admin) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না। Service unavailable.' }
@@ -138,5 +177,17 @@ export async function submitReply(_prev: ReplyResult | null, form: FormData): Pr
 
   revalidatePath(`/r/${target.reportId}`)
   revalidatePath(`/en/r/${target.reportId}`)
-  return { ok: true, message: '' }
+
+  // LEAVE THIS PAGE. Not decoration, and not a preference.
+  //
+  // `revalidatePath` refreshes the route the action was called from as well, so
+  // this page re-rendered, called its own loader again, found the token it had
+  // just burned, and replaced the success card with "This link is not working".
+  // The reply was safely published and the officer who sent it was told their
+  // link was broken. Found by submitting one on production.
+  //
+  // Redirecting sidesteps the stale render entirely and lands them somewhere
+  // better than a success card: the complaint itself, with their answer on it.
+  // That IS the confirmation. `?replied=1` is only for the banner.
+  redirect(`${lang === 'en' ? '/en' : ''}/r/${target.reportId}?replied=1`)
 }

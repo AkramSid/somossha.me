@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { resolveToken } from './actions'
+import { replyState } from './actions'
 import ReplyForm from './ReplyForm'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { fmt } from '@/lib/format'
@@ -31,11 +31,29 @@ export default async function Reply({ params }: { params: Promise<{ lang: string
   const s = strings(lang)
   const f = fmt(lang)
 
-  const target = await resolveToken(token)
+  const state = await replyState(token)
 
-  // One message for a bad token, a used token and a withdrawn report. Telling
-  // them apart helps nobody who is not probing.
-  if (!target) {
+  // Already answered. This is its own state and not an error: the officer who
+  // clicks the link in the mail a second time, or hits back, has done nothing
+  // wrong and their reply is published. Telling them the link is broken would
+  // invite a second attempt and a support mail about a reply that landed.
+  if (state.kind === 'used') {
+    return (
+      <main className="mx-auto max-w-2xl px-5 py-20">
+        <h1 className="text-3xl">{s.reply.thanks}</h1>
+        <p className="mt-4 text-ink-soft">{s.reply.received}</p>
+        <p className="mt-6 mb-0">
+          <a href={path(lang, `/r/${state.reportId}`)} className="text-brand underline">
+            {s.reply.complaint}
+          </a>
+        </p>
+      </main>
+    )
+  }
+
+  // One message for a bad token, a withdrawn report and a hidden one. Telling
+  // those apart helps nobody who is not probing.
+  if (state.kind === 'invalid') {
     return (
       <main className="mx-auto max-w-2xl px-5 py-20">
         <h1 className="text-3xl">{s.reply.invalid}</h1>
@@ -43,6 +61,8 @@ export default async function Reply({ params }: { params: Promise<{ lang: string
       </main>
     )
   }
+
+  const target = state.target
 
   const office = officeById(target.officeId)
   const district = districtById(target.districtId)

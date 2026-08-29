@@ -1,4 +1,4 @@
-import { restGet, restOne, restReady, restTry } from './rest'
+import { restGet, restOne, restReady } from './rest'
 import { ZERO_TOTALS, type Totals } from './model/ledger'
 import { ZERO_SERVICE, type CharterGap, type ServiceTotals } from './model/service'
 
@@ -198,36 +198,15 @@ const REPORT_COLS =
   'travel_hours,wait_hours,leave_days,' +
   'taka_lost,days_counted,has_evidence,confirms,disputes,resolved,review_note,created_at,state,severity_base'
 
-/** The five columns migration 0019 adds. Named separately so a database that has
- *  not run it yet still serves report pages. */
+/** The five columns migration 0019 adds. Applied 2026-08-29; the fallback that
+ *  let this deploy before the migration is gone with it. */
 const REPLY_COLS = 'reply_requested_at,reply_deadline,replied_at,reply_body,reply_designation'
-
-/**
- * SCHEMA-TOLERANT, and the tolerance is temporary.
- *
- * Asking PostgREST for a column that does not exist is a 400 for the whole
- * request, not a null in one field. Without this, deploying the code for
- * migration 0019 before running the migration would 404 every single report
- * page, and a push to `main` deploys on its own. So the read asks for the reply
- * columns, and falls back to the set that has existed since 0018 if the database
- * has not caught up.
- *
- * DELETE THE FALLBACK once 0019 is applied everywhere. It is here to make the
- * deploy safe in either order, not to support two schemas indefinitely: left in
- * place it would silently hide the next missing column too.
- */
-async function readReport(id: string): Promise<Record<string, unknown> | null> {
-  const rows = await restTry('reports', { select: `${REPORT_COLS},${REPLY_COLS}`, eq: { id }, limit: 1 })
-  if (rows) return rows[0] ?? null
-  const legacy = await restGet('reports', { select: REPORT_COLS, eq: { id }, limit: 1 })
-  return legacy[0] ?? null
-}
 
 /** One reviewed report. Returns null for an unreviewed id, RLS makes those
  *  invisible, so an unpublished report cannot be probed for by guessing ids. */
 export async function fetchReport(id: string): Promise<FullReport | null> {
   if (!restReady) return null
-  const data = await readReport(id)
+  const data = await restOne('reports', { select: `${REPORT_COLS},${REPLY_COLS}`, eq: { id } })
   if (!data) return null
   const d = data
   return {
@@ -499,14 +478,10 @@ export type PlaceReportRow = {
  */
 export async function fetchPlaceRows(limit = PLACE_ROW_CAP): Promise<PlaceReportRow[]> {
   if (!restReady) return []
-  const base = 'division_id,district_id,upazila,state,resolved,has_evidence,taka_lost,official_fee,amount_paid'
-  const order = { column: 'created_at', ascending: false } as const
-  // Same fallback as readReport, and delete it at the same time. Here the cost
-  // of getting it wrong is a transparency grid of silent zeros rather than a
-  // 404, which is worse: a wrong number reads as a finding.
-  const data =
-    (await restTry('reports', { select: `${base},reply_requested_at,replied_at`, order, limit })) ??
-    (await restGet('reports', { select: base, order, limit }))
+  const data = await restGet('reports', {
+    select: 'division_id,district_id,upazila,state,resolved,has_evidence,taka_lost,official_fee,amount_paid,reply_requested_at,replied_at',
+    order: { column: 'created_at', ascending: false }, limit,
+  })
   return data.map(r => ({
     divisionId: String(r.division_id),
     districtId: String(r.district_id),
