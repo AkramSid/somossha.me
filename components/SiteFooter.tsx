@@ -20,12 +20,20 @@ import { BRANCHES } from '@/lib/registry/offices'
  * destinations has converged on everywhere it is done well. Fifty-three links
  * fit in the height the old taxonomy alone used to take.
  *
- * SECTIONS FLOW INTO COLUMNS, they are not assigned to them. The eight groups
- * hold between two and ten kinds each, so one column per group would leave
- * two-item stubs beside ten-item lists and the only fix would be truncating the
- * long ones. `columns()` below packs them in reading order to an even height,
- * which is why a column here can carry two headings, and why adding a
- * forty-fourth kind does not need anyone to rebalance anything by hand.
+ * THE HEADINGS LINE UP ACROSS THE ROW, and getting there meant throwing away a
+ * working algorithm. The sections were packed into four columns of equal total
+ * height, which balances the block beautifully and puts every heading after the
+ * first at a different altitude, because the section above it in each column is
+ * a different length. Scanning across the footer for a subject then means
+ * reading four ragged columns instead of a grid, and the second heading in a
+ * column reads as a continuation of the list above rather than a new subject.
+ *
+ * So the sections are grid items in one flow, four to a row, and the row's
+ * height is its tallest section. Every heading sits on the baseline of its
+ * neighbours. The cost is real and is the right cost to pay: a row containing a
+ * ten-item group and a two-item group leaves white space under the short one.
+ * Ragged bottoms are what a directory looks like; ragged tops are what a
+ * mistake looks like.
  *
  * CHIPS BECAME TEXT, and the tap target came with them. The chips were bordered
  * boxes because a border is a thumb-sized target; the rows here keep `py-1.5`
@@ -39,63 +47,6 @@ import { BRANCHES } from '@/lib/registry/offices'
  */
 
 type Section = { id: string; label: string; links: { href: string; label: string }[] }
-
-/**
- * Pack sections into `count` columns of the most even height achievable, in
- * order.
- *
- * Height is counted in rows, a heading being worth about two, which is roughly
- * what it costs in the rendered grid. Order is preserved rather than sorted by
- * size: these are eight named subjects plus two navigation blocks, and a reader
- * scanning for one expects them in the order the site names them everywhere
- * else. So the columns are a partition into CONTIGUOUS runs, and the only
- * freedom is where the breaks fall.
- *
- * The breaks are found by binary search on the tallest column: for a candidate
- * height, fill greedily and count how many columns that needs; the smallest
- * height needing no more than `count` is the answer. A greedy walk against a
- * running average was tried first and is what a footer of this shape usually
- * ships with. It is wrong in a way that is easy to miss: it spends its budget
- * early, and once one column is left it has nowhere to put the remainder, so it
- * either overloads the last column or, as it did here, leaves it empty and puts
- * ten sections in three columns.
- *
- * At ten sections and four columns the search is instant, and it means adding a
- * forty-fourth kind rebalances the footer with nobody deciding anything.
- */
-function columns(sections: Section[], count: number): Section[][] {
-  const weigh = (s: Section) => s.links.length + 2
-  const weights = sections.map(weigh)
-
-  /** Columns needed if none may exceed `cap`. */
-  const needed = (cap: number): number => {
-    let used = 1
-    let filled = 0
-    for (const w of weights) {
-      if (filled + w > cap && filled > 0) { used += 1; filled = 0 }
-      filled += w
-    }
-    return used
-  }
-
-  let lo = Math.max(...weights)
-  let hi = weights.reduce((a, b) => a + b, 0)
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2)
-    if (needed(mid) <= count) hi = mid
-    else lo = mid + 1
-  }
-
-  const out: Section[][] = Array.from({ length: count }, () => [])
-  let at = 0
-  let filled = 0
-  for (const [i, s] of sections.entries()) {
-    if (filled + weights[i] > lo && filled > 0 && at < count - 1) { at += 1; filled = 0 }
-    out[at].push(s)
-    filled += weights[i]
-  }
-  return out
-}
 
 export default function SiteFooter({ lang }: { lang: Lang }) {
   const s = strings(lang)
@@ -120,8 +71,6 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
       ],
     },
   ]
-
-  const packed = columns(sections, 4)
 
   return (
     <footer className="no-print mt-12 border-t border-line bg-paper-dim">
@@ -157,27 +106,23 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
               the columns, so the four link columns stay evenly spaced whatever
               the packing puts in them. It only exists once the two sit side by
               side; stacked, the gap is the separation. */}
-          <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-line pt-10 sm:grid-cols-3 lg:mt-0 lg:grid-cols-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
-            {packed.map((column, i) => (
-              <div key={i} className="space-y-9">
-                {column.map(sec => (
-                  <nav key={sec.id} aria-label={sec.label}>
-                    <h2 className="mb-1 text-sm font-semibold text-ink">{sec.label}</h2>
-                    <ul>
-                      {sec.links.map(l => (
-                        <li key={l.href}>
-                          <Link
-                            href={p(l.href)}
-                            className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
-                          >
-                            {l.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                ))}
-              </div>
+          <div className="mt-12 grid grid-cols-2 items-start gap-x-8 gap-y-10 border-t border-line pt-10 sm:grid-cols-3 lg:mt-0 lg:grid-cols-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+            {sections.map(sec => (
+              <nav key={sec.id} aria-label={sec.label}>
+                <h2 className="mb-1 text-sm font-semibold text-ink">{sec.label}</h2>
+                <ul>
+                  {sec.links.map(l => (
+                    <li key={l.href}>
+                      <Link
+                        href={p(l.href)}
+                        className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             ))}
           </div>
         </div>
