@@ -467,10 +467,12 @@ fetch the unprefixed path.
 
 ## Next steps, in priority order
 
-1. **Send one notice by email to yourself** (waiting-on-you 2). The reply
-   mechanism is proven end to end, but `npm run notice` has never put a message
-   in a real mailbox, so the Resend path for the office identity is the one link
-   in the chain still untested.
+1. **Answer the notice sitting in ops@somossha.me**, or withdraw it. One real
+   notice for `c861c4` was sent there on 2026-08-29 and is outstanding, so the
+   complaint page currently says Union Parishad Brahmanbaria was asked and has
+   not replied, and scores them 0/1. That is not true of the office: the letter
+   went to our own address. Either finish the test by clicking the link, or
+   `npm run notice -- --report c861c4 --withdraw`, which clears both.
 2. **Set `SOMOSSHA_EXPORT_KEY` in Vercel** (waiting-on-you 3). Until then the
    keyed route has never served production traffic.
 3. **Decide `--contacts`** (waiting-on-you 4). Keeping it is a decision worth

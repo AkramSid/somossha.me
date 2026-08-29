@@ -290,6 +290,19 @@ is the denominator of a public score. A script that marked the report first and 
 failed to send would be scoring an office for ignoring a letter that never arrived,
 which is the exact bug this whole section exists to undo.
 
+**And it can be taken back.** `npm run notice -- --withdraw` revokes any outstanding
+link and clears the column. The mail cannot be recalled and the flag does not pretend
+to; what it retracts is the public claim, because `reply_requested_at` puts "a reply
+was requested and has not yet been received" on the complaint page and scores the
+office 0/1 on a domain weighted 0.30.
+
+Without it, a notice sent to the wrong address, or to yourself while testing, is a
+permanent false statement about a named public body. A tool that can publish an
+accusation and cannot withdraw it is the same shape of bug as scoring an office for
+ignoring a letter nobody posted. It refuses once an answer exists: removing a reply
+an office actually sent is suppression, and that needs a human decision and a written
+statement, not a flag.
+
 **The reply publishes immediately, unedited, under the account it answers.**
 Publish-then-verify already governs the accusation; holding the response to a
 stricter standard than the charge would be its own dishonesty. It renders in the
