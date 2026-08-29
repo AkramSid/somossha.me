@@ -6,8 +6,9 @@ elected representatives treat citizens and spend public money.
 **Tagline:** সমস্যাই সব সমস্যার সমাধান।
 
 Bengali at **https://somossha.me**, English at **https://somossha.me/en**.
-Pre-launch: counters read zero because no report has been reviewed yet, and the
-site says so on its own front page.
+Pre-launch. One complaint is published and one petition stands against it, so
+the counters are no longer zero but they are still a rounding error, and the
+front page says so in its own words rather than dressing the number up.
 
 ---
 
@@ -98,6 +99,12 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Home page | bordered panels below the ledgers rather than headings separated by whitespace alone, and side-by-side panels stretch to a shared height |
 | Dropdown list | flush against its field with the shared edge unbordered, the chosen row a solid brand fill and the keyboard cursor a tint, so an open list says which value is set |
 | Where row | divides evenly at three fields or four; the thana field no longer drops onto a second row alone, and বিভাগ and জেলা carry their own accessible labels instead of both announcing "কোথায়?" |
+| Chart palette | one ramp for every chart, brand first: `#ff3d00` through `#ffdccd`. Segments and slices run largest first, so the largest share now takes the strongest tone instead of the faintest. Label ink is `#2b0d04`, which clears 4.5:1 on the brand fill where white did not |
+| Citation | every chart carries a source line: a citation sentence in the reader's language, a CSV link, and on the two SVG charts a PNG button. The wordmark is inside the SVG, so a screenshot carries it too, and the PNG bakes the citation into a strip along the bottom |
+| Data export | `/data/{districts,categories,offices,transparency,petitions}.csv`, read live on every request with no caching. UTF-8 BOM so Excel does not render Bangla as mojibake, CRLF per RFC 4180, and three comment lines naming the source, the page and the retrieval date |
+| Petition threshold | the six presets stay as the fast answer, plus any number from 5 to 10,000 typed in either script. The database has accepted that range since migration `0007`; only the form was narrower |
+| Petition invitations | share to WhatsApp, Facebook, SMS, the native sheet or the clipboard. The link is `?invite=1#sign`, which lands the reader on the signing form with no JavaScript and names what they are being asked to vouch for. No per-sender tracking token |
+| Live petition counts | signature totals poll every 20 seconds, one poll shared by every meter on the page, so a fifty-row list costs the same request as a one-row list |
 
 **Not built yet**
 
@@ -113,6 +120,36 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Document extraction, proven | `npm run extract` works end to end on a fixture; it has not yet been run against a real government PDF |
 | Silence map | under-reporting against TIB's per-sector rates; needs the benchmark entered |
 | Charter registry | promised days are reporter-stated; there is no machine-readable charter to join against |
+
+## Citing this data
+
+Every published figure can leave the site with its source attached, because a
+chart that travels without attribution stops being evidence and becomes a claim
+somebody made on the internet.
+
+| Route | Columns |
+|---|---|
+| `/data/districts.csv` | district, division, reports, citizen taka, public taka, hours, people affected |
+| `/data/categories.csv` | category id, category, reports, citizen taka, public taka |
+| `/data/offices.csv` | office id, office, branch, reports, and its ledger totals |
+| `/data/transparency.csv` | place, level, reports, scored, total score, band, and one column per index row. Takes `?level=district\|upazila` |
+| `/data/petitions.csv` | petition, office, addressed to, place, signatures, threshold, state |
+
+Add `?lang=en` for English column labels and English place names. Each file
+opens with three comment lines naming the title, the citation sentence and the
+retrieval date, then RFC 4180 rows with CRLF and a UTF-8 BOM. The BOM is not
+decoration: without it Excel reads the file as Windows-1252 and every Bangla
+name becomes mojibake.
+
+Attribution has to survive all three ways a chart actually travels, so it is
+applied three times. A screenshot carries the wordmark because it is drawn
+inside the SVG. A spreadsheet carries the comment lines. An exported PNG carries
+a citation strip rasterised into the image itself.
+
+The figures are read live on every request, `cache-control: no-store`, so a
+retrieval date on a citation means what it says. A reader who never exports pays
+nothing for any of this: the CSV link is a plain anchor to a server route and
+works with JavaScript off.
 
 ## AI, and the line it does not cross
 
@@ -206,8 +243,36 @@ view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.
 
 ## Deploy
 
-Deploying from the repository directory fails: the Vercel git author is blocked
-and the build returns `BLOCKED`. Deploy from a `.git`-free copy instead.
+**A push to `main` is a deploy.** The Vercel project is connected to
+`AkramSid/somossha-web` with `main` as its production branch, so every push
+builds and releases on Vercel's own trigger. Nothing to remember, and no Vercel
+token sitting in GitHub secrets going stale. This replaced the CLI-driven deploy
+in `29e817e`; earlier docs saying *a push is not a deploy* are out of date.
+
+`.github/workflows/checks.yml` runs the checks Vercel's build does not. Vercel
+runs `next build` and nothing else, which catches a type error and is blind to
+i18n key parity, the AI key guard and the QR round-trip. It **gates nothing on
+purpose**: it runs in parallel with the release and puts a red check on the
+commit rather than holding it. Making it a gate would mean routing the deploy
+back through GitHub, which means a Vercel token in two places that both rotate,
+and `scripts/rotate.sh` exists because these rotate.
+
+Confirm a release rather than assuming it:
+
+```bash
+TOKEN=$(grep -E '^VERCEL_TOKEN=' ~/.somossha/credentials.env | cut -d= -f2-)
+curl -s -H "Authorization: Bearer $TOKEN" \
+  'https://api.vercel.com/v6/deployments?projectId=prj_lYoS8P02vBYWaeQAJMag53rPGHGt&teamId=team_QORllSTtzyLywAqMAsWVoZdX&limit=1&target=production'
+```
+
+The `state` should read `READY` and `meta.githubCommitSha` should be the commit
+you pushed. Hard-refresh before judging anything by eye: the browser holds the
+old HTML and chunks, and this has cost time before.
+
+A manual release is still possible if the integration is ever disconnected.
+Deploying from the repository directory fails, because the Vercel git author is
+blocked and the build returns `BLOCKED`, so it has to run from a `.git`-free
+copy:
 
 ```bash
 S=/tmp/somossha-deploy && rm -rf "$S" && mkdir -p "$S" && \
@@ -218,18 +283,10 @@ cd "$S" && npx vercel deploy --prod --yes \
   --token "$(grep -E '^VERCEL_TOKEN=' ~/.somossha/credentials.env | cut -d= -f2-)"
 ```
 
-Read the token inline as above. `set -a && . ~/.somossha/credentials.env` in the
-same command as the deploy is refused by the Claude Code sandbox classifier, and
-so, intermittently, is the `rsync` staging step; when that happens the whole
-block has to be run by hand from the terminal.
-
-Success is a line reading `▲ Aliased https://somossha.me`. The CLI is not logged
-in on this machine, so the token is what authorises the deploy; without it the
-CLI reports `The specified scope does not exist`, which reads like a wrong
+Success is a line reading `▲ Aliased https://somossha.me`. The CLI is not
+logged in on this machine, so the token is what authorises the deploy; without it
+the CLI reports `The specified scope does not exist`, which reads like a wrong
 `--scope` and is not.
-
-Deploys are CLI-driven, not tied to a git push. **A push is not a deploy**: the
-site will keep serving the previous build until the command above is run.
 
 ## Repository
 

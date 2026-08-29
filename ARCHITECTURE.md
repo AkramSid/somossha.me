@@ -1,6 +1,6 @@
 # Architecture: somossha.me
 
-*Current as of 2026-08-27.*
+*Current as of 2026-08-29.*
 
 ## Stack
 
@@ -14,7 +14,7 @@
 | Storage | Supabase Storage, private bucket, signed URLs |
 | Images | sharp (server-side re-encode) |
 | Mail | Resend, two sender identities |
-| Hosting | Vercel, CLI-driven (no git integration) |
+| Hosting | Vercel, git-driven: a push to `main` builds and releases |
 | AI | Gemini 3.7 / 3.5 Flash, free tier, **offline tooling only** (`scripts/`, never a runtime path) |
 | Documents | anydoc (pure Rust, local, no network, no OCR) |
 
@@ -25,6 +25,8 @@ recorded below.
 ## Files
 
 ```
+app/data/[set]/         the published figures as CSV, one set per chart, live
+                       per request (`force-dynamic`, `cache-control: no-store`)
 app/[lang]/            every route, both languages prerendered
   page.tsx             victim count, three ledgers, live presence
   explore/             scatter, donut, bars, statistical patterns
@@ -43,6 +45,11 @@ components/
   Logo.tsx             solid-block logotype + isometric mark
   BlockMotto.tsx       the motto wall, settles and separates
   Charts.tsx           Scatter / Donut / BarList / SegmentBar, server-rendered
+                       one RAMP for all four, brand first, plus the in-SVG Watermark
+  ChartCite.tsx        the source line under every chart: citation sentence,
+                       CSV link, and PNG export on the two SVG charts
+  PetitionMeter.tsx    signature totals, polled; one poll shared by every meter
+  SharePetition.tsx    WhatsApp / Facebook / SMS / native sheet / clipboard
   MobileReportMenu.tsx the whole nav on small screens (client component)
   OfficePicker.tsx     type-to-search combobox over the office registry
   LiveFeed.tsx         newest reports, polled; cards or table; opens ReportPeek
@@ -62,6 +69,7 @@ lib/
   search/              Bangla-aware normalisation, BM25 + fuzzy expansion
   evidence.ts          magic-byte sniff, re-encode, EXIF strip, watermark (+ bundled font)
   qr.ts                QR encoder (verified by npm run verify)
+  cite.ts              citation sentences and RFC 4180 serialisation (BOM, CRLF)
   i18n.ts              the bilingual dictionary
   ratelimit.ts         privacy-preserving buckets
   db.ts / db-admin.ts  anon client / service-role client
@@ -196,13 +204,14 @@ in counts, with `svc.tooFew` under it. This is the same rule `ServiceOutcomes`
 already enforced, applied at the level of the chart primitive so a future caller
 cannot opt out of it by accident.
 
-**The palette is desaturated on purpose.** The `RAMP` above it is for charts read
-as a *set of categories*, where distinguishability is the whole job. This one is
-read as a *judgement*, and five saturated oranges assert a confidence the data
-does not have. A segment marked `neutral` takes no colour at all, which is how
-"served cleanly" renders: receiving what you are entitled to is the baseline,
-not an achievement worth a badge, so only the shortfall is marked. Green, red and
-blue stay out of this file for the reason they stay out of everything here.
+**This used to draw from a second, desaturated ramp.** It no longer does: there
+is one ramp for every chart on the site, brand first, and the reasoning for the
+change is under *One ramp, brand first* below. What survives from the old
+rationale is the part that was never about saturation: a segment marked
+`neutral` takes no colour at all, which is how "served cleanly" renders.
+Receiving what you are entitled to is the baseline, not an achievement worth a
+badge, so only the shortfall is marked. Green, red and blue stay out of this file
+for the reason they stay out of everything here.
 
 On the service panel the three segments are clean / served-but-it-cost /
 not-served. Those are mutually exclusive and sum to `attempts`, which is what
@@ -1230,26 +1239,156 @@ dots are circles in a codebase where every surface is square, for the same
 reason the radio rings are: a control showing state is not a panel, and squaring
 it would read as a row of checkboxes.
 
-## The segment bar ramp runs darkest first
+## One ramp, brand first
 
-The ramp ran palest first while the segments run largest first, so the biggest
-share always took the faintest tone. At N=1 that painted the palest colour in
-the ramp across the entire bar under a white numeral nobody could read.
+Two sessions ago the segmented bar's ramp was reordered to run darkest first,
+because every chart here draws its parts largest first and the palest tone was
+landing on the biggest share. That fixed the order and left the second half of
+the same bug in place: there were still **two** ramps. The categorical charts
+drew in brand orange and the segmented bar drew in a separate desaturated set,
+so `/explore` carried a brick-red bar sitting directly above a brand-orange
+donut. Two ramps on one page do not read as restraint. They read as a stale
+chart, or as a component someone pasted in from a different site.
 
-The order was the defect, not the tones. Giving the largest share the weakest
-colour is backwards at every N; the single-segment case only made it impossible
-to ignore.
+There is now one ramp, in `components/Charts.tsx`, used by all four chart types:
 
-There is a deliberate gap in lightness between the second and third tones.
-Anything in that band carries neither white nor ink text at 4.5:1, so the ramp
-skips it: two dark tones take white, three light ones take ink, every
-combination clears the floor, and the wider step makes adjacent segments easier
-to tell apart. Label colour is computed from each segment's own luminance rather
-than from its `neutral` flag, which answered a different question and would let
-a recoloured ramp silently lose its labels.
+```
+#ff3d00  #ff6a3d  #ff9270  #ffb69f  #ffdccd
+```
 
-The desaturation rationale is unchanged: this chart is read as a judgement, and
-five bright oranges claim a confidence the data does not have.
+Sequential, one hue, stepping light-ward from the brand. Largest share takes the
+full brand and every part after it is paler, which is where the restraint now
+comes from: the old ramp bought it with desaturation and paid for it in
+inconsistency, and the steps buy it for free.
+
+The desaturation argument was not wrong, it was just outweighed. A bar of five
+saturated oranges does assert more confidence than this data has. But this is a
+ledger, and its whole claim is that the number on the front page is the same
+number on the export and on the district page. A palette that changes between
+two charts on one screen quietly undermines that, and it undermines it in the
+one place a reader is comparing figures side by side.
+
+**The N=1 case is the one that mattered.** A young ledger is mostly
+single-category charts. Under the old order the donut drew a nearly white ring and the
+bar a nearly white slab, at exactly the moment the chart is trying to say *this
+is all of it*. A chart that looks empty when it means "everything" is worse than
+no chart.
+
+**Label ink is `#2b0d04`, and it was computed rather than chosen.** White on
+`#ff3d00` is 3.55:1 and fails. The obvious dark brown `#40170a` is 4.40:1 and
+also fails, which is the kind of near-miss that ships. `#2b0d04` is 5.08:1
+against the brand fill and clears every paler step by a wider margin. It is
+applied from each segment's own luminance, not from a `neutral` flag, so a
+future recolouring cannot silently lose its labels.
+
+Green, red and blue stay out of this file for the reason they stay out of
+everything here: all three are Bangladeshi party palettes.
+
+## Every figure can leave with its source on it
+
+A ledger nobody can quote is a ledger nobody cites, and a chart that travels
+without attribution stops being evidence and becomes a claim somebody made on
+the internet. The problem is that a figure from a site like this reaches an
+argument in exactly three ways, and each one strips a different thing.
+
+| How it travels | What survives | So the attribution is |
+|---|---|---|
+| Screenshot into a slide or a WhatsApp thread | the pixels inside the chart's box; every caption around it is cropped | a wordmark drawn **inside the SVG** (`Watermark` in `Charts.tsx`) |
+| Reopened in a spreadsheet | the file's own bytes | three comment lines at the head of the CSV |
+| Exported as an image | the raster | a citation strip rasterised into the PNG itself |
+
+All three are applied, because any one of them alone leaves a common path
+uncredited.
+
+**`app/data/[set]/route.ts`** serves five sets, one per published figure:
+`districts`, `categories`, `offices`, `transparency` and `petitions`. They are
+`force-dynamic` with `cache-control: no-store`, so the retrieval date printed in
+the citation means what it says. `?lang=en` switches the column labels and the
+place names; `transparency` also takes `?level=district|upazila`.
+
+Two details that are not stylistic. **The BOM is load-bearing**: without
+`\ufeff` at the head of the file, Excel reads it as Windows-1252 and every Bangla
+name in it becomes mojibake, which makes the export useless to most of the people
+it exists for. And the transparency set builds its columns through the same
+`cellValue(u, r.id, r.kind)` the grid draws from, so a column in the download and
+a cell on the page cannot disagree; an unmeasured row exports **blank, never 0**,
+which is the same rule `dayGap()` follows and for the same reason.
+
+**`proxy.ts` is why `/data/x.csv` works at all.** Its matcher excludes any path
+containing a dot, so these URLs skip the bn/en rewrite and reach the handler
+unmolested. That is an accident of a rule written for static assets, and it is
+worth knowing before somebody tightens the matcher.
+
+**Cost to a reader who never exports: nothing.** The CSV link is a plain anchor
+to a server route, so it needs no JavaScript and ships no JavaScript. Only the
+PNG button is client work, and it exists on the two SVG charts alone, because
+`BarList` and `SegmentBar` are HTML and a canvas export of them would silently
+produce an empty image. Rasterising the SVG needs an explicit `width` and
+`height` set on the clone: a viewBox-only SVG draws to nothing on a canvas, with
+no error.
+
+The whole site sets `user-select: none` and cancels the `copy` event
+(`CopyGuard.tsx`), which would have swallowed the one string on the page that
+exists to be copied. Citation text carries `.selectable`, exempted in the CSS,
+in the guard's field list, and in its keydown handler, which needs its own check
+because during a text selection a keydown's target is the body, so Ctrl+C would
+be cancelled before the exempted `copy` event could fire.
+
+## Petitions count live, and the threshold is the petitioner's to set
+
+**The count polls; Realtime is not used.** Same reason report data does not use
+it, recorded in `lib/db.ts`: a socket subscription on a table that carries sealed
+reporter contact is a larger surface than a 20 second read. `PetitionMeter.tsx`
+holds one module-level cache, one interval and one listener set, exposed through
+`useSyncExternalStore`, so **every meter on a page shares a single request**. A
+list of fifty petitions costs what a list of one costs. The server's figures are
+the first paint and the poll only moves them, so the page is correct with
+JavaScript off and merely static.
+
+**The threshold is any number from 5 to 10,000.** The six presets were a guess
+about somebody else's village. A union parishad ward is a few hundred households
+and twenty-five signatures is a real bar there; a city corporation ward is tens
+of thousands and twenty-five is nothing. The person starting the petition knows
+how many neighbours they can actually reach and nobody here does. The database
+has accepted this range since migration `0007`; only the form was narrower than
+the schema.
+
+The dropdown carries no `name`. When "my own number" is chosen the sentinel
+`_custom` is not the answer, and posting it would post a word where the schema
+wants an integer; a hidden input carries the resolved value instead.
+
+**`num()` in the petition action was the real bug here.** The threshold went
+through a bare `Number(form.get('threshold') ?? 25) || 25`, and `Number('২৫')`
+is `NaN`, so anyone typing their own number on a Bangla keyboard got a silent
+fallback to twenty-five with no error and no way to tell it had happened. The
+same parser that already served the signature figures now serves the threshold,
+and the range failure gets its own message, because "fill in every box
+correctly" is no help to somebody who typed 3.
+
+## An invitation is a link, not an account
+
+`SharePetition.tsx` hands out `?invite=1#sign`. The fragment scrolls the reader
+to the signing form with **no JavaScript**, and the flag renders a line above it
+naming what they are being asked to vouch for, with a link to the complaint the
+petition came out of. Somebody arriving from a forwarded link is being asked to
+put their name behind something specific, and the first question they will have
+is what actually happened to whom.
+
+Channels are WhatsApp, Facebook, SMS, the native share sheet and the clipboard,
+which is how a link actually moves in Bangladesh. `sms:?body=` and not
+`sms:&body=`: Android drops the second form. The native sheet is read through
+`useSyncExternalStore` rather than an effect, which keeps it out of
+`react-hooks/set-state-in-effect` and out of a hydration mismatch at once.
+
+**There is no per-sender tracking token in the link.** It would be the obvious
+growth instrumentation and it is exactly the record this project exists not to
+keep: who recruited whom into signing a complaint against a local office is a
+list, and a list is the thing that gets a signer visited.
+
+A report that already has an open petition offers **signing that one** rather
+than starting another (`fetchPetitionsForReport`). Two petitions about one office
+splitting forty signatures is twenty and twenty, which is nothing; forty is a
+letter an authority has to answer.
 
 ## Small surfaces that had to agree
 
@@ -1395,6 +1534,48 @@ Reverting `key-guard.mjs` to ship a runtime AI feature would break the promise
 **A model change is judged by `npm run eval:search`, not by reading its output.**
 A number that moves, or the change does not land.
 
+**One ramp for every chart, brand first.** Two palettes on one page read as a
+stale component, not as restraint. The restraint comes from the steps: only the
+largest share is the full brand.
+
+**Label ink is computed from luminance, not chosen by eye.** `#40170a` on the
+brand fill is 4.40:1, which fails, and looks fine. Anything that ships a colour
+pair here runs the arithmetic.
+
+**Attribution is applied three times, because a chart travels three ways.** In
+the SVG, in the CSV header, and in the PNG. Removing any one of them leaves a
+common path uncredited, and they are not redundant with each other.
+
+**The CSV is a server route reached by a plain anchor.** A reader who never
+exports pays zero bytes for the export. Any redesign that routes it through
+client JavaScript is a regression for the people this site is built for.
+
+**A CSV of Bangla without a UTF-8 BOM is a broken file.** Excel reads it as
+Windows-1252. This is not a preference and it is not optional.
+
+**An export cell and a page cell read the same function.** The transparency
+download builds through `cellValue()`, so a column and a grid square cannot
+drift apart. Unmeasured exports blank, never 0.
+
+**Petition counts poll; Realtime is not used.** Same reason as the feed: a
+socket on a table carrying sealed reporter contact is a larger surface than a 20
+second read. One poll is shared by every meter on the page.
+
+**The petition threshold belongs to the petitioner.** Presets are a guess about
+somebody else's ward. The database has allowed 5 to 10,000 since `0007`.
+
+**Every numeric field parses Bangla digits, everywhere, on both sides.**
+`Number('২৫')` is `NaN`. A silent fallback to a default is worse than an error,
+because nobody can see it happen.
+
+**An invitation link carries no per-sender token.** It is the obvious growth
+instrumentation and it is precisely the record this project exists not to keep:
+who recruited whom into signing against a local office is a list, and a list is
+what gets a signer visited.
+
+**A report with an open petition offers that petition, never a second one.**
+Twenty and twenty is nothing; forty is a letter an authority has to answer.
+
 ## Infrastructure
 
 **Apex CNAME, not an A record.** `somossha.me` and `www` are CNAMEs to
@@ -1409,6 +1590,16 @@ because DKIM is published at the apex.
 **Accounts created from `ops@somossha.me`, in that order.** Mail was stood up first
 so Vercel and Supabase could be registered from a domain address. They are the only
 two pieces of this stack with no real-name tie.
+
+**A push to `main` is a deploy.** The Vercel project is connected to the GitHub
+repository with `main` as its production branch, so a release needs no token in
+GitHub secrets and nobody to remember a command. `.github/workflows/checks.yml`
+runs i18n parity, the key guard and the QR round-trip in parallel and **gates
+nothing**: Vercel builds on its own trigger, so a red run marks the commit
+rather than holding the release. Gating it would mean routing the deploy back
+through GitHub, which puts a Vercel token in a second place that rotates.
+Earlier docs in this repo say *a push is not a deploy*; that was true until
+`29e817e`.
 
 **The GitHub remote is private, and stays private.** `git@github.com:AkramSid/somossha-web.git`.
 The earlier position here was *no remote at all*, for a real reason: the account
