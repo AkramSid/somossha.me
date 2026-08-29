@@ -64,7 +64,12 @@ export default function ChartCite({
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [shot, setShot] = useState(false)
-  const [busy, setBusy] = useState(false)
+  // Two locks, not one. `saving` must never be held by a failed copy: the
+  // download button is the documented fallback for every browser the clipboard
+  // call cannot reach, and a fallback that shares a lock with the thing it is a
+  // fallback for is not one.
+  const [shooting, setShooting] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   const url = absolute(page) + (query ? `?${query}` : '')
   const retrieved = today()
@@ -133,8 +138,8 @@ export default function ChartCite({
   }
 
   async function download() {
-    if (busy) return
-    setBusy(true)
+    if (saving) return
+    setSaving(true)
     try {
       const blob = await render()
       if (!blob) return
@@ -147,26 +152,40 @@ export default function ChartCite({
     } catch {
       // A tainted canvas or a serialiser refusal. The chart is still on screen.
     } finally {
-      setBusy(false)
+      setSaving(false)
     }
   }
 
   async function copyImage() {
-    if (busy) return
-    setBusy(true)
+    if (shooting) return
+    setShooting(true)
     try {
-      const blob = await render()
-      if (!blob) return
-      // The blob is handed over as a promise because Safari resolves the write
-      // inside the user gesture and rejects an already-awaited one.
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(blob) })])
+      // WRITE FIRST, RASTERISE INSIDE IT. `render()` is handed over still
+      // pending, which is the entire reason ClipboardItem accepts a promise.
+      // Awaiting it first was the bug: rasterising costs about a second on a
+      // desktop and far more on the phones this site is built for, and it was
+      // being spent out of the ~5s transient user activation the write needs.
+      // Once that expired, a focused document made `clipboard.write` hang
+      // forever rather than reject, so the `finally` below never ran and both
+      // image buttons stayed disabled until the reader reloaded the page.
+      // (Unfocused it rejects promptly, which is why this hid for so long.)
+      const png = render().then(b => b ?? Promise.reject(new Error('no chart')))
+      // Raced, because a hung write must not outlive the lock. Chrome settles
+      // this promptly whenever activation is live, so the timer is a backstop
+      // and not a deadline: if it ever fires, the button comes back and the
+      // write is simply left to land or not.
+      await Promise.race([
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]),
+        new Promise((_, no) => setTimeout(() => no(new Error('clipboard stalled')), 10_000)),
+      ])
       setShot(true)
       setTimeout(() => setShot(false), 2200)
     } catch {
       // No ClipboardItem, no permission, or an insecure origin. The download
-      // button beside this one does the same job without any of that.
+      // button beside this one does the same job without any of that, and is on
+      // its own lock so this failure cannot take it down too.
     } finally {
-      setBusy(false)
+      setShooting(false)
     }
   }
 
@@ -188,10 +207,10 @@ export default function ChartCite({
             </IconButton>
             {image && (
               <>
-                <IconButton onClick={copyImage} label={shot ? s.pngCopied : s.pngCopy} disabled={busy}>
+                <IconButton onClick={copyImage} label={shot ? s.pngCopied : s.pngCopy} disabled={shooting}>
                   {shot ? <Tick /> : <Picture />}
                 </IconButton>
-                <IconButton onClick={download} label={s.png} disabled={busy}>
+                <IconButton onClick={download} label={s.png} disabled={saving}>
                   <Download />
                 </IconButton>
               </>

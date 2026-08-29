@@ -1398,6 +1398,26 @@ produce an empty image. Rasterising the SVG needs an explicit `width` and
 `height` set on the clone: a viewBox-only SVG draws to nothing on a canvas, with
 no error.
 
+**The clipboard write is issued before the raster exists, and that ordering is
+load-bearing.** `ClipboardItem` accepts a promise per type precisely so the write
+can be handed a picture that has not been drawn yet, and the first version of
+this code threw that away: it awaited `render()` and then passed the finished
+blob through a `Promise.resolve`, which buys nothing. Rasterising costs about a
+second on a desktop and considerably more on the phones this site is built for,
+and all of it was being spent out of the roughly five seconds of transient user
+activation that `navigator.clipboard.write` requires. Past that point the
+browser's behaviour splits in a way that hid the bug for two sessions: with the
+document unfocused the write rejects in about ten milliseconds, which looks like
+an ordinary permission failure and is handled, but with the document focused and
+activation expired it neither resolves nor rejects. It simply never settles. The
+`finally` that clears the lock therefore never ran, and because one `busy` flag
+guarded both image controls, a single stalled copy left the copy button and the
+download button disabled together until the reader reloaded the page. The fix is
+three things that each stand alone: the write is issued first so the raster
+happens inside the activation window, the lock is split so the download fallback
+cannot be held down by a failed copy, and the write is raced against a ten second
+backstop so a hung promise can never outlive the lock that a hung promise created.
+
 The whole site sets `user-select: none` and cancels the `copy` event
 (`CopyGuard.tsx`), which would have swallowed the one string on the page that
 exists to be copied. Citation text carries `.selectable`, exempted in the CSS,
