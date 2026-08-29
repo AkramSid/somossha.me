@@ -128,25 +128,38 @@ export function Donut({
     const a0 = starts[i], a1 = a0 + sweep
     const large = sweep > Math.PI ? 1 : 0
     const p = (rad: number, ang: number) => `${C + rad * Math.cos(ang)} ${C + rad * Math.sin(ang)}`
-    return {
-      ...s,
-      fill: RAMP[i % RAMP.length],
-      d: `M${p(R, a0)}A${R} ${R} 0 ${large} 1 ${p(R, a1)}L${p(r, a1)}A${r} ${r} 0 ${large} 0 ${p(r, a0)}Z`,
-    }
+    // A LONE SLICE IS A FULL CIRCLE, and an SVG arc from a point back to the
+    // same point draws nothing at all: start and end coincide, so the renderer
+    // has no arc to make and skips it. The donut therefore vanished entirely at
+    // N=1, leaving the centre figure floating in white space, which is exactly
+    // the state a young ledger spends its first weeks in. Two half sweeps close
+    // the ring instead.
+    const whole = sweep >= Math.PI * 2 - 1e-6
+    const mid = a0 + Math.PI
+    const d = whole
+      ? `M${p(R, a0)}A${R} ${R} 0 1 1 ${p(R, mid)}A${R} ${R} 0 1 1 ${p(R, a0)}` +
+        `M${p(r, a0)}A${r} ${r} 0 1 0 ${p(r, mid)}A${r} ${r} 0 1 0 ${p(r, a0)}Z`
+      : `M${p(R, a0)}A${R} ${R} 0 ${large} 1 ${p(R, a1)}L${p(r, a1)}A${r} ${r} 0 ${large} 0 ${p(r, a0)}Z`
+    return { ...s, fill: RAMP[i % RAMP.length], d }
   })
 
   return (
-    <div className="flex flex-wrap items-center gap-6">
-      <svg viewBox="0 0 260 260" style={{ height }} role="img" aria-label={t.home.chartDistribution}>
+    // Stacked until there is room to sit beside the ring. The legend was a flex
+    // sibling of a fixed 260px chart with `flex-1`, so on a phone it was handed
+    // whatever was left, which is not enough for a Bangla category name: the
+    // labels wrapped a word per line and the counts were pushed off the edge.
+    <div className="flex flex-col items-center gap-6 sm:flex-row sm:flex-wrap">
+      <svg viewBox="0 0 260 260" style={{ height }} className="max-w-full shrink-0"
+           role="img" aria-label={t.home.chartDistribution}>
         {arcs.map(a => (
-          <path key={a.id} d={a.d} fill={a.fill} stroke="#fff" strokeWidth={1.5}>
+          <path key={a.id} d={a.d} fill={a.fill} fillRule="evenodd" stroke="#fff" strokeWidth={1.5}>
             <title>{`${a.label}: ${f.num(a.value)} (${f.num(Math.round((a.value / total) * 100))}%)`}</title>
           </path>
         ))}
         <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111">{f.num(total)}</text>
         <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a">{centreLabel ?? t.common.reports}</text>
       </svg>
-      <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
+      <ul className="w-full min-w-0 space-y-1.5 text-sm sm:w-auto sm:flex-1">
         {arcs.map(a => (
           <li key={a.id} className="flex items-center gap-2">
             <span className="h-3 w-3 shrink-0" style={{ background: a.fill }} />
