@@ -20,20 +20,23 @@ import { BRANCHES } from '@/lib/registry/offices'
  * destinations has converged on everywhere it is done well. Fifty-three links
  * fit in the height the old taxonomy alone used to take.
  *
- * THE HEADINGS LINE UP ACROSS THE ROW, and getting there meant throwing away a
- * working algorithm. The sections were packed into four columns of equal total
- * height, which balances the block beautifully and puts every heading after the
- * first at a different altitude, because the section above it in each column is
- * a different length. Scanning across the footer for a subject then means
- * reading four ragged columns instead of a grid, and the second heading in a
- * column reads as a continuation of the list above rather than a new subject.
+ * THE SECTIONS ARE PACKED INTO COLUMNS, not laid out as a grid of equal rows.
  *
- * So the sections are grid items in one flow, four to a row, and the row's
- * height is its tallest section. Every heading sits on the baseline of its
- * neighbours. The cost is real and is the right cost to pay: a row containing a
- * ten-item group and a two-item group leaves white space under the short one.
- * Ragged bottoms are what a directory looks like; ragged tops are what a
- * mistake looks like.
+ * The grid was tried and reverted. Its argument was that a heading partway down
+ * a column reads as a continuation of the list above it, so every heading should
+ * sit on the baseline of its neighbours. The argument is wrong about how these
+ * are read: a heading is set in ink and semibold above a run of muted links, and
+ * that contrast is what separates two sections, not their altitude. Nobody scans
+ * a footer along a row. They scan down a column until the subject they want.
+ *
+ * What the grid actually costs is a row as tall as its tallest section, so a
+ * ten-item group beside a two-item one leaves a hole under the short one, and
+ * ten sections of very different lengths make several of those. This is a
+ * directory of forty-three kinds, and packing it is why it fits in the height
+ * the taxonomy alone used to take. It is also, checked against how sites with
+ * this many destinations actually build the bottom of a page, the ordinary
+ * shape: stacked headed groups per column, at whatever altitude the group above
+ * leaves them.
  *
  * CHIPS BECAME TEXT, and the tap target came with them. The chips were bordered
  * boxes because a border is a thumb-sized target; the rows here keep `py-1.5`
@@ -47,6 +50,63 @@ import { BRANCHES } from '@/lib/registry/offices'
  */
 
 type Section = { id: string; label: string; links: { href: string; label: string }[] }
+
+/**
+ * Pack sections into `count` columns of the most even height achievable, in
+ * order.
+ *
+ * Height is counted in rows, a heading being worth about two, which is roughly
+ * what it costs in the rendered grid. Order is preserved rather than sorted by
+ * size: these are eight named subjects plus two navigation blocks, and a reader
+ * scanning for one expects them in the order the site names them everywhere
+ * else. So the columns are a partition into CONTIGUOUS runs, and the only
+ * freedom is where the breaks fall.
+ *
+ * The breaks are found by binary search on the tallest column: for a candidate
+ * height, fill greedily and count how many columns that needs; the smallest
+ * height needing no more than `count` is the answer. A greedy walk against a
+ * running average was tried first and is what a footer of this shape usually
+ * ships with. It is wrong in a way that is easy to miss: it spends its budget
+ * early, and once one column is left it has nowhere to put the remainder, so it
+ * either overloads the last column or, as it did here, leaves it empty and puts
+ * ten sections in three columns.
+ *
+ * At ten sections and four columns the search is instant, and it means adding a
+ * forty-fourth kind rebalances the footer with nobody deciding anything.
+ */
+function columns(sections: Section[], count: number): Section[][] {
+  const weigh = (s: Section) => s.links.length + 2
+  const weights = sections.map(weigh)
+
+  /** Columns needed if none may exceed `cap`. */
+  const needed = (cap: number): number => {
+    let used = 1
+    let filled = 0
+    for (const w of weights) {
+      if (filled + w > cap && filled > 0) { used += 1; filled = 0 }
+      filled += w
+    }
+    return used
+  }
+
+  let lo = Math.max(...weights)
+  let hi = weights.reduce((a, b) => a + b, 0)
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2)
+    if (needed(mid) <= count) hi = mid
+    else lo = mid + 1
+  }
+
+  const out: Section[][] = Array.from({ length: count }, () => [])
+  let at = 0
+  let filled = 0
+  for (const [i, s] of sections.entries()) {
+    if (filled + weights[i] > lo && filled > 0 && at < count - 1) { at += 1; filled = 0 }
+    out[at].push(s)
+    filled += weights[i]
+  }
+  return out
+}
 
 export default function SiteFooter({ lang }: { lang: Lang }) {
   const s = strings(lang)
@@ -71,6 +131,8 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
       ],
     },
   ]
+
+  const packed = columns(sections, 4)
 
   return (
     <footer className="no-print mt-12 border-t border-line bg-paper-dim">
@@ -106,23 +168,27 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
               the columns, so the four link columns stay evenly spaced whatever
               the packing puts in them. It only exists once the two sit side by
               side; stacked, the gap is the separation. */}
-          <div className="mt-12 grid grid-cols-2 items-start gap-x-8 gap-y-10 border-t border-line pt-10 sm:grid-cols-3 lg:mt-0 lg:grid-cols-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
-            {sections.map(sec => (
-              <nav key={sec.id} aria-label={sec.label}>
-                <h2 className="mb-1 text-sm font-semibold text-ink">{sec.label}</h2>
-                <ul>
-                  {sec.links.map(l => (
-                    <li key={l.href}>
-                      <Link
-                        href={p(l.href)}
-                        className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
-                      >
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+          <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-line pt-10 sm:grid-cols-3 lg:mt-0 lg:grid-cols-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+            {packed.map((column, i) => (
+              <div key={i} className="space-y-9">
+                {column.map(sec => (
+                  <nav key={sec.id} aria-label={sec.label}>
+                    <h2 className="mb-1 text-sm font-semibold text-ink">{sec.label}</h2>
+                    <ul>
+                      {sec.links.map(l => (
+                        <li key={l.href}>
+                          <Link
+                            href={p(l.href)}
+                            className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
+                          >
+                            {l.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                ))}
+              </div>
             ))}
           </div>
         </div>
