@@ -71,17 +71,48 @@ const ICONS: Record<NavIcon, React.ReactNode> = {
 
 export default function MobileReportMenu() {
   const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const btnRef = useRef<HTMLButtonElement>(null)
+  // Where the panel is pinned, measured off the trigger. See the note on the
+  // portal below for why it cannot simply be positioned against it in the DOM.
+  const [at, setAt] = useState({ top: 56, right: 16 })
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
   const p = (href: string) => path(lang, href)
 
+  // Pin the panel under the trigger, and keep it there. The header is sticky,
+  // so this rarely changes, but a rotation or a URL-bar collapse moves it.
+  useEffect(() => {
+    if (!open) return
+    const place = () => {
+      const r = btnRef.current?.getBoundingClientRect()
+      if (!r) return
+      const next = { top: Math.round(r.bottom + 8), right: Math.round(Math.max(8, window.innerWidth - r.right)) }
+      // Only on a real move. The header is sticky, so scrolling does not shift
+      // the trigger at all, and setting state unconditionally here re-rendered
+      // the whole menu on every scroll event for no change in the output.
+      setAt(prev => (prev.top === next.top && prev.right === next.right ? prev : next))
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, { passive: true })
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place)
+    }
+  }, [open])
+
   // Close on outside click
   useEffect(() => {
     if (!open) return
     function onDown(e: MouseEvent) {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) setOpen(false)
+      // Two nodes now, in two places in the document: the trigger, and the
+      // panel that no longer lives inside it.
+      const t = e.target as Node
+      if (rootRef.current?.contains(t) || panelRef.current?.contains(t)) return
+      setOpen(false)
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') setOpen(false)
@@ -105,8 +136,9 @@ export default function MobileReportMenu() {
   const items = navLinks(s)
 
   return (
-    <div ref={panelRef} className="relative sm:hidden">
+    <div ref={rootRef} className="relative sm:hidden">
       <button
+        ref={btnRef}
         type="button"
         onClick={() => setOpen(v => !v)}
         className="flex items-center gap-1.5 bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brand-deep sm:px-4 sm:py-2"
@@ -122,16 +154,24 @@ export default function MobileReportMenu() {
         </svg>
       </button>
 
-      {/* Backdrop.
-          Portalled to the body. The header it sits in carries a backdrop-filter,
-          which makes that header the containing block for every fixed
-          descendant, so written in place this `fixed inset-0` covered the header
-          strip and nothing below it. A scrim that dims an inch of the page is
-          not a scrim. */}
-      {/* Mounted only while open. A portal renders nothing on the server and
-          something on the client, so keeping it permanently in the tree and
-          toggling opacity is a hydration mismatch. The fade-in survives as an
-          animation; the fade-out does not, which is a fair trade for a scrim. */}
+      {/* Scrim AND panel, both portalled to the body, and the panel has to go
+          with it or this whole menu is unreadable.
+
+          The header carries a backdrop-filter. That does two things to its
+          descendants: it makes the header the containing block for anything
+          `fixed`, which is why the scrim was portalled out in the first place,
+          and it opens a new STACKING CONTEXT, which is the part that was
+          missed. A stacking context flattens the z-index of everything inside
+          it, so the panel's z-50 stopped meaning "above the scrim" and started
+          meaning "above its siblings in the header". The scrim, portalled to
+          the body at z-40, then painted over the top of it: the menu opened
+          correctly every time and was rendered behind a blur, which reads as a
+          broken page rather than an open menu.
+
+          Portalling both puts them back in one stacking context where z-40 and
+          z-50 mean what they say. The panel is `fixed` and pinned to the
+          measured position of the trigger, since it can no longer be positioned
+          against it in the DOM. */}
       {open && (
         <Portal>
           <div
@@ -140,62 +180,65 @@ export default function MobileReportMenu() {
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
+          <div
+            ref={panelRef}
+            className="fixed z-50 w-[calc(100vw-2rem)] max-w-sm origin-top-right border border-line bg-paper shadow-xl sm:hidden"
+            style={{
+              top: at.top, right: at.right,
+              // Capped so a long list cannot run off the bottom of a short
+              // screen with no way to reach the button at the end of it.
+              maxHeight: `calc(100vh - ${at.top + 16}px)`,
+              overflowY: 'auto',
+              animation: 'scrim-in 160ms ease-out',
+            }}
+          >
+            <div className="p-3">
+              <p className="mb-2 px-1 text-xs font-medium tracking-wide text-ink-mute uppercase">
+                {lang === 'bn' ? 'দ্রুত যান' : 'Quick access'}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {items.map((item, i) => {
+                  // An odd count leaves the last tile alone on its row: give it the
+                  // full width and lay it out sideways rather than leave a gap.
+                  const wide = i === items.length - 1 && items.length % 2 === 1
+                  return (
+                    <Link
+                      key={item.href}
+                      href={p(item.href)}
+                      onClick={() => setOpen(false)}
+                      className={`group flex gap-1.5 border border-line bg-paper-dim p-3 transition hover:border-brand hover:bg-brand-tint ${
+                        wide
+                          ? 'col-span-2 flex-row items-center gap-3 text-left'
+                          : 'flex-col items-center text-center'
+                      }`}
+                    >
+                      <span className="shrink-0 text-ink-mute transition group-hover:text-brand">{ICONS[item.icon]}</span>
+                      <span className={wide ? 'flex flex-col' : 'contents'}>
+                        <span className="text-sm font-medium text-ink transition group-hover:text-brand">{item.label}</span>
+                        <span className="text-[10px] leading-tight text-ink-mute">{item.desc}</span>
+                      </span>
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Direct report link at the bottom */}
+            <div className="border-t border-line p-3">
+              <Link
+                href={p('/report')}
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center gap-2 bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep"
+              >
+                <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
+                  <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+                </svg>
+                {lang === 'bn' ? 'নতুন অভিযোগ শুরু করুন' : 'Start a new complaint'}
+              </Link>
+            </div>
+          </div>
         </Portal>
       )}
-
-      {/* Panel */}
-      <div
-        className={`absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm origin-top-right border border-line bg-paper shadow-xl transition-all duration-200 ease-out sm:hidden ${
-          open
-            ? 'scale-100 opacity-100'
-            : 'scale-95 opacity-0 pointer-events-none'
-        }`}
-      >
-        <div className="p-3">
-          <p className="mb-2 px-1 text-xs font-medium tracking-wide text-ink-mute uppercase">
-            {lang === 'bn' ? 'দ্রুত যান' : 'Quick access'}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {items.map((item, i) => {
-              // An odd count leaves the last tile alone on its row: give it the
-              // full width and lay it out sideways rather than leave a gap.
-              const wide = i === items.length - 1 && items.length % 2 === 1
-              return (
-                <Link
-                  key={item.href}
-                  href={p(item.href)}
-                  onClick={() => setOpen(false)}
-                  className={`group flex gap-1.5 border border-line bg-paper-dim p-3 transition hover:border-brand hover:bg-brand-tint ${
-                    wide
-                      ? 'col-span-2 flex-row items-center gap-3 text-left'
-                      : 'flex-col items-center text-center'
-                  }`}
-                >
-                  <span className="shrink-0 text-ink-mute transition group-hover:text-brand">{ICONS[item.icon]}</span>
-                  <span className={wide ? 'flex flex-col' : 'contents'}>
-                    <span className="text-sm font-medium text-ink transition group-hover:text-brand">{item.label}</span>
-                    <span className="text-[10px] leading-tight text-ink-mute">{item.desc}</span>
-                  </span>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Direct report link at the bottom */}
-        <div className="border-t border-line p-3">
-          <Link
-            href={p('/report')}
-            onClick={() => setOpen(false)}
-            className="flex items-center justify-center gap-2 bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep"
-          >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
-            </svg>
-            {lang === 'bn' ? 'নতুন অভিযোগ শুরু করুন' : 'Start a new complaint'}
-          </Link>
-        </div>
-      </div>
     </div>
   )
 }
