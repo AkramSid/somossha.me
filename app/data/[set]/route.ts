@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto'
 import { fetchCategoryTotals, fetchDistrictTotals, fetchOfficeTotals, fetchPlaceRows } from '@/lib/db'
 import { fetchAllPetitionTotals, fetchPetitions } from '@/lib/petitions'
 import { absolute, csvName, toCsv, type Table } from '@/lib/cite'
@@ -11,14 +12,29 @@ import { INDEX_ROWS, band } from '@/lib/model/transparency'
 /**
  * The ledger as spreadsheets: /data/<set>.csv
  *
+ * NOT PUBLISHED. This used to be a link under every chart and is now behind a
+ * key, because a bulk download is not the thing a reader of this site needs. The
+ * person quoting a figure wants the figure and a sentence saying where it came
+ * from, and both of those are on the page. What a whole-table download mostly
+ * enables is a mirror: somebody else's copy of a ledger about live government
+ * misconduct, no longer changing, no longer correctable, and no longer carrying
+ * the guard that says an unmeasured place is not a place that scored zero. The
+ * charts, the citation and the image export are the published surface.
+ *
+ * SO THE KEY IS FOR US. SOMOSSHA_EXPORT_KEY, in the environment and nowhere
+ * else. With it absent the route is closed entirely rather than open, which is
+ * the same fail-closed rule lib/model/contact.ts follows for the reporter
+ * contact: a forgotten variable must never be the thing that publishes data.
+ * A wrong or missing key gets a 404 and not a 403, because a 403 tells a
+ * stranger that a door exists and is worth pushing on.
+ *
+ * THE COMPARISON IS CONSTANT-TIME. It costs nothing and removes the one attack
+ * that a string compare here would leave open.
+ *
  * WHY A ROUTE AND NOT A CLIENT DOWNLOAD. A CSV built in the browser needs the
  * whole table already in the page, and the pages that carry these charts do not
  * have it: the front page holds a donut of eight numbers, not the district
- * table behind it. Building it in the browser would mean shipping the table
- * twice, once as a chart and once as an array nobody looks at, to every reader
- * on a metered connection whether they export or not. Here the bytes are paid
- * for only by the person who clicks, and the link is an ordinary anchor that
- * works with JavaScript off.
+ * table behind it. It also has to stay server-side now that it is keyed.
  *
  * LIVE, LIKE EVERY OTHER FIGURE. Route handlers are not cached unless asked,
  * and lib/rest.ts reads `no-store`, so a download is a fresh read every time.
@@ -34,6 +50,20 @@ import { INDEX_ROWS, band } from '@/lib/model/transparency'
 
 export const dynamic = 'force-dynamic'
 
+const EXPORT_KEY = process.env.SOMOSSHA_EXPORT_KEY
+
+/** The 404 a stranger gets, and the one a wrong key gets. Identical on purpose. */
+const closed = () =>
+  new Response('Not found.\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+
+function permitted(url: URL, req: Request): boolean {
+  if (!EXPORT_KEY) return false
+  const given = req.headers.get('x-export-key') ?? url.searchParams.get('key') ?? ''
+  const a = Buffer.from(given)
+  const b = Buffer.from(EXPORT_KEY)
+  return a.length === b.length && a.length > 0 && timingSafeEqual(a, b)
+}
+
 type Ctx = { params: Promise<{ set: string }> }
 
 export async function GET(req: Request, { params }: Ctx) {
@@ -41,15 +71,14 @@ export async function GET(req: Request, { params }: Ctx) {
   const set = raw.replace(/\.csv$/i, '')
 
   const url = new URL(req.url)
+  if (!permitted(url, req)) return closed()
   const langRaw = url.searchParams.get('lang') ?? 'bn'
   const lang: Lang = isLang(langRaw) ? langRaw : 'bn'
   const levelRaw = url.searchParams.get('level') ?? 'division'
   const level: Level = isLevel(levelRaw) ? levelRaw : 'division'
 
   const built = await build(set, lang, level)
-  if (!built) {
-    return new Response('Unknown data set.\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } })
-  }
+  if (!built) return closed()
 
   const body = toCsv(built.table, { title: built.title, url: absolute(built.page), lang })
 
