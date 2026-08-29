@@ -29,6 +29,23 @@ const newSchema = z.object({
   threshold: z.number().int().min(5).max(10000).default(25),
 })
 
+/**
+ * A number as a Bangla keyboard produces it.
+ *
+ * Every numeric field on this site can arrive in Bengali numerals, and
+ * `Number('২৫')` is NaN. This used to sit further down the file and serve only
+ * the signature figures, while the petition threshold went through a bare
+ * `Number(...) || 25`: someone typing their own number in Bangla digits got a
+ * silent fallback to twenty-five, with no error and no way to tell it had
+ * happened. One parser, used by both.
+ */
+const num = (v: FormDataEntryValue | null): number | null => {
+  const s = String(v ?? '').replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09e6)).replace(/[,\s]/g, '').trim()
+  if (!s) return null
+  const n = Number(s)
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null
+}
+
 export type NewResult = { ok: true; id: string } | { ok: false; message: string }
 
 export async function startPetition(_prev: NewResult | null, form: FormData): Promise<NewResult> {
@@ -42,11 +59,20 @@ export async function startPetition(_prev: NewResult | null, form: FormData): Pr
     upazila:  String(form.get('upazila') ?? '').trim() || undefined,
     title:    String(form.get('title') ?? ''),
     body:     String(form.get('body') ?? ''),
-    threshold: Number(form.get('threshold') ?? 25) || 25,
+    threshold: num(form.get('threshold')) ?? 25,
   }
   const parsed = newSchema.safeParse(raw)
   if (!parsed.success) {
-    return { ok: false, message: 'সব ঘর ঠিকভাবে পূরণ করুন। শিরোনাম অন্তত ৮ ও বিবরণ অন্তত ৪০ অক্ষরের হতে হবে।' }
+    // The threshold is called out by name because it is the one field a reader
+    // can now type freely, and "fill in every box correctly" is no help to
+    // somebody who put 3 or 50000 in it.
+    const bad = newSchema.safeParse({ ...raw, threshold: 25 }).success
+    return {
+      ok: false,
+      message: bad
+        ? 'সই সংখ্যা ৫ থেকে ১০,০০০ এর মধ্যে হতে হবে।'
+        : 'সব ঘর ঠিকভাবে পূরণ করুন। শিরোনাম অন্তত ৮ ও বিবরণ অন্তত ৪০ অক্ষরের হতে হবে।',
+    }
   }
   if (!db) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
 
@@ -75,13 +101,6 @@ export async function startPetition(_prev: NewResult | null, form: FormData): Pr
 }
 
 export type SignResult = { ok: boolean; message: string }
-
-const num = (v: FormDataEntryValue | null): number | null => {
-  const s = String(v ?? '').replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09e6)).replace(/[,\s]/g, '').trim()
-  if (!s) return null
-  const n = Number(s)
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null
-}
 
 export async function signPetition(_prev: SignResult | null, form: FormData): Promise<SignResult> {
   const id = String(form.get('petitionId') ?? '').trim()

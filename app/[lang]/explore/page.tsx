@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { fetchCategoryTotals, fetchDistrictTotals, fetchOfficeTotals, fetchPatternRows, fetchTotals } from '@/lib/db'
 import { MIN_CORPUS, detectPatterns } from '@/lib/model/patterns'
 import { BarList, Donut, Scatter, SegmentBar } from '@/components/Charts'
+import ChartCite from '@/components/ChartCite'
 import { MIN_FOR_RATE } from '@/lib/model/service'
 import { duration, fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
@@ -65,6 +66,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
         <h2 className="text-2xl">{s.explore.scatterTitle}</h2>
         <p className="mt-2 mb-6 max-w-3xl text-sm text-ink-mute">{s.explore.scatterNote}</p>
         <div className="border border-line p-4">
+          <ChartCite lang={lang} title={s.explore.scatterTitle} page={path(lang, '/explore')} set="districts" image>
           <Scatter
             lang={lang}
             xLabel={s.explore.axisReports}
@@ -76,6 +78,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
               x: d.reports, y: d.citizenTaka, r: d.citizenHours,
             }))}
           />
+          </ChartCite>
         </div>
       </section>
 
@@ -87,6 +90,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
               badly at small N; this answers "how much of the whole", degrades
               honestly to a single block at N=1, and withholds percentages
               until there are MIN_FOR_RATE of them. */}
+          <ChartCite lang={lang} title={s.explore.mixTitle} page={path(lang, '/explore')} set="categories">
           <SegmentBar
             lang={lang}
             emptyLabel={s.home.noReports}
@@ -100,6 +104,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
               value: c.reports,
             }))}
           />
+          </ChartCite>
         </div>
       </section>
 
@@ -107,6 +112,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
         <div>
           <h2 className="text-2xl">{s.home.byCategory}</h2>
           <div className="mt-6">
+            <ChartCite lang={lang} title={s.home.byCategory} page={path(lang, '/explore')} set="categories" image>
             <Donut
             lang={lang}
               emptyLabel={s.home.noReports}
@@ -115,11 +121,13 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
                 id: c.category, label: pick(categoryById(c.category), lang) || c.category, value: c.reports,
               }))}
             />
+            </ChartCite>
           </div>
         </div>
         <div>
           <h2 className="text-2xl">{s.explore.byDivision}</h2>
           <div className="mt-6">
+            <ChartCite lang={lang} title={s.explore.byDivision} page={path(lang, '/explore')} set="districts">
             <BarList
             lang={lang}
               emptyLabel={s.home.noReports}
@@ -132,6 +140,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
                 ].filter(Boolean).join(' · ') || undefined,
               }))}
             />
+            </ChartCite>
           </div>
         </div>
       </section>
@@ -171,6 +180,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
           {s.explore.topOfficesNote}{' '}
           <Link href={p('/offices')} className="text-brand underline">{s.offices.score}</Link>
         </p>
+        <ChartCite lang={lang} title={s.explore.topOffices} page={path(lang, '/explore')} set="offices">
         <BarList
             lang={lang}
           emptyLabel={s.home.noReports}
@@ -182,11 +192,13 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
             sub: o.citizenTaka > 0 ? `${f.cur}${f.taka(o.citizenTaka)}` : undefined,
           }))}
         />
+        </ChartCite>
       </section>
 
       {districts.length > 0 && (
         <section className="mt-16">
           <h2 className="text-2xl">{s.explore.fullList}</h2>
+          <ChartCite lang={lang} title={s.explore.fullList} page={path(lang, '/explore')} set="districts">
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[600px] text-sm">
               <thead>
@@ -213,6 +225,7 @@ export default async function Explore({ params }: { params: Promise<{ lang: stri
               </tbody>
             </table>
           </div>
+          </ChartCite>
         </section>
       )}
     </main>

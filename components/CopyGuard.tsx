@@ -15,8 +15,10 @@ import { usePathname } from 'next/navigation'
  * What it does buy is that lifting a block of text is no longer a thoughtless
  * gesture, which is the actual request.
  *
- * THREE EXEMPTIONS, all load-bearing:
+ * FOUR EXEMPTIONS, all load-bearing:
  *
+ *  - Anything marked `.selectable` is exempt: the citation sentence under a
+ *    chart and a petition's invitation link exist to be copied.
  *  - Form fields stay fully selectable. Blocking copy inside a textarea would
  *    stop a reporter drafting elsewhere and pasting in, or copying their own
  *    report id off the confirmation screen. That is the one interaction the site
@@ -31,7 +33,17 @@ import { usePathname } from 'next/navigation'
  * selection API.
  */
 
-const FIELD = 'input, textarea, select, [contenteditable="true"]'
+/**
+ * What stays selectable. Form fields, and anything explicitly marked.
+ *
+ * `.selectable` is the fourth exemption and the newest: the citation under a
+ * chart and the invitation link on a petition are strings this site is actively
+ * asking people to take away and paste somewhere else. Blocking those is not
+ * friction against lifting our work, it is friction against being credited for
+ * it. Marked at the call site rather than inferred, so the hole stays exactly
+ * as wide as it was cut. globals.css carries the matching user-select rule.
+ */
+const FIELD = 'input, textarea, select, [contenteditable="true"], .selectable'
 
 export default function CopyGuard() {
   const pathname = usePathname() ?? '/'
@@ -54,8 +66,17 @@ export default function CopyGuard() {
       if (e.target instanceof HTMLImageElement) e.preventDefault()
     }
 
+    // A keydown's target is the focused element, which during a plain text
+    // selection is the body: Ctrl+C would be cancelled before the copy event
+    // the exemption above ever fires. So the selection itself is checked.
+    const inSelection = () => {
+      const node = document.getSelection()?.anchorNode ?? null
+      const el = node instanceof Element ? node : node?.parentElement ?? null
+      return !!el?.closest('.selectable')
+    }
+
     const keys = (e: KeyboardEvent) => {
-      if (inField(e.target)) return
+      if (inField(e.target) || inSelection()) return
       const k = e.key.toLowerCase()
       const mod = e.ctrlKey || e.metaKey
       // Ctrl/Cmd + C, X, A, S. NOT P: printing stays available everywhere,

@@ -248,7 +248,15 @@ body[data-copy-guard='on'] {
 body[data-copy-guard='on'] input,
 body[data-copy-guard='on'] textarea,
 body[data-copy-guard='on'] select,
-body[data-copy-guard='on'] [contenteditable='true'] {
+body[data-copy-guard='on'] [contenteditable='true'],
+/* THE STRINGS THAT ARE MEANT TO LEAVE. A chart's citation and a petition's
+   invitation link are the two things on this site whose whole purpose is to be
+   copied into somewhere else. The guard above exists so that lifting a report
+   is not a thoughtless gesture; applying it to the sentence that credits us is
+   the opposite of what it is for. Marked by hand at the call site, never
+   inferred, so the exemption stays exactly this size. */
+body[data-copy-guard='on'] .selectable,
+body[data-copy-guard='on'] .selectable * {
   -webkit-user-select: text;
   user-select: text;
 }

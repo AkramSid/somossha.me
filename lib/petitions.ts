@@ -55,6 +55,24 @@ export async function fetchPetition(id: string): Promise<Petition | null> {
   return toPetition(data)
 }
 
+/**
+ * Any petitions raised from one report.
+ *
+ * The report page needs this so that a reader arriving at a complaint that
+ * already has a petition behind it is offered the signature, not a second
+ * petition. Two petitions about the same office splitting forty signatures
+ * between them is twenty and twenty, which is nothing; one is forty, which is a
+ * letter an authority has to answer.
+ */
+export async function fetchPetitionsForReport(reportId: string): Promise<Petition[]> {
+  if (!restReady) return []
+  const data = await restGet('petitions', {
+    select: COLS, eq: { report_id: reportId },
+    order: { column: 'created_at', ascending: false }, limit: 5,
+  })
+  return data.map(toPetition)
+}
+
 export async function fetchPetitionTotals(id: string): Promise<PetitionTotals> {
   const zero = { signatures: 0, directSignatures: 0, inheritedSupport: 0, takaLost: 0, daysLost: 0, threshold: 25, ready: false }
   if (!restReady) return zero

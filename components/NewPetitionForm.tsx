@@ -39,8 +39,15 @@ export default function NewPetitionForm({
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [threshold, setThreshold] = useState('25')
+  const [custom, setCustom] = useState('')
 
   const to = useMemo(() => nextAuthority(officeId), [officeId])
+
+  // Bangla digits are what a Bangla keyboard produces, and the server parses
+  // them too (app/[lang]/petition/actions.ts). Normalised here as well so the
+  // range message and the submit button agree with what will actually be saved.
+  const want = threshold === CUSTOM ? digits(custom) : threshold
+  const valid = Number(want) >= 5 && Number(want) <= 10000
   const source = useMemo(() => reports.find(r => r.id === reportId), [reports, reportId])
 
   /** Pull everything the report already knows into the form. */
@@ -144,21 +151,53 @@ export default function NewPetitionForm({
                     className={`${cls} resize-y`} placeholder={s.petition.whatChangePlaceholder} />
         </Field>
 
+        {/* A NUMBER OF THEIR OWN, because the six presets were a guess about
+            somebody else's village. A union parishad ward is a few hundred
+            households and twenty-five is a real bar there; a city corporation
+            ward is tens of thousands and twenty-five is nothing. The person
+            starting the petition knows how many neighbours they can actually
+            reach and nobody here does, so the list stays as the fast answer and
+            the field is there for everyone the list is wrong for. The database
+            has always accepted 5 to 10,000 (migration 0007); only the form was
+            narrower than the schema. */}
         <Field label={s.petition.thresholdQ} hint={s.petition.thresholdHint}>
-          <div className="max-w-48">
-            <Dropdown
-              name="threshold" value={threshold} onChange={setThreshold}
-              className={cls} label={s.petition.thresholdQ}
-              options={[10, 25, 50, 100, 250, 500].map(v => ({ value: String(v), label: f.num(v) }))}
-            />
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="w-48">
+              <Dropdown
+                value={threshold} onChange={setThreshold}
+                className={cls} label={s.petition.thresholdQ}
+                options={[
+                  ...[10, 25, 50, 100, 250, 500].map(v => ({ value: String(v), label: f.num(v) })),
+                  { value: CUSTOM, label: s.petition.thresholdCustom },
+                ]}
+              />
+            </div>
+            {threshold === CUSTOM && (
+              <label className="block">
+                <span className="mb-1 block text-sm text-ink-soft">{s.petition.thresholdCustomLabel}</span>
+                <input
+                  inputMode="numeric" autoComplete="off" autoFocus
+                  value={custom} onChange={e => setCustom(e.target.value)}
+                  className={`${cls} w-40`} placeholder={f.num(75)}
+                />
+              </label>
+            )}
           </div>
+          {/* The value the server reads. The dropdown does not carry `name`,
+              because when "my own number" is chosen the sentinel is not the
+              answer and posting it would be posting a word where the schema
+              wants an integer. */}
+          <input type="hidden" name="threshold" value={want} />
+          {threshold === CUSTOM && !valid && (
+            <p className="mt-2 mb-0 text-sm text-brand">{s.petition.thresholdRange}</p>
+          )}
         </Field>
 
         {res && !res.ok && (
           <p className="border border-brand bg-brand-tint px-4 py-3 text-sm">{res.message}</p>
         )}
 
-        <button type="submit" disabled={pending || !to}
+        <button type="submit" disabled={pending || !to || !valid}
                 className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50">
           {pending ? s.petition.starting : s.petition.start}
         </button>
@@ -166,6 +205,13 @@ export default function NewPetitionForm({
     </main>
   )
 }
+
+/** The sentinel for "let me type a number". Never posted; see the hidden input. */
+const CUSTOM = '_custom'
+
+/** Bangla numerals to Latin, plus the separators people type between them. */
+const digits = (v: string): string =>
+  v.replace(/[\u09e6-\u09ef]/g, d => String(d.charCodeAt(0) - 0x09e6)).replace(/[,\s]/g, '').trim()
 
 const cls ='w-full border border-line bg-paper px-3 py-2.5 outline-none transition placeholder:text-ink-mute focus:border-brand'
 

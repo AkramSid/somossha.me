@@ -6,6 +6,7 @@ import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
 import { Donut } from '@/components/Charts'
+import ChartCite from '@/components/ChartCite'
 import TopReports from '@/components/TopReports'
 import { Mark } from '@/components/Logo'
 import BlockMotto from '@/components/BlockMotto'
@@ -135,15 +136,17 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           flush
         >
           <div>
-            <Donut
-              lang={lang}
-              emptyLabel={s.home.noReports}
-              slices={cats.map(c => ({
-                id: c.category,
-                label: pick(categoryById(c.category), lang) || c.category,
-                value: c.reports,
-              }))}
-            />
+            <ChartCite lang={lang} title={s.home.byCategory} page={p('/')} set="categories" image>
+              <Donut
+                lang={lang}
+                emptyLabel={s.home.noReports}
+                slices={cats.map(c => ({
+                  id: c.category,
+                  label: pick(categoryById(c.category), lang) || c.category,
+                  value: c.reports,
+                }))}
+              />
+            </ChartCite>
           </div>
         </Block>
         <Block

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchReport } from '@/lib/db'
+import { fetchPetitionTotals, fetchPetitionsForReport } from '@/lib/petitions'
 import { duration, fmt, daysSince, stamp } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, STATES } from '@/lib/model/report'
@@ -40,7 +41,13 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
   const s = strings(lang)
   const f = fmt(lang)
   const p = (href: string) => path(lang, href)
-  const [r, evidence, flags] = await Promise.all([fetchReport(id), evidenceFor(id), flagsFor(id)])
+  const [r, evidence, flags, petitions] = await Promise.all([
+    fetchReport(id), evidenceFor(id), flagsFor(id), fetchPetitionsForReport(id),
+  ])
+  // The one still gathering signatures, if any. A submitted or closed petition
+  // is history and must not be offered for signing.
+  const live = petitions.find(x => x.state === 'open' || x.state === 'ready') ?? null
+  const liveTotals = live ? await fetchPetitionTotals(live.id) : null
   // RLS hides unreviewed rows from the anonymous key, so an unpublished report is
   // indistinguishable from a nonexistent one. That is deliberate: it stops the
   // review queue being enumerated by guessing ids.
@@ -353,12 +360,29 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
                   <path d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm4 9.5a.75.75 0 01.75.75v2.19l.72-.72a.75.75 0 111.06 1.06l-2 2a.75.75 0 01-1.06 0l-2-2a.75.75 0 111.06-1.06l.72.72v-2.19a.75.75 0 01.75-.75z" />
                 }
               />
-              <Action
-                href={p(`/petition/new?report=${r.id}`)}
-                label={s.rv.startPetition}
-                note={s.rv.petitionNote}
-                icon={<path d="M10 2a4 4 0 100 8 4 4 0 000-8zM4 18a6 6 0 1112 0v.25A1.75 1.75 0 0114.25 20h-8.5A1.75 1.75 0 014 18.25V18z" />}
-              />
+              {/* One petition or a new one, never both offered as equals. A
+                  reader who is handed "start a petition" beside a petition that
+                  already exists will start the second one, and two petitions
+                  about the same office split the signatures that would have
+                  carried either. */}
+              {live ? (
+                <Action
+                  href={p(`/petition/${live.id}?invite=1#sign`)}
+                  label={s.rv.signPetition}
+                  note={s.rv.signPetitionNote(
+                    f.num(liveTotals?.signatures ?? 0),
+                    f.num(liveTotals?.threshold ?? live.threshold),
+                  )}
+                  icon={<path d="M10 2a4 4 0 100 8 4 4 0 000-8zM4 18a6 6 0 1112 0v.25A1.75 1.75 0 0114.25 20h-8.5A1.75 1.75 0 014 18.25V18z" />}
+                />
+              ) : (
+                <Action
+                  href={p(`/petition/new?report=${r.id}`)}
+                  label={s.rv.startPetition}
+                  note={s.rv.petitionNote}
+                  icon={<path d="M10 2a4 4 0 100 8 4 4 0 000-8zM4 18a6 6 0 1112 0v.25A1.75 1.75 0 0114.25 20h-8.5A1.75 1.75 0 014 18.25V18z" />}
+                />
+              )}
               <Action
                 href={p('/explore')}
                 label={s.explore.title}

@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchAllPetitionTotals, fetchPetitions } from '@/lib/petitions'
-import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { districtById } from '@/lib/registry/geography'
+import PetitionMeter from '@/components/PetitionMeter'
+import ChartCite from '@/components/ChartCite'
 import { officeById } from '@/lib/registry/offices'
 
 export const revalidate = 30
@@ -19,7 +20,6 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
   if (!isLang(raw)) notFound()
   const lang: Lang = raw
   const s = strings(lang)
-  const f = fmt(lang)
   const p = (href: string) => path(lang, href)
 
   const [list, totals] = await Promise.all([fetchPetitions(), fetchAllPetitionTotals()])
@@ -36,12 +36,16 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
       {list.length === 0 ? (
         <p className="mt-12 border border-dashed border-line px-6 py-12 text-center text-sm text-ink-mute">{s.petition.none}</p>
       ) : (
+        <ChartCite lang={lang} title={s.petition.title} page={p('/petition')} set="petitions">
         <ul className="mt-10 space-y-4">
           {list.map(pt => {
-            const t = totals.get(pt.id)
-            const sig = t?.signatures ?? 0
-            const need = t?.threshold ?? pt.threshold
-            const pct = Math.min(100, Math.round((sig / Math.max(1, need)) * 100))
+            // The server's figures are the first paint; the meter keeps them
+            // moving. Every meter on the page shares one poll, so a list of
+            // fifty costs the same request as a list of one.
+            const t = totals.get(pt.id) ?? {
+              signatures: 0, directSignatures: 0, inheritedSupport: 0,
+              takaLost: 0, daysLost: 0, threshold: pt.threshold, ready: false,
+            }
             return (
               <li key={pt.id} className="border border-line p-5 transition hover:border-brand">
                 <Link href={path(lang, `/petition/${pt.id}`)}>
@@ -50,18 +54,13 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
                     {' › '}<span className="text-brand">{pick(officeById(pt.addressedTo), lang)}</span>
                   </p>
                   <h2 className="mb-2 text-lg font-semibold">{pt.title}</h2>
-                  <div className="h-2 w-full overflow-hidden bg-line">
-                    <div className="h-full bg-brand" style={{ width: `${pct}%` }} />
-                  </div>
-                  <p className="tnum mt-2 mb-0 text-sm text-ink-soft">
-                    {f.num(sig)} / {f.num(need)} {s.petition.signatures}
-                    {t && t.takaLost > 0 && <> · {f.cur}{f.taka(t.takaLost)} {s.petition.lossSuffix}</>}
-                  </p>
+                  <PetitionMeter id={pt.id} initial={t} lang={lang} />
                 </Link>
               </li>
             )
           })}
         </ul>
+        </ChartCite>
       )}
     </main>
   )

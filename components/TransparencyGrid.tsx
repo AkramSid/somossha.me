@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import ChartCite from '@/components/ChartCite'
 import Dropdown, { type DropdownOption } from '@/components/Dropdown'
 import { fetchPlaceRows, PLACE_ROW_CAP, type PlaceReportRow } from '@/lib/db'
 import { ago, fmt } from '@/lib/format'
-import { strings, type Lang } from '@/lib/i18n'
+import { path, strings, type Lang } from '@/lib/i18n'
 import { DISTRICTS, DIVISIONS } from '@/lib/registry/geography'
 import {
   cellValue, isLevel, isSort, LEVELS, parentName, placeUnits, rowAverage, sortUnits,
@@ -177,13 +178,24 @@ export default function TransparencyGrid({
       <Summary lang={lang} shown={shown.length} scored={scored.length} mean={mean}
                capped={rows.length >= PLACE_ROW_CAP} rows={rows.length} />
 
-      <Grid units={shown} lang={lang} />
-
-      <Legend lang={lang} />
+      {/* Cited and exported at the level being shown, so the spreadsheet a
+          reader takes away is the table they were looking at rather than a
+          different cut of it. The `level` goes to the route because that is the
+          only filter that changes what the rows ARE; the parent filter narrows
+          which of them are on screen, and the export carries a `within` column
+          so the same narrowing can be done in the spreadsheet. */}
+      <ChartCite lang={lang} title={t.title} page={path(lang, '/transparency')}
+                 set="transparency" level={level}>
+        <Grid units={shown} lang={lang} />
+        <Legend lang={lang} />
+      </ChartCite>
 
       <h2 className="mt-14 text-2xl">{t.totalsTitle}</h2>
       <p className="mt-2 max-w-3xl text-sm text-ink-soft">{t.totalsLead}</p>
-      <ScoreBars units={shown} lang={lang} />
+      <ChartCite lang={lang} title={t.totalsTitle} page={path(lang, '/transparency')}
+                 set="transparency" level={level}>
+        <ScoreBars units={shown} lang={lang} />
+      </ChartCite>
 
       <p className="mt-6 mb-0 text-xs leading-relaxed text-ink-mute">
         {t.guard(f.num(MIN_REPORTS))}

@@ -7,12 +7,27 @@ import { districtById, divisionById } from '@/lib/registry/geography'
 import { upazilaLabel } from '@/lib/registry/upazilas'
 import { escalationPath, officeById } from '@/lib/registry/offices'
 import SignPetition from '@/components/SignPetition'
+import SharePetition from '@/components/SharePetition'
+import { PetitionProgress } from '@/components/PetitionMeter'
 
+/**
+ * INVITED READERS LAND HERE. `?invite=1#sign` is the address the share control
+ * hands out: the fragment scrolls the browser to the signing form with no
+ * JavaScript, and the flag puts a line above it saying who sent them and what
+ * they are being asked to do. Reading `searchParams` makes this page dynamic,
+ * which is what it should have been anyway now that the count on it is live.
+ */
 export const revalidate = 30
 
-export default async function PetitionPage({ params }: { params: Promise<{ lang: string; id: string }> }) {
+export default async function PetitionPage({
+  params, searchParams,
+}: {
+  params: Promise<{ lang: string; id: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const { lang: rawLang, id } = await params
   if (!isLang(rawLang)) notFound()
+  const invited = (await searchParams).invite === '1'
   const lang: Lang = rawLang
   const s = strings(lang)
   const f = fmt(lang)
@@ -23,7 +38,6 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
   const office = officeById(p.officeId)
   const to = officeById(p.addressedTo)
   const chain = escalationPath(p.officeId)
-  const pct = Math.min(100, Math.round((t.signatures / Math.max(1, t.threshold)) * 100))
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
@@ -36,33 +50,30 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
         <strong>{pick(office, lang)}</strong> {s.petition.about} <strong className="text-brand">{pick(to, lang)}</strong>{s.petition.toward}
       </p>
 
-      {/* Progress is the engine: a visible gap is what makes someone share it. */}
-      <section className="mt-8 border border-line bg-paper-dim p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <p className="tnum mb-0 text-2xl font-extrabold text-brand">
-            {f.num(t.signatures)} <span className="text-base font-normal text-ink-soft">/ {f.num(t.threshold)} {s.petition.signatures}</span>
-          </p>
-          {t.ready
-            ? <span className="bg-brand px-3 py-1 text-xs font-medium text-white">{s.petition.ready}</span>
-            : <span className="text-sm text-ink-mute">{s.petition.needMore} {f.num(Math.max(0, t.threshold - t.signatures))} {s.petition.needMoreSuffix}</span>}
+      {/* Progress is the engine: a visible gap is what makes someone share it,
+          and it counts live, because the moment worth being on this page for is
+          watching the number move after you sent the link. */}
+      <div className="mt-8">
+        <PetitionProgress id={p.id} initial={t} lang={lang} fetchedAt={new Date().toISOString()} />
+      </div>
+
+      {invited && (
+        <div className="mt-6 border border-brand bg-brand-tint p-5">
+          <p className="mb-1 font-semibold text-brand">{s.petition.invited}</p>
+          <p className="mb-0 text-sm text-ink-soft">{s.petition.invitedNote}</p>
+          {/* The complaint this came out of, offered at the top rather than left
+              at the foot of the page. Somebody who arrived from a forwarded link
+              is being asked to vouch for something specific, and the first
+              question they will have is what actually happened to whom. */}
+          {p.reportId && (
+            <p className="mt-3 mb-0 text-sm">
+              <Link href={path(lang, `/r/${p.reportId}`)} className="text-brand underline">
+                {s.petition.originalReport} {p.reportId}
+              </Link>
+            </p>
+          )}
         </div>
-        {t.inheritedSupport > 0 && (
-          <p className="mt-2 mb-0 text-sm text-ink-mute">
-            {f.num(t.inheritedSupport)} {s.petition.inherited} · {f.num(t.directSignatures)} {s.petition.directSign}
-          </p>
-        )}
-        <div className="mt-3 h-2.5 w-full overflow-hidden bg-line">
-          <div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} />
-        </div>
-        {(t.takaLost > 0 || t.daysLost > 0) && (
-          <p className="mt-4 mb-0 text-sm text-ink-soft">
-            {s.petition.signersTotal}{' '}
-            {t.takaLost > 0 && <strong className="text-brand">{f.cur}{f.taka(t.takaLost)}</strong>}
-            {t.takaLost > 0 && t.daysLost > 0 && ' + '}
-            {t.daysLost > 0 && <strong className="text-brand">{f.days(t.daysLost)} {s.common.days}</strong>}
-          </p>
-        )}
-      </section>
+      )}
 
       <section className="mt-8">
         <h2 className="text-xl">{s.petition.asked}</h2>
@@ -87,8 +98,14 @@ export default async function PetitionPage({ params }: { params: Promise<{ lang:
         </section>
       )}
 
-      <div className="mt-8">
+      {/* scroll-mt clears the sticky header, so an invitation link does not
+          drop the reader with the form's heading hidden behind the bar. */}
+      <div id="sign" className="mt-8 scroll-mt-24">
         <SignPetition petitionId={p.id} />
+      </div>
+
+      <div className="mt-6">
+        <SharePetition id={p.id} title={p.title} lang={lang} />
       </div>
 
       {t.ready && (

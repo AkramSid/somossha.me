@@ -17,7 +17,55 @@ import { strings, type Lang } from '@/lib/i18n'
  * for free. That is the whole reason this is achievable without a runtime.
  */
 
-const RAMP = ['#ffe0d6', '#ffb499', '#ff855c', '#ff3d00', '#b32b00']
+/**
+ * ONE RAMP, BRAND FIRST, and both facts are the fix for the same bug.
+ *
+ * It used to run pale to dark, and every chart here orders its parts largest
+ * first, so the biggest share of every figure on the site took the faintest
+ * tone in the ramp. On a young ledger, where most charts are one category, that
+ * meant the donut on the front page drew a nearly white ring and the segmented
+ * bar drew a nearly white slab: charts that look broken, or empty, at exactly
+ * the moment they are trying to say "this is all of it".
+ *
+ * It also used to be two ramps, this one and a desaturated set for the
+ * segmented bar, on the theory that a bar of bright oranges reads as an
+ * accusation louder than the evidence. The theory was sound and the result was
+ * a page carrying a brick-red bar above a brand-orange one, which reads as a
+ * stale chart or a different site's. Consistency is worth more here: this is a
+ * ledger, and the whole argument is that the numbers on it are the same numbers
+ * everywhere. The restraint is bought by the steps instead — only the largest
+ * share is the full brand and everything after it is paler.
+ *
+ * Sequential, one hue, light-ward from #ff3d00. Green, red and blue stay out of
+ * this file entirely: all three are Bangladeshi party palettes.
+ */
+const RAMP = ['#ff3d00', '#ff6a3d', '#ff9270', '#ffb69f', '#ffdccd']
+
+/**
+ * THE WORDMARK IS INSIDE THE SVG, not beside it.
+ *
+ * Charts travel. The way a figure from a site like this actually reaches an
+ * argument is that somebody screenshots it and puts it in a slide, a WhatsApp
+ * thread or a newspaper, and everything outside the chart's own box — the
+ * heading, the caption, the source line — is cropped away in that act. A
+ * wordmark drawn as part of the drawing survives the crop, and it survives the
+ * PNG export in components/ChartCite.tsx for free, because that export is a
+ * canvas render of this same SVG.
+ *
+ * Small, grey, in the corner: this is an attribution, not a brand impression.
+ * It is `aria-hidden` because the chart's own aria-label already names what it
+ * is, and a screen reader reading "somossha.me" at the end of every chart is
+ * noise. It carries no font-family, so it renders in the page's font in the
+ * browser and in the canvas export alike.
+ */
+export function Watermark({ x, y }: { x: number; y: number }) {
+  return (
+    <text x={x} y={y} textAnchor="end" fontSize={11} fill="#a1a1aa"
+          letterSpacing="0.02em" aria-hidden="true">
+      somossha.me
+    </text>
+  )
+}
 
 function Empty({ label }: { label: string }) {
   return (
@@ -91,6 +139,7 @@ export function Scatter({
       <text x={(W + P.l) / 2} y={H - 6} textAnchor="middle" fontSize={12} fill="#3d3d40">{xLabel}</text>
       <text x={14} y={H / 2} textAnchor="middle" fontSize={12} fill="#3d3d40"
             transform={`rotate(-90 14 ${H / 2})`}>{yLabel}</text>
+      <Watermark x={W - 4} y={P.t + 4} />
     </svg>
   )
 }
@@ -158,6 +207,7 @@ export function Donut({
         ))}
         <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111">{f.num(total)}</text>
         <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a">{centreLabel ?? t.common.reports}</text>
+        <Watermark x={256} y={256} />
       </svg>
       <ul className="w-full min-w-0 space-y-1.5 text-sm sm:w-auto sm:flex-1">
         {arcs.map(a => (
@@ -228,38 +278,28 @@ export type Segment = {
  * reason: a share over three reports is noise wearing a number's clothes. See
  * lib/model/service.ts, MIN_FOR_RATE.
  *
- * COLOUR. The ramp is deliberately desaturated. The saturated RAMP above is for
- * charts that are read as a set of categories; this one is read as a judgement,
- * and a bar of five bright oranges reads as an accusation with a confidence the
- * data does not have. A segment marked `neutral` takes no colour at all, which
- * is how "served cleanly" is rendered: receiving what you are entitled to is
- * the baseline, and only the shortfall is marked. Green, red and blue stay out
- * of this file entirely, because all three are Bangladeshi party palettes.
+ * COLOUR. The shared RAMP above, darkest first because the segments are
+ * ordered largest first. A segment marked `neutral` takes no colour at all,
+ * which is how "served cleanly" is rendered: receiving what you are entitled to
+ * is the baseline, and only the shortfall is marked.
  *
  * Server-rendered HTML, no client JS, prints as vector like the rest.
  */
 const MUTED_NEUTRAL = '#dedad4'
 
-/**
- * Ordered DARKEST FIRST, because the segments are ordered largest first.
- *
- * It used to run the other way, and at N=1 that put the palest tone in the
- * ramp across the entire bar: a washed-out pink slab carrying a white number
- * nobody could read. Giving the biggest share the faintest tone is backwards in
- * every case, not only that one, so the order is the fix rather than the tone.
- *
- * There is a deliberate gap between the second and third tones. Anything in
- * that band of lightness carries neither white nor ink text at 4.5:1, so the
- * ramp skips it: the two dark tones take white, the three light ones take ink,
- * and every combination clears the contrast floor. Widening the step also makes
- * adjacent segments easier to tell apart, which is the other thing the old ramp
- * was bad at.
- */
-const MUTED = ['#a03f1c', '#b8542e', '#cf7a55', '#dfa082', '#eec6b1']
+/** The marked segments, darkest first, matching the order they are drawn in. */
+const MUTED = RAMP
 
-/** Ink for a segment label, matched to the segment rather than to the palette,
- *  so a recoloured ramp cannot silently lose its labels. */
-const INK_ON_LIGHT = '#40170a'
+/**
+ * Ink for a segment label, matched to the segment rather than to the palette, so
+ * a recoloured ramp cannot silently lose its labels.
+ *
+ * Darker than it was, and it had to be: #ff3d00 is light enough to reject white
+ * text (3.5:1) and dark enough that the old #40170a cleared only 4.4:1 on it,
+ * which is under the floor. #2b0d04 reads at 5.1:1 on the brand and 14:1 on the
+ * palest step, so every tone in the ramp carries its number legibly.
+ */
+const INK_ON_LIGHT = '#2b0d04'
 const labelOn = (hex: string): string => {
   const v = (i: number) => {
     const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255
