@@ -1197,6 +1197,18 @@ finally describes what is on the screen.
 bordered box is a target a thumb can hit before the pointer arrives. A rule
 drawn under one item at a time, in a list this long, reads as an error state.
 
+**The sections are packed into columns, and a grid of aligned rows was tried and
+reverted.** The grid's argument was that a heading partway down a column reads as
+a continuation of the list above it, so every heading should sit on the baseline
+of its neighbours. It is wrong about how these are read: a heading is ink and
+semibold above a run of muted links, and that contrast is what separates two
+sections, not their altitude. Nobody scans a footer along a row. What the grid
+costs is a row as tall as its tallest section, so a ten-item group beside a
+two-item one leaves a hole under the short one, and ten sections of very
+different lengths make several. The packer in `SiteFooter.tsx` partitions them
+into contiguous runs by binary search on the tallest column, which is why adding
+a forty-fourth kind rebalances the footer with nobody deciding anything.
+
 ## The report form is six steps, and every step stays mounted
 
 The form asked twenty-odd questions in one column, roughly six screens tall, and
@@ -1302,7 +1314,36 @@ argument in exactly three ways, and each one strips a different thing.
 All three are applied, because any one of them alone leaves a common path
 uncredited.
 
-**`app/data/[set]/route.ts`** serves five sets, one per published figure:
+**The citation is behind the button, not printed under the chart.** It used to be
+set out in full beneath every figure, three lines of machine-shaped prose under a
+figure that had just finished making its point, on a site whose readers are on
+phones and paying for the pixels. Almost nobody quoting a chart wants to read the
+sentence, they want it on their clipboard, so the control is one small icon, it
+copies, and it reveals the sentence at the same time. The reveal is not a second
+feature: it is the fallback for exactly the readers the clipboard call fails for,
+an insecure origin, a locked-down browser, a WebView with no permission, who
+otherwise get a button that silently did nothing.
+
+**And the citation names the view, not the page.** A chart here can be narrowed
+before it is quoted, and a citation that names only the chart cites a table the
+reader never saw. `citation()` takes a `scope`, the transparency grid builds one
+from its filters, and the URL carries the same narrowing as query parameters
+(`parseView` / `viewQuery` in `lib/model/places.ts`). The page parses them on the
+server, so the link in a citation reopens the table the sentence describes rather
+than correcting itself after a paint.
+
+**The wordmark inside the chart is the branded one**, the name in ink and the
+domain in brand orange, with a margin off the frame. It was flat grey four pixels
+from the edge, with the donut's baseline on the last row of its viewBox so the
+descender was clipped. This is the copy of the mark a stranger sees, on a
+screenshot, with no page around it.
+
+**The image can be copied as well as downloaded**, because the destination is
+usually a message rather than a folder, and a file that has to be found again
+before it can be pasted is a step the reader did not need.
+
+**`app/data/[set]/route.ts` is keyed and no longer published.** It serves five
+sets, one per published figure:
 `districts`, `categories`, `offices`, `transparency` and `petitions`. They are
 `force-dynamic` with `cache-control: no-store`, so the retrieval date printed in
 the citation means what it says. `?lang=en` switches the column labels and the
@@ -1321,9 +1362,37 @@ containing a dot, so these URLs skip the bn/en rewrite and reach the handler
 unmolested. That is an accident of a rule written for static assets, and it is
 worth knowing before somebody tightens the matcher.
 
-**Cost to a reader who never exports: nothing.** The CSV link is a plain anchor
-to a server route, so it needs no JavaScript and ships no JavaScript. Only the
-PNG button is client work, and it exists on the two SVG charts alone, because
+**Why it stopped being a link.** What a whole-table download mostly enables is a
+mirror: somebody else's copy of a ledger about live government misconduct, no
+longer changing, no longer correctable, and no longer carrying the guard that
+says an unmeasured place is not a place that scored zero. The reader quoting a
+figure needs the figure and a sentence, and both are on the page. So the route
+now wants `SOMOSSHA_EXPORT_KEY`, as `?key=` or an `x-export-key` header, compared
+in constant time; a wrong key and a missing variable both get **404 and not 403**,
+because a 403 tells a stranger a door exists and is worth pushing on. With the
+variable unset the route is shut, which is the same fail-closed rule
+`lib/model/contact.ts` follows for the reporter contact.
+
+**The operator's export is a script, not a page.** `npm run export`
+(`scripts/export.mjs`) writes every table to `exports/`, gitignored, from the
+operator's own machine using the service-role key. There is no admin login and
+there should not be one: a login is a credential that can be phished, reused or
+subpoenaed, and it turns *the operator can read this* into *whoever holds the
+password can read this, from anywhere*.
+
+Its `--contacts` flag is the one bulk decrypt in this codebase, and
+`lib/model/contact.ts` says in as many words that a loop over `unseal()` is the
+failure mode the sealing exists to prevent. The flag exists because it is the
+operator's data and the operator's key, and the rule was never *the operator may
+not read it*; it is that a plaintext column of people who reported the government
+is a target list for whoever ends up holding it. So the flag is what makes that
+decision explicit, it is off by default, `contact_hash` is dropped under every
+flag because it is an offline dictionary attack against every address in the
+country, and the file it writes is worth deleting once it has been used.
+
+**Cost to a reader who never exports: nothing.** Only the citation and image
+controls are client work, and the image ones exist on the two SVG charts alone,
+because
 `BarList` and `SegmentBar` are HTML and a canvas export of them would silently
 produce an empty image. Rasterising the SVG needs an explicit `width` and
 `height` set on the clone: a viewBox-only SVG draws to nothing on a canvas, with

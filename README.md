@@ -127,6 +127,21 @@ Every published figure can leave the site with its source attached, because a
 chart that travels without attribution stops being evidence and becomes a claim
 somebody made on the internet.
 
+Under every chart: a small control that copies the citation sentence and reveals
+it at the same time, and, where the chart is an SVG, one that copies the image
+and one that downloads it. The sentence names how the reader had narrowed the
+chart and the URL in it carries the same narrowing, so a figure quoted from the
+districts of one division cites that table rather than the national default.
+The wordmark is drawn inside the chart, so it survives the crop when somebody
+screenshots the figure into a slide.
+
+**The CSV routes are no longer published.** They answer 404 without
+`SOMOSSHA_EXPORT_KEY`, passed as `?key=` or an `x-export-key` header, and 404
+again if the variable is unset. What a whole-table download mostly enables is a
+mirror: somebody else's copy of a ledger about live government misconduct, no
+longer changing and no longer correctable. The charts, the citation and the
+image are the published surface.
+
 | Route | Columns |
 |---|---|
 | `/data/districts.csv` | district, division, reports, citizen taka, public taka, hours, people affected |
@@ -140,6 +155,12 @@ opens with three comment lines naming the title, the citation sentence and the
 retrieval date, then RFC 4180 rows with CRLF and a UTF-8 BOM. The BOM is not
 decoration: without it Excel reads the file as Windows-1252 and every Bangla
 name becomes mojibake.
+
+For the whole database rather than the five published cuts, `npm run export`
+runs on the operator's own machine and writes every table into `exports/`, which
+is gitignored. It carries no reporter identity unless `--contacts` is passed,
+which decrypts the sealed addresses and is the one bulk decrypt this codebase
+has; read the head of `scripts/export.mjs` before using it.
 
 Attribution has to survive all three ways a chart actually travels, so it is
 applied three times. A screenshot carries the wordmark because it is drawn
@@ -210,6 +231,7 @@ Node 20+.
 | `npm run eval:search` | the office-search benchmark: 51 queries a citizen would really type, and the office each means. No model, no network. The number every AI change is judged against |
 | `npm run fix:aliases` | proposes aliases for failing queries, then keeps only the ones that fix the query and break none of the other 50. `--dry` self-tests the verifier with no API call |
 | `npm run backfill:severity` | recompute severity across existing rows. Written when every report had ranked zero since the first one was filed |
+| `npm run export [-- --contacts] [-- --table <name>]` | every table into `exports/` as CSV, for the operator. No reporter identity unless `--contacts` is given, which decrypts the sealed addresses and writes a file worth deleting afterwards |
 | `bash scripts/rotate.sh` | rotate the app secrets. It exists because these rotate, which is the reason the deploy does not keep a Vercel token in GitHub |
 | `node scripts/en-scan.mjs` | fetch the live English pages, flag rendered Bangla |
 | `node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs [id]` | prove the watermark on the LIVE runtime: downloads the newest stored evidence image and compares its mark against a local Noto Sans reference (see `ARCHITECTURE.md`) |
