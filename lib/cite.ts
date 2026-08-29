@@ -7,7 +7,7 @@ import type { Lang } from './i18n'
  * WHY THIS EXISTS. The numbers on this site are only worth collecting if they
  * end up in an argument someone else is making: a journalist's paragraph, a
  * lawyer's annexure, a student's slide, an MP's question. Every one of those
- * uses needs two things this site was not giving them — the data in a form a
+ * uses needs two things this site was not giving them: the data in a form a
  * spreadsheet can open, and a sentence that says where it came from and when.
  * Without the second one the figure arrives unattributed, and an unattributed
  * figure about government misconduct is worth nothing to the person quoting it
@@ -66,8 +66,8 @@ export type Table = { headers: string[]; rows: (string | number | null)[][] }
  * already knows how to skip; a spreadsheet shows them as three text rows above
  * the table, which is ugly and correct rather than tidy and anonymous.
  *
- * CRLF because that is what RFC 4180 says and what Excel on Windows — the tool
- * this file will most often be opened in — is least surprised by. The BOM is for
+ * CRLF because that is what RFC 4180 says and what Excel on Windows, the tool
+ * this file will most often be opened in, is least surprised by. The BOM is for
  * the same reason and matters far more here than usually: without it, Excel
  * reads a UTF-8 CSV as Windows-1252 and every Bangla place name in the file
  * turns to mojibake, which for this dataset is most of the file.

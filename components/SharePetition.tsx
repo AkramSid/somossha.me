@@ -11,7 +11,7 @@ import { path, strings, type Lang } from '@/lib/i18n'
  * budget: the only way it reaches twenty-five people is that one person sends it
  * to their neighbours. So the share control is not a nicety on the page, it is
  * the distribution system, and it has to survive the way messages actually move
- * in Bangladesh — a WhatsApp forward, a Messenger thread, an SMS to an older
+ * in Bangladesh: a WhatsApp forward, a Messenger thread, an SMS to an older
  * relative with a cheap phone.
  *
  * THE LINK LANDS ON THE SIGNING FORM, not on the top of the page. `#sign` is a

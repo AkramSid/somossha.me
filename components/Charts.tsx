@@ -33,7 +33,7 @@ import { strings, type Lang } from '@/lib/i18n'
  * a page carrying a brick-red bar above a brand-orange one, which reads as a
  * stale chart or a different site's. Consistency is worth more here: this is a
  * ledger, and the whole argument is that the numbers on it are the same numbers
- * everywhere. The restraint is bought by the steps instead — only the largest
+ * everywhere. The restraint is bought by the steps instead: only the largest
  * share is the full brand and everything after it is paler.
  *
  * Sequential, one hue, light-ward from #ff3d00. Green, red and blue stay out of
@@ -46,8 +46,8 @@ const RAMP = ['#ff3d00', '#ff6a3d', '#ff9270', '#ffb69f', '#ffdccd']
  *
  * Charts travel. The way a figure from a site like this actually reaches an
  * argument is that somebody screenshots it and puts it in a slide, a WhatsApp
- * thread or a newspaper, and everything outside the chart's own box — the
- * heading, the caption, the source line — is cropped away in that act. A
+ * thread or a newspaper, and everything outside the chart's own box, the
+ * heading, the caption, the source line, is cropped away in that act. A
  * wordmark drawn as part of the drawing survives the crop, and it survives the
  * PNG export in components/ChartCite.tsx for free, because that export is a
  * canvas render of this same SVG.

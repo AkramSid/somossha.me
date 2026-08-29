@@ -121,7 +121,7 @@ async function build(set: string, lang: Lang, level: Level): Promise<Built | nul
       title: s.grid.title, page: '/transparency',
       table: {
         headers: ['place_id', 'place', 'within', 'level', 'reports', 'scored', 'total_score', 'band', ...INDEX_ROWS.map(r => `${r.kind === 'domain' ? '' : '  '}${r.id}`.trim())],
-        // Percentages, matching what the grid draws, and blank — never 0 — where
+        // Percentages, matching what the grid draws, and blank, never 0, where
         // the indicator was never measured. A 0 in this column would read as
         // "audited and failed", which is the one thing the grid exists to avoid
         // saying about a place nobody has audited.
