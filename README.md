@@ -91,7 +91,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Share bar | one denominator split into named parts, on `/explore` and the সেবা পেয়েছি panel. Muted palette, denominator printed beside the headline, and no percentage at all below 20 observations |
 | Surfaces | square. Every card, panel, chip, badge, button, input and tile has a hard corner. Only true circles are round: the radio controls, the live ping, the outcome dot |
 | Peek evidence | photographs **and documents**. A PDF gets a row that opens in its own tab, a photograph with no generated thumbnail falls back to its full copy, and the whole set is signed in one batched call primed from the feed card |
-| Kind directory | the whole taxonomy as chips in the **footer of every page**, so all 43 kinds are one click from any complaint, form or data page. Chips wrap, so a branch is as wide as the row and nothing is truncated |
+| Kind directory | the whole taxonomy in the **footer of every page**, so all 43 kinds are one click from any complaint, form or data page. Text rows in packed columns, not chips: forty-three bordered boxes read as a control panel rather than an index |
 | `/report` shape | six steps with a progress rail, not one column six screens tall. Every panel stays mounted so the form still submits as one `FormData`; validation runs per step on the way out of it, and a rejected submission lands on the step holding the first error |
 | Step rail | fits any width: labels from `md` up, and below that the dots shrink and the step is named in a line of text underneath |
 | Complaint number | brand-coloured and copyable on the confirmation screen, on `/track`, on `/r/[id]` and in the peek. The confirmation screen gets an explicit button, since that is the one time the number is shown and hover-to-reveal is invisible to a first-time reader |
@@ -100,8 +100,10 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Dropdown list | flush against its field with the shared edge unbordered, the chosen row a solid brand fill and the keyboard cursor a tint, so an open list says which value is set |
 | Where row | divides evenly at three fields or four; the thana field no longer drops onto a second row alone, and বিভাগ and জেলা carry their own accessible labels instead of both announcing "কোথায়?" |
 | Chart palette | one ramp for every chart, brand first: `#ff3d00` through `#ffdccd`. Segments and slices run largest first, so the largest share now takes the strongest tone instead of the faintest. Label ink is `#2b0d04`, which clears 4.5:1 on the brand fill where white did not |
-| Citation | every chart carries a source line: a citation sentence in the reader's language, a CSV link, and on the two SVG charts a PNG button. The wordmark is inside the SVG, so a screenshot carries it too, and the PNG bakes the citation into a strip along the bottom |
-| Data export | `/data/{districts,categories,offices,transparency,petitions}.csv`, read live on every request with no caching. UTF-8 BOM so Excel does not render Bangla as mojibake, CRLF per RFC 4180, and three comment lines naming the source, the page and the retrieval date |
+| Citation | every chart carries a source line: the wordmark, the retrieval date, and small icon controls. One copies the citation sentence and reveals it at the same time, so a reader whose browser blocks the clipboard has something to select; on the two SVG charts, one copies the image and one downloads it. The branded wordmark is inside the SVG, so a screenshot carries it, and the PNG bakes the citation into a strip along the bottom |
+| Cited view | the citation names how the reader narrowed the chart and its URL reproduces that narrowing. `/transparency` keeps its filters in the query string, parsed on the server, so a link in a citation reopens the table the sentence describes |
+| Data export | `/data/{districts,categories,offices,transparency,petitions}.csv`, **keyed, not published**: 404 without `SOMOSSHA_EXPORT_KEY`. Read live on every request with no caching. UTF-8 BOM so Excel does not render Bangla as mojibake, CRLF per RFC 4180, and three comment lines naming the source, the page and the retrieval date |
+| Operator export | `npm run export` writes every table to `exports/` from your own machine. No reporter identity unless `--contacts` is passed, which is the one bulk decrypt in the codebase and is off by default |
 | Petition threshold | the six presets stay as the fast answer, plus any number from 5 to 10,000 typed in either script. The database has accepted that range since migration `0007`; only the form was narrower |
 | Petition invitations | share to WhatsApp, Facebook, SMS, the native sheet or the clipboard. The link is `?invite=1#sign`, which lands the reader on the signing form with no JavaScript and names what they are being asked to vouch for. No per-sender tracking token |
 | Live petition counts | signature totals poll every 20 seconds, one poll shared by every meter on the page, so a fifty-row list costs the same request as a one-row list |
@@ -355,6 +357,8 @@ person running the site.
 ## Docs
 
 - `ARCHITECTURE.md`: registries, ledgers, ranking, search, QR, i18n, security
+- `SESSION_CONTEXT.md`: the handoff. What is unproven, what is waiting on the
+  operator, and the gotchas that cost time. Read it before changing anything
 - `SECURITY.md`: threat model, audit findings, what is still open
 - `SESSION_CONTEXT.md`: handoff: state, decisions, next steps
 - `~/Projects/obsidian-vault/Somossha/`: strategy, competitive read, DNS records

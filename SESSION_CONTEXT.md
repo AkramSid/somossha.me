@@ -1,374 +1,355 @@
-# Session handoff: 2026-08-29 (session 14)
+# Session handoff: 2026-08-29 (session 15)
 
-One feature commit, `f78cdaa`, plus this documentation commit. `git status`
-clean, `main` pushed, **production is at HEAD and verified**.
+Five commits, `dfdbb88` through `6acefbb`. `git status` clean, `main` pushed,
+**production is at HEAD and verified**: deployment
+`dpl_8sNBvRfFZX8e1cwnhL15sta2bSFo`, `state: READY`, `githubCommitSha: 6acefbb`,
+confirmed against the Vercel API rather than assumed.
 
-Vercel now deploys on every push to `main` (since `29e817e`, session 13), so the
-"nine commits behind" blocker that opened the last three handoffs is gone and is
-not coming back. Confirmed against the Vercel API, not assumed: deployment
-`dpl_9Yg7gPwSTDDAoumaZJ88xU7phb2u`, `state: READY`, `githubCommitSha: f78cdaa`.
+This session was **the source line under a chart, and who the data is for**. The
+citation went from a printed paragraph and three text links to one icon that
+copies it; the CSV download stopped being published and became a keyed route
+plus an operator script; the citation learned to name the view the reader was
+actually looking at; and last session's footer grid was reverted.
 
-This session was **citation, export and petitions**: every chart can now leave
-the site with its source attached, the palette stopped contradicting itself,
-a petition can ask for any number of signatures, and an invitation link drops a
-reader straight onto the signing form.
-
-Note that `SESSION_CONTEXT.md` was last written at session 12. Session 13
-(commits `504559e` through `29e817e`, and `532789a` through `306008a`) has no
-handoff of its own; its work is folded into `README.md` and `ARCHITECTURE.md`
-here, and its commit messages are the record.
+Read the one thing that will otherwise waste your morning first: **the export
+key is not set in Vercel**, so `/data/*.csv` is currently closed to you as well
+as to the public. It is item 1 below.
 
 ---
 
 ## What is waiting on you
 
-### 1. Sign the live petition yourself. Nothing else exercises the new code.
+### 1. Set `SOMOSSHA_EXPORT_KEY` in Vercel, or accept that `/data` stays shut.
 
-Measured on production 2026-08-29:
+The route is fail-closed by design: with the variable unset it answers 404 to
+everybody including you. That is deliberate (a forgotten variable must never be
+the thing that publishes a table) but right now it means the keyed route has
+never served a byte on production.
 
 ```
-reports: 1        petitions: 1 (f9b393ae21, threshold 25, open)
-petition_signatures: 0        evidence: 1 image, approved, 0 documents
+Vercel > somossha-web > Settings > Environment Variables > Production
+SOMOSSHA_EXPORT_KEY=<openssl rand -base64 32>
 ```
 
-**Zero direct signatures.** The petition's "3" is entirely inherited from the
-report: the reporter plus two corroborators. That means the whole of this
-session's petition work is verified by build, type, lint and DOM inspection, and
-**not one signature has ever been recorded through it**. Specifically unproven:
+Then redeploy (any push, or Redeploy in the dashboard) and check:
 
-- that the live count actually moves (the 20 second poll has never had a number
-  to move)
-- that the invite banner reads correctly to somebody who did not build it
-- the duplicate-signature path (`23505` maps to "you already signed"), which is
-  the only branch a second attempt from one address can take
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' 'https://somossha.me/data/districts.csv?key=<key>'   # 200
+curl -s -o /dev/null -w '%{http_code}\n' 'https://somossha.me/data/districts.csv'             # 404
+```
 
-Open <https://somossha.me/petition/f9b393ae21?invite=1#sign> on a phone, sign it,
-and watch the meter on a second device.
+All four branches were exercised locally against `next start` with the variable
+set: no key 404, wrong key 404, correct key by query 200, correct key by
+`x-export-key` header 200, and an unknown slug with a valid key 404 identical to
+the closed reply. Only production is unproven, and only because of the variable.
 
-### 2. Upload a PDF through the live site. Open since session 12.
+### 2. Decide whether `--contacts` should exist at all.
 
-Still one image and no documents. The document row in the peek, shipped in
-session 11, has never rendered a real document, and now `/data/*.csv` has never
-been generated against a report carrying one either. File a complaint with a PDF
-attached, approve it, open it in the front-page peek.
+`npm run export -- --contacts` decrypts every sealed reporter address into a
+plaintext CSV. `lib/model/contact.ts` says in as many words that there is no
+bulk decrypt and there should never be one, and this flag is that loop.
 
-### 3. Prove the watermark on the live runtime. Open since session 9.
+It was built because you asked for it, it is your data and your key, and the
+rule it bends was never *the operator may not read this*. It is that a plaintext
+column of people who reported the government is a target list for whoever ends
+up holding it. So the flag is the thing that makes the decision explicit: off by
+default, output gitignored, `contact_hash` dropped under every flag, and a
+printed line telling you to delete the file.
+
+It was tested once against the live database, on the single existing report, and
+**that dump was deleted immediately**. If you would rather it not exist, delete
+`scripts/export.mjs` and the `export` line in `package.json`; nothing else
+depends on it.
+
+### 3. Nobody has ever clicked the copy buttons and seen a clipboard.
+
+This is the honest gap in this session. What was verified in Chrome on the
+running build: three icon buttons with the right labels, `aria-expanded`
+toggling, the citation sentence revealing on press, no links left in the
+caption, the branded wordmark rendering in both the scatter and the donut.
+
+What was **not** verified: that `navigator.clipboard.writeText` actually lands,
+and that `ClipboardItem` actually puts a PNG on the clipboard. Two attempts to
+drive it through CDP froze the renderer for 45 seconds on the clipboard
+permission prompt (see gotchas). The text-copy call is byte-identical to the one
+that shipped in `f78cdaa`, so it is not new code; the image copy is new and has
+never run successfully anywhere.
+
+Open `somossha.me/explore` on a real machine, press all three icons on the
+scatter, and paste each into something.
+
+### 4. Look at a PNG export as a file. Open since session 14, and now changed.
+
+Still nobody has opened one. It matters more than it did: the citation strip
+grew from 26px to 30px with a 10px inset this session, and the wordmark inside
+the chart changed colour and position. Its legibility pasted into a WhatsApp
+thread is still a guess.
+
+### 5. Sign the live petition. Open since session 14.
+
+Unchanged and still true: `petition_signatures` is empty, the petition's "3" is
+entirely inherited from the report (reporter plus two corroborators), and the
+20 second poll has never had a number to move.
+`somossha.me/petition/f9b393ae21?invite=1#sign` on a phone, second device
+watching.
+
+### 6. Upload a PDF through the live site. Open since session 12.
+
+One image, no documents. The document row in the peek has never rendered a real
+document.
+
+### 7. Prove the watermark on the live runtime. Open since session 9.
 
 ```bash
 node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs
 ```
 
 Locally `watermarkAvailable()` returns true regardless, because macOS pango uses
-CoreText. Only provable on the serving runtime. Item 2 produces what it needs.
-
-### 4. Look at the exports on a real screen.
-
-Chrome is connected again (it was `[]` for four sessions; it is not now), and
-this session's work was checked in it. What was checked was the DOM and the
-served bytes. What nobody has looked at:
-
-- a **PNG export** opened as a file, at the size somebody would actually paste
-  it into a WhatsApp thread. The citation strip is 26px on a 2x canvas and its
-  legibility at that size is a guess.
-- a **CSV opened in real Excel on Windows**. The BOM is there and the reasoning
-  is sound; nobody has watched the file open.
+CoreText. Item 6 produces what this needs.
 
 ---
 
 ## What got done this session
 
-### `f78cdaa` Charts wear the brand, and every figure can now leave with its source on it
+### `dfdbb88` The citation goes behind one icon, and the CSV link leaves the chart
 
-Eighteen files, +1089 / -108. Four pieces, one commit because they share the
-citation plumbing.
+`components/ChartCite.tsx` rewritten, `components/Charts.tsx` and `lib/cite.ts`
+touched.
 
-**1. One ramp, brand first.** `components/Charts.tsx`. There were two ramps: the
-categorical one in brand orange and a desaturated set for `SegmentBar`, so
-`/explore` carried a brick-red bar directly above a brand-orange donut. Both
-also ran pale-to-dark while every chart draws its parts largest first, so the
-biggest share of every figure took the faintest tone. At N=1, which is the state
-this ledger is actually in, the donut drew a nearly white ring.
+The source line was three text links (`উদ্ধৃতি কপি করুন`, `CSV নামান`,
+`ছবি নামান`) with the full citation sentence printed underneath. It is now the
+wordmark and the date on the left, and on the right a clipboard icon, plus a
+picture icon and a download arrow where the chart is an SVG.
 
-Now `RAMP = ['#ff3d00','#ff6a3d','#ff9270','#ffb69f','#ffdccd']` for all four
-chart types. Label ink went to `#2b0d04`: white on the brand fill is 3.55:1 and
-fails, `#40170a` is 4.40:1 and also fails, `#2b0d04` is 5.08:1. The arithmetic
-was run, not eyeballed, and the near-miss is why.
+- The cite button **copies and reveals at the same time**. The reveal is not a
+  second feature: it is the fallback for the readers the clipboard call fails
+  for (insecure origin, locked-down browser, WebView with no permission), so
+  opening it is unconditional and does not depend on the write succeeding.
+- `render()` is factored out of the old `png()` so copy and download rasterise
+  identically. The blob goes to `ClipboardItem` as a promise, because Safari
+  resolves the write inside the user gesture and rejects an already-awaited one.
+- `citation()` gained an optional `scope`, printed in parentheses after the
+  title, and `ChartCite` gained `scope` and `query`. Nothing passed either until
+  the next commit.
+- `Watermark` is the branded two-tone wordmark now, ink plus brand orange, with
+  a margin. It was flat grey four pixels off the edge, and on the donut the
+  baseline was the last row of the viewBox so the descender was clipped.
 
-**2. Citation and export.** New `lib/cite.ts` (citation sentences, RFC 4180 with
-BOM and CRLF), new `app/data/[set]/route.ts` (five CSV sets, `force-dynamic`,
-`no-store`), new `components/ChartCite.tsx` (the source line, the CSV anchor, the
-PNG export), and a `Watermark` drawn inside the SVG of `Scatter` and `Donut`.
-Wrapped every chart on `/`, `/explore`, `/transparency` and `/petition`.
+### `89018f1` The grid's filters go in the URL, so the citation under it is a real one
 
-**3. Custom petition threshold.** `components/NewPetitionForm.tsx` and
-`app/[lang]/petition/actions.ts`. Six presets plus any number from 5 to 10,000.
-This also fixed a real bug: the threshold parsed through a bare
-`Number(...) || 25`, and `Number('২৫')` is `NaN`, so a Bangla keyboard got a
-silent fallback to twenty-five.
+`lib/model/places.ts`, `components/TransparencyGrid.tsx`,
+`app/[lang]/transparency/page.tsx`, `lib/i18n.ts`.
 
-**4. Invitations and live counts.** New `components/PetitionMeter.tsx` (one
-shared 20 second poll for every meter on a page, via `useSyncExternalStore`) and
-`components/SharePetition.tsx` (WhatsApp, Facebook, SMS, native sheet,
-clipboard). The link is `?invite=1#sign`. `app/[lang]/r/[id]/page.tsx` now offers
-signing an existing petition instead of starting a duplicate.
+A reader can narrow the grid and then quote it. The citation named the chart and
+pointed at `/transparency`, the national default, so the person checking it
+found different numbers. That is a false citation, not a weak one.
 
-### This commit: documentation, and eleven em dashes
+`PlaceView`, `parseView` and `viewQuery` live in `lib/model/places.ts` because a
+parser and a serialiser that disagree produce a link that does not reopen what
+it was copied from. The page parses `searchParams` on the server and hands the
+grid a `view` prop; the grid writes back with `replaceState`.
 
-`README.md`, `ARCHITECTURE.md`, `SESSION_CONTEXT.md` brought up to HEAD, plus a
-house-style fix that is not cosmetic.
+Also: the empty grid stopped saying **ছাঁকনি**. It is the literal translation of
+"filter" and it is a kitchen sieve. It was the only occurrence in the codebase.
 
-`f78cdaa` shipped **em dashes in the petition share message**, in both languages
-(`lib/i18n.ts`). That string is not internal: it is the text that goes into a
-WhatsApp forward or an SMS, so it was the most externally visible copy on the
-site to break the rule. Fixed to a full stop and a দাঁড়ি, along with the em
-dashes in the comments of `lib/cite.ts`, `components/Charts.tsx`,
-`components/SharePetition.tsx` and `app/data/[set]/route.ts`.
+### `35abaad` /data stops being published, and the operator gets the whole database instead
 
-One em dash remains in the tree, at `components/TransparencyGrid.tsx:329`. It is
-**pre-existing** (from `8f66623`, session 13) and it is a placeholder glyph for
-an unmeasured cell rather than prose. Changing it is a visual decision, so it is
-left for you. `grep -rn '—' app lib components` is the check.
+`app/data/[set]/route.ts`, `scripts/export.mjs` (new), `package.json`,
+`.gitignore`, `.env.local.example`.
+
+The route wants `SOMOSSHA_EXPORT_KEY` as `?key=` or an `x-export-key` header,
+compared with `timingSafeEqual`. A wrong key and a missing variable both get
+404, never 403, because a 403 tells a stranger a door exists. The unknown-slug
+reply is now byte-identical to the closed one.
+
+`npm run export` writes every table to `exports/` (gitignored) from your own
+machine, using the service-role key, through the CSV writer in `lib/cite.ts` so
+the quoting, the CRLF and the BOM match. Tested against the live database: all
+eight tables, 44 columns on `reports`, `contact_hash` absent, `contact_email`
+present and empty.
+
+### `3da0166` Revert: the footer packs into columns again
+
+`components/SiteFooter.tsx`, byte-identical to `43a5993^` apart from the
+comment.
+
+### `6acefbb` Docs
+
+`README.md` and `ARCHITECTURE.md`.
 
 ---
 
 ## Current state
 
-**Green:** `tsc --noEmit` clean, `eslint` clean except the one pre-existing
-warning (`TOP_N` in `scripts/alias-fix.mjs`, session 10), `npm run verify` 9
-passed / 0 failed with a 300/300 id sweep.
+**Production is at `6acefbb`, verified.** Measured against the live site after
+the release:
 
-**Verified on production 2026-08-29:**
+```
+CSV নামান / Download CSV in the bundle : 0
+ছবি কপি করুন / Copy image              : present
+citation sentences printed on the page  : 0
+old grey watermark fill #a1a1aa         : 0
+branded two-tone tspans in served SVG   : present
+/data/districts.csv, no key             : 404
+/data/districts.csv?key=nope            : 404
+footer                                  : 4 packed columns, 16/15/12/12 links
+```
 
-- all five CSV sets return 200 with correct `content-type` and
-  `content-disposition`, Bangla intact, BOM present
-- `transparency.csv?level=upazila` is 513 lines: 3 comment lines, a header, 509
-  upazilas
-- an unknown set 404s
-- `/explore` carries 6 cite bars, 6 CSV links, 2 PNG buttons, 2 in-SVG wordmarks
-  and `#ff3d00` on the segmented bar
-- the petition detail page carries the invite banner, the share block, the live
-  label and `id="sign"`
-- the retrieval date in a freshly fetched CSV reads today, which is the proof
-  that `no-store` is doing its job
+Gate on the local build: `tsc` clean, `npm run lint` clean apart from one
+pre-existing unused-variable warning in `scripts/alias-fix.mjs`, `npm run verify`
+passing (i18n, key guard, 9 QR cases, 300/300 id sweep), `next build` compiling
+115 static pages.
 
-**Weight added, gzipped:** `/` +2,331 B, `/explore` +2,703 B, `/transparency`
-+2,422 B, `/petition` +5,503 B, `/report` +1,061 B.
+**Two warts left deliberately.**
 
-**Not verified against real data:** the signing flow, the live count moving, the
-duplicate-signature branch, the peek's document row, the thumbnail-less image
-fallback. See waiting-on-you 1 and 2.
+`/data/districts.csv` still cites itself as **পুরো তালিকা** ("Full list"),
+because the set reuses the chart's on-page caption as its citation title. Fine
+above a chart, weak in a downloaded file. One line plus two i18n values, carried
+from session 14 and now lower priority since the route is keyed.
 
-**Not verified by eye:** the PNG export as a file, and a CSV in real Excel.
-
-**Known wart, small and real.** `/data/districts.csv` cites itself as
-`"Full list"`, because the set reuses the chart's on-page caption
-(`s.explore.fullList`) as its citation title. Fine above a chart, weak in a
-downloaded file that says `Somossha, "Full list", retrieved 2026-08-29`. It
-wants its own title key in `lib/i18n.ts`, roughly "complaints by district". One
-line in `app/data/[set]/route.ts:79` plus two i18n values. Left alone rather than
-changed after you had stopped reviewing.
-
-**Half-finished, carried from session 10 and still untouched:**
-
-- **The search work.** Baseline **86.3%**, a per-term `rank()` fix worth **90.2%**
-  with zero regressions, and 9 verified aliases in `out/ai/alias-fix.json`. The
-  caveat stands: **7 of those 9 aliases are the failing query verbatim**, so a
-  100% would be fitted to a golden set written by the same process. `out/` is
-  gitignored, so that JSON exists only on this machine.
-- **`scripts/doc-extract.mjs` has never run against a real government PDF.** Not
-  blocked on the API key. It needs a file.
-- **`.doc-frame`** in `globals.css` still has a 1.5mm radius on the printed
-  filing PDF's border. Print-only, nobody has looked at it.
+`components/Dropdown.tsx:304` and `components/TransparencyGrid.tsx:329` each
+still hold an em dash. Both are placeholder glyphs for an empty cell rather than
+prose, both predate this work, and changing them is a look decision. Note that
+`Dropdown.tsx:304` takes a `noMatchLabel` prop that no call site sets except the
+transparency grid, so on every other dropdown a search with no matches shows a
+bare dash. That is worth a real string.
 
 ---
 
 ## Key decisions, so they are not relitigated
 
-**From this session:**
+**The citation hides behind the button, and the reveal is a fallback.** Printing
+it under every chart is a paragraph of machine-shaped prose under a figure that
+has finished making its point, on a site whose readers pay for pixels. The
+reveal exists so that a blocked clipboard leaves something to select by hand,
+which is why it opens whether or not the write succeeds.
 
-- **One ramp for every chart, brand first.** Two palettes on one page read as a
-  stale component, not as restraint. The old desaturated ramp had a real
-  argument behind it (five bright oranges assert more confidence than this data
-  has) and it lost to consistency, because a ledger's whole claim is that the
-  number is the same number everywhere. Restraint is bought by the steps now.
-- **Attribution three times, because a chart travels three ways.** In the SVG for
-  a screenshot, in the CSV header for a spreadsheet, in the PNG for an image.
-  Not redundant: each covers a path the others do not.
-- **The CSV is a plain anchor to a server route.** A reader who never exports
-  pays zero bytes. Routing it through client JavaScript would be a regression
-  for exactly the people this site exists for.
-- **A Bangla CSV without a UTF-8 BOM is a broken file.** Excel reads it as
-  Windows-1252. Not a preference.
-- **An export cell and a page cell call the same function.** The transparency
-  download goes through `cellValue()`, so a column and a grid square cannot
-  disagree. Unmeasured exports blank, never 0.
-- **Petition counts poll; Realtime is not used.** Same reason as the feed, stated
-  in `lib/db.ts`: a socket on a table carrying sealed reporter contact is a
-  bigger surface than a 20 second read. One poll shared by every meter.
-- **The threshold belongs to the petitioner.** Presets are a guess about
-  somebody else's ward. Twenty-five is a real bar in a union parishad ward and
-  nothing in a city corporation ward.
-- **Every numeric field parses Bangla digits on both sides.** A silent fallback
-  is worse than an error because nobody can see it happen.
-- **An invitation link carries no per-sender token.** It is the obvious growth
-  instrumentation and it is exactly the record this project exists not to keep.
-  Who recruited whom into signing against a local office is a list, and a list
-  is what gets a signer visited.
-- **A report with an open petition offers that petition, never a second one.**
-  Twenty and twenty is nothing; forty is a letter an authority has to answer.
+**A citation must name the view.** This is why the transparency filters are in
+the URL at all. It is not a deep-linking feature that happened to be nice; it is
+the thing that stops the sentence being a lie.
 
-**Durable, from earlier sessions:**
+**The filters are parsed on the server, not read in an effect.** Reading
+`location` during render disagrees with the server's HTML; reading it in an
+effect paints the national default and corrects it, which is both a flash and a
+lint error under `react-hooks/set-state-in-effect`. The page was already
+`revalidate = 0`, so `searchParams` costs nothing new.
 
-- Three ledgers, never summed. Taka counts only the overcharge.
-- A measurement that is absent prints nothing, never zero.
-- Evidence is never filtered by what is convenient to render.
-- Surfaces are square; only true circles are round.
-- No native `<select>` anywhere.
-- Client validation is a courtesy; the Zod schema is the contract.
-- English is its own copy, never a translation.
-- The free tier is for public documents only, and it is a build guard.
-- ~~A push is not a deploy.~~ **Superseded.** A push to `main` is a deploy.
+**`sort` is in the URL and not in the citation sentence.** It reorders columns
+and changes no number, so it belongs in the thing that reproduces the view and
+not in the thing that describes the data.
+
+**The public CSV goes because a mirror is what it mostly enables**: somebody
+else's copy of a ledger about live government misconduct, no longer changing, no
+longer correctable, and no longer carrying the guard that says an unmeasured
+place is not a place that scored zero. The chart, the citation and the image are
+the published surface.
+
+**The operator export is a script, not a page.** There is no admin login here
+and there should not be one. A login is a credential that can be phished, reused
+or subpoenaed, and it turns "the operator can read this" into "whoever holds the
+password can read this, from anywhere". The script needs two secrets that have
+never left `.env.local`.
+
+**The footer packs; the aligned grid lost.** Its argument was that a heading
+partway down a column reads as a continuation of the list above it. That is
+wrong about how these are read: a heading is ink and semibold above a run of
+muted links, and the contrast separates the sections, not the altitude. Nobody
+scans a footer along a row. What the grid costs is a row as tall as its tallest
+section, so নিয়োগ ও পরীক্ষা with three kinds sat beside a ten-kind column and
+most of that cell was white. **This has now been tried and reverted once. Do not
+try it again without new evidence.**
 
 ---
 
 ## Fiddly things that cost time this session
 
-### `next dev` cannot open a single dropdown on this site
+### The clipboard permission prompt freezes the renderer under CDP
 
-Every dropdown on every page silently refuses to open under `next dev`. The
-console says:
+Calling `navigator.clipboard.readText()` or `writeText()` from
+`javascript_tool` raises Chrome's permission prompt, which blocks the renderer,
+and every subsequent CDP command times out after 45 seconds. It recovers on its
+own once the prompt resolves, and `computer` screenshots keep working
+throughout, which makes it look like a page problem rather than a prompt.
 
-```
-eval() is not supported in this environment. If this page was served with a
-Content-Security-Policy header, make sure that 'unsafe-eval' is included.
-```
+Do not drive the clipboard through CDP. Verify the DOM instead (`aria-expanded`,
+the revealed sentence, the button labels) and click the real button by hand.
 
-This is **pre-existing and dev-only**: the site's CSP has no `unsafe-eval` and
-React's development build needs it. It is not caused by any recent change and it
-does not affect production. Do not debug the dropdown; it is not broken.
+### The Vercel token in the shell is the wrong project's
 
-Verify with `npm run build && npx next start` instead. If you want `next dev`
-working, `next.config.ts` needs an `unsafe-eval` exception gated on
-`NODE_ENV !== 'production'`. That is a real decision about a security header, so
-it is yours, not a session's.
-
-### A stale `.next` breaks the baseline build after a stash
-
-`git stash` a new route and the next build fails with:
-
-```
-.next/dev/types/validator.ts(206,39): error TS2307:
-  Cannot find module '../../../app/data/[set]/route.js'
-```
-
-Generated types still reference the stashed file. `rm -rf .next`. This looks
-like a real type error in code you did not touch, which is what makes it cost
-time.
-
-### A deploy poll can report success against a 404 page
-
-Polling for the new CSV route with `grep -q '#'` matched a `#` inside Next's own
-404 HTML and reported the deploy live before it was. Poll on a string that only
-the new build can produce (`grep -q 'CSV নামান'`).
-
-Related and separate: `/data/categories.csv` genuinely 404d immediately after
-the deploy, then 200d on re-probe. New HTML and a new function do not propagate
-together. One 404 in the first seconds is not a routing bug.
-
-### A viewBox-only SVG rasterises to nothing
-
-`canvas.drawImage` of a serialised SVG with no explicit `width`/`height` on the
-clone produces an empty image, with no error anywhere. Set both on the clone
-from the viewBox before serialising.
-
-Related: the PNG button only exists on `Scatter` and `Donut`. `BarList` and
-`SegmentBar` are HTML, not SVG, and a canvas export of them would have silently
-produced a blank file. That is what the `image` prop on `ChartCite` gates.
-
-### The copy guard swallowed the strings that exist to be copied
-
-The site sets `user-select: none` and cancels the `copy` event. Exempting the
-citation text needed **three** changes, not one: the CSS rule, `.selectable` in
-the guard's `FIELD` list, and an `inSelection()` check in the keydown handler.
-The third is the non-obvious one: during a text selection a keydown's target is
-the `body`, so Ctrl+C was cancelled before the exempted `copy` event could fire.
-
-### `sms:&body=` is dropped by Android
-
-Use `sms:?body=`. The `&` form silently loses the message and looks like the
-share sheet is at fault.
-
-### `react-hooks/set-state-in-effect` again
-
-Reading `navigator.share` in a `useEffect` fails the lint. `useSyncExternalStore`
-with a never-subscribing subscriber reads a browser capability without a
-setState, and removes the hydration mismatch at the same time. Second session
-running that this rule has bitten; treat it as the default shape.
-
-### Why `/data/x.csv` reaches a route handler at all
-
-`proxy.ts`'s matcher is `['/((?!_next/static|_next/image|.*\\..*).*)']`. Any path
-containing a dot skips the bn/en rewrite, which is the only reason these URLs
-are not rewritten into `/bn/data/...`. That is an accident of a rule written for
-static assets. Know it before tightening the matcher.
-
-Route handlers are also not cached by default in Next 16, but
-`export const dynamic = 'force-dynamic'` is set explicitly anyway, because a
-citation carrying a retrieval date must not be served from a cache.
-
-### Checking the database directly
-
-```bash
-export PGPASSWORD=$(cat ~/.somossha/supabase_db_pass | tr -d '\n')
-psql "postgresql://postgres.tvtrybeakamaykmlenqi@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require" \
-  -c "select kind, state, count(*) from evidence group by 1,2;"
-```
-
-Region is **eu-central-1**, user is `postgres.<ref>`, prefix is `aws-0-`. A wrong
-region gives `FATAL: tenant/user not found`, which reads like a bad username.
-`db.<ref>.supabase.co` is IPv6 only; use the pooler.
-
-Foreign keys into `reports`: `evidence` CASCADE, `corroborations` CASCADE,
-`flags` CASCADE, `petitions` SET NULL. Count dependents before deleting a report.
-
-### Confirming a deploy now that Vercel owns it
+`echo $VERCEL_TOKEN` is set in a plain Terminal and belongs to **4eye.me**. Used
+against this project it returns `{"error":{"code":"forbidden"}}`, which reads
+like an expired token and is not. The right one:
 
 ```bash
 TOKEN=$(grep -E '^VERCEL_TOKEN=' ~/.somossha/credentials.env | cut -d= -f2-)
-curl -s -H "Authorization: Bearer $TOKEN" \
-  'https://api.vercel.com/v6/deployments?projectId=prj_lYoS8P02vBYWaeQAJMag53rPGHGt&teamId=team_QORllSTtzyLywAqMAsWVoZdX&limit=4&target=production'
 ```
 
-`state` should be `READY` and `meta.githubCommitSha` should be your commit.
-`source: git` distinguishes a push-triggered release from a CLI one.
+`.env.local` deliberately holds no Vercel token, which is why nothing in the
+repo can deploy itself.
+
+### The first probe after `next start` fails whatever host you use
+
+`curl` returns exit 7 or `000` on the first burst against a freshly started
+server, on both `localhost` and `127.0.0.1`, even after the log prints
+`✓ Ready`. Retry rather than concluding the port is wrong. (Session 14's note
+that `127.0.0.1` hangs where `localhost` works is a special case of this; it is
+a startup race, not a host difference.)
+
+### A naive line split cannot read these CSVs
+
+`reports.narrative` contains newlines, so splitting on `\r\n` to skip the three
+`#` comment lines mangles the file. Parse with a real CSV reader and filter rows
+whose first cell starts with `#`.
+
+### `/bn/*` 308-redirects to `/*`
+
+Bengali is the default language and its prefix is stripped. Follow redirects, or
+fetch the unprefixed path.
 
 ---
 
 ## Next steps, in priority order
 
-1. **Sign the petition on production and watch the count move** (waiting-on-you
-   1). The whole of this session's petition work is unexercised by a real
-   signature.
-2. **Upload a PDF** (waiting-on-you 2), which also unblocks step 3.
-3. **Prove the watermark on the live runtime** (waiting-on-you 3).
-4. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
-   values. See the wart under Current state.
-5. **Look at a PNG export and a CSV in Excel** (waiting-on-you 4).
-6. **Decide `.doc-frame`.** One line, print-only.
-7. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
-   zero regressions and still the cheapest real improvement available. Treat the
-   9 aliases separately and sceptically: 7 are the failing query verbatim.
-8. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
+1. **Set `SOMOSSHA_EXPORT_KEY` in Vercel** (waiting-on-you 1). Until then the
+   keyed route has never served production traffic.
+2. **Press the three icons on a real browser** (waiting-on-you 3). The image
+   copy has never run successfully anywhere.
+3. **Decide `--contacts`** (waiting-on-you 2). Keeping it is a decision worth
+   making on purpose rather than by default.
+4. **Look at a PNG export as a file** (waiting-on-you 4).
+5. **Sign the petition on production** (waiting-on-you 5), then **upload a PDF**
+   (6), which unblocks **the watermark proof** (7).
+6. **Give `Dropdown`'s `noMatchLabel` a default**, or set it at every call site.
+   A bare em dash is the current empty state on every dropdown but one.
+7. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
+   values.
+8. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
+   zero regressions. Treat the 9 aliases separately and sceptically: 7 are the
+   failing query verbatim.
+9. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
    key.
-9. **Rotate the Gemini key**, at your timing. Not a blocker on anything, and it
-   has never been a blocker on `npm run extract`. Three sessions claimed it was
-   and all three were wrong.
+10. **Rotate the Gemini key**, at your timing. Never a blocker on anything.
 
 ---
 
 ## Gotchas worth not rediscovering
 
 New this session:
+
+- **The clipboard permission prompt freezes the renderer under CDP.** See above.
+- **The shell's `VERCEL_TOKEN` is 4eye.me's**, and a wrong-project token returns
+  `forbidden`, not an auth error you would recognise as the wrong account.
+- **The first curl after `next start` fails on any host.** Retry.
+- **`reports.narrative` contains newlines**, so a CSV from this database cannot
+  be read by splitting lines.
+- **`/bn/*` 308-redirects to `/*`.**
+- **`react-hooks/set-state-in-effect` blocks reading the URL in an effect.**
+  Parse on the server and pass a prop.
+- **The React Compiler bails out of a `useMemo` that depends on a strings
+  object** (`react-hooks/preserve-manual-memoization`). A three-element join does
+  not need memoising anyway.
+
+Still true from earlier sessions:
 
 - **`next dev` opens no dropdowns** because the CSP has no `unsafe-eval`.
   Pre-existing, dev-only. Verify with `next start`.
@@ -381,25 +362,16 @@ New this session:
 - **Excel needs a UTF-8 BOM** or Bangla arrives as Windows-1252 mojibake.
 - **Paths containing a dot skip `proxy.ts`.** That is why `/data/x.csv` works.
 - **A route can 404 for seconds after a deploy** while the HTML is already new.
-  Re-probe before calling it a routing bug.
 - **Poll a deploy on a string only the new build produces.** `grep -q '#'`
   matches Next's 404 page.
-
-Still true from earlier sessions:
-
 - **The Gemini free tier is per Google Cloud PROJECT, not per key**, and the key
   is **`AQ.`-prefixed, not `AIza`**, so a secret scan grepping `AIza` misses it.
-  Scan for the literal value. It has never been committed; the whole history was
-  searched.
 - Free-tier capacity is a design input: `gemini-3.7-flash` returns 503 under load
   then 429; `gemini-3.5-flash` answers in ~15s; `2.5-flash` and `-lite` are 404.
 - Retries amplify quota burn. A thrown `fetch` error is not an HTTP status.
-- anydoc handles Bangla correctly and does no OCR; a scanned PDF stops the run on
-  purpose.
+- anydoc handles Bangla correctly and does no OCR; a scanned PDF stops the run.
 - **zsh does not word-split unquoted `$var` in a `for` loop.** Use
   `while read -r`.
-- **`curl 127.0.0.1` hangs where `localhost` works** against a local
-  `next start` in this sandbox.
 - **`noValidate` serialises as `noValidate=""`.** It is still applied.
 - **A `required` field inside a `display:none` panel silently blocks submit.**
 - **`git stash --keep-index` does not stash untracked files.**
@@ -417,8 +389,7 @@ Still true from earlier sessions:
 - Piping a deploy through `tail` hides it: `tail` buffers until the pipe closes.
 - React 19 resets uncontrolled forms on every action dispatch.
 - Unlayered CSS beats layered CSS regardless of specificity (Tailwind v4).
-- **The peek and `/r/[id]` render evidence through different code.** Change one,
-  check the other.
+- **The peek and `/r/[id]` render evidence through different code.**
 - Client component class strings are not in the page HTML. Grep the chunks at
   `/_next/static/immutable/chunks/`, **not** `/_next/static/chunks/`.
 - **A production data fix has no git footprint.**
@@ -427,9 +398,9 @@ Still true from earlier sessions:
 
 ## House style
 
-- **No em dashes anywhere.** Chat, UI copy, email, docs. This session shipped
-  eleven of them and two were in the WhatsApp share message; check with
-  `grep -rn '—' app lib components` before committing.
+- **No em dashes anywhere.** Chat, UI copy, email, docs. Check with
+  `grep -rn '—' app lib components` before committing. This session shipped
+  none; two pre-existing placeholder glyphs remain, listed under Current state.
 - Bengali is the source language; English is its own copy, never a translation.
   `npm run verify` fails if an English value contains Bangla.
 - Bangla says **অভিযোগ**, never রিপোর্ট. English says **complaint**, never report.
@@ -443,15 +414,28 @@ Still true from earlier sessions:
 
 | What | Where |
 |---|---|
-| `VERCEL_TOKEN` | `~/.somossha/credentials.env` |
+| `VERCEL_TOKEN` | `~/.somossha/credentials.env`. **Not** the `$VERCEL_TOKEN` in your shell, which is 4eye.me's |
 | Supabase DB password | `~/.somossha/supabase_db_pass` |
 | App secrets | `.env.local`, gitignored, documented in `.env.local.example` |
+| `SOMOSSHA_EXPORT_KEY` | new this session. Unset everywhere; `/data` is shut until you set it |
 | Repo | `git@github.com:AkramSid/somossha-web.git`, private |
 | Vercel project | `somossha/somossha-web`, `prj_lYoS8P02vBYWaeQAJMag53rPGHGt` |
 | Deploy | a push to `main`. No command, no token to remember |
 
 Nothing sensitive is tracked. `.gitignore` covers `.env*` with only
-`.env.local.example` exempted, plus `.vercel` and `*.tsbuildinfo`.
+`.env.local.example` exempted, plus `.vercel`, `*.tsbuildinfo` and, new this
+session, `/exports/`.
+
+**Confirming a release:**
+
+```bash
+TOKEN=$(grep -E '^VERCEL_TOKEN=' ~/.somossha/credentials.env | cut -d= -f2-)
+curl -s -H "Authorization: Bearer $TOKEN" \
+  'https://api.vercel.com/v6/deployments?projectId=prj_lYoS8P02vBYWaeQAJMag53rPGHGt&teamId=team_QORllSTtzyLywAqMAsWVoZdX&limit=1&target=production'
+```
+
+`state` should read `READY` and `meta.githubCommitSha` should be your commit.
+Hard-refresh before judging anything by eye.
 
 **Applying a migration** (none needed this session; the schema is unchanged at
 `0018`):
