@@ -1,9 +1,14 @@
-# Session handoff: 2026-08-29 (session 15)
+# Session handoff: 2026-08-29 (sessions 15 and 16)
 
-Five commits, `dfdbb88` through `6acefbb`. `git status` clean, `main` pushed,
-**production is at HEAD and verified**: deployment
-`dpl_8sNBvRfFZX8e1cwnhL15sta2bSFo`, `state: READY`, `githubCommitSha: 6acefbb`,
-confirmed against the Vercel API rather than assumed.
+Session 15 was five commits, `dfdbb88` through `6acefbb`. Session 16 added one,
+`44d6ace`, and is a short addendum rather than a session of its own: it went to
+the live site to close item 3 below, and closing it turned up a real bug in the
+image copy that had never been exercised. The fix and the finding are written up
+in item 3; everything else here is session 15's and still stands.
+
+`git status` clean, `main` pushed, **production is at HEAD and verified**:
+deployment `dpl_3M2QNaHhxNbcAm1ya6oUi7XWoCBp`, `state: READY`,
+`githubCommitSha: 44d6ace`, confirmed against the Vercel API rather than assumed.
 
 This session was **the source line under a chart, and who the data is for**. The
 citation went from a printed paragraph and three text links to one icon that
@@ -13,7 +18,8 @@ actually looking at; and last session's footer grid was reverted.
 
 Read the one thing that will otherwise waste your morning first: **the export
 key is not set in Vercel**, so `/data/*.csv` is currently closed to you as well
-as to the public. It is item 1 below.
+as to the public. It is item 1 below, and it is now the only unverified thing
+left in this session's work.
 
 ---
 
@@ -61,22 +67,33 @@ It was tested once against the live database, on the single existing report, and
 `scripts/export.mjs` and the `export` line in `package.json`; nothing else
 depends on it.
 
-### 3. Nobody has ever clicked the copy buttons and seen a clipboard.
+### 3. CLOSED in session 16. Both copy buttons verified, and one was broken.
 
-This is the honest gap in this session. What was verified in Chrome on the
-running build: three icon buttons with the right labels, `aria-expanded`
-toggling, the citation sentence revealing on press, no links left in the
-caption, the branded wordmark rendering in both the scatter and the donut.
+Verified on production (`44d6ace`) with a real click and a real `cmd+v` paste:
+the citation copy puts the exact sentence on the clipboard, and the image copy
+puts a 520x580 PNG there, which is the 260x260 SVG at 2x plus the citation strip
+at 2x. The pasted PNG carries the donut, the `somossha.me` wordmark and the
+citation line along the bottom, so it is self-describing wherever it lands.
 
-What was **not** verified: that `navigator.clipboard.writeText` actually lands,
-and that `ClipboardItem` actually puts a PNG on the clipboard. Two attempts to
-drive it through CDP froze the renderer for 45 seconds on the clipboard
-permission prompt (see gotchas). The text-copy call is byte-identical to the one
-that shipped in `f78cdaa`, so it is not new code; the image copy is new and has
-never run successfully anywhere.
+Doing it found a real bug, now fixed in `44d6ace`. `copyImage` awaited
+`render()` and only then called `navigator.clipboard.write`, spending the
+roughly five seconds of transient user activation the write needs on rasterising
+(about a second on this desktop, and much more on a cheap phone). Once activation
+expired the write **never settled**: with the document focused it neither
+resolves nor rejects, so the `finally` never cleared the lock. And because a
+single `busy` flag guarded both image controls, one stalled copy left the copy
+button *and* the download button disabled until the reader reloaded.
 
-Open `somossha.me/explore` on a real machine, press all three icons on the
-scatter, and paste each into something.
+The fix is three independent defences: the write is issued first and handed
+`render()` still pending, which is what `ClipboardItem`'s promise-valued types
+are for; the two controls now hold separate locks so the download fallback
+cannot be held down by a failed copy; and the write is raced against a ten second
+backstop. Confirmed on production: lock taken, tick shown, lock released in about
+100ms, download never disabled at any point.
+
+Note the asymmetry that hid this for two sessions: **unfocused, the write rejects
+in about 10ms** and looks like an ordinary permission failure. Only the focused
+case hangs.
 
 ### 4. Look at a PNG export as a file. Open since session 14, and now changed.
 
@@ -263,16 +280,22 @@ try it again without new evidence.**
 
 ## Fiddly things that cost time this session
 
-### The clipboard permission prompt freezes the renderer under CDP
+### Clipboard *reads* freeze the renderer under CDP. Writes are fine.
 
-Calling `navigator.clipboard.readText()` or `writeText()` from
-`javascript_tool` raises Chrome's permission prompt, which blocks the renderer,
-and every subsequent CDP command times out after 45 seconds. It recovers on its
-own once the prompt resolves, and `computer` screenshots keep working
-throughout, which makes it look like a page problem rather than a prompt.
+Calling `navigator.clipboard.readText()` from `javascript_tool` raises Chrome's
+permission prompt, which blocks the renderer, and every subsequent CDP command
+times out after 45 seconds. It recovers on its own once the prompt resolves, and
+`computer` screenshots keep working throughout, which makes it look like a page
+problem rather than a prompt.
 
-Do not drive the clipboard through CDP. Verify the DOM instead (`aria-expanded`,
-the revealed sentence, the button labels) and click the real button by hand.
+Corrected in session 16: the prompt is raised by **reads**, not writes.
+`clipboard-write` is already `granted` on this origin, so `writeText` and
+`write` are safe to drive; `readText()` is what sits at `prompt` and freezes the
+renderer. So never call `readText()`. To check what actually landed, paste
+instead: drop a `contenteditable` div on the page, focus it, and send `cmd+v`
+with `computer`. A paste needs no read permission and is the real acceptance
+test anyway. Beware that the system clipboard is shared with whatever else is
+running, so copy and paste back to back or you will read someone else's.
 
 ### The Vercel token in the shell is the wrong project's
 
@@ -312,23 +335,21 @@ fetch the unprefixed path.
 
 1. **Set `SOMOSSHA_EXPORT_KEY` in Vercel** (waiting-on-you 1). Until then the
    keyed route has never served production traffic.
-2. **Press the three icons on a real browser** (waiting-on-you 3). The image
-   copy has never run successfully anywhere.
-3. **Decide `--contacts`** (waiting-on-you 2). Keeping it is a decision worth
+2. **Decide `--contacts`** (waiting-on-you 2). Keeping it is a decision worth
    making on purpose rather than by default.
-4. **Look at a PNG export as a file** (waiting-on-you 4).
-5. **Sign the petition on production** (waiting-on-you 5), then **upload a PDF**
+3. **Look at a PNG export as a file** (waiting-on-you 4).
+4. **Sign the petition on production** (waiting-on-you 5), then **upload a PDF**
    (6), which unblocks **the watermark proof** (7).
-6. **Give `Dropdown`'s `noMatchLabel` a default**, or set it at every call site.
+5. **Give `Dropdown`'s `noMatchLabel` a default**, or set it at every call site.
    A bare em dash is the current empty state on every dropdown but one.
-7. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
+6. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
    values.
-8. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
+7. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
    zero regressions. Treat the 9 aliases separately and sceptically: 7 are the
    failing query verbatim.
-9. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
+8. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
    key.
-10. **Rotate the Gemini key**, at your timing. Never a blocker on anything.
+9. **Rotate the Gemini key**, at your timing. Never a blocker on anything.
 
 ---
 
@@ -336,7 +357,8 @@ fetch the unprefixed path.
 
 New this session:
 
-- **The clipboard permission prompt freezes the renderer under CDP.** See above.
+- **Only clipboard *reads* prompt and freeze the renderer under CDP.** Writes
+  are granted. Verify with a real `cmd+v` paste, never `readText()`. See above.
 - **The shell's `VERCEL_TOKEN` is 4eye.me's**, and a wrong-project token returns
   `forbidden`, not an auth error you would recognise as the wrong account.
 - **The first curl after `next start` fails on any host.** Retry.
