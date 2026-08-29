@@ -17,7 +17,8 @@
     "fix:aliases": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/alias-fix.mjs",
     "backfill:severity": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/backfill-severity.mjs",
     "export": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/export.mjs",
-    "notice": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/notice.mjs"
+    "notice": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/notice.mjs",
+    "flags": "node scripts/flags.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",

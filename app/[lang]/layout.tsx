@@ -40,7 +40,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     metadataBase: new URL('https://somossha.me'),
     title,
     description: s.brand.tagline,
-    robots: { index: false, follow: false }, // opened at launch, not before
+    // Opened at launch. `noindex, nofollow` sat here through fifteen sessions
+    // and was the right default while the ledger was a fixture: a half-built
+    // accusation about a named public office is not a thing to hand a crawler.
+    //
+    // What is still closed is closed per route, not here: /reply/[token] sets
+    // its own noindex because its URL is a bearer credential, and app/robots.ts
+    // keeps crawlers off that, /data, /track and the print duplicates.
+    robots: { index: true, follow: true },
     alternates: {
       canonical: url,
       languages: { 'bn-BD': '/', en: '/en' },

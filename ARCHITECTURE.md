@@ -647,6 +647,67 @@ rules were enforced there. So the control moved rather than disappearing.
 | Truth | corroborate / dispute |
 | Harm | one-click flag with evidence, public |
 | Enforcement | a `FOR EACH ROW` trigger pulls the report when a reason crosses its threshold |
+| Review | `npm run flags`, an operator script. Upholds or dismisses, and the trigger recomputes |
+
+### The breaker had no off switch until session 18
+
+The circuit breaker could pull a report and nothing could put it back. `flags`
+has carried an `upheld` column since 0010 and `apply_flags` has always counted
+`coalesce(f.upheld, true)`, so the mechanism for reversing a bad flag was there
+from the start; what was missing was any way to write to it. In practice that
+meant the only lever anyone had over a published complaint was **volume**, which
+is a brigading vector: `names_person` trips at two, so two browsers could pull a
+report about the office they work for and nobody could undo it.
+
+`npm run flags` is that write. It is a script and not a page for a reason that is
+stronger here than for `npm run export` or `npm run notice`: this tool decides
+whether a published accusation against a named public office stays visible. A web
+console needs a login, a login can be phished or subpoenaed, and "whoever holds
+the password can unpublish evidence of government misconduct, from anywhere" is
+not a sentence this project can afford to make true.
+
+**Dismissing recomputes on the same statement.** `apply_flags` fires on every
+insert, update and delete of a flag and recalculates from scratch rather than
+incrementing, so taking the last reason back under its threshold returns the
+report to public view with no second command and nothing to remember. Verified
+against the live database: one `names_person` flag left the report published, a
+second hid it, dismissing one restored it, and deleting both left the state
+exactly as found.
+
+**The tool prints counts against thresholds, not a verdict**, because the
+thresholds are deliberately asymmetric and the reviewer needs to see which one
+they are looking at. `names_person` and `shows_face` trip at 2 because they are
+the operator's legal exposure and a wrong takedown is reversible. `false_claim`
+needs 5, because a low bar there hands anyone with two browsers a delete button.
+A dismissal of a `false_claim` flag is usually that second thing.
+
+## Indexing
+
+`app/robots.ts`, `app/sitemap.ts`, and `robots` in `app/[lang]/layout.tsx`.
+
+`noindex, nofollow` sat site-wide through seventeen sessions and was the right
+default the whole time: a half-built ledger of accusations about named public
+offices is not a thing to hand a crawler. It is now per route rather than global.
+
+What stays closed, and why each:
+
+- **`/reply/[token]`** is the one that matters. Those URLs are bearer
+  credentials that let the holder publish a reply in a government office's name.
+  The page sets its own `noindex` and robots.txt disallows the prefix. A sitemap
+  is the one file whose entire purpose is handing URLs to strangers, so it lists
+  no reply link, ever.
+- **`/data/`** 404s without the key, so this is tidiness, not protection. A
+  crawler hammering it is pure bandwidth cost.
+- **`/track`** is a lookup form with nothing to rank on, and the one endpoint
+  that can confirm a given address filed a given complaint. Its `noindex` lives
+  in a `layout.tsx` because the page is a client component and cannot export
+  metadata.
+- **The print routes** are duplicates of the pages they print.
+
+robots.txt only prevents crawling; it does not prevent an index entry arriving
+from an external link. That is why each of these carries a `noindex` meta as
+well, rather than relying on the disallow alone.
+
 | Transparency | `/flagged`, the public record of removals |
 
 **Asymmetric thresholds** (`public.flag_threshold`, mirrored in `lib/flags.ts` for

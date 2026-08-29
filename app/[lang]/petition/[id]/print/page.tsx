@@ -8,6 +8,10 @@ import { escalationPath, officeById } from '@/lib/registry/offices'
 import PrintButton from '@/app/[lang]/r/[id]/print/PrintButton'
 import PrintFrame, { PrintTag } from '@/components/PrintFrame'
 
+/** A duplicate of the page it prints, so it is kept out of the index. robots.txt
+ *  stops the crawl; this stops an index entry arriving from an external link. */
+export const metadata = { robots: { index: false, follow: false } }
+
 export const revalidate = 30
 
 const SITE = 'https://somossha.me'

@@ -252,6 +252,22 @@ export async function fetchReport(id: string): Promise<FullReport | null> {
   }
 }
 
+export type SitemapRow = { id: string; updated: string }
+
+/**
+ * Ids and dates only, for the sitemap. Deliberately its own read rather than a
+ * reuse of `fetchReportsForPicker`: a sitemap does not need a subject, a place
+ * or a figure, and pulling 200 full rows to print 200 URLs is a page weight this
+ * site charges its readers for on every crawl.
+ */
+export async function fetchSitemapReports(limit = 2000): Promise<SitemapRow[]> {
+  if (!restReady) return []
+  const data = await restGet('reports', {
+    select: 'id,created_at', order: { column: 'created_at', ascending: false }, limit,
+  })
+  return data.map(r => ({ id: String(r.id), updated: String(r.created_at) }))
+}
+
 export type PatternRowDb = { officeId: string; districtId: string; divisionId: string; categories: string[] }
 
 /** Minimal projection for pattern detection: no narrative, no figures. */

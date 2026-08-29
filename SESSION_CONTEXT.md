@@ -1,6 +1,8 @@
-# Session handoff: 2026-08-29 (session 17)
+# Session handoff: 2026-08-29 (sessions 17 and 18)
 
-Session 17 built **the right of reply**, which is the one thing that had to exist
+Session 18 opened the site to search engines, built **the flag review console**,
+and verified the circuit breaker end to end against the live database. Its work
+is under "What got done" below. Session 17 built **the right of reply**, which is the one thing that had to exist
 before anyone walks into a government office and asks them to use this. Sessions
 15 and 16 are summarised at the bottom under "Earlier sessions"; their open items
 are still open and are carried forward below.
@@ -184,7 +186,41 @@ CoreText. Item 6 produces what this needs.
 
 ## What got done this session
 
-### The right of reply, in five pieces
+### Session 18: the breaker got an off switch, and the site got indexed
+
+**`scripts/flags.mjs` / `npm run flags`** The circuit breaker could pull a report
+and nothing could put it back. `flags.upheld` has existed since 0010 and
+`apply_flags` has always counted `coalesce(f.upheld, true)`, so the reversal
+mechanism was there from the start and there was simply no way to write to it.
+The only lever over a published complaint was volume, and `names_person` trips at
+two: two browsers could pull a report about the office they work for, permanently.
+
+A script and not a page, for a reason stronger than the one behind `npm run
+export`. This decides whether a published accusation against a named public
+office stays visible; a web console needs a login, and a login can be phished or
+subpoenaed.
+
+**Verified against the live database, not reasoned about.** One `names_person`
+flag left the report published, a second hid it, dismissing one restored it, and
+deleting both left `c861c4` exactly as found. Then the console's own commands:
+listing, `--dismiss`, `--uphold`, `--report`. Every test row was removed; the
+`flags` table is back to zero.
+
+That test found a real bug: the tool printed "that dismissal brought the report
+back into public view" after **every** dismissal, including ones on reports that
+were never hidden. It reads the state before the trigger fires now and compares.
+
+**Indexing** `noindex, nofollow` came off the layout and became per route.
+`app/robots.ts` and `app/sitemap.ts` are new. What stays closed: `/reply/[token]`
+above all, because those URLs are bearer credentials and a sitemap exists to hand
+URLs to strangers; then `/data`, `/track`, and the print duplicates. Each carries
+its own `noindex` meta as well as the disallow, because robots.txt stops a crawl
+and does not stop an index entry arriving from an external link.
+
+`/track` needed a `layout.tsx` to carry that metadata, since the page is a client
+component and cannot export any.
+
+### Session 17: the right of reply, in five pieces
 
 **`supabase/migrations/0019_right_of_reply.sql`** Five public columns on
 `reports` (notice sent, deadline, answered, the answer, the designation that
