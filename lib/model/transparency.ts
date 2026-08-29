@@ -70,6 +70,10 @@ export function transparencyIndex(s: UnitStats): IndexResult {
     {
       id: 'accountability', bn: 'জবাবদিহি', en: 'Accountability', weight: 0.30, score: null,
       indicators: [
+        // The denominator is notices SENT, not reports filed. An office nobody
+        // wrote to scores null here and drops out of the domain, rather than
+        // scoring zero for ignoring a letter that was never posted. See the
+        // fold() comment in lib/model/places.ts for what that cost.
         { id: 'reply_rate', bn: 'জবাবের হার', en: 'Reply rate',
           score: ratio(s.repliesReceived, s.repliesRequested),
           note: `${s.repliesReceived}/${s.repliesRequested}` },
@@ -77,7 +81,13 @@ export function transparencyIndex(s: UnitStats): IndexResult {
           // 14 days → 1.0, 60+ days → 0. Linear between.
           score: s.medianReplyDays === null ? null
                : Math.max(0, Math.min(1, (60 - s.medianReplyDays) / 46)),
-          note: s.medianReplyDays === null ? 'জবাব আসেনি' : `${s.medianReplyDays} দিন` },
+          // Language-neutral, and absent rather than prose when unmeasured.
+          // `note` is one string shown on both sites, so the Bangla sentence
+          // that used to sit here ("জবাব আসেনি") would have printed unchanged on
+          // /en. Every other note in this file is a bare ratio for that reason.
+          ...(s.medianReplyDays === null
+            ? {}
+            : { note: `${Math.round(s.medianReplyDays)}d` }) },
       ],
     },
     {

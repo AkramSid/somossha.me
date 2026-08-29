@@ -90,7 +90,7 @@ scripts/
   rotate.sh            rotate the app secrets
 out/ai/                every extraction lands here for a human to check first
 assets/fonts/          Noto Sans, ASCII subset, for the evidence watermark
-supabase/migrations/   0001 → 0018
+supabase/migrations/   0001 → 0019
 ```
 
 ## The three ledgers
@@ -231,6 +231,83 @@ The guard: an office with fewer than 5 reviewed reports returns `sufficient: fal
 and renders as "অপর্যাপ্ত তথ্য". An unreported office scores zero on every bad
 indicator and would otherwise look perfect, which is the bug every naive version of
 this index ships with.
+
+### The reply rate had the opposite bug, and it ran for the whole life of the site
+
+The guard above stops an unreported office looking perfect. The reply rate did the
+mirror-image thing to every office in the country: it made them all look guilty.
+
+`repliesRequested` was set to **every published report**, on the reasoning that the
+right of reply is open on all of them, so the denominator should be the whole set
+rather than the subset somebody chased. The reasoning is sound. The arithmetic was
+not, because the numerator could not move: `officeNotice()` in
+`lib/email/templates.ts` was written, verified, and called from nowhere, and
+`'replied'` appeared in nineteen places, every one of them a read filter and not
+one of them a write. No notice had ever been sent, no office could have answered
+if it wanted to, and Accountability is weighted **0.30** of the index.
+
+So every office in Bangladesh carried a hard zero on a third of its public score
+for ignoring a letter that did not exist, on a page that told them in both
+languages that they had a right to reply.
+
+The fix is one line of arithmetic and one feature. `repliesRequested` now counts
+reports a notice was actually sent for. `ratio()` already returns null for an
+empty denominator, with a comment saying "so unmeasured never becomes 0", so an
+office nobody has written to drops out of the domain and the remaining domains
+re-weight around it. The feature is that the notice can now be sent at all.
+
+**Never `state = 'replied'` as the source of truth.** The flag circuit breaker in
+migration 0010 owns `state` and rewrites it whenever a flag trips or is withdrawn,
+and its restore path set `documented` unconditionally, so a withdrawn flag would
+have silently downgraded a report carrying an office's answer while the answer sat
+in the column. Counting is done on `replied_at`, and 0019 fixes the trigger.
+
+## The right of reply
+
+`app/[lang]/reply/[token]`, `scripts/notice.mjs`, migration `0019`.
+
+**No account, and that is the design.** An office is not a user. The person who
+answers is whichever officer the letter reached, they answer once, and asking a UNO
+to create a password on a citizens' ledger is asking them not to answer at all. What
+authenticates a reply is possession of a 256-bit token mailed to the office's own
+published address, which is the standard a password reset runs on. Only the SHA-256
+is stored.
+
+**The token lives in its own table.** It could have been an ungranted column on
+`reports`, since 0003 replaced the table-wide grant with a column list precisely so
+that new columns are private by default. It is not, because that leaves a bearer
+credential one forgotten name in a future `grant select (...)` away from being
+public. `reply_tokens` has no grant and no policy at all, so PostgREST cannot see it
+and there is no policy for a later migration to widen by accident.
+
+**The token is burned before the reply is written**, with `.is('used_at', null)` on
+the update so it is a compare-and-set. Two submissions racing, or one officer
+double-clicking, means the second update matches no row and stops. Publishing first
+and burning after would let a double click publish twice.
+
+**`reply_requested_at` is written last, and only after the mail actually left.** It
+is the denominator of a public score. A script that marked the report first and then
+failed to send would be scoring an office for ignoring a letter that never arrived,
+which is the exact bug this whole section exists to undo.
+
+**The reply publishes immediately, unedited, under the account it answers.**
+Publish-then-verify already governs the accusation; holding the response to a
+stricter standard than the charge would be its own dishonesty. It renders in the
+same typography as the narrative so the two read as two accounts of one event, and
+it gets no markdown, no links and no HTML: it is the one block of text on the site
+written by the accused party.
+
+**Asked and unanswered is printed too.** A report with a notice out and no reply
+says so, rather than leaving a silence the reader has to read as either "nobody
+asked them" or "they ignored it".
+
+**The reads tolerate an unmigrated database, temporarily.** Asking PostgREST for a
+column that does not exist is a 400 for the whole request, so shipping this code
+before running 0019 would have 404'd every report page, and a push to `main` deploys
+on its own. `readReport` and `fetchPlaceRows` ask for the reply columns through
+`restTry`, which distinguishes a failed request from an empty result, and fall back
+to the 0018 column set. **Delete both fallbacks once 0019 is applied**: left in
+place they would silently hide the next missing column too.
 
 ## Search
 

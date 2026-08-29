@@ -1,4 +1,4 @@
-import { restGet, restOne, restReady } from './rest'
+import { restGet, restOne, restReady, restTry } from './rest'
 import { ZERO_TOTALS, type Totals } from './model/ledger'
 import { ZERO_SERVICE, type CharterGap, type ServiceTotals } from './model/service'
 
@@ -73,6 +73,12 @@ export async function fetchCategoryTotals(): Promise<CategoryRow[]> {
 export type OfficeRow = {
   officeId: string; reports: number; citizenTaka: number; publicTaka: number
   resolved: number; replied: number; withEvidence: number
+  /** Notices actually sent. `replied / noticesSent` is the reply rate;
+   *  `replied / reports` was the old one and scored every office zero for not
+   *  answering a letter that was never posted. */
+  noticesSent: number
+  /** Median days from notice to answer, null until somebody has answered. */
+  replyDays: number | null
 }
 
 export async function fetchOfficeTotals(): Promise<OfficeRow[]> {
@@ -82,6 +88,8 @@ export async function fetchOfficeTotals(): Promise<OfficeRow[]> {
     officeId: String(r.office_id), reports: num(r.reports),
     citizenTaka: num(r.citizen_taka), publicTaka: num(r.public_taka),
     resolved: num(r.resolved), replied: num(r.replied), withEvidence: num(r.with_evidence),
+    noticesSent: num(r.notices_sent),
+    replyDays: r.reply_days === null || r.reply_days === undefined ? null : num(r.reply_days),
   }))
 }
 
@@ -171,22 +179,55 @@ export type FullReport = RankedRow & {
   publicBasis: string | null; projectRef: string | null; outcome: string
   evidenceKinds: string[]; ongoing: boolean; resolved: boolean
   reviewNote: string | null; createdAt: string
+  /** The right of reply, as four public facts. `replyRequestedAt` alone means a
+   *  notice went out and the office has not answered, which the page says in as
+   *  many words rather than leaving as a silence the reader has to interpret. */
+  replyRequestedAt: string | null
+  replyDeadline: string | null
+  repliedAt: string | null
+  replyBody: string | null
+  /** The post that signed, never a person. See migration 0019. */
+  replyDesignation: string | null
+}
+
+const REPORT_COLS =
+  'id,subject,narrative,district_id,division_id,upazila,office_id,office_detail,role,' +
+  'categories,occurred_on,ongoing,official_fee,amount_asked,amount_paid,trips,days_lost,' +
+  'public_amount,public_basis,project_ref,people_affected,outcome,evidence_kinds,' +
+  'service_result,service_cost,charter_days,hours_lost,hours_counted,abuse,' +
+  'travel_hours,wait_hours,leave_days,' +
+  'taka_lost,days_counted,has_evidence,confirms,disputes,resolved,review_note,created_at,state,severity_base'
+
+/** The five columns migration 0019 adds. Named separately so a database that has
+ *  not run it yet still serves report pages. */
+const REPLY_COLS = 'reply_requested_at,reply_deadline,replied_at,reply_body,reply_designation'
+
+/**
+ * SCHEMA-TOLERANT, and the tolerance is temporary.
+ *
+ * Asking PostgREST for a column that does not exist is a 400 for the whole
+ * request, not a null in one field. Without this, deploying the code for
+ * migration 0019 before running the migration would 404 every single report
+ * page, and a push to `main` deploys on its own. So the read asks for the reply
+ * columns, and falls back to the set that has existed since 0018 if the database
+ * has not caught up.
+ *
+ * DELETE THE FALLBACK once 0019 is applied everywhere. It is here to make the
+ * deploy safe in either order, not to support two schemas indefinitely: left in
+ * place it would silently hide the next missing column too.
+ */
+async function readReport(id: string): Promise<Record<string, unknown> | null> {
+  const rows = await restTry('reports', { select: `${REPORT_COLS},${REPLY_COLS}`, eq: { id }, limit: 1 })
+  if (rows) return rows[0] ?? null
+  const legacy = await restGet('reports', { select: REPORT_COLS, eq: { id }, limit: 1 })
+  return legacy[0] ?? null
 }
 
 /** One reviewed report. Returns null for an unreviewed id, RLS makes those
  *  invisible, so an unpublished report cannot be probed for by guessing ids. */
 export async function fetchReport(id: string): Promise<FullReport | null> {
   if (!restReady) return null
-  const data = await restOne('reports', {
-    select:
-      'id,subject,narrative,district_id,division_id,upazila,office_id,office_detail,role,' +
-      'categories,occurred_on,ongoing,official_fee,amount_asked,amount_paid,trips,days_lost,' +
-      'public_amount,public_basis,project_ref,people_affected,outcome,evidence_kinds,' +
-      'service_result,service_cost,charter_days,hours_lost,hours_counted,abuse,' +
-      'travel_hours,wait_hours,leave_days,' +
-      'taka_lost,days_counted,has_evidence,confirms,disputes,resolved,review_note,created_at,state,severity_base',
-    eq: { id },
-  })
+  const data = await readReport(id)
   if (!data) return null
   const d = data
   return {
@@ -203,6 +244,11 @@ export async function fetchReport(id: string): Promise<FullReport | null> {
     reviewNote: (d.review_note as string | null) ?? null, createdAt: String(d.created_at),
     charterDays: (d.charter_days as number | null) ?? null,
     hoursLost: (d.hours_lost as number | null) ?? null,
+    replyRequestedAt: (d.reply_requested_at as string | null) ?? null,
+    replyDeadline: (d.reply_deadline as string | null) ?? null,
+    repliedAt: (d.replied_at as string | null) ?? null,
+    replyBody: (d.reply_body as string | null) ?? null,
+    replyDesignation: (d.reply_designation as string | null) ?? null,
   }
 }
 
@@ -418,6 +464,12 @@ export type PlaceReportRow = {
   takaLost: number
   officialFee: number | null
   amountPaid: number | null
+  /** Null until a right-of-reply notice was actually sent for this report. It is
+   *  the only honest denominator for the reply rate: see lib/model/places.ts. */
+  replyRequestedAt: string | null
+  /** Null until the office answered. Not derived from `state`, which the flag
+   *  circuit breaker owns and overwrites. */
+  repliedAt: string | null
 }
 
 /**
@@ -426,15 +478,19 @@ export type PlaceReportRow = {
  * Read from `reports` and not from `ranked_reports`, because the ranked view
  * has no `upazila` column and the whole point of this grid is the level below
  * the district. The anon role's column grants are what keep that safe: it may
- * select these nine and cannot select the sealed contact, whichever table it
- * asks. See supabase/migrations/0003, `grant select (...)`.
+ * select these eleven and cannot select the sealed contact, whichever table it
+ * asks. See supabase/migrations/0003, `grant select (...)`, extended by 0019.
  */
 export async function fetchPlaceRows(limit = PLACE_ROW_CAP): Promise<PlaceReportRow[]> {
   if (!restReady) return []
-  const data = await restGet('reports', {
-    select: 'division_id,district_id,upazila,state,resolved,has_evidence,taka_lost,official_fee,amount_paid',
-    order: { column: 'created_at', ascending: false }, limit,
-  })
+  const base = 'division_id,district_id,upazila,state,resolved,has_evidence,taka_lost,official_fee,amount_paid'
+  const order = { column: 'created_at', ascending: false } as const
+  // Same fallback as readReport, and delete it at the same time. Here the cost
+  // of getting it wrong is a transparency grid of silent zeros rather than a
+  // 404, which is worse: a wrong number reads as a finding.
+  const data =
+    (await restTry('reports', { select: `${base},reply_requested_at,replied_at`, order, limit })) ??
+    (await restGet('reports', { select: base, order, limit }))
   return data.map(r => ({
     divisionId: String(r.division_id),
     districtId: String(r.district_id),
@@ -445,6 +501,8 @@ export async function fetchPlaceRows(limit = PLACE_ROW_CAP): Promise<PlaceReport
     takaLost: num(r.taka_lost),
     officialFee: r.official_fee === null || r.official_fee === undefined ? null : num(r.official_fee),
     amountPaid: r.amount_paid === null || r.amount_paid === undefined ? null : num(r.amount_paid),
+    replyRequestedAt: (r.reply_requested_at as string | null) ?? null,
+    repliedAt: (r.replied_at as string | null) ?? null,
   }))
 }
 

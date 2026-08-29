@@ -73,18 +73,28 @@ function keyOf(row: PlaceReportRow, level: Level): string | null {
  *
  * WHAT MAPS TO WHAT, and what deliberately does not:
  *
- *   repliesRequested  every published report. The right of reply is open on all
- *                     of them, so the denominator is the whole set, not the
- *                     subset somebody chased.
- *   repliesReceived   state 'replied', which is the state an office's answer
- *                     puts a report into.
+ *   repliesRequested  reports a notice was ACTUALLY SENT for, and nothing else.
+ *                     This used to be every published report, on the reasoning
+ *                     that the right of reply is open on all of them. The
+ *                     reasoning was fine and the arithmetic was a libel: no
+ *                     notice had ever been sent by any code path, so every
+ *                     office in the country scored a hard zero on Reply rate,
+ *                     weighted 0.30, for ignoring a letter that did not exist.
+ *                     An office that was never asked is UNMEASURED, and `ratio`
+ *                     already returns null for an empty denominator so the
+ *                     indicator drops and the domain re-weights around it.
+ *   repliesReceived   `replied_at`, not state 'replied'. The flag circuit
+ *                     breaker in migration 0010 owns `state` and rewrites it
+ *                     when a flag trips or is withdrawn; the timestamp is the
+ *                     fact and the state is a label.
  *   withReceipt       has_evidence. The receipt indicator is really "was this
  *                     documented", and evidence_kinds is the only signal for it.
  *   overcharged       taka_lost > 0, the generated column: money paid above the
  *                     printed fee, never the gross payment.
- *   medianReplyDays   left null. `reviewed_at` is when a moderator looked, not
- *                     when the office answered, and using it would publish a
- *                     reply-speed number measuring our own queue.
+ *   medianReplyDays   notice sent to answer received, in whole days, median
+ *                     across the unit. Still never `reviewed_at`: that is when a
+ *                     moderator looked, and publishing it as reply speed would
+ *                     be scoring an office on the length of our own queue.
  *   the three disclosure flags  left null. They are audited by a reviewer per
  *                     office, and no such audit exists per place. Null drops
  *                     the domain and re-weights the rest, which is the whole
@@ -92,22 +102,50 @@ function keyOf(row: PlaceReportRow, level: Level): string | null {
  */
 function fold(into: UnitStats, row: PlaceReportRow): void {
   into.reports += 1
-  into.repliesRequested += 1
-  if (row.state === 'replied') into.repliesReceived += 1
+  if (row.replyRequestedAt) into.repliesRequested += 1
+  if (row.repliedAt) into.repliesReceived += 1
   if (row.resolved) into.resolved += 1
   if (row.hasEvidence) into.withReceipt += 1
   if (row.takaLost > 0) into.overcharged += 1
 }
 
+/** Whole days from notice to answer, or null if this report has neither. */
+function replyDays(row: PlaceReportRow): number | null {
+  if (!row.replyRequestedAt || !row.repliedAt) return null
+  const sent = Date.parse(row.replyRequestedAt)
+  const back = Date.parse(row.repliedAt)
+  if (!Number.isFinite(sent) || !Number.isFinite(back)) return null
+  // Clamped at zero. A clock skew that produces a negative turnaround must not
+  // flatter an office into a sub-zero reply speed.
+  return Math.max(0, (back - sent) / 86_400_000)
+}
+
+/** Median of a non-empty list, the mean of the middle two when even. */
+function median(xs: number[]): number | null {
+  if (!xs.length) return null
+  const a = [...xs].sort((x, y) => x - y)
+  const mid = a.length >> 1
+  return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2
+}
+
 /** Every unit at one level, scored, in registry order. */
 export function placeUnits(rows: PlaceReportRow[], level: Level): PlaceUnit[] {
   const tally = new Map<string, UnitStats>()
+  // Turnarounds are collected rather than accumulated, because a median cannot
+  // be folded one row at a time the way a count can.
+  const turnarounds = new Map<string, number[]>()
   for (const row of rows) {
     const key = keyOf(row, level)
     if (!key) continue
     const at = tally.get(key) ?? EMPTY_STATS(key)
     fold(at, row)
     tally.set(key, at)
+    const days = replyDays(row)
+    if (days !== null) turnarounds.set(key, [...(turnarounds.get(key) ?? []), days])
+  }
+  for (const [key, days] of turnarounds) {
+    const at = tally.get(key)
+    if (at) at.medianReplyDays = median(days)
   }
   return skeleton(level).map(u => {
     const stats = tally.get(u.id) ?? EMPTY_STATS(u.id)

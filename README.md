@@ -104,6 +104,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Cited view | the citation names how the reader narrowed the chart and its URL reproduces that narrowing. `/transparency` keeps its filters in the query string, parsed on the server, so a link in a citation reopens the table the sentence describes |
 | Data export | `/data/{districts,categories,offices,transparency,petitions}.csv`, **keyed, not published**: 404 without `SOMOSSHA_EXPORT_KEY`. Read live on every request with no caching. UTF-8 BOM so Excel does not render Bangla as mojibake, CRLF per RFC 4180, and three comment lines naming the source, the page and the retrieval date |
 | Operator export | `npm run export` writes every table to `exports/` from your own machine. No reporter identity unless `--contacts` is passed, which is the one bulk decrypt in the codebase and is off by default |
+| Right of reply | the office named in a published complaint can answer it, and the answer publishes verbatim on the complaint's own page, directly under the account it answers. `npm run notice` mails a one-time link; no account, no login, no password for an officer to forget. The reply rate an office is scored on now counts notices actually sent, and an office nobody wrote to is unmeasured rather than failing |
 | Petition threshold | the six presets stay as the fast answer, plus any number from 5 to 10,000 typed in either script. The database has accepted that range since migration `0007`; only the form was narrower |
 | Petition invitations | share to WhatsApp, Facebook, SMS, the native sheet or the clipboard. The link is `?invite=1#sign`, which lands the reader on the signing form with no JavaScript and names what they are being asked to vouch for. No per-sender tracking token |
 | Live petition counts | signature totals poll every 20 seconds, one poll shared by every meter on the page, so a fifty-row list costs the same request as a one-row list |
@@ -116,7 +117,6 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Metro thanas outside Dhaka | Chattogram, Khulna and the rest have only their rural upazilas; the EC's own list is unusable as a source, see lib/registry/upazilas.ts |
 | PDF metadata scrub | sharp cannot rewrite PDFs; the `names_person` flag is the backstop |
 | Flag review console | flags auto-hide, but nobody can mark one upheld or dismissed yet |
-| Right of reply | the office notice template is built and verified, the flow is not wired |
 | AI trend notes | key configured, no surface (needs data before it can explain anything) |
 | Runtime AI over citizen text | needs a self-hosted model (Gemma 4 has open weights). The free tier trains on its input, so it can never be this path |
 | Document extraction, proven | `npm run extract` works end to end on a fixture; it has not yet been run against a real government PDF |
@@ -234,6 +234,7 @@ Node 20+.
 | `npm run fix:aliases` | proposes aliases for failing queries, then keeps only the ones that fix the query and break none of the other 50. `--dry` self-tests the verifier with no API call |
 | `npm run backfill:severity` | recompute severity across existing rows. Written when every report had ranked zero since the first one was filed |
 | `npm run export [-- --contacts] [-- --table <name>]` | every table into `exports/` as CSV, for the operator. No reporter identity unless `--contacts` is given, which decrypts the sealed addresses and writes a file worth deleting afterwards |
+| `npm run notice -- --report <id> --to <email> [--days 21] [--dry]` | send one office its right of reply. Mints a single-use token, mails the link, and only then marks the report as notified: that column is the denominator of a public score, so it must never say a letter went out that did not. `--dry` prints the link and writes nothing |
 | `bash scripts/rotate.sh` | rotate the app secrets. It exists because these rotate, which is the reason the deploy does not keep a Vercel token in GitHub |
 | `node scripts/en-scan.mjs` | fetch the live English pages, flag rendered Bangla |
 | `node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs [id]` | prove the watermark on the LIVE runtime: downloads the newest stored evidence image and compares its mark against a local Noto Sans reference (see `ARCHITECTURE.md`) |
@@ -264,6 +265,13 @@ Migrations in `supabase/migrations/`, applied in order.
   `hours_lost` with a CHECK refusing parts that exceed the whole, plus
   `leave_days` counted deliberately outside the hours total. `district_totals`
   gains hours so `/explore` stops printing days it does not have
+- `0019` **the right of reply**: `reply_requested_at`, `reply_deadline`,
+  `replied_at`, `reply_body` and `reply_designation` on `reports`, granted to
+  anon because all five are public facts; `reply_tokens` for the bearer token,
+  with no grant and no policy so PostgREST cannot see it at all. Also fixes the
+  flag circuit breaker, which restored a hidden report to `documented`
+  unconditionally and so erased `replied`, and rebuilds `office_totals` around
+  `notices_sent` rather than report count
 
 Adding a view is not enough on its own: PostgREST caches the schema, and a fresh
 view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.

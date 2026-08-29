@@ -46,9 +46,24 @@ export type Query = {
 
 type Row = Record<string, unknown>
 
-export async function restGet(table: string, q: Query): Promise<Row[]> {
-  if (!url || !anon) return []
+/**
+ * As `restGet`, but null distinguishes "the request failed" from "no rows".
+ *
+ * Every caller but one wants the fail-closed behaviour above. The exception is
+ * a read that names a column the deployed database may not have yet: PostgREST
+ * answers 400, `restGet` turns that into an empty result, and a page cannot tell
+ * that apart from an empty ledger. See the schema-tolerant reads in lib/db.ts.
+ */
+export async function restTry(table: string, q: Query): Promise<Row[] | null> {
+  return restFetch(table, q)
+}
 
+export async function restGet(table: string, q: Query): Promise<Row[]> {
+  return (await restFetch(table, q)) ?? []
+}
+
+async function restFetch(table: string, q: Query): Promise<Row[] | null> {
+  if (!url || !anon) return null
   const params = new URLSearchParams({ select: q.select })
   if (q.order) {
     params.set('order', `${q.order.column}.${q.order.ascending === false ? 'desc' : 'asc'}`)
@@ -69,11 +84,13 @@ export async function restGet(table: string, q: Query): Promise<Row[]> {
       // client, hand back a response from before the last report was filed.
       cache: 'no-store',
     })
-    if (!res.ok) return []
+    if (!res.ok) return null
     const body: unknown = await res.json()
     return Array.isArray(body) ? (body as Row[]) : []
   } catch {
-    return []
+    // A network failure is a failure, not an empty table. `restGet` still
+    // flattens it to [], which is the fail-closed contract in the header.
+    return null
   }
 }
 

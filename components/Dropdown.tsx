@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useParams } from 'next/navigation'
+import { isLang, strings, type Lang } from '@/lib/i18n'
 
 export type DropdownOption = {
   value: string
@@ -79,9 +81,18 @@ export default function Dropdown({
   id?: string
   /** Placeholder for the search field. Falls back to the accessible label. */
   searchPlaceholder?: string
-  /** Shown when a query matches nothing. */
+  /** Shown when a query matches nothing. Defaults to the route's own language:
+   *  every dropdown but the transparency grid used to leave this unset and fall
+   *  back to a bare dash, which reads as a rendering bug rather than an answer. */
   noMatchLabel?: string
 }) {
+  // Read from the route rather than taken as a prop, so the default is right in
+  // both languages without touching a dozen call sites. Dropdowns only ever
+  // render under /[lang], and `isLang` falls back to Bengali off it.
+  const rawLang = String(useParams()?.lang ?? 'bn')
+  const lang: Lang = isLang(rawLang) ? rawLang : 'bn'
+  const noMatch = noMatchLabel ?? strings(lang).grid.noMatch
+
   const [open, setOpen] = useState(false)
   const [drop, setDrop] = useState<'down' | 'up'>('down')
   const [room, setRoom] = useState(288)
@@ -301,7 +312,7 @@ export default function Dropdown({
               </li>
             ))}
             {shown.length === 0 && (
-              <li className="px-3.5 py-3 text-sm text-ink-mute">{noMatchLabel ?? '—'}</li>
+              <li className="px-3.5 py-3 text-sm text-ink-mute">{noMatch}</li>
             )}
           </ul>
         </div>

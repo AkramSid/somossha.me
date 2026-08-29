@@ -36,6 +36,12 @@ export const LIMITS = {
   served:     { max: 15,  windowSeconds: 3600 },
   // Uploads cost storage and CPU.
   evidence:   { max: 20,  windowSeconds: 3600 },
+  // The right-of-reply token check. Tight because this endpoint answers "is
+  // this token real", and a loose limit turns it into an offline-speed oracle
+  // for guessing one. The token is 256 bits, so guessing is hopeless anyway;
+  // this is the belt for that pair of braces, and an office replying legitimately
+  // needs one or two attempts.
+  reply:      { max: 10,  windowSeconds: 3600 },
 } as const satisfies Record<string, Limit>
 
 export type LimitName = keyof typeof LIMITS

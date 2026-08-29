@@ -109,6 +109,10 @@ export type ReplyArgs = {
   occurredOn: string; occurredOnEn: string
   summaryBn: string
   replyByBn: string; replyByEn: string   // deadline, already formatted
+  /** The one-time link the office answers on. Carries the bearer token, so this
+   *  string is a credential: it belongs in the message body and nowhere else,
+   *  never in a log line and never in a subject. */
+  replyUrl: string
 }
 
 export function officeNotice(a: ReplyArgs): Built {
@@ -117,7 +121,7 @@ export function officeNotice(a: ReplyArgs): Built {
   const bn = [
     heading('জবাব দেওয়ার সুযোগ'),
     para(`সমস্যা একটি নাগরিক হিসাব, যেখানে সরকারি দপ্তর সম্পর্কে নাগরিকদের অভিযোগ প্রকাশ করা হয়। <strong>${esc(a.officeBn)}</strong> সম্পর্কিত একটি রিপোর্ট যাচাইয়ের পর্যায়ে আছে।`),
-    para('প্রকাশের আগে সংশ্লিষ্ট দপ্তরকে জবাব দেওয়ার সুযোগ দেওয়া হয়। আপনার জবাব পেলে তা রিপোর্টের সঙ্গেই, সম্পূর্ণ অবস্থায় প্রকাশ করা হবে।'),
+    para('সংশ্লিষ্ট দপ্তরকে জবাব দেওয়ার সুযোগ দেওয়া হয়। আপনার জবাব রিপোর্টের পাতাতেই, সম্পূর্ণ ও অসম্পাদিত অবস্থায় প্রকাশ করা হবে।'),
     factsTable([
       { label: 'রিপোর্ট আইডি', value: a.id, strong: true },
       { label: 'বিষয়', value: esc(a.subject) },
@@ -127,15 +131,16 @@ export function officeNotice(a: ReplyArgs): Built {
       { label: 'জবাবের সময়সীমা', value: esc(a.replyByBn), strong: true },
     ]),
     callout(esc(a.summaryBn)),
-    para('এই বার্তার উত্তর দিলেই জবাব নথিভুক্ত হবে। জবাব না পেলে রিপোর্টটি "জবাব চাওয়া হয়েছিল, পাওয়া যায়নি" উল্লেখসহ প্রকাশিত হবে।'),
-    button(url, 'রিপোর্টটি দেখুন'),
+    para('নিচের বোতামে ক্লিক করে জবাব দিন। লিংকটি শুধু এই একটি রিপোর্টের জন্য, এবং একবারই ব্যবহার করা যায়। জবাব না পেলে রিপোর্টের পাতায় "জবাব চাওয়া হয়েছে, এখনো পাওয়া যায়নি" লেখা থাকবে।'),
+    button(a.replyUrl, 'জবাব দিন'),
+    para(`রিপোর্টটি দেখুন: ${esc(url)}`, true),
     para('অভিযোগ মানেই দোষ প্রমাণিত নয়। কোনো ব্যক্তির নাম বা ছবি প্রকাশ করা হয় না, শুধু পদ ও দপ্তর।', true),
   ].join('')
 
   const en = [
     heading('Right of reply'),
     para(`Somossha is a citizens' ledger that publishes reports about public offices. A report concerning <strong>${esc(a.officeEn)}</strong> is currently under review.`),
-    para('Before publication the office concerned is offered the right of reply. If you respond, your reply is published in full alongside the report.'),
+    para('The office concerned is offered the right of reply. Your response is published on the report\u2019s own page, in full and unedited.'),
     factsTable([
       { label: 'Report ID', value: a.id, strong: true },
       { label: 'Subject', value: esc(a.subject) },
@@ -144,7 +149,7 @@ export function officeNotice(a: ReplyArgs): Built {
       { label: 'Date of incident', value: esc(a.occurredOnEn) },
       { label: 'Reply by', value: esc(a.replyByEn), strong: true },
     ]),
-    para('Replying to this message is enough; your response will be recorded. If no reply is received, the report is published noting that a reply was requested and not received.'),
+    para(`Use the button above to reply. The link is specific to this one report and works a single time. If no reply arrives, the report\u2019s page says that a reply was requested and has not been received. The report itself is <a href="${esc(url)}">here</a>.`),
     para('An allegation is not a finding of guilt. No individual is named or pictured, only the role and the office.', true),
   ].join('')
 
@@ -154,7 +159,7 @@ export function officeNotice(a: ReplyArgs): Built {
       contact: 'ops@somossha.me',
       preheader: `${a.officeEn}: a report is under review and your office may reply before publication.`,
       body: bn + langRule('English') + en,
-      footer: 'এই বার্তাটি somossha.me-এর সম্পাদকীয় প্রক্রিয়ার অংশ।<br>This message is part of the editorial process at somossha.me. Reply to this address to respond on the record.',
+      footer: 'এই বার্তাটি somossha.me-এর সম্পাদকীয় প্রক্রিয়ার অংশ।<br>This message is part of the editorial process at somossha.me. Questions about this notice: ops@somossha.me.',
     }),
     text: [
       'জবাব দেওয়ার সুযোগ / Right of reply',
@@ -168,10 +173,11 @@ export function officeNotice(a: ReplyArgs): Built {
       '',
       a.summaryBn,
       '',
+      `জবাব দিন / Reply here: ${a.replyUrl}`,
       `রিপোর্ট / Report: ${url}`,
       '',
-      'এই বার্তার উত্তর দিলেই জবাব নথিভুক্ত হবে।',
-      'Replying to this message is enough; your response will be recorded and published in full.',
+      'লিংকটি শুধু এই রিপোর্টের জন্য, একবারই ব্যবহার করা যায়। জবাব সম্পূর্ণ অবস্থায় প্রকাশিত হবে।',
+      'That link is specific to this report and works once. Your reply is published in full.',
       '',
       'somossha.me | ops@somossha.me',
     ].join('\n'),

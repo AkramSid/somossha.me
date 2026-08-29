@@ -249,6 +249,42 @@ export default async function ReportView({ params }: { params: Promise<{ lang: s
             </div>
           </section>
 
+          {/* ---- the office's reply ----------------------------------------
+              Directly under the account it answers, not at the foot of the page
+              below the ranking machinery. A right of reply printed where nobody
+              scrolls is a right on paper only.
+
+              Rendered verbatim, in the same typography as the narrative, so the
+              two read as two accounts of one event rather than a claim and a
+              footnote. `whitespace-pre-wrap` and nothing else: this is the one
+              block of text on the site written by the accused party, and it gets
+              no markdown, no links and no HTML. */}
+          {r.replyBody && (
+            <section className="mt-12 border border-brand/30 bg-brand-tint p-5 sm:p-6">
+              <h2 className="mt-0">{s.reply.heading}</h2>
+              <p className="mt-1.5 mb-4 text-sm text-ink-mute">
+                {r.replyDesignation}
+                {r.repliedAt && <> · {s.reply.repliedOn} {f.date(r.repliedAt.slice(0, 10))}</>}
+              </p>
+              <div className="text-[1.0625rem] leading-[1.85] whitespace-pre-wrap text-ink-soft">
+                {r.replyBody}
+              </div>
+              <p className="mt-4 mb-0 text-xs text-ink-mute">{s.reply.verbatim}</p>
+            </section>
+          )}
+
+          {/* Asked and unanswered is a fact about the office, and the page says
+              it rather than leaving a silence the reader has to interpret as
+              either "no notice was sent" or "they ignored it". */}
+          {!r.replyBody && r.replyRequestedAt && (
+            <section className="mt-12 border border-line p-5 sm:p-6">
+              <h2 className="mt-0 text-base">{s.reply.heading}</h2>
+              <p className="mt-1.5 mb-0 text-sm text-ink-mute">
+                {s.reply.awaiting} {s.reply.requestedOn} {f.date(r.replyRequestedAt.slice(0, 10))}
+              </p>
+            </section>
+          )}
+
           {evidence.length > 0 && (
             <section className="mt-12">
               <h2>{s.rv.evidence}</h2>

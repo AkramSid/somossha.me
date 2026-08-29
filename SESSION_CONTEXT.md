@@ -1,31 +1,87 @@
-# Session handoff: 2026-08-29 (sessions 15 and 16)
+# Session handoff: 2026-08-29 (session 17)
 
-Session 15 was five commits, `dfdbb88` through `6acefbb`. Session 16 added one,
-`44d6ace`, and is a short addendum rather than a session of its own: it went to
-the live site to close item 3 below, and closing it turned up a real bug in the
-image copy that had never been exercised. The fix and the finding are written up
-in item 3; everything else here is session 15's and still stands.
+Session 17 built **the right of reply**, which is the one thing that had to exist
+before anyone walks into a government office and asks them to use this. Sessions
+15 and 16 are summarised at the bottom under "Earlier sessions"; their open items
+are still open and are carried forward below.
 
-`git status` clean, `main` pushed, **production is at HEAD and verified**:
-deployment `dpl_3M2QNaHhxNbcAm1ya6oUi7XWoCBp`, `state: READY`,
-`githubCommitSha: 44d6ace`, confirmed against the Vercel API rather than assumed.
+`git status` clean, `main` pushed. **Production is at HEAD, and the database is
+NOT.** Migration `0019` has to be run by hand, and until it is, the right of reply
+is inert: the reply page rejects every link and the reply rate stays unmeasured.
+That is item 1 and it is the only thing between this session's work and it being
+real. The code is deliberately safe to deploy first: see item 1.
 
-This session was **the source line under a chart, and who the data is for**. The
-citation went from a printed paragraph and three text links to one icon that
-copies it; the CSV download stopped being published and became a keyed route
-plus an operator script; the citation learned to name the view the reader was
-actually looking at; and last session's footer grid was reverted.
+### What the site was claiming, and why this mattered
 
-Read the one thing that will otherwise waste your morning first: **the export
-key is not set in Vercel**, so `/data/*.csv` is currently closed to you as well
-as to the public. It is item 1 below, and it is now the only unverified thing
-left in this session's work.
+The disclaimer under every complaint, in both languages, said "the office
+concerned always has the right of reply, and any reply is added to this page".
+The transparency index scored every office on a **Reply rate** inside the
+Accountability domain, weighted **0.30**, with `repliesRequested` set to every
+published report.
 
----
+None of it was wired. `officeNotice()` was written, verified and called from
+nowhere. `'replied'` appeared in nineteen places, every one a read filter and not
+one a write. There was no route, no form and no token by which any office could
+answer. So the numerator was structurally pinned at zero, and every office in the
+country carried a hard zero on a third of its public score for ignoring a letter
+that was never posted.
+
+An office asked to use this would have found that in the first meeting, and it is
+a fairness problem before it is a missing feature.
 
 ## What is waiting on you
 
-### 1. Set `SOMOSSHA_EXPORT_KEY` in Vercel, or accept that `/data` stays shut.
+### 1. Run migration `0019` against Supabase. Nothing below works until you do.
+
+It is `supabase/migrations/0019_right_of_reply.sql`. There is no linked CLI in
+this repo, so it goes in the Supabase SQL editor the way every migration here
+has. It is idempotent (`add column if not exists`, `create table if not exists`,
+`create or replace`), so a re-run is safe.
+
+**The code is already deployed and this is fine.** Asking PostgREST for a column
+that does not exist is a 400 for the whole request, not a null in one field, so
+the naive version of this change would have 404'd every report page for however
+long the SQL sat unapplied, and a push to `main` deploys on its own.
+`readReport` and `fetchPlaceRows` therefore ask through `restTry`, which tells a
+failed request apart from an empty result, and fall back to the 0018 column set.
+Verified against the live unmigrated database before pushing: `/r/c861c4`
+answered 200, and the transparency grid still had its numbers.
+
+Check it landed:
+
+```sql
+select reply_requested_at, reply_deadline, replied_at, reply_body, reply_designation
+  from reports limit 1;                          -- 5 columns, no error
+select count(*) from reply_tokens;               -- 0
+select notices_sent, reply_days from office_totals limit 1;   -- exists
+```
+
+**Then delete the two fallbacks**, in `lib/db.ts`: `readReport` and the
+`restTry`/`restGet` pair in `fetchPlaceRows`. They are marked. Left in place they
+would silently swallow the next missing column too, which is exactly the class of
+bug this session was fixing.
+
+### 2. Send one real notice, end to end. The reply has never been answered by anyone.
+
+Built and typechecked and never once exercised against a live mailbox, which is
+the same hole items 5 to 8 describe for the petition and the PDF.
+
+```bash
+npm run notice -- --report c861c4 --to you@yourdomain --dry   # prints the link, writes nothing
+npm run notice -- --report c861c4 --to you@yourdomain         # sends for real
+```
+
+Send it to **yourself** first, not to the Brahmanbaria UP. Then open the link,
+submit a reply, and check three things: it appears on `/r/c861c4` under the
+narrative, the link is dead on a second visit, and `/transparency` moves that
+office's Reply rate off unmeasured. Then delete the row's reply columns and the
+token if you want the ledger clean before a real notice goes out.
+
+Note what `--dry` does NOT do: it mints a link that resolves to nothing, because
+no token row is written. That is deliberate, so a dry run cannot leave a live
+credential lying in a terminal buffer.
+
+### 3. Set `SOMOSSHA_EXPORT_KEY` in Vercel, or accept that `/data` stays shut.
 
 The route is fail-closed by design: with the variable unset it answers 404 to
 everybody including you. That is deliberate (a forgotten variable must never be
@@ -49,7 +105,7 @@ set: no key 404, wrong key 404, correct key by query 200, correct key by
 `x-export-key` header 200, and an unknown slug with a valid key 404 identical to
 the closed reply. Only production is unproven, and only because of the variable.
 
-### 2. Decide whether `--contacts` should exist at all.
+### 4. Decide whether `--contacts` should exist at all.
 
 `npm run export -- --contacts` decrypts every sealed reporter address into a
 plaintext CSV. `lib/model/contact.ts` says in as many words that there is no
@@ -67,7 +123,7 @@ It was tested once against the live database, on the single existing report, and
 `scripts/export.mjs` and the `export` line in `package.json`; nothing else
 depends on it.
 
-### 3. CLOSED in session 16. Both copy buttons verified, and one was broken.
+### 5. CLOSED in session 16. Both copy buttons verified, and one was broken.
 
 Verified on production (`44d6ace`) with a real click and a real `cmd+v` paste:
 the citation copy puts the exact sentence on the clipboard, and the image copy
@@ -95,14 +151,14 @@ Note the asymmetry that hid this for two sessions: **unfocused, the write reject
 in about 10ms** and looks like an ordinary permission failure. Only the focused
 case hangs.
 
-### 4. Look at a PNG export as a file. Open since session 14, and now changed.
+### 6. Look at a PNG export as a file. Open since session 14, and now changed.
 
 Still nobody has opened one. It matters more than it did: the citation strip
 grew from 26px to 30px with a 10px inset this session, and the wordmark inside
 the chart changed colour and position. Its legibility pasted into a WhatsApp
 thread is still a guess.
 
-### 5. Sign the live petition. Open since session 14.
+### 7. Sign the live petition. Open since session 14.
 
 Unchanged and still true: `petition_signatures` is empty, the petition's "3" is
 entirely inherited from the report (reporter plus two corroborators), and the
@@ -110,12 +166,12 @@ entirely inherited from the report (reporter plus two corroborators), and the
 `somossha.me/petition/f9b393ae21?invite=1#sign` on a phone, second device
 watching.
 
-### 6. Upload a PDF through the live site. Open since session 12.
+### 8. Upload a PDF through the live site. Open since session 12.
 
 One image, no documents. The document row in the peek has never rendered a real
 document.
 
-### 7. Prove the watermark on the live runtime. Open since session 9.
+### 9. Prove the watermark on the live runtime. Open since session 9.
 
 ```bash
 node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs
@@ -127,6 +183,48 @@ CoreText. Item 6 produces what this needs.
 ---
 
 ## What got done this session
+
+### The right of reply, in five pieces
+
+**`supabase/migrations/0019_right_of_reply.sql`** Five public columns on
+`reports` (notice sent, deadline, answered, the answer, the designation that
+signed), explicitly granted to anon because 0003 replaced the table-wide grant
+with a column list and anything unlisted is invisible. `reply_tokens` for the
+bearer credential, with **no grant and no policy at all**: it could have been an
+ungranted column, but that leaves a secret one forgotten name in a future
+`grant select (...)` away from being public.
+
+Also fixes a pre-existing bug found while writing it: `apply_flags` restored a
+hidden report to `documented` unconditionally, so a withdrawn flag would have
+erased `replied` while the office's answer sat in the column. It now restores to
+`replied` where `replied_at` is set.
+
+**`app/[lang]/reply/[token]`** No account and no login. An office is not a user:
+the person who answers is whichever officer the letter reached, they answer once,
+and asking a UNO to create a password on a citizens' ledger is asking them not to
+answer at all. A 256-bit token mailed to the office's published address, stored
+only as SHA-256. Burned before the reply is written, with `.is('used_at', null)`
+making it a compare-and-set so a double click cannot publish twice.
+
+**`scripts/notice.mjs` / `npm run notice`** The operator sends it, deliberately,
+having read the report. Same reasoning as `npm run export`: no admin login on this
+site, and sending a letter to a government office over the site's name is not a
+thing a button should do. `reply_requested_at` is written **last**, only after the
+mail actually left, because that column is the denominator of a public score.
+
+**The scoring fix** `repliesRequested` counts notices sent, in both places it was
+wrong (`lib/model/places.ts` and `app/[lang]/offices/page.tsx`). `medianReplyDays`
+is a real median now instead of a hardcoded null. An office nobody wrote to is
+**unmeasured**, and drops out of the domain, rather than scoring zero.
+
+Also: the `reply_speed` note was the Bangla string `'জবাব আসেনি'` in a field that
+is one string shown on both sites, so it would have printed unchanged on `/en`.
+
+**`lib/email/templates.ts`** The notice told the office "Replying to this message
+is enough; your response will be recorded". There is no inbound mail parsing and
+there never was, so that was false. It now carries the one-time link.
+
+## Earlier sessions
 
 ### `dfdbb88` The citation goes behind one icon, and the CSV link leaves the chart
 
@@ -198,8 +296,8 @@ comment.
 
 ## Current state
 
-**Production is at `6acefbb`, verified.** Measured against the live site after
-the release:
+**Production is at HEAD. The database is one migration behind, on purpose:**
+see item 1. Measured against the live site after session 15's release:
 
 ```
 CSV নামান / Download CSV in the bundle : 0
@@ -333,23 +431,28 @@ fetch the unprefixed path.
 
 ## Next steps, in priority order
 
-1. **Set `SOMOSSHA_EXPORT_KEY` in Vercel** (waiting-on-you 1). Until then the
+1. **Run migration `0019`** (waiting-on-you 1), then delete the two schema
+   fallbacks in `lib/db.ts`. Everything this session shipped is inert until this
+   happens, and the fallbacks are a trap if they outlive it.
+2. **Send one notice to yourself and answer it** (waiting-on-you 2). This is the
+   whole feature's first real run.
+3. **Set `SOMOSSHA_EXPORT_KEY` in Vercel** (waiting-on-you 3). Until then the
    keyed route has never served production traffic.
-2. **Decide `--contacts`** (waiting-on-you 2). Keeping it is a decision worth
+4. **Decide `--contacts`** (waiting-on-you 4). Keeping it is a decision worth
    making on purpose rather than by default.
-3. **Look at a PNG export as a file** (waiting-on-you 4).
-4. **Sign the petition on production** (waiting-on-you 5), then **upload a PDF**
-   (6), which unblocks **the watermark proof** (7).
-5. **Give `Dropdown`'s `noMatchLabel` a default**, or set it at every call site.
+5. **Look at a PNG export as a file** (waiting-on-you 6).
+6. **Sign the petition on production** (waiting-on-you 7), then **upload a PDF**
+   (8), which unblocks **the watermark proof** (9).
+7. **Give `Dropdown`'s `noMatchLabel` a default**, or set it at every call site.
    A bare em dash is the current empty state on every dropdown but one.
-6. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
+8. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
    values.
-7. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
+9. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
    zero regressions. Treat the 9 aliases separately and sceptically: 7 are the
    failing query verbatim.
-8. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
+10. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
    key.
-9. **Rotate the Gemini key**, at your timing. Never a blocker on anything.
+11. **Rotate the Gemini key**, at your timing. Never a blocker on anything.
 
 ---
 

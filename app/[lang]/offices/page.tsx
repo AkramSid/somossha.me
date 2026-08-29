@@ -58,9 +58,11 @@ export default async function Offices({ params }: { params: Promise<{ lang: stri
                 const idx = transparencyIndex({
                   id: o.id,
                   reports: t?.reports ?? 0,
-                  repliesRequested: t?.reports ?? 0,
+                  // Notices sent, never report count. An office nobody wrote
+                  // to is unmeasured on this domain, not failing it.
+                  repliesRequested: t?.noticesSent ?? 0,
                   repliesReceived: t?.replied ?? 0,
-                  medianReplyDays: null,
+                  medianReplyDays: t?.replyDays ?? null,
                   resolved: t?.resolved ?? 0,
                   withReceipt: t?.withEvidence ?? 0,
                   overcharged: 0,
