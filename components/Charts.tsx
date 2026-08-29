@@ -52,7 +52,18 @@ const RAMP = ['#ff3d00', '#ff6a3d', '#ff9270', '#ffb69f', '#ffdccd']
  * PNG export in components/ChartCite.tsx for free, because that export is a
  * canvas render of this same SVG.
  *
- * Small, grey, in the corner: this is an attribution, not a brand impression.
+ * IT IS THE BRANDED WORDMARK, in the two tones the masthead and every figure
+ * caption use: the name in ink, the domain in brand orange. It was flat grey,
+ * which is what an attribution looks like when nobody has to recognise it. The
+ * whole reason to draw it inside the chart is that this is the copy of the mark
+ * a stranger sees, on a screenshot, with no page around it, so it should be the
+ * mark rather than a monochrome trace of it.
+ *
+ * WITH A MARGIN. It sat four pixels off the edge, and on the donut the baseline
+ * was the last row of the viewBox, so the descender in the "somossha" was
+ * clipped by the frame. The inset is the caller's, because only the caller
+ * knows where its own data is drawn.
+ *
  * It is `aria-hidden` because the chart's own aria-label already names what it
  * is, and a screen reader reading "somossha.me" at the end of every chart is
  * noise. It carries no font-family, so it renders in the page's font in the
@@ -60,9 +71,10 @@ const RAMP = ['#ff3d00', '#ff6a3d', '#ff9270', '#ffb69f', '#ffdccd']
  */
 export function Watermark({ x, y }: { x: number; y: number }) {
   return (
-    <text x={x} y={y} textAnchor="end" fontSize={11} fill="#a1a1aa"
+    <text x={x} y={y} textAnchor="end" fontSize={11} fontWeight={600}
           letterSpacing="0.02em" aria-hidden="true">
-      somossha.me
+      <tspan fill="#111111">somossha</tspan>
+      <tspan fill="#ff3d00">.me</tspan>
     </text>
   )
 }
@@ -139,7 +151,7 @@ export function Scatter({
       <text x={(W + P.l) / 2} y={H - 6} textAnchor="middle" fontSize={12} fill="#3d3d40">{xLabel}</text>
       <text x={14} y={H / 2} textAnchor="middle" fontSize={12} fill="#3d3d40"
             transform={`rotate(-90 14 ${H / 2})`}>{yLabel}</text>
-      <Watermark x={W - 4} y={P.t + 4} />
+      <Watermark x={W - 14} y={P.t + 8} />
     </svg>
   )
 }
@@ -207,7 +219,7 @@ export function Donut({
         ))}
         <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111">{f.num(total)}</text>
         <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a">{centreLabel ?? t.common.reports}</text>
-        <Watermark x={256} y={256} />
+        <Watermark x={250} y={252} />
       </svg>
       <ul className="w-full min-w-0 space-y-1.5 text-sm sm:w-auto sm:flex-1">
         {arcs.map(a => (

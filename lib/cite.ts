@@ -32,12 +32,23 @@ export const SITE = 'https://somossha.me'
 export const today = (): string => new Date().toISOString().slice(0, 10)
 
 export function citation(
-  { title, url, lang, retrieved = today() }:
-  { title: string; url: string; lang: Lang; retrieved?: string },
+  { title, url, lang, retrieved = today(), scope }:
+  { title: string; url: string; lang: Lang; retrieved?: string
+    /**
+     * WHAT THE READER WAS ACTUALLY LOOKING AT. A figure on this site can be
+     * narrowed on the page before it is quoted: districts rather than
+     * divisions, one division rather than all eight, scored places only. A
+     * citation that names only the chart cites a table the reader never saw,
+     * and the person checking it lands on the default view and finds different
+     * numbers. So the narrowing goes in the sentence, and the URL it is cited
+     * at carries the same narrowing as query parameters.
+     */
+    scope?: string },
 ): string {
+  const what = scope ? `"${title}" (${scope})` : `"${title}"`
   return lang === 'bn'
-    ? `সমস্যা (somossha.me), "${title}", ${retrieved} তারিখে সংগৃহীত, ${url}`
-    : `Somossha (somossha.me), "${title}", retrieved ${retrieved}, ${url}`
+    ? `সমস্যা (somossha.me), ${what}, ${retrieved} তারিখে সংগৃহীত, ${url}`
+    : `Somossha (somossha.me), ${what}, retrieved ${retrieved}, ${url}`
 }
 
 /** The absolute URL of a page, for a citation that has to survive being pasted. */
@@ -74,7 +85,7 @@ export type Table = { headers: string[]; rows: (string | number | null)[][] }
  */
 export function toCsv(
   table: Table,
-  meta: { title: string; url: string; lang: Lang; retrieved?: string },
+  meta: { title: string; url: string; lang: Lang; retrieved?: string; scope?: string },
 ): string {
   const lines = [
     `# ${meta.title}`,
