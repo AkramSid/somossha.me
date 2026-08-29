@@ -86,6 +86,8 @@ scripts/
   office-audit.mjs     naming problems in the office registry; reports, never edits
   search-eval.mjs      51 real queries, the office each means; no model, no network
   alias-fix.mjs        proposes aliases, keeps only those the benchmark accepts
+  backfill-severity.mjs recompute severity across rows already filed
+  rotate.sh            rotate the app secrets
 out/ai/                every extraction lands here for a human to check first
 assets/fonts/          Noto Sans, ASCII subset, for the evidence watermark
 supabase/migrations/   0001 → 0018

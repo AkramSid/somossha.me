@@ -200,6 +200,7 @@ Node 20+.
 | Script | Does |
 |---|---|
 | `npm run build` | production build |
+| `npm run lint` | eslint over the whole tree |
 | `npm run verify` | i18n check, AI key guard, plus QR round-trip against an independent decoder |
 | `npm run i18n` | fails if any English string contains Bengali characters |
 | `npm run keys` | generate `SOMOSSHA_CONTACT_KEY` and `SOMOSSHA_CONTACT_PEPPER` |
@@ -208,6 +209,8 @@ Node 20+.
 | `npm run audit:offices` | reads the 196-office registry and reports transliteration, bn/en mismatch and missing-acronym problems. Reports only, never edits |
 | `npm run eval:search` | the office-search benchmark: 51 queries a citizen would really type, and the office each means. No model, no network. The number every AI change is judged against |
 | `npm run fix:aliases` | proposes aliases for failing queries, then keeps only the ones that fix the query and break none of the other 50. `--dry` self-tests the verifier with no API call |
+| `npm run backfill:severity` | recompute severity across existing rows. Written when every report had ranked zero since the first one was filed |
+| `bash scripts/rotate.sh` | rotate the app secrets. It exists because these rotate, which is the reason the deploy does not keep a Vercel token in GitHub |
 | `node scripts/en-scan.mjs` | fetch the live English pages, flag rendered Bangla |
 | `node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs [id]` | prove the watermark on the LIVE runtime: downloads the newest stored evidence image and compares its mark against a local Noto Sans reference (see `ARCHITECTURE.md`) |
 
