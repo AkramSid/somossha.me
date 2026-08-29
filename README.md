@@ -67,6 +67,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | `/suggest` | corrections with attachments and source links |
 | Evidence | private bucket, signed URLs, EXIF stripped, watermarked |
 | Moderation | publish-then-verify: flags, thresholds, automatic takedown, public `/flagged` |
+| Corroboration | one form, not two: confirm or dispute, write what happened, and attach the receipt, in a single submission. The vote and the attachment succeed or fail independently, so a reader who already voted can still add proof |
 | Security | RLS plus column grants, rate limiting, full header set |
 | Mail | branded bilingual email from two identities, delivery verified |
 | Office search | type to match Bangla, English or acronym; দুদক and ACC both reach the ACC |
@@ -102,7 +103,8 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Dropdown list | flush against its field with the shared edge unbordered, the chosen row a solid brand fill and the keyboard cursor a tint, so an open list says which value is set |
 | Where row | divides evenly at three fields or four; the thana field no longer drops onto a second row alone, and বিভাগ and জেলা carry their own accessible labels instead of both announcing "কোথায়?" |
 | Chart palette | one ramp for every chart, brand first: `#ff3d00` through `#ffdccd`. Segments and slices run largest first, so the largest share now takes the strongest tone instead of the faintest. Label ink is `#2b0d04`, which clears 4.5:1 on the brand fill where white did not |
-| Citation | every chart carries a source line: the wordmark, the retrieval date, and small icon controls. One copies the citation sentence and reveals it at the same time, so a reader whose browser blocks the clipboard has something to select; on the two SVG charts, one copies the image and one downloads it. The branded wordmark is inside the SVG, so a screenshot carries it, and the PNG bakes the citation into a strip along the bottom |
+| Citation | every chart carries a source line: the wordmark, the retrieval date, and small icon controls. One copies the citation sentence and reveals it at the same time, so a reader whose browser blocks the clipboard has something to select; on the two SVG charts, one copies the image and one downloads it |
+| Exported chart | the PNG is a document, not a screenshot: its own title, the narrowing the reader applied, a hairline, the wordmark and the full citation, at 3x. The wordmark is drawn inside the SVG but hidden on screen and revealed only on the way out, because on the page the masthead is above the figure and the source line is under it |
 | Cited view | the citation names how the reader narrowed the chart and its URL reproduces that narrowing. `/transparency` keeps its filters in the query string, parsed on the server, so a link in a citation reopens the table the sentence describes |
 | Data export | `/data/{districts,categories,offices,transparency,petitions}.csv`, **keyed, not published**: 404 without `SOMOSSHA_EXPORT_KEY`. Read live on every request with no caching. UTF-8 BOM so Excel does not render Bangla as mojibake, CRLF per RFC 4180, and three comment lines naming the source, the page and the retrieval date |
 | Operator export | `npm run export` writes every table to `exports/` from your own machine. No reporter identity unless `--contacts` is passed, which is the one bulk decrypt in the codebase and is off by default |
@@ -136,8 +138,9 @@ it at the same time, and, where the chart is an SVG, one that copies the image
 and one that downloads it. The sentence names how the reader had narrowed the
 chart and the URL in it carries the same narrowing, so a figure quoted from the
 districts of one division cites that table rather than the national default.
-The wordmark is drawn inside the chart, so it survives the crop when somebody
-screenshots the figure into a slide.
+The wordmark is drawn inside the chart but hidden on screen, and revealed on the
+clone at export time, so it travels with the file without sitting in the corner
+of a figure on a page that already says the domain twice.
 
 **The CSV routes are no longer published.** They answer 404 without
 `SOMOSSHA_EXPORT_KEY`, passed as `?key=` or an `x-export-key` header, and 404
