@@ -61,10 +61,15 @@ const bn = {
     },
   },
   footer: {
-    // The public-goods claim, stated plainly. Not the brand motto: that one is
-    // about problems, this one is about who the accounting belongs to.
-    creed: 'যা সবার, তার হিসাব সবার।',
-    creedNote: 'রাস্তা, বরাদ্দ, ভাতা, ভোট: যা কিছু জনগণের, তার হিসাব জনগণের কাছেই থাকা উচিত।',
+    // Why a ledger exists at all, in two beats. Not the brand motto: that one is
+    // about problems, this one is about what happens to a complaint.
+    //
+    // It replaced "যা সবার, তার হিসাব সবার।", which stated a principle nobody
+    // disputes and so asked nothing of the reader. This one names the thing that
+    // actually happens when a citizen files at a counter, and the single reason
+    // to file here instead.
+    creed: 'অভিযোগ হারিয়ে যায়। হিসাব থেকে যায়।',
+    creedNote: 'দপ্তরে জমা দেওয়া অভিযোগ সেই দপ্তরের ভেতরেই থেকে যায়। এখানে জমা দিলে সেটি গোনা হয়, তারিখসহ থাকে, এবং যে কেউ যাচাই করতে পারে।',
     about: 'সমস্যা কী',
     browse: 'ঘুরে দেখুন',
     take: 'অংশ নিন',
@@ -501,6 +506,8 @@ const bn = {
     captionPlaceholder: 'ঐচ্ছিক: এটি কী, সংক্ষেপে লিখুন।',
     submitEv: 'প্রমাণ জমা দিন',
     submittingEv: 'যুক্ত হচ্ছে…',
+    evOptional: 'প্রমাণ থাকলে যোগ করুন (ঐচ্ছিক)',
+    sending: 'জমা হচ্ছে…',
     signTitle: 'আমিও এই সমস্যায় ভুগেছি',
     signNote: 'আপনার ক্ষতির হিসাব দিলে আবেদনটি আরও জোরালো হয়।',
     signNotePlaceholder: 'ঐচ্ছিক: আপনার সঙ্গে কী হয়েছে (অন্তত ১০ অক্ষর)।',
@@ -732,6 +739,8 @@ const bn = {
     optional: 'ঐচ্ছিক',
     copyAddress: 'ঠিকানাটি কপি করুন',
     back: 'ফিরে যান',
+    share: 'এটি শেয়ার করুন',
+    shareCopied: 'লিংক কপি হয়েছে',
   },
 }
 
@@ -773,8 +782,8 @@ const en: typeof bn = {
   footer: {
     // The public-goods claim, stated plainly. Not the brand motto: that one is
     // about problems, this one is about who the accounting belongs to.
-    creed: 'What belongs to everyone is accounted for by everyone.',
-    creedNote: 'Roads, allocations, allowances, votes: whatever is the public’s, the account of it belongs to the public.',
+    creed: 'A complaint gets lost. A record does not.',
+    creedNote: 'A complaint filed at an office stays inside that office. Filed here it is counted, dated, and open for anyone to check.',
     about: 'What Somossha is',
     browse: 'Browse',
     take: 'Take part',
@@ -1209,6 +1218,8 @@ const en: typeof bn = {
     captionPlaceholder: 'Optional: briefly, what is this?',
     submitEv: 'Submit evidence',
     submittingEv: 'Uploading…',
+    evOptional: 'Add proof if you have any (optional)',
+    sending: 'Sending…',
     signTitle: 'I have faced this too',
     signNote: 'Adding your own losses makes the petition harder to dismiss.',
     signNotePlaceholder: 'Optional: what happened to you (at least 10 characters).',
@@ -1426,6 +1437,8 @@ const en: typeof bn = {
     optional: 'optional',
     copyAddress: 'Copy the address',
     back: 'Go back',
+    share: 'Share this',
+    shareCopied: 'Link copied',
   },
 }
 

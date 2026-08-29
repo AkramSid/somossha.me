@@ -11,54 +11,32 @@ import { FLAG_IDS, flagById } from '@/lib/flags'
 
 const ID_RE = /^[0-9a-f]{6}$/
 
-export type EvidenceResult = { ok: boolean; message: string }
+/** One message covering both halves. See `respond`. */
+export type RespondResult = { ok: boolean; message: string }
 
 /**
- * Anyone may add evidence to a PUBLISHED report. This is the corroboration
- * story: the person who was in the same queue often has the receipt the original
- * reporter lost. Additions land in state 'pending' like everything else.
- */
-export async function addEvidence(_prev: EvidenceResult | null, form: FormData): Promise<EvidenceResult> {
-  const id = String(form.get('reportId') ?? '').trim().toLowerCase()
-  if (!ID_RE.test(id)) return { ok: false, message: 'অভিযোগ নম্বর ঠিক নয়। Invalid complaint number.' }
-  if (!(await allow('evidence'))) return { ok: false, message: tooMany('evidence') }
-
-  // Never trust the id from the form alone: confirm the report is published
-  // before touching storage, or this becomes an upload endpoint for any string.
-  if (!db) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
-  const { data: report } = await db.from('reports').select('id').eq('id', id).maybeSingle()
-  if (!report) return { ok: false, message: 'এই অভিযোগটি পাওয়া যায়নি। Complaint not found.' }
-
-  const files = filesFrom(form)
-  if (!files.length) return { ok: false, message: 'কোনো ফাইল বেছে নেওয়া হয়নি। No file selected.' }
-
-  const caption = String(form.get('caption') ?? '').trim() || undefined
-  const res = await attach(id, files, 'public', caption)
-  if (res.attached === 0) {
-    return { ok: false, message: res.errors[0] ?? 'যুক্ত করা যায়নি। Could not attach.' }
-  }
-  revalidatePath(`/r/${id}`)
-  return {
-    ok: true,
-    message: `${res.attached} টি ফাইল জমা হয়েছে, যাচাইয়ের পর প্রকাশিত হবে। ${res.attached} file(s) submitted for review.`,
-  }
-}
-
-export type VoteResult = { ok: boolean; message: string }
-
-/**
- * Confirm or dispute a report.
+ * One response: the vote, and the receipt that goes with it.
  *
- * The voter key is the same construction the rate limiter uses: an HMAC of the
- * client address under a pepper that rotates daily. It stops one person voting
- * fifty times without recording who they are, and it stops being linkable
- * tomorrow. A unique index on (report_id, voter_hash) does the enforcement.
+ * WHY THESE ARE ONE SUBMISSION. They were two forms side by side, and that split
+ * asked the wrong question of the one reader who matters most here: the person
+ * who was in the same queue AND kept the paper. They had to say "this happened
+ * to me" in the left box, submit, then scroll to the right box and submit their
+ * receipt separately, as if the two were unrelated acts by unrelated people. Most
+ * people do the first and leave, and the ledger loses the evidence.
+ *
+ * THE VOTE AND THE ATTACHMENT SUCCEED OR FAIL INDEPENDENTLY, and the message
+ * says which happened. A reader who already confirmed last week and has now
+ * found the receipt must still be able to add it: their vote is rejected by the
+ * once-per-report unique index, and that must not take the file down with it.
+ * The reverse matters too, so a rejected upload never silently discards a vote.
  */
-export async function corroborate(_prev: VoteResult | null, form: FormData): Promise<VoteResult> {
+export async function respond(_prev: RespondResult | null, form: FormData): Promise<RespondResult> {
   const id = String(form.get('reportId') ?? '').trim().toLowerCase()
   const kind = String(form.get('kind') ?? '')
-  if (!ID_RE.test(id)) return { ok: false, message: 'অভিযোগ নম্বর ঠিক নয়।' }
-  if (kind !== 'confirm' && kind !== 'dispute') return { ok: false, message: 'ভুল অনুরোধ।' }
+  if (!ID_RE.test(id)) return { ok: false, message: 'অভিযোগ নম্বর ঠিক নয়। Invalid complaint number.' }
+  if (kind !== 'confirm' && kind !== 'dispute') return { ok: false, message: 'ভুল অনুরোধ। Bad request.' }
+  // One limit for the pair, not one each. Two buckets would let the same person
+  // spend the evidence allowance by voting.
   if (!(await allow('evidence'))) return { ok: false, message: tooMany('evidence') }
   if (!db) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
 
@@ -67,33 +45,51 @@ export async function corroborate(_prev: VoteResult | null, form: FormData): Pro
     return { ok: false, message: 'মন্তব্য ১০ থেকে ১০০০ অক্ষরের মধ্যে হতে হবে। Note must be 10 to 1000 characters.' }
   }
 
+  const { data: report } = await db.from('reports').select('id').eq('id', id).maybeSingle()
+  if (!report) return { ok: false, message: 'এই অভিযোগটি পাওয়া যায়নি। Complaint not found.' }
+
   const pepper = process.env.SOMOSSHA_CONTACT_PEPPER ?? ''
   const h = await headers()
   const ip = (h.get('x-forwarded-for') ?? '').split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown'
   const day = new Date().toISOString().slice(0, 10)
   const voter = createHmac('sha256', `${pepper}:${day}:vote`).update(ip).digest('hex').slice(0, 32)
 
-  const { error } = await db.from('corroborations').insert({
+  const { error: voteErr } = await db.from('corroborations').insert({
     id: randomUUID().replace(/-/g, '').slice(0, 20),
     report_id: id, kind, note: note || null, voter_hash: voter,
   })
+  // 23505 is the once-per-report unique index. A normal outcome, not a failure,
+  // and specifically not a reason to refuse the files below.
+  const already = voteErr && String(voteErr.code) === '23505'
+  const voteFailed = voteErr && !already
 
-  if (error) {
-    // 23505 is the once-per-report unique index, which is a normal outcome
-    // rather than a failure worth alarming the reader about.
-    if (String(error.code) === '23505') {
-      return { ok: false, message: 'আপনি ইতিমধ্যে এই অভিযোগে মত দিয়েছেন। You have already responded to this complaint.' }
-    }
-    return { ok: false, message: 'জমা দেওয়া যায়নি। Could not record your response.' }
+  const files = filesFrom(form)
+  let attached = 0
+  let fileError: string | null = null
+  if (files.length) {
+    const caption = String(form.get('caption') ?? '').trim() || undefined
+    const res = await attach(id, files, 'public', caption)
+    attached = res.attached
+    if (attached === 0) fileError = res.errors[0] ?? 'যুক্ত করা যায়নি। Could not attach.'
   }
 
   revalidatePath(`/r/${id}`)
-  return {
-    ok: true,
-    message: kind === 'confirm'
-      ? 'ধন্যবাদ। আপনার সমর্থন যুক্ত হয়েছে। Thank you, your confirmation was recorded.'
-      : 'ধন্যবাদ। আপনার দ্বিমত যুক্ত হয়েছে। Thank you, your dispute was recorded.',
+
+  // Composed rather than picked, so a half-success never reads as a whole one.
+  const parts: string[] = []
+  if (voteFailed) parts.push('মত জমা দেওয়া যায়নি। Could not record your response.')
+  else if (already) parts.push('আপনি ইতিমধ্যে এই অভিযোগে মত দিয়েছেন। You had already responded to this complaint.')
+  else parts.push(kind === 'confirm'
+    ? 'আপনার সমর্থন যুক্ত হয়েছে। Your confirmation was recorded.'
+    : 'আপনার দ্বিমত যুক্ত হয়েছে। Your dispute was recorded.')
+
+  if (attached > 0) {
+    parts.push(`${attached} টি ফাইল জমা হয়েছে, যাচাইয়ের পর প্রকাশিত হবে। ${attached} file(s) submitted for review.`)
+  } else if (fileError) {
+    parts.push(fileError)
   }
+
+  return { ok: !voteFailed && !fileError, message: parts.join(' ') }
 }
 
 /**

@@ -36,8 +36,17 @@ import { strings, type Lang } from '@/lib/i18n'
  * reader in a village on a metered connection who is never going to export
  * anything, that is the right price: paid once, shared across every page.
  *
- * THE IMAGE IS RENDERED AT 2x. A chart pasted into a document at 1x on a modern
- * screen looks like a scan of a fax.
+ * THE EXPORTED IMAGE IS A DOCUMENT, NOT A SCREENSHOT. It carries its own title,
+ * the narrowing the reader applied, the wordmark and the full citation, because
+ * an exported chart lands in a slide or a WhatsApp thread with no page around
+ * it and a bare donut with no caption tells nobody what it counts. The page
+ * itself needs none of that: the heading is above the chart and the source line
+ * is under it, which is why the wordmark is hidden on screen and revealed only
+ * here. See `Watermark` in components/Charts.tsx.
+ *
+ * RENDERED AT 3x. A chart pasted into a document at 1x on a modern screen looks
+ * like a scan of a fax, and at 2x it still softens once anyone zooms. This is
+ * paid only by the reader who asked for the file.
  */
 export default function ChartCite({
   lang, title, page, set, scope, query, image = false, children,
@@ -89,8 +98,18 @@ export default function ChartCite({
     }
   }
 
-  /** The chart as a PNG blob: the SVG rasterised, with the citation printed
-   *  along the bottom edge. Null when there is nothing to draw. */
+  /**
+   * The chart as a PNG blob, laid out as a small document:
+   *
+   *     title                     bold, the chart's own heading
+   *     scope                     how the reader narrowed it, when they did
+   *     ---------------------
+   *     the chart                 with its wordmark revealed
+   *     ---------------------
+   *     citation                  source, date and the URL that reproduces it
+   *
+   * Null when there is nothing to draw.
+   */
   async function render(): Promise<Blob | null> {
     const svg = box.current?.querySelector('svg')
     if (!svg) return null
@@ -98,8 +117,13 @@ export default function ChartCite({
     const rect = svg.getBoundingClientRect()
     const w = Math.max(1, Math.round(rect.width))
     const h = Math.max(1, Math.round(rect.height))
-    const strip = 30
-    const pad = 10
+
+    const pad = 14
+    const titleH = 26
+    const scopeH = scope ? 18 : 0
+    const head = pad + titleH + scopeH
+    const foot = 34
+    const totalH = head + h + foot
 
     // A serialised clone, sized explicitly: these charts are laid out by CSS
     // from a viewBox alone, and an SVG with no width/height rasterises to
@@ -108,31 +132,51 @@ export default function ChartCite({
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
     clone.setAttribute('width', String(w))
     clone.setAttribute('height', String(h))
+    // The wordmark is `visibility="hidden"` on the page and belongs only to the
+    // copy that leaves. Flipped on the CLONE, so nothing on screen changes even
+    // for the frame this takes.
+    clone.querySelectorAll('[data-mark]').forEach(el => el.setAttribute('visibility', 'visible'))
     const xml = new XMLSerializer().serializeToString(clone)
 
     const img = new Image()
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`
     await img.decode()
 
-    const scale = 2
+    const scale = 3
     const canvas = document.createElement('canvas')
     canvas.width = w * scale
-    canvas.height = (h + strip) * scale
+    canvas.height = totalH * scale
     const ctx = canvas.getContext('2d')
     if (!ctx) return null
     ctx.scale(scale, scale)
+
     // Painted white first: the SVG has no background of its own, and a
     // transparent PNG dropped into a dark slide loses every axis label.
     ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, w, h + strip)
-    ctx.drawImage(img, 0, 0, w, h)
+    ctx.fillRect(0, 0, w, totalH)
 
-    // The citation along the bottom edge, at the same size as the wordmark the
-    // chart already carries in its corner. Not a decoration: this is the strip
-    // that makes the exported image self-describing wherever it is pasted.
+    // The title. This is the line that tells a stranger what they are looking
+    // at, and it is the reason the export is worth more than a screenshot.
+    ctx.fillStyle = '#111111'
+    ctx.font = '600 17px sans-serif'
+    ctx.fillText(title, pad, pad + 17, w - pad * 2)
+
+    if (scope) {
+      ctx.fillStyle = '#3d3d40'
+      ctx.font = '12px sans-serif'
+      ctx.fillText(scope, pad, pad + titleH + 10, w - pad * 2)
+    }
+
+    ctx.drawImage(img, 0, head, w, h)
+
+    // A hairline above the citation, so the source reads as an attribution
+    // rather than as another data label.
+    ctx.fillStyle = '#e4e4e7'
+    ctx.fillRect(pad, head + h + 8, w - pad * 2, 1)
+
     ctx.fillStyle = '#71717a'
     ctx.font = '11px sans-serif'
-    ctx.fillText(line, pad, h + 19, w - pad * 2)
+    ctx.fillText(line, pad, head + h + 24, w - pad * 2)
 
     return new Promise(done => canvas.toBlob(done, 'image/png'))
   }

@@ -13,7 +13,7 @@ import { evidenceFor, flagsFor } from './actions'
 import CopyId from '@/components/CopyId'
 import EvidenceGallery from '@/components/EvidenceGallery'
 import FlagReport from '@/components/FlagReport'
-import { AddEvidence, Corroborate } from '@/components/ReportActions'
+import { Respond } from '@/components/ReportActions'
 import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
 import { basisConfidence, evidenceScore } from '@/lib/model/report'
 import { explain, rank } from '@/lib/model/severity'
@@ -377,9 +377,10 @@ export default async function ReportView({ params, searchParams }: {
             </section>
           )}
 
-          <section className="no-print mt-8 grid gap-4 sm:grid-cols-2">
-            <Corroborate reportId={r.id} />
-            <AddEvidence reportId={r.id} />
+          {/* One panel, full width. It was a two-column grid holding two forms
+              that were always one act. */}
+          <section className="no-print mt-8">
+            <Respond reportId={r.id} />
           </section>
 
           <FlagReport reportId={r.id} counts={flags} />

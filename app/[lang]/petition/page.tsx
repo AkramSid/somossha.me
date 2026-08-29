@@ -4,7 +4,7 @@ import { fetchAllPetitionTotals, fetchPetitions } from '@/lib/petitions'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { districtById } from '@/lib/registry/geography'
 import PetitionMeter from '@/components/PetitionMeter'
-import ChartCite from '@/components/ChartCite'
+import ShareLink from '@/components/ShareLink'
 import { officeById } from '@/lib/registry/offices'
 
 export const revalidate = 30
@@ -36,7 +36,6 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
       {list.length === 0 ? (
         <p className="mt-12 border border-dashed border-line px-6 py-12 text-center text-sm text-ink-mute">{s.petition.none}</p>
       ) : (
-        <ChartCite lang={lang} title={s.petition.title} page={p('/petition')} set="petitions">
         <ul className="mt-10 space-y-4">
           {list.map(pt => {
             // The server's figures are the first paint; the meter keeps them
@@ -47,9 +46,21 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
               takaLost: 0, daysLost: 0, threshold: pt.threshold, ready: false,
             }
             return (
-              <li key={pt.id} className="border border-line p-5 transition hover:border-brand">
+              // `relative`, with the share control positioned over the card
+              // rather than inside the Link. Nesting a button inside an anchor
+              // is invalid HTML and browsers resolve it by dropping one of them.
+              <li key={pt.id} className="relative border border-line p-5 transition hover:border-brand">
+                <ShareLink
+                  url={path(lang, `/petition/${pt.id}`)}
+                  title={pt.title}
+                  text={s.petition.shareMessage(pt.title)}
+                  lang={lang}
+                  className="absolute top-3 right-3 z-10"
+                />
                 <Link href={path(lang, `/petition/${pt.id}`)}>
-                  <p className="mb-1 text-xs text-ink-mute">
+                  {/* Right padding clears the share control on a narrow screen,
+                      where the office line is the thing that would run under it. */}
+                  <p className="mb-1 pr-10 text-xs text-ink-mute">
                     {pick(officeById(pt.officeId), lang)} · {pick(districtById(pt.districtId), lang)}
                     {' › '}<span className="text-brand">{pick(officeById(pt.addressedTo), lang)}</span>
                   </p>
@@ -60,7 +71,6 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
             )
           })}
         </ul>
-        </ChartCite>
       )}
     </main>
   )

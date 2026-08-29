@@ -68,11 +68,25 @@ const RAMP = ['#ff3d00', '#ff6a3d', '#ff9270', '#ffb69f', '#ffdccd']
  * is, and a screen reader reading "somossha.me" at the end of every chart is
  * noise. It carries no font-family, so it renders in the page's font in the
  * browser and in the canvas export alike.
+ *
+ * HIDDEN ON SCREEN, VISIBLE IN THE EXPORT. On the page the mark is redundant:
+ * the reader is already on somossha.me, the masthead is above the chart and the
+ * source line is directly under it, so a third statement of the domain is just
+ * ink in the corner of a figure. It earns its place only once the chart has
+ * left, which is exactly what the export is.
+ *
+ * The hiding is a `visibility` ATTRIBUTE and not a CSS class, deliberately.
+ * `render()` in ChartCite serialises a clone of this SVG to a standalone
+ * document with no stylesheet attached, so a class would vanish from the export
+ * by accident, which is the right result reached by luck and lost the first
+ * time somebody inlines the styles. An attribute survives serialisation and is
+ * flipped explicitly on the clone. See `revealMarks` there.
  */
 export function Watermark({ x, y }: { x: number; y: number }) {
   return (
     <text x={x} y={y} textAnchor="end" fontSize={11} fontWeight={600}
-          letterSpacing="0.02em" aria-hidden="true">
+          letterSpacing="0.02em" aria-hidden="true"
+          data-mark="1" visibility="hidden">
       <tspan fill="#111111">somossha</tspan>
       <tspan fill="#ff3d00">.me</tspan>
     </text>

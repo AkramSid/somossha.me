@@ -165,9 +165,15 @@ export default function TopReports({
                     )}
                     {/* The support that moved it up the list, said out loud.
                         An ordering nobody can see the reason for is the same
-                        problem this project exists to complain about. */}
+                        problem this project exists to complain about.
+
+                        Given its own chip rather than left in muted grey. This
+                        is the one figure on the card that is not the reporter's
+                        own claim: it is other people saying the same thing
+                        happened to them, which is the strongest signal here and
+                        was reading as the weakest. */}
                     {r.confirms > 0 && (
-                      <span className="tnum text-ink-mute">
+                      <span className="tnum border border-brand/30 bg-brand-tint px-2 py-0.5 font-medium text-brand">
                         {s.home.confirmedBy(f.num(r.confirms))}
                       </span>
                     )}
