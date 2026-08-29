@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { fetchCategoryTotals, fetchDistrictTotals, fetchRecentReports, fetchServiceGrid, fetchServiceTotals, fetchTopReports, fetchTotals } from '@/lib/db'
+import { fetchCategoryTotals, fetchDistrictTotals, fetchRecentReports, fetchServiceGrid, fetchServiceTotals, fetchRankable, fetchTotals } from '@/lib/db'
 import { duration, fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { categoryById } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
-import { officeById } from '@/lib/registry/offices'
 import { Donut } from '@/components/Charts'
+import TopReports from '@/components/TopReports'
 import { Mark } from '@/components/Logo'
 import BlockMotto from '@/components/BlockMotto'
 import LiveCount from '@/components/LiveCount'
@@ -16,6 +16,15 @@ import ServiceOutcomes from '@/components/ServiceOutcomes'
 // The counters are the product, so they are re-read often but never per-request:
 // a front page that hits the database on every hit is a front page that falls
 // over on the day it matters.
+/**
+ * How many recent reports are shipped for the front page's ranking and place
+ * filter. The filter runs in the browser over these rows, so the window is the
+ * reach of the filter and also the page's weight: a district with nothing in
+ * the newest 150 reads as empty rather than as a second page. Kept modest on
+ * purpose, most readers here are on a metered connection.
+ */
+const RANK_WINDOW = 150
+
 export const revalidate = 60
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
@@ -27,7 +36,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const p = (href: string) => path(lang, href)
 
   const [{ totals: t, ok }, cats, districts, top, recent, { totals: svc }, grid] = await Promise.all([
-    fetchTotals(), fetchCategoryTotals(), fetchDistrictTotals(), fetchTopReports(6), fetchRecentReports(12),
+    fetchTotals(), fetchCategoryTotals(), fetchDistrictTotals(), fetchRankable(RANK_WINDOW), fetchRecentReports(12),
     fetchServiceTotals(), fetchServiceGrid(),
   ])
   const preLaunch = t.reports === 0
@@ -115,28 +124,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       {top.length > 0 && (
         <Block title={s.home.mostSerious} note={s.home.mostSeriousNote} className="mt-14">
-          <ul className="divide-y divide-line border-t border-line">
-            {top.map(r => {
-              const d = districtById(r.districtId)
-              const o = officeById(r.officeId)
-              return (
-                <li key={r.id}>
-                  <Link href={p(`/r/${r.id}`)} className="group flex flex-wrap items-baseline gap-x-3 gap-y-1 py-4">
-                    <span className="flex-1 font-medium text-ink group-hover:text-brand">{r.subject}</span>
-                    <span className="text-sm text-ink-mute">
-                      {pick(o, lang)}{d ? ` · ${pick(d, lang)}` : ''}
-                    </span>
-                    {r.takaLost > 0 && <span className="tnum text-sm text-brand">{f.cur}{f.taka(r.takaLost)}</span>}
-                    {r.publicAmount > 0 && (
-                      <span className="tnum text-sm text-brand">
-                        {f.cur}{f.taka(r.publicAmount)} ({s.home.govtPublic})
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          <TopReports rows={top} lang={lang} limit={6} />
         </Block>
       )}
 

@@ -447,3 +447,38 @@ export async function fetchPlaceRows(limit = PLACE_ROW_CAP): Promise<PlaceReport
     amountPaid: r.amount_paid === null || r.amount_paid === undefined ? null : num(r.amount_paid),
   }))
 }
+
+/**
+ * Reports rich enough to be ranked and filtered by place, in one read.
+ *
+ * WHY NOT `ranked_reports`. That view has no `upazila` column, so a place
+ * filter below the district is impossible over it, and its `rank_score` is
+ * `severity_base * decay` with corroboration missing (see `rankFromBase`).
+ * Reading `reports` gives both the upazila and the raw `severity_base`, and
+ * the same RLS policy governs the rows either way: only published states are
+ * visible, whichever of the two is asked.
+ *
+ * THE WINDOW IS THE HONEST LIMIT. Ordering is finished in JavaScript because
+ * the formula lives there, so this reads the newest `limit` reports and ranks
+ * within them. A report older than the window cannot reach the front page
+ * however well corroborated, which is a real ceiling and the reason the cap is
+ * generous rather than twelve.
+ */
+export type RankableRow = RankedRow & { upazila: string | null; severityBase: number }
+
+export async function fetchRankable(limit = 400): Promise<RankableRow[]> {
+  if (!restReady) return []
+  // RANKED_COLS carries `rank_score`, which the VIEW computes and the table
+  // does not have. Asking `reports` for it is a 400, and restGet fails closed,
+  // so the front page would have quietly shown nothing. Verified against the
+  // live database rather than assumed: every other column here answers 200.
+  const data = await restGet('reports', {
+    select: `${RANKED_COLS.replace(',rank_score', '')},upazila,severity_base`,
+    order: { column: 'created_at', ascending: false }, limit,
+  })
+  return data.map(r => ({
+    ...toRanked(r),
+    upazila: (r.upazila as string | null) ?? null,
+    severityBase: num(r.severity_base),
+  }))
+}

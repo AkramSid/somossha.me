@@ -106,3 +106,29 @@ export function explain(r: Scorable): { key: RankPart; value: number }[] {
   ]
   return parts.filter(x => x.value > 0)
 }
+
+/**
+ * The two factors the published SQL view leaves out.
+ *
+ * `ranked_reports.rank_score` is `severity_base * decay`, so ordering by it
+ * ignores corroboration entirely: a report forty people have confirmed sorts
+ * exactly where it would with none, and one that is mostly disputed sorts above
+ * one that is not. `rank()` above has always multiplied by both. The view does
+ * not, and adding them there would mean a Wilson bound written a second time in
+ * SQL, drifting against this one.
+ *
+ * So the ordering is finished here, over `severity_base` and the report's own
+ * age, which is every input `rank()` takes. Callers that hold a row from the
+ * view can reach the same number by passing `rank_score` with `ageDays: 0`,
+ * the decay already being in it.
+ */
+export function rankFromBase(
+  base: number,
+  r: { confirms: number; disputes: number; ageDays: number },
+): number {
+  const corroboration = 1 + 0.6 * wilsonLowerBound(r.confirms, r.confirms + r.disputes)
+  // A disputed report is pushed down but never hidden: suppression by
+  // brigading is the obvious attack, so the floor is generous.
+  const disputed = r.disputes > r.confirms ? 0.7 : 1
+  return base * corroboration * recency(r.ageDays) * disputed
+}
