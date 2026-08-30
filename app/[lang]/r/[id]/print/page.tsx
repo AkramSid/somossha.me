@@ -35,19 +35,20 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
   if (!r) notFound()
 
   const url = `${SITE}/r/${r.id}`
-  // The house code: brand body, black finder rings, স in the middle.
+  // The house code: brand field, brand rings, pure black cores.
   //
-  // Brand body and BLACK FINDERS because those three corner squares are what a
-  // scanner locates the symbol by before it decodes anything, so they keep the
-  // strongest contrast available while the rest carries the mark.
+  // The three corner squares are what a scanner locates the symbol by before
+  // it has decoded anything, so the deepest contrast on the sheet goes there
+  // and nowhere else. Putting it in the CORE rather than the whole eye is what
+  // lets the ring stay brand: the 1:1:3:1:1 run only needs ring and core to
+  // binarise dark, and #b32b00 flattens to 38% grey on a photocopier, which is
+  // not close to any threshold.
   //
-  // THE EMBLEM COSTS A VERSION. It forces level H, which pushes this payload
-  // from a 29-module symbol to a 33-module one, so the box below grew with it
-  // to keep the printed module about a millimetre across. A code that is
-  // recognisably ours and does not scan would be worth nothing. See `toSvg`,
-  // and scripts/qr-verify.mjs, which decodes this exact geometry in colour,
-  // in greyscale and at one bit.
-  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: '#000', look: 'soft', emblem: 'স' })
+  // Level M, so this payload is a 29-module symbol rather than the 33 an
+  // emblem knockout would have forced, which is about a tenth of a millimetre
+  // more module on the printed page. See `toSvg`, and scripts/qr-verify.mjs,
+  // which decodes this exact geometry in colour, in greyscale and at one bit.
+  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: QR_BRAND, finderCore: '#000', look: 'soft' })
   const office = officeById(r.officeId)
   const state = Object.values(STATES).find(s => s.id === r.state)
 

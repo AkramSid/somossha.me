@@ -38,7 +38,7 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
   // are photocopied in offices, and a scanner needs luminance contrast, not hue.
   // See QR_BRAND in lib/qr.ts.
   // The house code. Same reasoning as the report document: see that file.
-  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: '#000', look: 'soft', emblem: 'স' })
+  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: QR_BRAND, finderCore: '#000', look: 'soft' })
   const office = officeById(p.officeId)
   const to = officeById(p.addressedTo)
   const chain = escalationPath(p.officeId)

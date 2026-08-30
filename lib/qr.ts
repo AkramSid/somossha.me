@@ -22,14 +22,13 @@ type Version = 1 | 2 | 3 | 4 | 5 | 6
  * M (15%) is the default and the right choice for a plain code: it is the
  * smallest symbol that survives a photocopier.
  *
- * H (30%) exists for one reason, which is that the styled code carries the
- * brand letter in its middle. An emblem is not damage the encoder knows about,
- * it is modules simply not printed, and the only thing that makes that safe is
- * spare parity. A 7x7 knockout in a version 4 symbol is about seven codewords
- * of the hundred, spread across four interleaved blocks by the standard's own
- * interleaving, so roughly two per block against the eight per block H can
- * repair. That margin is what lets the code survive the emblem AND a bad
- * photocopy at the same time, which is the case that actually matters.
+ * H (30%) is here for anything that puts ink where the encoder did not: a
+ * knockout in the middle of the symbol is not damage the encoder knows about,
+ * it is modules simply not printed, and only spare parity makes that safe.
+ * Nothing on the site asks for it today. It stays because it is a property of
+ * the encoder rather than of one design, it is a second set of tables and a
+ * second format-level encoding with their own ways of being wrong, and
+ * scripts/qr-verify.mjs round-trips both levels on every run.
  */
 export type Ec = 'M' | 'H'
 
@@ -460,8 +459,8 @@ const roundRect = (x: number, y: number, w: number, h: number, r: number): strin
  * document will be handed to will photocopy it in black and white, and every
  * colour here has to survive that conversion, not just look right on a screen.
  * #b32b00 flattens to about 38% grey, which is unambiguously dark against
- * paper; the finders and the emblem are true black, so the two features a
- * scanner depends on most are the two that lose nothing at all.
+ * paper, and the eyes' cores are true black, so the deepest contrast on the
+ * symbol sits at the three points a scanner looks for first.
  */
 export function toSvg(
   text: string,
@@ -474,47 +473,38 @@ export function toSvg(
      * Those three squares are what a scanner locates the symbol by, before it
      * has decoded anything: it hunts for the 1:1:3:1:1 dark-light run that only
      * they produce. They are therefore the part of a QR whose contrast is worth
-     * spending, and the part where a brand colour costs the most. Painting the
-     * body in brand and the finders in black keeps the mark and keeps the
-     * anchor, which is why this is split out rather than a single `dark`.
+     * spending, which is why they are split out rather than folded into `dark`.
      *
      * Omit it and the whole code is drawn in `dark`, as before.
      */
     finder?: string
+    /**
+     * Colour for the 3x3 CORE inside each ring, when it should differ from the
+     * ring around it.
+     *
+     * This is the house mark: brand ring, pure black core. It puts the deepest
+     * contrast on the symbol at exactly the three points a scanner fixes on
+     * first, and it costs nothing, because the ring and the core only have to
+     * binarise dark for the 1:1:3:1:1 run to hold, and both do. Brand at
+     * #b32b00 flattens to 38% grey on a photocopier, which is not close to any
+     * threshold.
+     */
+    finderCore?: string
     /** Module shape. See QrLook. Defaults to the plain square code. */
     look?: QrLook
-    /**
-     * One character set in the middle of the code, in a 7x7 clearing.
-     *
-     * This is the mark, and the reason to have a house QR style at all: a code
-     * on a wall in Brahmanbaria should be recognisable as this ledger's from
-     * across a room, before anyone has scanned anything. স is the first letter
-     * of সমস্যা.
-     *
-     * It forces level H. The clearing is not error correction working as
-     * intended, it is roughly seven codewords that were never printed, and only
-     * H has the parity to spare for that AND for a bad photocopy on top of it.
-     *
-     * No font-family is set on it, deliberately: the SVG is inlined into the
-     * page, so the text inherits Noto Sans Bengali from the document, and
-     * naming a font here would be a second place to keep that in step.
-     */
-    emblem?: string
-    /** Colour of `emblem`. Defaults to the finder colour, then to `dark`. */
-    emblemFill?: string
-    /** Error-correction level. Forced to H when there is an emblem. */
+    /** Error-correction level. M unless a caller has a reason. */
     ec?: Ec
   } = {},
 ): string {
   const look = opts.look ?? 'square'
-  const emblem = opts.emblem?.trim() || null
-  const ec: Ec = emblem ? 'H' : (opts.ec ?? 'M')
+  const ec: Ec = opts.ec ?? 'M'
 
   const m = encode(text, ec)
   const margin = opts.margin ?? 4
   const dark = opts.dark ?? '#000'
   const light = opts.light ?? '#fff'
-  const eyeFill = opts.finder ?? dark
+  const ringFill = opts.finder ?? dark
+  const coreFill = opts.finderCore ?? ringFill
   const n = m.length
   const dim = n + margin * 2
 
@@ -524,17 +514,9 @@ export function toSvg(
   const inFinder = (r: number, c: number): boolean =>
     (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7)
 
-  // The clearing for the emblem. n is always odd, so there is a true centre
-  // module and the 7x7 sits symmetrically around it. It misses the timing lines
-  // (row and column 6) and every alignment pattern at these versions.
-  const mid = (n - 1) / 2
-  const inEmblem = (r: number, c: number): boolean =>
-    emblem !== null && Math.abs(r - mid) <= 3 && Math.abs(c - mid) <= 3
-
-  /** Dark, and actually drawn: the emblem clearing counts as light for the
-   *  purpose of deciding which corners of its neighbours get rounded. */
+  /** Dark, so a neighbour knows whether to round the corner between them. */
   const on = (r: number, c: number): boolean =>
-    r >= 0 && c >= 0 && r < n && c < n && m[r][c] && !inEmblem(r, c)
+    r >= 0 && c >= 0 && r < n && c < n && m[r][c]
 
   /** One module as a shape whose curves never reach the cell centre. */
   function cell(r: number, c: number): string {
@@ -565,7 +547,7 @@ export function toSvg(
   let eyes = ''
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
-      if (!m[r][c] || inEmblem(r, c)) continue
+      if (!m[r][c]) continue
       if (inFinder(r, c)) {
         if (eyesAreShapes) continue
         if (opts.finder) { eyes += cell(r, c); continue }
@@ -591,8 +573,8 @@ export function toSvg(
       // rasteriser sampling at a pixel centre rather than a module centre eats
       // more than that. 1 leaves 0.29, which survives any resolution a printer
       // or a phone camera will produce.
-      eyes += `<path d="${roundRect(x, y, 7, 7, 1)}${roundRect(x + 1, y + 1, 5, 5, 0.75)}" fill-rule="evenodd" fill="${eyeFill}"/>`
-      eyes += `<path d="${roundRect(x + 2, y + 2, 3, 3, 1)}" fill="${eyeFill}"/>`
+      eyes += `<path d="${roundRect(x, y, 7, 7, 1)}${roundRect(x + 1, y + 1, 5, 5, 0.75)}" fill-rule="evenodd" fill="${ringFill}"/>`
+      eyes += `<path d="${roundRect(x + 2, y + 2, 3, 3, 1)}" fill="${coreFill}"/>`
     }
   } else if (eyes) {
     eyes = `<path d="${eyes}" fill="${opts.finder}"/>`
@@ -604,14 +586,8 @@ export function toSvg(
   const rendering = look === 'soft' ? 'geometricPrecision' : 'crispEdges'
   const px = opts.size ? ` width="${opts.size}" height="${opts.size}"` : ''
 
-  const mark = emblem
-    ? `<text x="${margin + mid + 0.5}" y="${margin + mid + 0.5}" text-anchor="middle" ` +
-      `dominant-baseline="central" font-size="5" font-weight="700" ` +
-      `fill="${opts.emblemFill ?? eyeFill}">${emblem}</text>`
-    : ''
-
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}"${px} ` +
     `shape-rendering="${rendering}" role="img" aria-label="QR">` +
     `<rect width="${dim}" height="${dim}" fill="${light}"/>` +
-    `<path d="${body}" fill="${dark}"/>${eyes}${mark}</svg>`
+    `<path d="${body}" fill="${dark}"/>${eyes}</svg>`
 }

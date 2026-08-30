@@ -12,7 +12,8 @@
 //      tested by scanning, not by reasoning about corner radii.
 //   3. The same rendering in GREYSCALE and in pure black and white, because
 //      this document gets photocopied in a government office and a code that
-//      only survives in colour has not survived.
+//      only survives in colour has not survived. The palette under test is the
+//      printed one: brand field, brand ring, pure black core.
 import jsQR from 'jsqr'
 import { encode, toSvg } from '../lib/qr.ts'
 
@@ -95,17 +96,15 @@ const inDisc = (px, py, cx, cy) => (px - cx) ** 2 + (py - cy) ** 2 <= R * R
  * @param matrix the module grid
  * @param ppm    pixels per module
  * @param ink    [r,g,b] for body modules
- * @param anchor [r,g,b] for the finder rings and the emblem clearing's edge
- * @param emblem whether a 7x7 centre is knocked out
+ * @param ring   [r,g,b] for the 7x7 finder rings
+ * @param core   [r,g,b] for the 3x3 inside each ring
  */
-function rasterSoft(matrix, { ppm = 8, ink = [0, 0, 0], anchor = [0, 0, 0], emblem = false, quiet = QUIET } = {}) {
+function rasterSoft(matrix, { ppm = 8, ink = [0, 0, 0], ring = [0, 0, 0], core = [0, 0, 0], quiet = QUIET } = {}) {
   const n = matrix.length
   const dim = (n + quiet * 2) * ppm
   const data = new Uint8ClampedArray(dim * dim * 4).fill(255)
-  const mid = (n - 1) / 2
-  const inEmblem = (r, c) => emblem && Math.abs(r - mid) <= 3 && Math.abs(c - mid) <= 3
   const inFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7)
-  const on = (r, c) => r >= 0 && c >= 0 && r < n && c < n && matrix[r][c] && !inEmblem(r, c)
+  const on = (r, c) => r >= 0 && c >= 0 && r < n && c < n && matrix[r][c]
 
   const eyeOrigins = [[0, 0], [0, n - 7], [n - 7, 0]]
 
@@ -120,9 +119,10 @@ function rasterSoft(matrix, { ppm = 8, ink = [0, 0, 0], anchor = [0, 0, 0], embl
       let colour = null
       if (inFinder(r, c)) {
         for (const [r0, c0] of eyeOrigins) {
-          const ring = inRoundRect(mx, my, c0, r0, 7, 7, 1) && !inRoundRect(mx, my, c0 + 1, r0 + 1, 5, 5, 0.75)
-          const core = inRoundRect(mx, my, c0 + 2, r0 + 2, 3, 3, 1)
-          if (ring || core) { colour = anchor; break }
+          const inRing = inRoundRect(mx, my, c0, r0, 7, 7, 1) && !inRoundRect(mx, my, c0 + 1, r0 + 1, 5, 5, 0.75)
+          const inCore = inRoundRect(mx, my, c0 + 2, r0 + 2, 3, 3, 1)
+          if (inRing) { colour = ring; break }
+          if (inCore) { colour = core; break }
         }
       } else if (on(r, c)) {
         const up = on(r - 1, c), down = on(r + 1, c)
@@ -155,25 +155,26 @@ const grey = ([r, g, b]) => {
 // A fax or a 1-bit scan: everything below mid-grey collapses to black.
 const bilevel = rgb => (grey(rgb)[0] < 128 ? [0, 0, 0] : [255, 255, 255])
 
+// The printed palette: brand field, brand ring, pure black core. The three
+// conditions are the three ways this sheet reaches an office.
 const PRINTS = [
-  ['colour   ', { ink: BRAND, anchor: [0, 0, 0] }],
-  ['greyscale', { ink: grey(BRAND), anchor: [0, 0, 0] }],
-  ['1-bit    ', { ink: bilevel(BRAND), anchor: [0, 0, 0] }],
+  ['colour   ', { ink: BRAND, ring: BRAND, core: [0, 0, 0] }],
+  ['greyscale', { ink: grey(BRAND), ring: grey(BRAND), core: [0, 0, 0] }],
+  ['1-bit    ', { ink: bilevel(BRAND), ring: bilevel(BRAND), core: [0, 0, 0] }],
 ]
 
 let styleFail = 0
 for (const [label, paint] of PRINTS) {
-  for (const emblem of [false, true]) {
+  for (const ec of ['M', 'H']) {
     let bad = 0
     for (let i = 0; i < 40; i++) {
       const text = `https://somossha.me/r/${i.toString(16).padStart(6, '0')}`
-      const m = encode(text, emblem ? 'H' : 'M')
-      const { data, dim } = rasterSoft(m, { ...paint, emblem })
+      const { data, dim } = rasterSoft(encode(text, ec), paint)
       const got = jsQR(data, dim, dim)
       if (!got || got.data !== text) bad++
     }
     styleFail += bad
-    console.log(`  soft ${label} ${emblem ? 'with স ' : 'plain  '} ${40 - bad}/40 decoded${bad ? '  FAIL' : ''}`)
+    console.log(`  soft ${label} level ${ec}  ${40 - bad}/40 decoded${bad ? '  FAIL' : ''}`)
   }
 }
 
@@ -186,25 +187,32 @@ for (const [label, paint] of PRINTS) {
 let centreFail = 0
 for (let i = 0; i < 40; i++) {
   const text = `https://somossha.me/r/${i.toString(16).padStart(6, '0')}`
-  const m = encode(text, 'H')
+  const m = encode(text, 'M')
   const n = m.length
-  const { data, dim } = rasterSoft(m, { ink: [0, 0, 0], emblem: true })
-  const mid = (n - 1) / 2
+  const { data, dim } = rasterSoft(m, { ink: BRAND, ring: BRAND, core: [0, 0, 0] })
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
-      if (Math.abs(r - mid) <= 3 && Math.abs(c - mid) <= 3) continue   // the clearing
       const px = Math.floor((c + QUIET + 0.5) * 8), py = Math.floor((r + QUIET + 0.5) * 8)
-      const dark = data[(py * dim + px) * 4] < 128
+      const i4 = (py * dim + px) * 4
+      const dark = grey([data[i4], data[i4 + 1], data[i4 + 2]])[0] < 128
       if (dark !== !!m[r][c]) centreFail++
     }
   }
 }
 console.log(`  soft module centres match the matrix  ${centreFail === 0 ? 'ok' : `${centreFail} CELLS WRONG`}`)
 
-// The rendered SVG must actually contain what the raster assumed it would.
-const svg = toSvg('https://somossha.me/r/a1b2c3', { look: 'soft', emblem: 'স', dark: '#b32b00', finder: '#000' })
-const shapeOk = svg.includes('geometricPrecision') && svg.includes('fill-rule="evenodd"') && svg.includes('>স<')
-if (!shapeOk) { styleFail++; console.log('  FAIL styled SVG is missing its rings, its emblem or its rendering hint') }
+// The rendered SVG must actually contain what the raster assumed it would, and
+// the two eye colours must reach the file as two colours. A `finderCore` that
+// silently fell back to the ring would still decode, still pass every test
+// above, and quietly ship a code with no black on it at all.
+const svg = toSvg('https://somossha.me/r/a1b2c3', {
+  look: 'soft', dark: '#b32b00', finder: '#b32b00', finderCore: '#000',
+})
+const shapeOk = svg.includes('geometricPrecision')
+  && svg.includes('fill-rule="evenodd"')
+  && (svg.match(/fill="#b32b00"/g) ?? []).length >= 4     // body + three rings
+  && (svg.match(/fill="#000"/g) ?? []).length === 3       // three cores
+if (!shapeOk) { styleFail++; console.log('  FAIL styled SVG lost its rings, its two eye colours or its rendering hint') }
 
 // The printed document gives the code a 2-module margin and then sits it on a
 // white page, so the quiet zone it actually gets is wider than the SVG's. This
@@ -212,7 +220,7 @@ if (!shapeOk) { styleFail++; console.log('  FAIL styled SVG is missing its rings
 let quietFail = 0
 for (let i = 0; i < 40; i++) {
   const text = `https://somossha.me/r/${i.toString(16).padStart(6, '0')}`
-  const { data, dim } = rasterSoft(encode(text, 'H'), { ink: BRAND, emblem: true, quiet: 2 })
+  const { data, dim } = rasterSoft(encode(text, 'M'), { ink: BRAND, ring: BRAND, core: [0, 0, 0], quiet: 2 })
   const got = jsQR(data, dim, dim)
   if (!got || got.data !== text) quietFail++
 }
