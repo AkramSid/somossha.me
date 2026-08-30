@@ -40,6 +40,18 @@ export type SendOpts = {
   /** Optional. Present means multipart, with `text` as the alternative. Never
    *  send HTML with no text part: clients and spam filters both penalise it. */
   html?: string
+  /**
+   * Files to attach, base64. Optional and deliberately rare.
+   *
+   * No transactional mail on this site attaches anything: a receipt links to
+   * the report and the reply notice links to the token, because an attachment
+   * from an unknown sender is the single strongest spam signal a cold message
+   * can carry and neither of those mails can afford to land in a spam folder.
+   * This exists for the outreach mail, which encloses a formal letter that a
+   * government office is expected to file, and where a link is not a substitute
+   * for a document.
+   */
+  attachments?: { filename: string; content: string }[]
 }
 
 export async function send(opts: SendOpts) {
@@ -51,6 +63,7 @@ export async function send(opts: SendOpts) {
     subject: opts.subject,
     text: opts.text,
     ...(opts.html ? { html: opts.html } : {}),
+    ...(opts.attachments?.length ? { attachments: opts.attachments } : {}),
     replyTo: id.replyTo,
   })
 }
