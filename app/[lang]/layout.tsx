@@ -116,6 +116,17 @@ export default async function RootLayout({
             "if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
           }}
         />
+        {/* The visit beacon. One fire-and-forget POST, no body, no response
+            read, every failure swallowed. It is deferred so it never competes
+            with the page's own bytes on a 2G connection, and it is a separate
+            request rather than work done during render because reading headers
+            in a page opts the whole route out of ISR. See app/hit/route.ts. */}
+        <script
+          defer
+          dangerouslySetInnerHTML={{ __html:
+            "try{fetch('/hit',{method:'POST',keepalive:true}).catch(function(){})}catch(e){}",
+          }}
+        />
       </head>
       <body className="min-h-dvh bg-paper text-ink antialiased">
         {/* What this site IS, for a crawler. See components/StructuredData. */}

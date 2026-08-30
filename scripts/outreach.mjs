@@ -160,12 +160,36 @@ function csv() {
   const list = read(LIST, [])
   const log = new Map(read(LOG, []).map(e => [e.slug, e]))
   const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const lines = [['slug', 'upazila_bn', 'upazila_en', 'district_bn', 'district_en',
-                  'email', 'email_source', 'sent_at', 'delivery', 'replied_at'].join(',')]
+  // Two tick columns first, because this sheet is read by eye before it is read
+  // by formula: "did this office get the letter" and "did they answer" are the
+  // only two questions it exists to answer, and a timestamp several columns to
+  // the right does not answer them at a glance. The timestamps stay, after.
+  //
+  // The header and the row are built from ONE list of pairs. They were two
+  // parallel arrays and an edit added email_alt to the row and not the header,
+  // so every column after it shifted and the sheet showed each office's source
+  // URL under "email_source" while the real source sat one column over. A
+  // silently misaligned CSV is worse than a missing one, because it is used.
+  const cols = [
+    ['sent',         r => tick(r.e?.sentAt)],
+    ['responded',    r => tick(r.e?.repliedAt)],
+    ['slug',         r => r.slug],
+    ['upazila_bn',   r => r.upazilaBn],
+    ['upazila_en',   r => r.upazilaEn],
+    ['district_bn',  r => r.districtBn],
+    ['district_en',  r => r.districtEn],
+    ['email',        r => r.email],
+    ['email_alt',    r => r.emailAlt],
+    ['email_source', r => r.emailSource],
+    ['sent_at',      r => r.e?.sentAt],
+    ['delivery',     r => r.e?.deliveryState],
+    ['replied_at',   r => r.e?.repliedAt],
+  ]
+  const tick = v => (v ? '✓' : '')
+  const lines = [cols.map(c => c[0]).join(',')]
   for (const r of list) {
-    const e = log.get(r.slug)
-    lines.push([r.slug, r.upazilaBn, r.upazilaEn, r.districtBn, r.districtEn,
-                r.email, r.emailAlt, r.emailSource, e?.sentAt, e?.deliveryState, e?.repliedAt].map(cell).join(','))
+    const row = { ...r, e: log.get(r.slug) }
+    lines.push(cols.map(([, get]) => cell(get(row))).join(','))
   }
   writeFileSync(SHEET, '﻿' + lines.join('\r\n') + '\r\n')
   console.log('wrote', SHEET)

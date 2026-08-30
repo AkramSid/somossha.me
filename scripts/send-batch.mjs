@@ -1,0 +1,192 @@
+/**
+ * Send the invitation to upazilas that have not had it, one message each.
+ *
+ * ONE RECIPIENT PER MESSAGE, NEVER A BCC LIST. Each letter is addressed to a
+ * named office in its own address block, so a shared envelope would put 488
+ * government addresses in front of each other and make a personally addressed
+ * letter obviously a circular. The cost is 488 API calls; that is the correct
+ * cost.
+ *
+ *   ... send-batch.mjs --dry            verify everything, send nothing
+ *   ... send-batch.mjs --limit 25       send at most 25
+ *   ... send-batch.mjs --only <slug>    one office
+ *
+ * IDEMPOTENT. A slug already in the tracker is skipped, so re-running after an
+ * interruption resumes rather than sending twice. Re-sending an unsolicited
+ * letter to a government office is the single worst failure this script can
+ * have, worse than sending none.
+ */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { letterFor, LetterError } from '../lib/email/letter.ts'
+import { unoInvite } from '../lib/email/outreach.ts'
+import { send } from '../lib/mail.ts'
+
+const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d }
+const DRY = process.argv.includes('--dry')
+const LIST = 'outreach/upazilas.json'
+const LOG = 'outreach/tracker.json'
+
+const rows = JSON.parse(readFileSync(LIST, 'utf8'))
+const log = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : []
+const already = new Set(log.map(e => e.slug))
+
+const SAMPLE = {
+  id: 'c861c4',
+  subject: 'যথাসময়ে সরকারি সেবা না পাওয়া ও ট্রেড লাইসেন্সের নির্ধারিত ফি-এর বাইরে অতিরিক্ত অর্থ আদায়',
+  officeBn: 'শ্রীরামপুর ইউনিয়ন পরিষদ',
+  officialFee: '৳ ৫০৬', amountPaid: '৳ ৮০০',
+  reportUrl: 'https://somossha.me/r/c861c4',
+}
+
+const norm = s => s.toLowerCase().replace(/[^a-z]/g, '')
+
+/**
+ * Does this address plausibly belong to this upazila?
+ *
+ * Almost every one is uno<upazila>@mopa.gov.bd, so a local part sharing no root
+ * with the upazila's name is the shape a mis-scrape would take: the right office
+ * name against a different office's address. It BLOCKS rather than warns,
+ * because a warning inside a 488-row run is a line nobody reads.
+ *
+ * IT COMPARES CONSONANT SKELETONS, not the letters. A prefix comparison blocked
+ * 47 addresses that were all correct, because the officers who registered them
+ * transliterated their own upazila differently from the site registry:
+ * unobondor for Bandar, unodacope for Dakop, unoserajdikhan for Sirajdikhan,
+ * unovandaria for Bhandaria, unorawzan for Raozan. Every one of those pairs is
+ * the same word. Bengali romanisation varies almost entirely in the vowels and
+ * in a handful of consonant pairs (sh/s, z/j, c/k, v/b, w dropped, the aspirated
+ * digraphs), so folding those away and dropping the vowels leaves a skeleton
+ * that is stable across spellings while still telling two different upazilas
+ * apart.
+ */
+const skeleton = s => s
+  .toLowerCase().replace(/[^a-z]/g, '')
+  .replace(/chh|ch/g, 'c').replace(/sh/g, 's').replace(/ph/g, 'f')
+  .replace(/kh/g, 'k').replace(/gh/g, 'g').replace(/bh/g, 'b')
+  .replace(/dh/g, 'd').replace(/th/g, 't').replace(/jh|zh/g, 'j')
+  .replace(/z/g, 'j').replace(/c/g, 'k').replace(/v/g, 'b').replace(/q/g, 'k')
+  .replace(/[wy]/g, '')
+  .replace(/[aeiou]/g, '')
+  .replace(/(.)\1+/g, '$1')
+
+function within1(a, b) {
+  if (a === b) return true
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0, j = 0, edits = 0
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue }
+    if (++edits > 1) return false
+    if (a.length > b.length) i++
+    else if (a.length < b.length) j++
+    else { i++; j++ }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1
+}
+
+/**
+ * The names an address for this office might reasonably be built from.
+ *
+ * Two patterns the skeleton alone cannot see. A Sadar upazila's address is
+ * usually the DISTRICT plus "sadar", often reversed or abbreviated:
+ * unosadarlakshmipur@, unosadarchapai@, unontksadar@ for Netrokona Sadar. And
+ * compass points get written in either language, so Dakshin Surma's office
+ * registered unosouthshurma@.
+ */
+function nameForms(row) {
+  const dir = s => s
+    .replace(/dakshin|dakkhin/g, 'south').replace(/uttar/g, 'north')
+    .replace(/purba|purbo/g, 'east').replace(/paschim|pashchim/g, 'west')
+  const out = [row.upazilaEn, dir(row.upazilaEn.toLowerCase())]
+  if (/sadar$/i.test(row.upazilaEn)) {
+    out.push(row.districtEn, `${row.districtEn}sadar`, `sadar${row.districtEn}`)
+  }
+  return out.map(skeleton).filter(Boolean)
+}
+
+function addressLooksRight(row) {
+  const [localRaw, domain] = row.email.split('@')
+  // A local part carrying a domain fragment is a portal typo, not an address:
+  // Kashiani publishes unokasiani.mopa.gov.bd@gmail.com, which is two addresses
+  // collapsed into one and delivers to neither office.
+  if (/gov\.bd|\.com|\.net/.test(localRaw)) return false
+  if (!domain) return false
+  const local = skeleton(localRaw.replace(/^(uno|office)+/, '').replace(/\d+$/, ''))
+  if (!local) return false
+  return nameForms(row).some(name =>
+    local.includes(name) || name.includes(local) || within1(local, name))
+}
+
+const problems = []
+const ready = []
+
+for (const row of rows) {
+  if (already.has(row.slug)) continue
+  if (!row.email) continue
+  if (arg('only') && row.slug !== arg('only')) continue
+
+  let body
+  try {
+    body = letterFor({ upazilaBn: row.upazilaBn, districtBn: row.districtBn })
+  } catch (e) {
+    problems.push([row.slug, e instanceof LetterError ? e.message : String(e)])
+    continue
+  }
+  if (!addressLooksRight(row)) {
+    problems.push([row.slug, `address does not match upazila: ${row.email}`])
+    continue
+  }
+  const built = unoInvite({
+    letterText: body, upazilaBn: row.upazilaBn, upazilaEn: row.upazilaEn,
+    placeUrl: `https://somossha.me/transparency?level=upazila&in=${row.districtId}`,
+    sample: SAMPLE,
+  })
+  // Last gate, on the finished artefact rather than its inputs: the subject a
+  // recipient sees must name their own upazila.
+  if (!built.subject.includes(row.upazilaBn)) {
+    problems.push([row.slug, 'subject does not name the upazila'])
+    continue
+  }
+  ready.push({ row, built })
+}
+
+console.log(`ready ${ready.length} | already sent ${already.size} | blocked ${problems.length}`)
+if (problems.length) {
+  console.log('\nBLOCKED, not sent:')
+  for (const [s, m] of problems.slice(0, 40)) console.log(`   ${s}: ${m}`)
+  if (problems.length > 40) console.log(`   ... and ${problems.length - 40} more`)
+}
+
+if (DRY) {
+  console.log('\n--dry, nothing sent. Sample of what would go out:')
+  for (const { row, built } of ready.slice(0, 3)) {
+    console.log(`   ${row.email.padEnd(34)} ${built.subject.slice(0, 60)}`)
+  }
+  process.exit(0)
+}
+
+const limit = Number(arg('limit', ready.length))
+const attachment = readFileSync('/tmp/somossha-c861c4.pdf').toString('base64')
+let ok = 0, failed = 0
+
+for (const { row, built } of ready.slice(0, limit)) {
+  try {
+    const res = await send({
+      identity: 'office', to: row.email,
+      subject: built.subject, text: built.text, html: built.html,
+      attachments: [{ filename: 'somossha-c861c4.pdf', content: attachment }],
+    })
+    log.push({ slug: row.slug, to: row.email, messageId: res?.data?.id ?? null,
+               sentAt: new Date().toISOString(), deliveryState: 'sent', repliedAt: null })
+    ok++
+  } catch (e) {
+    failed++
+    console.log(`   FAILED ${row.slug}: ${String(e).slice(0, 120)}`)
+  }
+  // Written every time, not at the end. A crash mid-run must not lose the
+  // record of what already went out, or the next run sends those again.
+  writeFileSync(LOG, JSON.stringify(log, null, 1))
+  // Resend allows 2/sec; this also keeps a cold domain from looking like a burst.
+  await new Promise(r => setTimeout(r, 700))
+  if ((ok + failed) % 25 === 0) console.log(`   ${ok + failed}/${Math.min(limit, ready.length)} sent`)
+}
+console.log(`\ndone. sent ${ok}, failed ${failed}, logged in ${LOG}`)
