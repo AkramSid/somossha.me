@@ -683,6 +683,17 @@ const bn = {
       },
     ],
   },
+  theme: {
+    label: 'পাতার রং',
+    light: 'আলো',
+    dark: 'অন্ধকার',
+    system: 'ডিভাইস অনুযায়ী',
+    // The colophon line. It says where the work was done, not who did it: a
+    // city is not a name, and this ledger is about Bangladeshi offices rather
+    // than about whoever keeps it.
+    setIn: 'নিউ ইয়র্ক সিটিতে বানানো',
+    withCare: 'যত্ন নিয়ে।',
+  },
   privacy: {
     title: 'গোপনীয়তা',
     updated: 'সর্বশেষ হালনাগাদ: ২৭ আগস্ট ২০২৬',
@@ -1409,6 +1420,14 @@ const en: typeof bn = {
         p: 'This is not a government complaints authority, it belongs to no party, and it is not a donor’s project. There is no advertising, nobody’s data is sold, and no amount of money changes what an office’s record says. There is exactly one way to change it, which is to answer it.',
       },
     ],
+  },
+  theme: {
+    label: 'Page colour',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'Match my device',
+    setIn: 'Set in New York City',
+    withCare: 'with care.',
   },
   privacy: {
     title: 'Privacy',

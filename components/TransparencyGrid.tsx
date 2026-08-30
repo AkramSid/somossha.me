@@ -61,7 +61,7 @@ const inkOn = (hex: string) => (hex === RAMP[4] ? '#ffffff' : RAMP_INK)
 
 /** The hatch behind an unmeasured cell. Not a colour: it must not read as a value. */
 const HATCH =
-  'repeating-linear-gradient(45deg, #f4f4f5 0 5px, #fafafa 5px 10px)'
+  'repeating-linear-gradient(45deg, var(--color-hatch-a) 0 5px, var(--color-hatch-b) 5px 10px)'
 
 export default function TransparencyGrid({
   initialRows, lang, fetchedAt, view,

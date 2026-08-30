@@ -23,12 +23,117 @@
      the transparency index uses it so a low score is not confused with a report. */
   --color-accent:   #7f56d9;
 
+  /* The two "there is no value here" surfaces: the unmarked remainder of a
+     segmented bar, and the hatch behind an unmeasured cell. They are named
+     rather than literal because they are the only chart colours that are a
+     BACKGROUND rather than data, so they are the only ones that have to move
+     when the page does. Everything else in a chart is ink on its own ground
+     and stays put, which is what keeps an exported figure printable. */
+  --color-nodata:      #dedad4;
+  --color-hatch-a:     #f4f4f5;
+  --color-hatch-b:     #fafafa;
+
   /* Chart ramp. Sequential, colour-blind safe, anchored on the brand. */
   --color-ramp-1: #ffe0d6;
   --color-ramp-2: #ffb499;
   --color-ramp-3: #ff855c;
   --color-ramp-4: #ff3d00;
   --color-ramp-5: #b32b00;
+}
+
+/* ---------------------------------------------------------------------------
+   Dark.
+
+   WHY THE TOKENS AND NOTHING ELSE. Every colour on this site is already one of
+   the fourteen names above, and the two glass surfaces are `color-mix` over
+   `--color-paper` and `--color-ink`, so redefining the names is the whole
+   theme. There is no `dark:` variant anywhere in the codebase and there should
+   not be: a second class on every element is a second thing to forget.
+
+   `color-scheme` is not decoration. It is what turns the scrollbars, the form
+   controls, the focus rings and the native date picker dark. Without it a dark
+   page renders a white select and a white scrollbar down the side.
+
+   THE BRAND DOES NOT MOVE. #ff3d00 reads 5.4:1 on this ground, which passes for
+   text, and it is the one colour on the site a reader is meant to recognise
+   across contexts. Lifting it for dark would have made every `bg-brand` button
+   worse, because the same token paints those and they carry white text.
+
+   SYSTEM IS THE DEFAULT and it is the media query, not a stored value: a reader
+   who never touches the control gets whatever their phone is set to, and
+   follows it when it changes at sunset. The explicit choices are attributes on
+   <html>, so they beat the query.
+   --------------------------------------------------------------------------- */
+
+:root { color-scheme: light; }
+
+/* THE PALETTE IS WRITTEN TWICE and the two copies must stay identical. One is
+   inside a media query and one is not, and CSS has no way to share a
+   declaration block across that boundary, so this is duplication the language
+   forces rather than duplication anyone chose. The alternative is resolving
+   "system" in JavaScript and emitting a single attribute, which drops the
+   media query entirely and takes the theme away from every reader with
+   JavaScript off. On this site that is the wrong trade. */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-brand-tint: #2a1109;
+    --color-ink:        #f4f4f5;
+    --color-ink-soft:   #c9c9ce;
+    --color-ink-mute:   #9a9aa2;
+    --color-line:       #2a2a2e;
+    --color-line-firm:  #f4f4f5;
+    --color-paper:      #0f0f10;
+    --color-paper-dim:  #17171a;
+    --color-accent:     #a78bfa;
+    --color-nodata:     #2e2e33;
+    --color-hatch-a:    #1c1c20;
+    --color-hatch-b:    #232328;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-brand-tint: #2a1109;
+  --color-ink:        #f4f4f5;
+  --color-ink-soft:   #c9c9ce;
+  --color-ink-mute:   #9a9aa2;
+  --color-line:       #2a2a2e;
+  --color-line-firm:  #f4f4f5;
+  --color-paper:      #0f0f10;
+  --color-paper-dim:  #17171a;
+  --color-accent:     #a78bfa;
+  --color-nodata:     #2e2e33;
+  --color-hatch-a:    #1c1c20;
+  --color-hatch-b:    #232328;
+}
+
+/* CHART INK IS SET TWICE, and the duplication is load-bearing.
+
+   The literal `fill` and `stroke` attributes on the chart SVGs stay LIGHT. They
+   are what components/ChartCite.tsx serialises when a reader exports a figure,
+   and that file lands in somebody else's document on a white page whatever
+   theme this site was in when they asked for it. A CSS rule cannot travel with
+   a serialised SVG, which is exactly why it is the right tool here: these rules
+   repaint the chart on screen and are absent from the copy that leaves. */
+:root[data-theme='dark'] .chart-ink,
+:root[data-theme='dark'] .chart-axis { fill: var(--color-ink); }
+:root[data-theme='dark'] .chart-mute { fill: var(--color-ink-mute); }
+:root[data-theme='dark'] .chart-soft { fill: var(--color-ink-soft); }
+:root[data-theme='dark'] .chart-axis-line { stroke: var(--color-ink); }
+:root[data-theme='dark'] .chart-grid { stroke: var(--color-line); }
+:root[data-theme='dark'] .chart-gap { stroke: var(--color-paper); }
+:root[data-theme='dark'] .chart-neutral { fill: var(--color-line); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .chart-ink,
+  :root:not([data-theme='light']) .chart-axis { fill: var(--color-ink); }
+  :root:not([data-theme='light']) .chart-mute { fill: var(--color-ink-mute); }
+  :root:not([data-theme='light']) .chart-soft { fill: var(--color-ink-soft); }
+  :root:not([data-theme='light']) .chart-axis-line { stroke: var(--color-ink); }
+  :root:not([data-theme='light']) .chart-grid { stroke: var(--color-line); }
+  :root:not([data-theme='light']) .chart-gap { stroke: var(--color-paper); }
+  :root:not([data-theme='light']) .chart-neutral { fill: var(--color-line); }
 }
 
 /* EVERYTHING ELEMENT-LEVEL GOES IN @layer base.
@@ -267,6 +372,27 @@ body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
 @media print { body[data-copy-guard='on'] { user-select: auto; } }
 
 @media print {
+  /* PAPER IS ALWAYS LIGHT. A reader who set the site to dark and then printed
+     an evidence document would otherwise hand a government office a sheet of
+     black toner, which is unreadable, unaffordable and would not go through a
+     photocopier. The tokens are reset here rather than in the print pages
+     because every one of them is used by something on those sheets. */
+  :root, :root[data-theme='dark'], :root:not([data-theme='light']) {
+    color-scheme: light;
+    --color-brand-tint: #fff1ec;
+    --color-ink:      #111111;
+    --color-ink-soft: #3d3d40;
+    --color-ink-mute: #71717a;
+    --color-line:     #e4e4e7;
+    --color-line-firm:#111111;
+    --color-paper:    #ffffff;
+    --color-paper-dim:#fafafa;
+    --color-accent:   #7f56d9;
+    --color-nodata:   #dedad4;
+    --color-hatch-a:  #f4f4f5;
+    --color-hatch-b:  #fafafa;
+  }
+
   /* The evidence PDF is produced by the browser's own print engine, so print
      rules are load-bearing here, not an afterthought. See app/r/[id]/print. */
   /* THE DOCUMENT CARRIES ITS OWN MARGIN, and @page is only the fallback.

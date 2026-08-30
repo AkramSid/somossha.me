@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Ask from '@/components/Ask'
+import ThemeSwitch from '@/components/ThemeSwitch'
 import { Mark } from '@/components/Logo'
 import { ASK_HREF } from '@/lib/contact'
 import { nf, path, pick, strings, type Lang } from '@/lib/i18n'
@@ -200,6 +201,38 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* ---- the colophon rail ----
+            The last line of the site, under its own rule: where the work was
+            done on the left, and the one control that changes how the page
+            looks on the right.
+
+            THE THEME SWITCH LIVES DOWN HERE rather than in the header, and that
+            is a judgement about how often it is used. A reader sets it once, or
+            never, and a control in the masthead competes for attention with
+            seven navigation items and the button that files a complaint. The
+            bottom of the page is where a setting belongs; it is also where a
+            reader who has just finished reading in the wrong colours will look
+            for it.
+
+            The place line is a city and not a name. This ledger is about
+            Bangladeshi offices rather than about whoever keeps it, and nothing
+            here identifies a person. */}
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 border-t border-line pt-8">
+          <p className="mb-0 flex flex-wrap items-baseline gap-x-2 text-xs text-ink-mute">
+            {/* Tracked and upper-cased in English only. Bangla has no upper
+                case and letter-spacing prises the parts of a conjunct apart,
+                so the same rule that makes a Latin label read as a label makes
+                a Bangla one read as broken. Same reasoning as the colophon
+                label on /team. */}
+            <span className={lang === 'en' ? 'tracking-[0.14em] uppercase' : undefined}>
+              {s.theme.setIn}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-ink-soft italic">{s.theme.withCare}</span>
+          </p>
+          <ThemeSwitch lang={lang} />
         </div>
       </div>
     </footer>

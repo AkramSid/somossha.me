@@ -90,7 +90,32 @@ export default async function RootLayout({
   const p = (href: string) => path(lang, href)
 
   return (
-    <html lang={lang === 'bn' ? 'bn' : 'en'} className={bengali.variable}>
+    <html lang={lang === 'bn' ? 'bn' : 'en'} className={bengali.variable} suppressHydrationWarning>
+      <head>
+        {/* BEFORE THE FIRST PAINT, and that is the whole reason it is here as a
+            blocking inline script rather than an effect in a component. The
+            page is served with no data-theme, so a reader who chose dark would
+            otherwise get a full white page for as long as React takes to boot,
+            which on the phones this site is built for is most of a second of
+            flash in a dark room.
+
+            It writes ONLY what the reader explicitly chose. `system` is stored
+            as the absence of the key, and the absence of the attribute is what
+            lets the prefers-color-scheme block in globals.css decide, so this
+            script does nothing at all for most readers and the theme still
+            works with JavaScript off.
+
+            The key string is duplicated in components/ThemeSwitch.tsx. The two
+            must agree or the page paints one theme and the control marks
+            another. It is four lines and it has to run before React exists, so
+            there is nowhere shared to put it. */}
+        <script
+          dangerouslySetInnerHTML={{ __html:
+            "try{var t=localStorage.getItem('somossha-theme');" +
+            "if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-dvh bg-paper text-ink antialiased">
         <CopyGuard />
         <header className="glass-bar no-print sticky top-0 z-30">

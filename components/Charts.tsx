@@ -90,7 +90,7 @@ export function Watermark({ x, y }: { x: number; y: number }) {
     <text x={x} y={y} textAnchor="end" fontSize={8} fontWeight={600}
           letterSpacing="0.02em" aria-hidden="true"
           data-mark="1" visibility="hidden">
-      <tspan fill="#111111">somossha</tspan>
+      <tspan fill="#111111" className="chart-ink">somossha</tspan>
       <tspan fill="#ff3d00">.me</tspan>
     </text>
   )
@@ -140,8 +140,8 @@ export function Scatter({
         const y = H - P.b - (t / maxY) * (H - P.t - P.b)
         return (
           <g key={`y${t}`}>
-            <line x1={P.l} x2={W - P.r} y1={y} y2={y} stroke="#e4e4e7" strokeWidth={1} />
-            <text x={P.l - 8} y={y + 4} textAnchor="end" fontSize={11} fill="#71717a">
+            <line x1={P.l} x2={W - P.r} y1={y} y2={y} stroke="#e4e4e7" strokeWidth={1} className="chart-grid" />
+            <text x={P.l - 8} y={y + 4} textAnchor="end" fontSize={11} fill="#71717a" className="chart-mute">
               {f.num(Math.round(10 ** t - 1))}
             </text>
           </g>
@@ -150,13 +150,13 @@ export function Scatter({
       {ticks(maxX).map(t => {
         const x = P.l + (t / maxX) * (W - P.l - P.r)
         return (
-          <text key={`x${t}`} x={x} y={H - P.b + 18} textAnchor="middle" fontSize={11} fill="#71717a">
+          <text key={`x${t}`} x={x} y={H - P.b + 18} textAnchor="middle" fontSize={11} fill="#71717a" className="chart-mute">
             {f.num(Math.round(10 ** t - 1))}
           </text>
         )
       })}
-      <line x1={P.l} x2={W - P.r} y1={H - P.b} y2={H - P.b} stroke="#111" strokeWidth={1} />
-      <line x1={P.l} x2={P.l} y1={P.t} y2={H - P.b} stroke="#111" strokeWidth={1} />
+      <line x1={P.l} x2={W - P.r} y1={H - P.b} y2={H - P.b} stroke="#111" strokeWidth={1} className="chart-axis-line" />
+      <line x1={P.l} x2={P.l} y1={P.t} y2={H - P.b} stroke="#111" strokeWidth={1} className="chart-axis-line" />
 
       {points.map(p => (
         <circle key={p.id} cx={px(p.x)} cy={py(p.y)} r={pr(p.r)}
@@ -165,8 +165,8 @@ export function Scatter({
         </circle>
       ))}
 
-      <text x={(W + P.l) / 2} y={H - 6} textAnchor="middle" fontSize={12} fill="#3d3d40">{xLabel}</text>
-      <text x={14} y={H / 2} textAnchor="middle" fontSize={12} fill="#3d3d40"
+      <text x={(W + P.l) / 2} y={H - 6} textAnchor="middle" fontSize={12} fill="#3d3d40" className="chart-soft">{xLabel}</text>
+      <text x={14} y={H / 2} textAnchor="middle" fontSize={12} fill="#3d3d40" className="chart-soft"
             transform={`rotate(-90 14 ${H / 2})`}>{yLabel}</text>
       <Watermark x={W - 14} y={P.t + 8} />
     </svg>
@@ -230,12 +230,12 @@ export function Donut({
       <svg viewBox="0 0 260 260" style={{ height }} className="max-w-full shrink-0"
            role="img" aria-label={t.home.chartDistribution}>
         {arcs.map(a => (
-          <path key={a.id} d={a.d} fill={a.fill} fillRule="evenodd" stroke="#fff" strokeWidth={1.5}>
+          <path key={a.id} d={a.d} fill={a.fill} fillRule="evenodd" stroke="#fff" strokeWidth={1.5} className="chart-gap">
             <title>{`${a.label}: ${f.num(a.value)} (${f.num(Math.round((a.value / total) * 100))}%)`}</title>
           </path>
         ))}
-        <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111">{f.num(total)}</text>
-        <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a">{centreLabel ?? t.common.reports}</text>
+        <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111" className="chart-ink">{f.num(total)}</text>
+        <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a" className="chart-mute">{centreLabel ?? t.common.reports}</text>
         <Watermark x={250} y={252} />
       </svg>
       {/* `data-legend` and the per-row data attributes are what the PNG export
@@ -321,7 +321,7 @@ export type Segment = {
  *
  * Server-rendered HTML, no client JS, prints as vector like the rest.
  */
-const MUTED_NEUTRAL = '#dedad4'
+const MUTED_NEUTRAL = 'var(--color-nodata)'
 
 /** The marked segments, darkest first, matching the order they are drawn in. */
 const MUTED = RAMP

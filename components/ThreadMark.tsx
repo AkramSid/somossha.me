@@ -67,7 +67,13 @@ export default function ThreadMark({ className = '' }: { className?: string }) {
         <linearGradient id="thread-ink" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#ff3d00" />
           <stop offset="55%" stopColor="#b32b00" />
-          <stop offset="100%" stopColor="#1b1b1b" />
+          {/* The far end of every thread is the page's own ink, so the fan
+              resolves into the text below it on paper and into the text below
+              it on a dark screen. A literal near-black here simply vanished
+              against the dark ground, which took the third node with it. This
+              mark is never exported, so unlike the charts it can read tokens
+              directly. */}
+          <stop offset="100%" stopColor="var(--color-line-firm)" />
         </linearGradient>
       </defs>
 
@@ -84,7 +90,7 @@ export default function ThreadMark({ className = '' }: { className?: string }) {
       </g>
 
       {nodes.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={4.2} fill="#111111" />
+        <circle key={i} cx={x} cy={y} r={4.2} fill="var(--color-line-firm)" />
       ))}
     </svg>
   )
