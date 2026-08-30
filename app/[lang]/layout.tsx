@@ -7,6 +7,7 @@ import LangSwitch from '@/components/LangSwitch'
 import CopyGuard from '@/components/CopyGuard'
 import MobileReportMenu from '@/components/MobileReportMenu'
 import SiteFooter from '@/components/SiteFooter'
+import StructuredData from '@/components/StructuredData'
 import { LANGS, isLang, path, strings, type Lang } from '@/lib/i18n'
 import { navLinks } from '@/lib/nav'
 import '../globals.css'
@@ -117,6 +118,8 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-dvh bg-paper text-ink antialiased">
+        {/* What this site IS, for a crawler. See components/StructuredData. */}
+        <StructuredData lang={lang} />
         <CopyGuard />
         <header className="glass-bar no-print sticky top-0 z-30">
           <div className="shell flex flex-wrap items-center gap-x-4 gap-y-2 py-3 sm:gap-x-6 sm:gap-y-3">

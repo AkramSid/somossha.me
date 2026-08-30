@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import ThreadMark from '@/components/ThreadMark'
 import Ask from '@/components/Ask'
 import { ASK_HREF } from '@/lib/contact'
-import { isLang, strings, type Lang } from '@/lib/i18n'
+import { isLang, path, strings, type Lang } from '@/lib/i18n'
 
 /**
  * Who runs this.
@@ -32,7 +32,14 @@ export async function generateMetadata(
   const { lang: raw } = await params
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
-  return { title: s.team.title, description: s.team.lead }
+  return {
+    title: `${s.team.title} | ${s.brand.name}`,
+    description: s.team.lead,
+    alternates: {
+      canonical: path(lang, '/team'),
+      languages: { 'bn-BD': '/team', en: '/en/team' },
+    },
+  }
 }
 
 export default async function TeamPage({ params }: { params: Promise<{ lang: string }> }) {

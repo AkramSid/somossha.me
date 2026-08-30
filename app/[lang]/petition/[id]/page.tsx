@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchPetition, fetchPetitionTotals, fetchSignatures } from '@/lib/petitions'
@@ -18,6 +19,58 @@ import { PetitionProgress } from '@/components/PetitionMeter'
  * which is what it should have been anyway now that the count on it is live.
  */
 export const revalidate = 30
+
+/**
+ * A petition has to be findable too, and for a different reason than a report.
+ *
+ * A report is a record somebody may look up. A petition is a thing somebody is
+ * asked to SIGN, so the page's whole job is to survive being shared and searched
+ * and still say what it wants. Sharing it already works (see SharePetition); a
+ * shared link that renders the site's generic title in a WhatsApp preview does
+ * not. Same fix, same reasoning as `/r/[id]`: the title is the petition's own
+ * title with the office it addresses, and the description is its own text.
+ *
+ * `type: 'article'` rather than anything more specific, because Open Graph has
+ * no petition type and a wrong one is worse than a general one.
+ */
+export async function generateMetadata(
+  { params }: { params: Promise<{ lang: string; id: string }> },
+): Promise<Metadata> {
+  const { lang: raw, id } = await params
+  const lang: Lang = isLang(raw) ? raw : 'bn'
+  const s = strings(lang)
+  const p = await fetchPetition(id)
+  if (!p) return { title: `${s.brand.name} | ${s.brand.titleLine}` }
+
+  const office = officeById(p.officeId)
+  const district = districtById(p.districtId)
+  const place = [office && pick(office, lang), district && pick(district, lang)]
+    .filter(Boolean).join(', ')
+
+  const url = path(lang, `/petition/${p.id}`)
+  const title = `${clip(p.title, 62)}${place ? ` — ${place}` : ''}`
+  const description = clip(p.body, 155)
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: url,
+      languages: { 'bn-BD': `/petition/${p.id}`, en: `/en/petition/${p.id}` },
+    },
+    openGraph: { type: 'article', title, description, url },
+    twitter: { card: 'summary_large_image', title, description },
+  }
+}
+
+/** Trim on a word boundary, so a Bangla conjunct is never cut in half. */
+function clip(text: string, max: number): string {
+  const t = String(text ?? '').replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max)
+  const space = cut.lastIndexOf(' ')
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd() + '…'
+}
 
 export default async function PetitionPage({
   params, searchParams,

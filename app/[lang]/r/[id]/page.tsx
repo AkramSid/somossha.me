@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fetchReport } from '@/lib/db'
@@ -14,11 +15,79 @@ import CopyId from '@/components/CopyId'
 import EvidenceGallery from '@/components/EvidenceGallery'
 import FlagReport from '@/components/FlagReport'
 import { Respond } from '@/components/ReportActions'
+import { ReportData } from '@/components/StructuredData'
 import { AbuseChip, CostChip, ResultChip } from '@/components/ServiceChip'
 import { basisConfidence, evidenceScore } from '@/lib/model/report'
 import { explain, rank } from '@/lib/model/severity'
 
 export const revalidate = 60
+
+/**
+ * A complaint is a page, and it has to be findable as one.
+ *
+ * Every report shared the site's own title and description until now, so 110
+ * distinct pages presented one identity to a crawler and none of them could
+ * rank for the thing they are actually about. Somebody searching for their own
+ * union parishad, or for an office they are about to deal with, is the single
+ * most valuable reader this site can reach, and they arrive through a search
+ * engine or not at all.
+ *
+ * THE TITLE IS THE SUBJECT, TRIMMED. A Bangla complaint subject runs long and a
+ * result snippet cuts near 60 characters, so it is trimmed on a word boundary
+ * with the office and district appended: those two are what a searcher actually
+ * typed, and they are the difference between this page and the other 109.
+ *
+ * THE DESCRIPTION IS THE NARRATIVE, not a template. A generated sentence would
+ * read as boilerplate to a person scanning results and, since Google rewrites
+ * descriptions it judges unhelpful, would probably be discarded anyway. The
+ * account in the reporter's own words is the honest summary.
+ *
+ * NOTHING NEW IS EXPOSED. Subject, narrative, office and district are already
+ * rendered on this page in full. This adds no field that was not public, which
+ * is the only version of this change that is safe to make: `/privacy` promises
+ * that no personal identity is published, and the content rules already keep
+ * names out of the subject and body.
+ */
+export async function generateMetadata(
+  { params }: { params: Promise<{ lang: string; id: string }> },
+): Promise<Metadata> {
+  const { lang: raw, id } = await params
+  const lang: Lang = isLang(raw) ? raw : 'bn'
+  const s = strings(lang)
+  const r = await fetchReport(id)
+  // A missing or pulled report gets the site's own identity rather than an
+  // invented one, and `notFound()` in the page body is what actually answers.
+  if (!r) return { title: `${s.brand.name} | ${s.brand.titleLine}` }
+
+  const office = officeById(r.officeId)
+  const district = districtById(r.districtId)
+  const place = [office && pick(office, lang), district && pick(district, lang)]
+    .filter(Boolean).join(', ')
+
+  const url = path(lang, `/r/${r.id}`)
+  const title = `${clip(r.subject, 62)}${place ? ` — ${place}` : ''}`
+  const description = clip(r.narrative, 155)
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: url,
+      languages: { 'bn-BD': `/r/${r.id}`, en: `/en/r/${r.id}` },
+    },
+    openGraph: { type: 'article', title, description, url },
+    twitter: { card: 'summary_large_image', title, description },
+  }
+}
+
+/** Trim on a word boundary, so a Bangla conjunct is never cut in half. */
+function clip(text: string, max: number): string {
+  const t = String(text ?? '').replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max)
+  const space = cut.lastIndexOf(' ')
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd() + '…'
+}
 
 /**
  * One report, laid out as a document rather than a stack of boxes.
@@ -132,6 +201,19 @@ export default async function ReportView({ params, searchParams }: {
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-12 sm:px-6">
+      {/* This complaint as a dated record, for a crawler. `author` is the
+          organisation and never the reporter: structured data is published
+          content, and nothing published here names a person. */}
+      <ReportData
+        lang={lang}
+        id={r.id}
+        subject={r.subject}
+        narrative={r.narrative}
+        occurredOn={r.occurredOn}
+        createdAt={r.createdAt}
+        office={office ? pick(office, lang) : r.officeId}
+        district={district ? pick(district, lang) : r.districtId}
+      />
       {/* ---- header ------------------------------------------------------ */}
       <header className="mx-auto max-w-3xl lg:mx-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">

@@ -46,7 +46,30 @@ export type Query = {
 
 type Row = Record<string, unknown>
 
-export async function restGet(table: string, q: Query): Promise<Row[]> {
+/**
+ * How long a read may be reused, in seconds. `0` means never.
+ *
+ * THE DEFAULT IS 0 AND MUST STAY 0. Three client components import readers from
+ * lib/db and therefore run this in a browser: LiveFeed polls for new
+ * complaints, ReportPeek opens one in place, TransparencyGrid re-reads on
+ * filter. A cached read there hands back a page from before the last report was
+ * filed, which on a ledger is not a stale cache, it is a wrong number.
+ *
+ * So caching is opt-in per call site, and only the aggregate reads that feed a
+ * server-rendered page take it. See CACHE_SECONDS in lib/db.ts.
+ *
+ * WHY NOT LEAN ON THE ROUTE'S OWN `revalidate`. Because it does not work in the
+ * direction you would want. Next 16's segment `revalidate = 0` "leaves fetch
+ * requests that use a positive revalidate as is", so a page declaring 0 for
+ * citation accuracy would NOT protect its own reads from a default set here.
+ * `force-dynamic` does force no-store on every fetch, which is why the /data
+ * routes are safe either way, but /transparency would silently have started
+ * citing a table up to a minute old. Opt-in is the only shape that cannot do
+ * that by accident.
+ */
+export type Freshness = { revalidate?: number }
+
+export async function restGet(table: string, q: Query, opts: Freshness = {}): Promise<Row[]> {
   if (!url || !anon) return []
   const params = new URLSearchParams({ select: q.select })
   if (q.order) {
@@ -61,12 +84,12 @@ export async function restGet(table: string, q: Query): Promise<Row[]> {
   }
 
   try {
+    const seconds = opts.revalidate ?? 0
     const res = await fetch(`${url}/rest/v1/${table}?${params}`, {
       headers: { apikey: anon, Authorization: `Bearer ${anon}` },
-      // Never cached. Every figure on this site is a live count, and Next would
-      // otherwise memoise these for the lifetime of a render pass and, on the
-      // client, hand back a response from before the last report was filed.
-      cache: 'no-store',
+      // Live unless the caller asked otherwise. See Freshness above for why
+      // this default is not negotiable.
+      ...(seconds > 0 ? { next: { revalidate: seconds } } : { cache: 'no-store' as const }),
     })
     if (!res.ok) return []
     const body: unknown = await res.json()
@@ -77,7 +100,7 @@ export async function restGet(table: string, q: Query): Promise<Row[]> {
 }
 
 /** One row, or null. PostgREST returns an array; this is the `.single()` shape. */
-export async function restOne(table: string, q: Query): Promise<Row | null> {
-  const got = await restGet(table, { ...q, limit: 1 })
+export async function restOne(table: string, q: Query, opts: Freshness = {}): Promise<Row | null> {
+  const got = await restGet(table, { ...q, limit: 1 }, opts)
   return got[0] ?? null
 }

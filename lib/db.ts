@@ -1,4 +1,30 @@
 import { restGet, restOne, restReady } from './rest'
+
+/**
+ * How long an AGGREGATE read may be reused, in seconds.
+ *
+ * Every page that shows these already declares `revalidate = 60`, so a 60-second
+ * read cache does not make any page staler than it says it is. What it buys is
+ * that the front page stops making seven separate Supabase round trips per
+ * visitor: uncached, eight sequential requests to production measured between
+ * 0.47s and 7.6s, which is a page that fails under the traffic a launch brings.
+ *
+ * ONLY THE AGGREGATES TAKE IT, and the exclusions are the point:
+ *
+ *   fetchRecentReports   LiveFeed polls this from the browser
+ *   fetchReport          ReportPeek opens one from the browser, and a reply
+ *                        landing must show immediately
+ *   fetchPlaceRows       TransparencyGrid re-reads on filter, and /transparency
+ *                        declares revalidate = 0 because its citation names the
+ *                        exact table the reader narrowed
+ *   fetchSitemapReports  built once per deploy, nothing to gain
+ *
+ * A number here is a promise about how wrong a figure may be. Sixty seconds on
+ * a district total is invisible. Sixty seconds on "did my complaint publish" is
+ * a bug report.
+ */
+const CACHE_SECONDS = 60
+const CACHED = { revalidate: CACHE_SECONDS } as const
 import { ZERO_TOTALS, type Totals } from './model/ledger'
 import { ZERO_SERVICE, type CharterGap, type ServiceTotals } from './model/service'
 
@@ -16,7 +42,7 @@ const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v)
 /** Fails closed: any error yields zeros and ok:false, never a partial figure. */
 export async function fetchTotals(): Promise<{ totals: Totals; ok: boolean }> {
   if (!restReady) return { totals: ZERO_TOTALS, ok: false }
-  const data = await restOne('public_totals', { select: '*' })
+  const data = await restOne('public_totals', { select: '*' }, CACHED)
   if (!data) return { totals: ZERO_TOTALS, ok: false }
   return {
     ok: true,
@@ -48,7 +74,7 @@ export type DistrictRow = {
 
 export async function fetchDistrictTotals(): Promise<DistrictRow[]> {
   if (!restReady) return []
-  const data = await restGet('district_totals', { select: '*' })
+  const data = await restGet('district_totals', { select: '*' }, CACHED)
   return data.map(r => ({
     districtId: String(r.district_id), divisionId: String(r.division_id),
     reports: num(r.reports), citizenTaka: num(r.citizen_taka),
@@ -63,7 +89,7 @@ export type CategoryRow = { category: string; reports: number; citizenTaka: numb
 
 export async function fetchCategoryTotals(): Promise<CategoryRow[]> {
   if (!restReady) return []
-  const data = await restGet('category_totals', { select: '*', order: { column: 'reports', ascending: false } })
+  const data = await restGet('category_totals', { select: '*', order: { column: 'reports', ascending: false } }, CACHED)
   return data.map(r => ({
     category: String(r.category), reports: num(r.reports),
     citizenTaka: num(r.citizen_taka), publicTaka: num(r.public_taka),
@@ -83,7 +109,7 @@ export type OfficeRow = {
 
 export async function fetchOfficeTotals(): Promise<OfficeRow[]> {
   if (!restReady) return []
-  const data = await restGet('office_totals', { select: '*', order: { column: 'reports', ascending: false } })
+  const data = await restGet('office_totals', { select: '*', order: { column: 'reports', ascending: false } }, CACHED)
   return data.map(r => ({
     officeId: String(r.office_id), reports: num(r.reports),
     citizenTaka: num(r.citizen_taka), publicTaka: num(r.public_taka),
@@ -254,7 +280,7 @@ export async function fetchPatternRows(limit = 5000): Promise<PatternRowDb[]> {
   if (!restReady) return []
   const data = await restGet('ranked_reports', {
     select: 'office_id,district_id,division_id,categories', limit,
-  })
+  }, CACHED)
   return data.map(r => ({
     officeId: String(r.office_id),
     districtId: String(r.district_id),
@@ -326,7 +352,7 @@ export async function fetchRecentReports(limit = 8): Promise<FeedRow[]> {
 /** Fails closed, same contract as fetchTotals: zeros and ok:false, never partial. */
 export async function fetchServiceTotals(): Promise<{ totals: ServiceTotals; ok: boolean }> {
   if (!restReady) return { totals: ZERO_SERVICE, ok: false }
-  const data = await restOne('service_outcome_totals', { select: '*' })
+  const data = await restOne('service_outcome_totals', { select: '*' }, CACHED)
   if (!data) return { totals: ZERO_SERVICE, ok: false }
   return {
     ok: true,
@@ -371,7 +397,7 @@ export async function fetchDenialByCause(): Promise<CauseRow[]> {
   if (!restReady) return []
   const data = await restGet('denial_by_cause', {
     select: '*', order: { column: 'not_received', ascending: false },
-  })
+  }, CACHED)
   return data.map(r => ({
     category: String(r.category),
     notReceived: num(r.not_received),
@@ -388,7 +414,7 @@ const orNull = (v: unknown): number | null =>
 /** Promise against reality, per office. An absent office is UNMEASURED, not compliant. */
 export async function fetchCharterGaps(): Promise<CharterGap[]> {
   if (!restReady) return []
-  const data = await restGet('charter_gap', { select: '*' })
+  const data = await restGet('charter_gap', { select: '*' }, CACHED)
   return data.map(r => ({
     officeId: String(r.office_id),
     daysN: num(r.days_n),
@@ -419,7 +445,7 @@ export type GridRow = {
  */
 export async function fetchServiceGrid(): Promise<GridRow[]> {
   if (!restReady) return []
-  const data = await restGet('service_grid', { select: '*' })
+  const data = await restGet('service_grid', { select: '*' }, CACHED)
   return data.map(r => ({
     result: String(r.service_result),
     cost: String(r.service_cost),
@@ -524,7 +550,7 @@ export async function fetchRankable(limit = 400): Promise<RankableRow[]> {
   const data = await restGet('reports', {
     select: `${RANKED_COLS.replace(',rank_score', '')},upazila,severity_base`,
     order: { column: 'created_at', ascending: false }, limit,
-  })
+  }, CACHED)
   return data.map(r => ({
     ...toRanked(r),
     upazila: (r.upazila as string | null) ?? null,
