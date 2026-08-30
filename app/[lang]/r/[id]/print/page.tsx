@@ -35,10 +35,19 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
   if (!r) notFound()
 
   const url = `${SITE}/r/${r.id}`
-  // Brand body, black finders. The three corner squares are what a scanner
-  // locates the symbol by before it decodes anything, so they keep the strongest
-  // contrast available while the rest of the code carries the mark. See `toSvg`.
-  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: '#000' })
+  // The house code: brand body, black finder rings, স in the middle.
+  //
+  // Brand body and BLACK FINDERS because those three corner squares are what a
+  // scanner locates the symbol by before it decodes anything, so they keep the
+  // strongest contrast available while the rest carries the mark.
+  //
+  // THE EMBLEM COSTS A VERSION. It forces level H, which pushes this payload
+  // from a 29-module symbol to a 33-module one, so the box below grew with it
+  // to keep the printed module about a millimetre across. A code that is
+  // recognisably ours and does not scan would be worth nothing. See `toSvg`,
+  // and scripts/qr-verify.mjs, which decodes this exact geometry in colour,
+  // in greyscale and at one bit.
+  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: '#000', look: 'soft', emblem: 'স' })
   const office = officeById(r.officeId)
   const state = Object.values(STATES).find(s => s.id === r.state)
 
@@ -85,7 +94,7 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
           </p>
         </div>
         <div className="shrink-0 text-center">
-          <div className="print-ink h-[104px] w-[104px]" dangerouslySetInnerHTML={{ __html: qr }} />
+          <div className="print-ink h-[124px] w-[124px]" dangerouslySetInnerHTML={{ __html: qr }} />
           <p className="mt-1 mb-0 text-[9px] text-neutral-600">স্ক্যান করে<br />সরাসরি যাচাই করুন</p>
         </div>
       </header>

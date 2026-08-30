@@ -1,5 +1,5 @@
 /**
- * QR encoder, byte mode, error-correction level M, versions 1–6.
+ * QR encoder, byte mode, error-correction levels M and H, versions 1–6.
  *
  * Written out rather than pulled in because it runs server-side (so bundle size
  * is not the argument), it is a closed, testable algorithm, and the output goes
@@ -8,7 +8,7 @@
  * decoder; a table typo here produces a code that silently will not scan, and
  * that must fail in CI rather than in someone's hand.
  *
- * Scope is capped at version 6 (108 data bytes at level M) on purpose. The
+ * Scope is capped at version 6 (108 data bytes at level M, 60 at H) on purpose. The
  * payload is always a short URL like https://somossha.me/r/a1b2c3, and versions
  * 7+ would drag in the version-information block and its own BCH encoder for no
  * benefit. encode() throws rather than truncating if the payload does not fit.
@@ -16,14 +16,41 @@
 
 type Version = 1 | 2 | 3 | 4 | 5 | 6
 
-/** [total codewords, EC codewords per block, data codewords per block…] at level M. */
-const SPEC: Record<Version, { total: number; ecPerBlock: number; blocks: number[] }> = {
-  1: { total:  26, ecPerBlock: 10, blocks: [16] },
-  2: { total:  44, ecPerBlock: 16, blocks: [28] },
-  3: { total:  70, ecPerBlock: 26, blocks: [44] },
-  4: { total: 100, ecPerBlock: 18, blocks: [32, 32] },
-  5: { total: 134, ecPerBlock: 24, blocks: [43, 43] },
-  6: { total: 172, ecPerBlock: 16, blocks: [27, 27, 27, 27] },
+/**
+ * Error-correction level.
+ *
+ * M (15%) is the default and the right choice for a plain code: it is the
+ * smallest symbol that survives a photocopier.
+ *
+ * H (30%) exists for one reason, which is that the styled code carries the
+ * brand letter in its middle. An emblem is not damage the encoder knows about,
+ * it is modules simply not printed, and the only thing that makes that safe is
+ * spare parity. A 7x7 knockout in a version 4 symbol is about seven codewords
+ * of the hundred, spread across four interleaved blocks by the standard's own
+ * interleaving, so roughly two per block against the eight per block H can
+ * repair. That margin is what lets the code survive the emblem AND a bad
+ * photocopy at the same time, which is the case that actually matters.
+ */
+export type Ec = 'M' | 'H'
+
+/** [total codewords, EC codewords per block, data codewords per block…]. */
+const SPEC: Record<Ec, Record<Version, { total: number; ecPerBlock: number; blocks: number[] }>> = {
+  M: {
+    1: { total:  26, ecPerBlock: 10, blocks: [16] },
+    2: { total:  44, ecPerBlock: 16, blocks: [28] },
+    3: { total:  70, ecPerBlock: 26, blocks: [44] },
+    4: { total: 100, ecPerBlock: 18, blocks: [32, 32] },
+    5: { total: 134, ecPerBlock: 24, blocks: [43, 43] },
+    6: { total: 172, ecPerBlock: 16, blocks: [27, 27, 27, 27] },
+  },
+  H: {
+    1: { total:  26, ecPerBlock: 17, blocks: [9] },
+    2: { total:  44, ecPerBlock: 28, blocks: [16] },
+    3: { total:  70, ecPerBlock: 22, blocks: [13, 13] },
+    4: { total: 100, ecPerBlock: 16, blocks: [9, 9, 9, 9] },
+    5: { total: 134, ecPerBlock: 22, blocks: [11, 11, 12, 12] },
+    6: { total: 172, ecPerBlock: 28, blocks: [15, 15, 15, 15] },
+  },
 }
 
 /** Centre coordinates of alignment patterns. Version 1 has none. */
@@ -95,13 +122,13 @@ class Bits {
   get length() { return this.bits.length }
 }
 
-function chooseVersion(byteLen: number): Version {
+function chooseVersion(byteLen: number, ec: Ec): Version {
   for (const v of [1, 2, 3, 4, 5, 6] as Version[]) {
-    const capacity = SPEC[v].blocks.reduce((a, b) => a + b, 0)
+    const capacity = SPEC[ec][v].blocks.reduce((a, b) => a + b, 0)
     // 4 bits mode + 8 bits length (byte mode, versions 1–9)
     if (byteLen + 2 <= capacity) return v
   }
-  throw new Error(`QR payload too long for version 6: ${byteLen} bytes`)
+  throw new Error(`QR payload too long for version 6 at level ${ec}: ${byteLen} bytes`)
 }
 
 // ---------------------------------------------------------------------------
@@ -262,16 +289,25 @@ function penalty(g: Grid): number {
   return score
 }
 
-/** Format information: 5 data bits → BCH(15,5), XOR 0x5412. Level M is 0b00. */
-function formatBits(mask: number): number {
-  const data = (0b00 << 3) | mask
+/**
+ * Format information: 5 data bits → BCH(15,5), XOR 0x5412.
+ *
+ * The two EC-level bits are NOT the level's rank: the standard numbers them
+ * L=01, M=00, Q=11, H=10, so H is 0b10 and not 0b11. Getting this wrong yields
+ * a symbol with a flawless matrix that every decoder reads as the wrong level
+ * and then fails to correct.
+ */
+const EC_BITS: Record<Ec, number> = { M: 0b00, H: 0b10 }
+
+function formatBits(mask: number, ec: Ec): number {
+  const data = (EC_BITS[ec] << 3) | mask
   let rem = data << 10
   for (let i = 14; i >= 10; i--) if ((rem >>> i) & 1) rem ^= 0b10100110111 << (i - 10)
   return ((data << 10) | rem) ^ 0b101010000010010
 }
 
-function placeFormat(g: Grid, mask: number) {
-  const bits = formatBits(mask)
+function placeFormat(g: Grid, mask: number, ec: Ec) {
+  const bits = formatBits(mask, ec)
   const bit = (i: number): 0 | 1 => ((bits >>> i) & 1) as 0 | 1
   // Indices below are [row][col]. The spec states this placement as (x, y),
   // which is the opposite order, transposing it here produces a code with
@@ -296,10 +332,10 @@ function placeFormat(g: Grid, mask: number) {
 // ---------------------------------------------------------------------------
 
 /** Encode `text` and return the module matrix, true means a dark module. */
-export function encode(text: string): boolean[][] {
+export function encode(text: string, ec: Ec = 'M'): boolean[][] {
   const data = new TextEncoder().encode(text)
-  const version = chooseVersion(data.length)
-  const spec = SPEC[version]
+  const version = chooseVersion(data.length, ec)
+  const spec = SPEC[ec][version]
   const dataCapacity = spec.blocks.reduce((a, b) => a + b, 0)
 
   // --- bit stream ---
@@ -356,21 +392,61 @@ export function encode(text: string): boolean[][] {
   let bestMask = 0
   for (let mask = 0; mask < 8; mask++) {
     const cand = applyMask(g, mask)
-    placeFormat(cand, mask)
+    placeFormat(cand, mask, ec)
     const p = penalty(cand)
     if (p < bestScore) { bestScore = p; best = cand; bestMask = mask }
   }
   if (!best) throw new Error('QR: no mask selected')
-  placeFormat(best, bestMask)
+  placeFormat(best, bestMask, ec)
 
   return best.m.map(row => row.map(v => v === 1))
 }
 
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+
+/** The darkest tone in the brand ramp. Brand family, and it still scans. */
+export const QR_BRAND = '#b32b00'
+
 /**
- * Render as an SVG string. One `<path>` for all dark modules keeps the markup
- * small enough to inline in a print stylesheet without a network request.
+ * How the modules are drawn. `square` is the plain code and the default.
+ *
+ * `soft` is the house style: every module is a rounded shape that fuses with
+ * its orthogonal neighbours, so a run reads as one stroke and a lone module
+ * reads as a dot, and the three finder patterns are drawn as sculpted rings
+ * rather than as stacks of squares.
+ *
+ * WHY THIS IS SAFE, and it is not a matter of taste. A decoder does not measure
+ * ink, it samples the CENTRE of each module cell and asks whether that point is
+ * dark. The corner radius here is capped at half a module and a corner is only
+ * rounded when both of its edge neighbours are light, so no curve ever crosses
+ * a cell centre and no cell centre changes colour. The soft code and the square
+ * code binarise to exactly the same matrix; scripts/qr-verify.mjs proves it by
+ * rasterising the rendered SVG and decoding the pixels.
+ *
+ * The finder rings keep the ratio too. Rounding only bites at the corners, so
+ * the horizontal and vertical lines through an eye's centre still cross
+ * 1:1:3:1:1 dark and light, which is the run a scanner hunts for before it has
+ * decoded anything at all.
  */
+export type QrLook = 'square' | 'soft'
+
+/** Half a module: an isolated dark module becomes a circle, a run becomes a
+ *  stroke with round caps. Never more, or a curve would reach a cell centre. */
+const R = 0.5
+
+/** Rounded rectangle, used for the finder rings and their cores. */
+const roundRect = (x: number, y: number, w: number, h: number, r: number): string =>
+  `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}` +
+  `V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}` +
+  `H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}` +
+  `V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`
+
 /**
+ * Render as an SVG string. One `<path>` for all body modules keeps the markup
+ * small enough to inline in a print stylesheet without a network request.
+ *
  * `dark` is the module colour and `light` the quiet zone.
  *
  * COLOUR IS A SCANNING DECISION, not a decorative one. These codes are printed,
@@ -379,6 +455,13 @@ export function encode(text: string): boolean[][] {
  * 3.6:1 against white and degrades badly on a photocopier; the darkest tone in
  * the brand ramp, #b32b00, is about 6.6:1 and reads as the same family. If a
  * lighter brand tone is ever wanted here, test a photocopy first.
+ *
+ * THE GREYSCALE CASE IS THE ONE THAT DECIDES THE PALETTE. Half the offices this
+ * document will be handed to will photocopy it in black and white, and every
+ * colour here has to survive that conversion, not just look right on a screen.
+ * #b32b00 flattens to about 38% grey, which is unambiguously dark against
+ * paper; the finders and the emblem are true black, so the two features a
+ * scanner depends on most are the two that lose nothing at all.
  */
 export function toSvg(
   text: string,
@@ -398,12 +481,40 @@ export function toSvg(
      * Omit it and the whole code is drawn in `dark`, as before.
      */
     finder?: string
+    /** Module shape. See QrLook. Defaults to the plain square code. */
+    look?: QrLook
+    /**
+     * One character set in the middle of the code, in a 7x7 clearing.
+     *
+     * This is the mark, and the reason to have a house QR style at all: a code
+     * on a wall in Brahmanbaria should be recognisable as this ledger's from
+     * across a room, before anyone has scanned anything. স is the first letter
+     * of সমস্যা.
+     *
+     * It forces level H. The clearing is not error correction working as
+     * intended, it is roughly seven codewords that were never printed, and only
+     * H has the parity to spare for that AND for a bad photocopy on top of it.
+     *
+     * No font-family is set on it, deliberately: the SVG is inlined into the
+     * page, so the text inherits Noto Sans Bengali from the document, and
+     * naming a font here would be a second place to keep that in step.
+     */
+    emblem?: string
+    /** Colour of `emblem`. Defaults to the finder colour, then to `dark`. */
+    emblemFill?: string
+    /** Error-correction level. Forced to H when there is an emblem. */
+    ec?: Ec
   } = {},
 ): string {
-  const m = encode(text)
+  const look = opts.look ?? 'square'
+  const emblem = opts.emblem?.trim() || null
+  const ec: Ec = emblem ? 'H' : (opts.ec ?? 'M')
+
+  const m = encode(text, ec)
   const margin = opts.margin ?? 4
   const dark = opts.dark ?? '#000'
   const light = opts.light ?? '#fff'
+  const eyeFill = opts.finder ?? dark
   const n = m.length
   const dim = n + margin * 2
 
@@ -413,21 +524,94 @@ export function toSvg(
   const inFinder = (r: number, c: number): boolean =>
     (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7)
 
+  // The clearing for the emblem. n is always odd, so there is a true centre
+  // module and the 7x7 sits symmetrically around it. It misses the timing lines
+  // (row and column 6) and every alignment pattern at these versions.
+  const mid = (n - 1) / 2
+  const inEmblem = (r: number, c: number): boolean =>
+    emblem !== null && Math.abs(r - mid) <= 3 && Math.abs(c - mid) <= 3
+
+  /** Dark, and actually drawn: the emblem clearing counts as light for the
+   *  purpose of deciding which corners of its neighbours get rounded. */
+  const on = (r: number, c: number): boolean =>
+    r >= 0 && c >= 0 && r < n && c < n && m[r][c] && !inEmblem(r, c)
+
+  /** One module as a shape whose curves never reach the cell centre. */
+  function cell(r: number, c: number): string {
+    const x = c + margin, y = r + margin
+    if (look === 'square') return `M${x} ${y}h1v1h-1z`
+
+    const up = on(r - 1, c), down = on(r + 1, c)
+    const left = on(r, c - 1), right = on(r, c + 1)
+    const tl = !up && !left, tr = !up && !right
+    const br = !down && !right, bl = !down && !left
+
+    const d = [`M${x + (tl ? R : 0)} ${y}`, `L${x + 1 - (tr ? R : 0)} ${y}`]
+    if (tr) d.push(`A${R} ${R} 0 0 1 ${x + 1} ${y + R}`)
+    d.push(`L${x + 1} ${y + 1 - (br ? R : 0)}`)
+    if (br) d.push(`A${R} ${R} 0 0 1 ${x + 1 - R} ${y + 1}`)
+    d.push(`L${x + (bl ? R : 0)} ${y + 1}`)
+    if (bl) d.push(`A${R} ${R} 0 0 1 ${x} ${y + 1 - R}`)
+    d.push(`L${x} ${y + (tl ? R : 0)}`)
+    if (tl) d.push(`A${R} ${R} 0 0 1 ${x + R} ${y}`)
+    return d.join('') + 'Z'
+  }
+
+  // In the soft look the eyes are drawn as whole rings, so their modules are
+  // skipped here rather than painted twice.
+  const eyesAreShapes = look === 'soft'
+
   let body = ''
   let eyes = ''
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
-      if (!m[r][c]) continue
-      const cell = `M${c + margin} ${r + margin}h1v1h-1z`
-      if (opts.finder && inFinder(r, c)) eyes += cell
-      else body += cell
+      if (!m[r][c] || inEmblem(r, c)) continue
+      if (inFinder(r, c)) {
+        if (eyesAreShapes) continue
+        if (opts.finder) { eyes += cell(r, c); continue }
+      }
+      body += cell(r, c)
     }
   }
 
-  const px = opts.size ? ` width="${opts.size}" height="${opts.size}"` : ''
-  const eyePath = eyes ? `<path d="${eyes}" fill="${opts.finder}"/>` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}"${px} shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${dim}" height="${dim}" fill="${light}"/><path d="${body}" fill="${dark}"/>${eyePath}</svg>`
-}
+  if (eyesAreShapes) {
+    for (const [r0, c0] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+      const x = c0 + margin, y = r0 + margin
+      // Ring: a 7x7 rounded square with a 5x5 rounded square cut out of it, so
+      // the wall stays exactly one module thick at every point on the two
+      // centre lines. Core: the 3x3, rounded to match.
+      //
+      // THE OUTER RADIUS IS MEASURED, NOT CHOSEN. A corner arc of radius rr is
+      // centred rr in from each edge, so it clears the corner MODULE's centre
+      // only while sqrt(2)·(rr − 0.5) ≤ rr, which caps rr at about 1.71. The
+      // first version of this used 2 and the three eyes each rendered four
+      // modules the encoder calls dark as light: a fixed pattern quietly not
+      // matching its own specification. 1.5 fixed that on paper and still
+      // failed in practice, because it leaves 0.09 of a module of slack and a
+      // rasteriser sampling at a pixel centre rather than a module centre eats
+      // more than that. 1 leaves 0.29, which survives any resolution a printer
+      // or a phone camera will produce.
+      eyes += `<path d="${roundRect(x, y, 7, 7, 1)}${roundRect(x + 1, y + 1, 5, 5, 0.75)}" fill-rule="evenodd" fill="${eyeFill}"/>`
+      eyes += `<path d="${roundRect(x + 2, y + 2, 3, 3, 1)}" fill="${eyeFill}"/>`
+    }
+  } else if (eyes) {
+    eyes = `<path d="${eyes}" fill="${opts.finder}"/>`
+  }
 
-/** The darkest tone in the brand ramp. Brand family, and it still scans. */
-export const QR_BRAND = '#b32b00'
+  // crispEdges switches antialiasing off, which is exactly right for a grid of
+  // squares and exactly wrong for curves: it would render every rounded corner
+  // as a staircase.
+  const rendering = look === 'soft' ? 'geometricPrecision' : 'crispEdges'
+  const px = opts.size ? ` width="${opts.size}" height="${opts.size}"` : ''
+
+  const mark = emblem
+    ? `<text x="${margin + mid + 0.5}" y="${margin + mid + 0.5}" text-anchor="middle" ` +
+      `dominant-baseline="central" font-size="5" font-weight="700" ` +
+      `fill="${opts.emblemFill ?? eyeFill}">${emblem}</text>`
+    : ''
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}"${px} ` +
+    `shape-rendering="${rendering}" role="img" aria-label="QR">` +
+    `<rect width="${dim}" height="${dim}" fill="${light}"/>` +
+    `<path d="${body}" fill="${dark}"/>${eyes}${mark}</svg>`
+}

@@ -84,7 +84,10 @@ const RAMP = ['#ff3d00', '#ff6a3d', '#ff9270', '#ffb69f', '#ffdccd']
  */
 export function Watermark({ x, y }: { x: number; y: number }) {
   return (
-    <text x={x} y={y} textAnchor="end" fontSize={11} fontWeight={600}
+    // 8px, not 11. It is a mark of origin on somebody else's slide, not a
+    // headline: big enough to read at 3x, small enough that the eye goes to the
+    // data first. See ChartCite's TITLE_F for the same reasoning on the caption.
+    <text x={x} y={y} textAnchor="end" fontSize={8} fontWeight={600}
           letterSpacing="0.02em" aria-hidden="true"
           data-mark="1" visibility="hidden">
       <tspan fill="#111111">somossha</tspan>
@@ -235,9 +238,16 @@ export function Donut({
         <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a">{centreLabel ?? t.common.reports}</text>
         <Watermark x={250} y={252} />
       </svg>
-      <ul className="w-full min-w-0 space-y-1.5 text-sm sm:w-auto sm:flex-1">
+      {/* `data-legend` and the per-row data attributes are what the PNG export
+          reads to redraw this key inside the image. The slices are an SVG and
+          this key is HTML beside them, so without it an exported donut is a ring
+          of colours with nothing anywhere saying which colour is which. Declared
+          rather than scraped, so restyling this list cannot silently empty the
+          legend in the file. See colourKey() in components/ChartCite.tsx. */}
+      <ul data-legend className="w-full min-w-0 space-y-1.5 text-sm sm:w-auto sm:flex-1">
         {arcs.map(a => (
-          <li key={a.id} className="flex items-center gap-2">
+          <li key={a.id} data-key={a.label} data-fill={a.fill} data-value={f.num(a.value)}
+              className="flex items-center gap-2">
             <span className="h-3 w-3 shrink-0" style={{ background: a.fill }} />
             <span className="flex-1 text-ink-soft">{a.label}</span>
             <span className="tnum text-ink-mute">{f.num(a.value)}</span>

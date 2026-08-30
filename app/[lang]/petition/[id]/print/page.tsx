@@ -37,7 +37,8 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
   // Brand-coloured, but the DARKEST tone in the ramp rather than #ff3d00. These
   // are photocopied in offices, and a scanner needs luminance contrast, not hue.
   // See QR_BRAND in lib/qr.ts.
-  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: '#000' })
+  // The house code. Same reasoning as the report document: see that file.
+  const qr = toSvg(url, { margin: 2, dark: QR_BRAND, finder: '#000', look: 'soft', emblem: 'স' })
   const office = officeById(p.officeId)
   const to = officeById(p.addressedTo)
   const chain = escalationPath(p.officeId)
@@ -68,7 +69,7 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
           </p>
         </div>
         <div className="shrink-0 text-center">
-          <div className="h-[104px] w-[104px]" dangerouslySetInnerHTML={{ __html: qr }} />
+          <div className="print-ink h-[124px] w-[124px]" dangerouslySetInnerHTML={{ __html: qr }} />
           <p className="mt-1 mb-0 text-[9px] leading-snug text-neutral-600">
             স্ক্যান করে সই ও<br />আবেদন যাচাই করুন
           </p>

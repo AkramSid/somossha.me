@@ -5,6 +5,20 @@ import { absolute, citation, csvName, today } from '@/lib/cite'
 import { strings, type Lang } from '@/lib/i18n'
 
 /**
+ * The type in the exported figure, in one place because the layout measures
+ * with these before it draws with them.
+ *
+ * SMALL AND BLACK. The legend was 17px semibold on an image only 260px wide,
+ * which is a poster headline sitting on top of a chart, and the footer under it
+ * was grey. A figure caption is meant to be quiet: the picture argues, the
+ * caption says what the picture is.
+ */
+const TITLE_F = '600 13px sans-serif'
+const SCOPE_F = '11px sans-serif'
+const KEY_F = '11px sans-serif'
+const STAMP_F = '9px sans-serif'
+
+/**
  * The source line under a chart: cite it, take the picture.
  *
  * WHAT PROBLEM THIS SOLVES. A figure on this site is only useful if it can leave
@@ -36,13 +50,13 @@ import { strings, type Lang } from '@/lib/i18n'
  * reader in a village on a metered connection who is never going to export
  * anything, that is the right price: paid once, shared across every page.
  *
- * THE EXPORTED IMAGE IS A DOCUMENT, NOT A SCREENSHOT. It carries its own title,
- * the narrowing the reader applied, the wordmark and the full citation, because
- * an exported chart lands in a slide or a WhatsApp thread with no page around
- * it and a bare donut with no caption tells nobody what it counts. The page
- * itself needs none of that: the heading is above the chart and the source line
- * is under it, which is why the wordmark is hidden on screen and revealed only
- * here. See `Watermark` in components/Charts.tsx.
+ * THE EXPORTED IMAGE IS A FIGURE, NOT A SCREENSHOT. It carries its own legend,
+ * its colour key, the narrowing the reader applied, the wordmark and the date,
+ * because an exported chart lands in a slide or a WhatsApp thread with no page
+ * around it and a bare donut with no caption tells nobody what it counts. The
+ * page itself needs none of that: the heading is above the chart and the source
+ * line is under it, which is why the wordmark is hidden on screen and revealed
+ * only here. See `Watermark` in components/Charts.tsx.
  *
  * RENDERED AT 3x. A chart pasted into a document at 1x on a modern screen looks
  * like a scan of a fax, and at 2x it still softens once anyone zooms. This is
@@ -99,14 +113,52 @@ export default function ChartCite({
   }
 
   /**
-   * The chart as a PNG blob, laid out as a small document:
+   * The chart's colour key, read off the page rather than passed in.
    *
-   *     title                     bold, the chart's own heading
-   *     scope                     how the reader narrowed it, when they did
+   * A donut's slices are an SVG and its key is an HTML list beside them, so the
+   * key was simply absent from every exported donut: a ring of five colours and
+   * nothing anywhere saying which colour is which. Fine at one slice, useless at
+   * five, and it is five that gets quoted.
+   *
+   * The chart declares its own key with data attributes rather than this
+   * scraping text out of the markup, so a styling change to the list cannot
+   * quietly empty the legend in the file.
+   */
+  function colourKey(): { label: string; value: string; fill: string }[] {
+    const ul = box.current?.querySelector('[data-legend]')
+    if (!ul) return []
+    return Array.from(ul.querySelectorAll<HTMLElement>('[data-key]')).map(li => ({
+      label: li.dataset.key ?? '',
+      value: li.dataset.value ?? '',
+      fill: li.dataset.fill ?? '#111111',
+    }))
+  }
+
+  /**
+   * The chart as a PNG blob, laid out the way a figure is laid out in print:
+   *
+   *     the chart              centred, with its wordmark revealed
+   *     colour key             when the chart has one on the page
+   *     Title                  the figure legend: centred, bold, black, small
+   *     scope                  how the reader narrowed it, when they did
    *     ---------------------
-   *     the chart                 with its wordmark revealed
-   *     ---------------------
-   *     citation                  source, date and the URL that reproduces it
+   *     retrieved 2026-08-29   the timestamp, small and quiet
+   *
+   * THE LEGEND SITS UNDER THE FIGURE, not over it, because that is where a
+   * reader who has just looked at a chart expects to find out what it was.
+   *
+   * NO URL AND NO SITE NAME IN THE FOOTER. Both were there and both were
+   * redundant: the wordmark on the figure already says somossha.me, and it says
+   * it in the one place that survives somebody cropping the caption off. What is
+   * left under the rule is the thing the wordmark cannot carry, which is WHEN.
+   * Every figure here is live and returns a bigger number tomorrow, so the date
+   * is the part that makes the image checkable. The full citation sentence, with
+   * the URL that reproduces the exact view, is still one tap away on the page.
+   *
+   * WIDTH IS MEASURED, NOT ASSUMED. `fillText` with a `maxWidth` does not wrap,
+   * it CONDENSES, so a caption longer than the chart came out horizontally
+   * squashed and looked broken. The document is widened to whatever the type
+   * actually needs, floored so a narrow donut still has room to be captioned.
    *
    * Null when there is nothing to draw.
    */
@@ -115,23 +167,16 @@ export default function ChartCite({
     if (!svg) return null
 
     const rect = svg.getBoundingClientRect()
-    const w = Math.max(1, Math.round(rect.width))
-    const h = Math.max(1, Math.round(rect.height))
-
-    const pad = 14
-    const titleH = 26
-    const scopeH = scope ? 18 : 0
-    const head = pad + titleH + scopeH
-    const foot = 34
-    const totalH = head + h + foot
+    const cw = Math.max(1, Math.round(rect.width))
+    const ch = Math.max(1, Math.round(rect.height))
 
     // A serialised clone, sized explicitly: these charts are laid out by CSS
     // from a viewBox alone, and an SVG with no width/height rasterises to
     // nothing at all in most browsers.
     const clone = svg.cloneNode(true) as SVGSVGElement
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-    clone.setAttribute('width', String(w))
-    clone.setAttribute('height', String(h))
+    clone.setAttribute('width', String(cw))
+    clone.setAttribute('height', String(ch))
     // The wordmark is `visibility="hidden"` on the page and belongs only to the
     // copy that leaves. Flipped on the CLONE, so nothing on screen changes even
     // for the frame this takes.
@@ -142,41 +187,91 @@ export default function ChartCite({
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`
     await img.decode()
 
-    const scale = 3
     const canvas = document.createElement('canvas')
-    canvas.width = w * scale
-    canvas.height = totalH * scale
     const ctx = canvas.getContext('2d')
     if (!ctx) return null
+
+    const keys = colourKey()
+    const stamp = s.retrieved(retrieved)
+
+    // Measured before the canvas is sized, because setting width/height resets
+    // every context property, fonts included. Everything below is re-set after.
+    ctx.font = TITLE_F
+    const need = [ctx.measureText(title).width]
+    if (scope) {
+      ctx.font = SCOPE_F
+      need.push(ctx.measureText(scope).width)
+    }
+    ctx.font = KEY_F
+    for (const k of keys) need.push(ctx.measureText(k.label).width + ctx.measureText(k.value).width + 34)
+    ctx.font = STAMP_F
+    need.push(ctx.measureText(stamp).width)
+
+    const pad = 24
+    // Floored so the caption is never cramped, capped so one long Bangla title
+    // cannot turn a 260px donut into a billboard.
+    const inner = Math.min(880, Math.max(cw, 380, Math.ceil(Math.max(...need))))
+    const docW = inner + pad * 2
+
+    const rowH = 15
+    const chartY = pad
+    const keyY = chartY + ch + 20            // baseline of the first key row
+    const keyEnd = keys.length ? keyY + (keys.length - 1) * rowH : chartY + ch
+    const titleY = keyEnd + 26               // baseline of the figure legend
+    const scopeY = titleY + 15
+    const ruleY = Math.round((scope ? scopeY : titleY) + 16)
+    const stampY = ruleY + 14
+    const docH = stampY + pad
+
+    const scale = 3
+    canvas.width = docW * scale
+    canvas.height = docH * scale
     ctx.scale(scale, scale)
 
     // Painted white first: the SVG has no background of its own, and a
     // transparent PNG dropped into a dark slide loses every axis label.
     ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, w, totalH)
+    ctx.fillRect(0, 0, docW, docH)
 
-    // The title. This is the line that tells a stranger what they are looking
-    // at, and it is the reason the export is worth more than a screenshot.
-    ctx.fillStyle = '#111111'
-    ctx.font = '600 17px sans-serif'
-    ctx.fillText(title, pad, pad + 17, w - pad * 2)
+    ctx.drawImage(img, pad + (inner - cw) / 2, chartY, cw, ch)
+
+    ctx.textAlign = 'left'
+    ctx.font = KEY_F
+    keys.forEach((k, i) => {
+      const y = keyY + i * rowH
+      ctx.fillStyle = k.fill
+      ctx.fillRect(pad, y - 8, 9, 9)
+      ctx.fillStyle = '#111111'
+      ctx.fillText(k.label, pad + 15, y, inner - 60)
+      ctx.fillStyle = '#71717a'
+      ctx.textAlign = 'right'
+      ctx.fillText(k.value, pad + inner, y)
+      ctx.textAlign = 'left'
+    })
+
+    // The figure legend. This is the line that tells a stranger what they are
+    // looking at, and it is the reason the export is worth more than a
+    // screenshot. Black, because it is text and not a label on the data.
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#000000'
+    ctx.font = TITLE_F
+    ctx.fillText(title, docW / 2, titleY, inner)
 
     if (scope) {
-      ctx.fillStyle = '#3d3d40'
-      ctx.font = '12px sans-serif'
-      ctx.fillText(scope, pad, pad + titleH + 10, w - pad * 2)
+      ctx.fillStyle = '#52525b'
+      ctx.font = SCOPE_F
+      ctx.fillText(scope, docW / 2, scopeY, inner)
     }
 
-    ctx.drawImage(img, 0, head, w, h)
-
-    // A hairline above the citation, so the source reads as an attribution
-    // rather than as another data label.
+    // A hairline above the timestamp, so the date reads as a footnote rather
+    // than as another data label.
     ctx.fillStyle = '#e4e4e7'
-    ctx.fillRect(pad, head + h + 8, w - pad * 2, 1)
+    ctx.fillRect(pad, ruleY, inner, 1)
 
     ctx.fillStyle = '#71717a'
-    ctx.font = '11px sans-serif'
-    ctx.fillText(line, pad, head + h + 24, w - pad * 2)
+    ctx.font = STAMP_F
+    ctx.fillText(stamp, docW / 2, stampY, inner)
+    ctx.textAlign = 'left'
 
     return new Promise(done => canvas.toBlob(done, 'image/png'))
   }
