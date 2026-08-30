@@ -101,6 +101,61 @@ function replied(slug) {
   console.log(`${slug} marked replied`)
 }
 
+/**
+ * Split, validate and rank what the portals actually published.
+ *
+ * Sixteen officer pages put TWO addresses in the one email field, separated by
+ * a comma, a slash, a semicolon, a double slash, a hyphen or just a space. Sent
+ * as-is that whole string is one invalid recipient and the message never
+ * leaves, so the field is parsed rather than trusted.
+ *
+ * mopa.gov.bd wins when both are present: it is the Ministry of Public
+ * Administration's own domain, it survives the officer being transferred, and
+ * a gmail address on a government page is usually the incumbent's personal one.
+ * The loser is kept in emailAlt rather than thrown away, because it is the
+ * fallback if the official one bounces.
+ *
+ * A DOMAIN THAT IS NOT RECOGNISED EMPTIES THE ROW. Hajiganj's page publishes
+ * jayedyean@gmil.com: a personal-looking name at a typosquat of gmail.com.
+ * "Correcting" it to gmail.com would be inventing an address, and sending to
+ * gmil.com as printed hands a letter about a government office to whoever owns
+ * that domain. Neither is acceptable, so the row goes back to empty and waits
+ * for a human.
+ */
+const GOOD_DOMAIN = new Set([
+  'mopa.gov.bd', 'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'gov.bd',
+])
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g
+
+function clean() {
+  const rows = read(LIST, [])
+  let split = 0, emptied = 0
+  for (const r of rows) {
+    if (!r.email) continue
+    // A hyphen straight after a TLD is a separator, not part of the address:
+    // Tazumuddin publishes "unotazumuddin@mopa.gov.bd-uno.tazumuddin@gmail.com".
+    // Splitting on every hyphen would wreck legitimate hyphenated local parts,
+    // so only one following a known TLD counts.
+    const raw = r.email.replace(/(?<=\.(?:bd|com|net|org))\s*-\s*/g, ' ')
+    const found = (raw.match(EMAIL) ?? [])
+      .map(e => e.trim().toLowerCase())
+      .filter(e => GOOD_DOMAIN.has(e.split('@')[1]))
+    if (!found.length) {
+      r.lookupNote = `unusable address on portal: ${r.email}`
+      r.email = null; r.emailAlt = null
+      emptied++
+      continue
+    }
+    found.sort((a, b) => (b.endsWith('@mopa.gov.bd') ? 1 : 0) - (a.endsWith('@mopa.gov.bd') ? 1 : 0))
+    if (found.length > 1 || found[0] !== r.email.trim().toLowerCase()) split++
+    r.email = found[0]
+    r.emailAlt = found[1] ?? null
+  }
+  write(LIST, rows)
+  console.log(`cleaned ${split} rows, emptied ${emptied}`)
+  console.log(`usable addresses: ${rows.filter(x => x.email).length} / ${rows.length}`)
+}
+
 function csv() {
   const list = read(LIST, [])
   const log = new Map(read(LOG, []).map(e => [e.slug, e]))
@@ -110,7 +165,7 @@ function csv() {
   for (const r of list) {
     const e = log.get(r.slug)
     lines.push([r.slug, r.upazilaBn, r.upazilaEn, r.districtBn, r.districtEn,
-                r.email, r.emailSource, e?.sentAt, e?.deliveryState, e?.repliedAt].map(cell).join(','))
+                r.email, r.emailAlt, r.emailSource, e?.sentAt, e?.deliveryState, e?.repliedAt].map(cell).join(','))
   }
   writeFileSync(SHEET, '﻿' + lines.join('\r\n') + '\r\n')
   console.log('wrote', SHEET)
@@ -120,5 +175,6 @@ const [cmd, a] = process.argv.slice(2)
 if (cmd === 'build') await build()
 else if (cmd === 'status') await status()
 else if (cmd === 'replied') replied(a)
+else if (cmd === 'clean') clean()
 else if (cmd === 'csv') csv()
-else console.log('commands: build | status | replied <slug> | csv')
+else console.log('commands: build | clean | status | replied <slug> | csv')

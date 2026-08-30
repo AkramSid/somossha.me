@@ -6,8 +6,9 @@
   "districtId": "dhaka",
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
-  "email": null,
-  "emailSource": null
+  "email": "unosavar@gmail.com",
+  "emailSource": "https://savar.dhaka.gov.bd/pages/officers (মোঃ সাইফুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "dhaka-dhamrai",
@@ -16,8 +17,9 @@
   "districtId": "dhaka",
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
-  "email": null,
-  "emailSource": null
+  "email": "unodhamraidhaka@gmail.com",
+  "emailSource": "https://dhamrai.dhaka.gov.bd/pages/officers (মোঃ আল মামুন)",
+  "emailAlt": null
  },
  {
   "slug": "dhaka-keraniganj",
@@ -26,8 +28,9 @@
   "districtId": "dhaka",
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
-  "email": null,
-  "emailSource": null
+  "email": "unokeraniganj@mopa.gov.bd",
+  "emailSource": "https://keraniganj.dhaka.gov.bd/pages/officers (মোঃ উমর ফারুক)",
+  "emailAlt": null
  },
  {
   "slug": "dhaka-nawabganj",
@@ -36,8 +39,9 @@
   "districtId": "dhaka",
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
-  "email": null,
-  "emailSource": null
+  "email": "unonawabganjdhaka@mopa.gov.bd",
+  "emailSource": "https://nawabganj.dhaka.gov.bd/pages/officers (দিলরুবা ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "dhaka-dohar",
@@ -46,8 +50,9 @@
   "districtId": "dhaka",
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
-  "email": null,
-  "emailSource": null
+  "email": "unodohar@mopa.gov.bd",
+  "emailSource": "https://dohar.dhaka.gov.bd/pages/officers (মোঃ মাঈদুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "dhaka-kotwali",
@@ -57,7 +62,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-mohammadpur",
@@ -67,7 +73,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-lalbagh",
@@ -77,7 +84,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-sutrapur",
@@ -87,7 +95,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-motijheel",
@@ -97,7 +106,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-demra",
@@ -107,7 +117,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-sabujbagh",
@@ -117,7 +128,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-mirpur",
@@ -127,7 +139,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-gulshan",
@@ -137,7 +150,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-uttara",
@@ -147,7 +161,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-pallabi",
@@ -157,7 +172,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-cantonment",
@@ -167,7 +183,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-dhanmondi",
@@ -177,7 +194,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-tejgaon",
@@ -187,7 +205,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "dhaka-ramna",
@@ -197,7 +216,8 @@
   "districtBn": "ঢাকা",
   "districtEn": "Dhaka",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "faridpur-faridpur-sadar",
@@ -206,8 +226,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unofaridpur@mopa.gov.bd",
+  "emailSource": "https://sadar.faridpur.gov.bd/pages/officers (মেশকাতুল জান্নাত রাবেয়া)",
+  "emailAlt": null
  },
  {
   "slug": "faridpur-alfadanga",
@@ -216,8 +237,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unoalfadanga@mopa.gov.bd",
+  "emailSource": "https://alfadanga.faridpur.gov.bd/pages/officers (মুহঃ শাহনুর জামান)",
+  "emailAlt": null
  },
  {
   "slug": "faridpur-boalmari",
@@ -226,8 +248,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unoboalmari@mopa.gov.bd",
+  "emailSource": "https://boalmari.faridpur.gov.bd/pages/officers (এস. এম. রকিবুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "faridpur-sadarpur",
@@ -236,8 +259,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unosadarpur@mopa.gov.bd",
+  "emailSource": "https://sadarpur.faridpur.gov.bd/pages/officers (শরীফ শাওন)",
+  "emailAlt": null
  },
  {
   "slug": "faridpur-nagarkanda",
@@ -246,8 +270,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unonagarkanda@mopa.gov.bd",
+  "emailSource": "https://nagarkanda.faridpur.gov.bd/pages/officers (রেজওয়ানা আফরিন)",
+  "emailAlt": null
  },
  {
   "slug": "faridpur-bhanga",
@@ -256,8 +281,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unobhanga@mopa.gov.bd",
+  "emailSource": "https://bhanga.faridpur.gov.bd/pages/officers (মাহমুদুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "faridpur-charbhadrasan",
@@ -266,8 +292,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unocharbhadrasan@gmail.com",
+  "emailSource": "https://charbhadrasan.faridpur.gov.bd/pages/officers (মোঃ জুলহাস হোসেন সৌরভ)",
+  "emailAlt": null
  },
  {
   "slug": "faridpur-madhukhali",
@@ -276,8 +303,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomadhukhali@mopa.gov.bd",
+  "emailSource": "https://madhukhali.faridpur.gov.bd/pages/officers (মাসুদুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "faridpur-saltha",
@@ -286,8 +314,9 @@
   "districtId": "faridpur",
   "districtBn": "ফরিদপুর",
   "districtEn": "Faridpur",
-  "email": null,
-  "emailSource": null
+  "email": "unosaltha@mopa.gov.bd",
+  "emailSource": "https://saltha.faridpur.gov.bd/pages/officers (দবির উদ্দিন)",
+  "emailAlt": null
  },
  {
   "slug": "gazipur-kaliganj",
@@ -296,8 +325,9 @@
   "districtId": "gazipur",
   "districtBn": "গাজীপুর",
   "districtEn": "Gazipur",
-  "email": null,
-  "emailSource": null
+  "email": "unokaliganjgazipur@mopa.gov.bd",
+  "emailSource": "https://kaliganj.gazipur.gov.bd/pages/officers (এ. টি. এম. কামরুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "gazipur-kaliakair",
@@ -306,8 +336,9 @@
   "districtId": "gazipur",
   "districtBn": "গাজীপুর",
   "districtEn": "Gazipur",
-  "email": null,
-  "emailSource": null
+  "email": "unokaliakair@mopa.gov.bd",
+  "emailSource": "https://kaliakair.gazipur.gov.bd/pages/officers (এ এইচ এম ফখরুল হোসাইন)",
+  "emailAlt": null
  },
  {
   "slug": "gazipur-kapasia",
@@ -316,8 +347,9 @@
   "districtId": "gazipur",
   "districtBn": "গাজীপুর",
   "districtEn": "Gazipur",
-  "email": null,
-  "emailSource": null
+  "email": "unokapasia@mopa.gov.bd",
+  "emailSource": "https://kapasia.gazipur.gov.bd/pages/officers (হাফিজুল হক)",
+  "emailAlt": null
  },
  {
   "slug": "gazipur-gazipur-sadar",
@@ -326,8 +358,9 @@
   "districtId": "gazipur",
   "districtBn": "গাজীপুর",
   "districtEn": "Gazipur",
-  "email": null,
-  "emailSource": null
+  "email": "unogazipur@mopa.gov.bd",
+  "emailSource": "https://sadar.gazipur.gov.bd/pages/officers (মো: সাজ্জাত হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "gazipur-sreepur",
@@ -336,8 +369,9 @@
   "districtId": "gazipur",
   "districtBn": "গাজীপুর",
   "districtEn": "Gazipur",
-  "email": null,
-  "emailSource": null
+  "email": "unosreepurgazipur@mopa.gov.bd",
+  "emailSource": "https://sreepur.gazipur.gov.bd/pages/officers (মোঃ নাহিদ ভূঞা)",
+  "emailAlt": null
  },
  {
   "slug": "gopalganj-gopalganj-sadar",
@@ -346,8 +380,9 @@
   "districtId": "gopalganj",
   "districtBn": "গোপালগঞ্জ",
   "districtEn": "Gopalganj",
-  "email": null,
-  "emailSource": null
+  "email": "unogopalganj@mopa.gov.bd",
+  "emailSource": "https://sadar.gopalganj.gov.bd/pages/officers (কৌশিক আহমেদ)",
+  "emailAlt": null
  },
  {
   "slug": "gopalganj-kashiani",
@@ -356,8 +391,9 @@
   "districtId": "gopalganj",
   "districtBn": "গোপালগঞ্জ",
   "districtEn": "Gopalganj",
-  "email": null,
-  "emailSource": null
+  "email": "unokasiani.mopa.gov.bd@gmail.com",
+  "emailSource": "https://kashiani.gopalganj.gov.bd/pages/officers (মো: শাহিন মিয়া)",
+  "emailAlt": null
  },
  {
   "slug": "gopalganj-tungipara",
@@ -366,8 +402,9 @@
   "districtId": "gopalganj",
   "districtBn": "গোপালগঞ্জ",
   "districtEn": "Gopalganj",
-  "email": null,
-  "emailSource": null
+  "email": "unotungipara@mopa.gov.bd",
+  "emailSource": "https://tungipara.gopalganj.gov.bd/pages/officers (মোহাম্মদ দিদারুল আলম)",
+  "emailAlt": null
  },
  {
   "slug": "gopalganj-kotalipara",
@@ -376,8 +413,9 @@
   "districtId": "gopalganj",
   "districtBn": "গোপালগঞ্জ",
   "districtEn": "Gopalganj",
-  "email": null,
-  "emailSource": null
+  "email": "unokotalipara@mopa.gov.bd",
+  "emailSource": "https://kotalipara.gopalganj.gov.bd/pages/officers (জনাব সাগুফতা হক)",
+  "emailAlt": null
  },
  {
   "slug": "gopalganj-muksudpur",
@@ -386,8 +424,9 @@
   "districtId": "gopalganj",
   "districtBn": "গোপালগঞ্জ",
   "districtEn": "Gopalganj",
-  "email": null,
-  "emailSource": null
+  "email": "unomaksudpur@mopa.gov.bd",
+  "emailSource": "https://muksudpur.gopalganj.gov.bd/pages/officers (মাহমুদ আশিক কবির)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-itna",
@@ -396,8 +435,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoitna@mopa.gov.bd",
+  "emailSource": "https://itna.kishoreganj.gov.bd/pages/officers (মাখন চন্দ্র সূত্রধর)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-katiadi",
@@ -406,8 +446,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unokatiadi@mopa.gov.bd",
+  "emailSource": "https://katiadi.kishoreganj.gov.bd/pages/officers (শামীমা আফরোজ মারলিজ)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-bhairab",
@@ -416,8 +457,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unobhairab@mopa.gov.bd",
+  "emailSource": "https://bhairab.kishoreganj.gov.bd/pages/officers (কে, এম, মামুনুর রশীদ)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-tarail",
@@ -426,8 +468,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unotarail@mopa.gov.bd",
+  "emailSource": "https://tarail.kishoreganj.gov.bd/pages/officers (তানজিলা আখতার)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-hossainpur",
@@ -436,8 +479,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unohossainpur@mopa.gov.bd",
+  "emailSource": "https://hossainpur.kishoreganj.gov.bd/pages/officers (রেকসোনা খাতুন)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-pakundia",
@@ -446,8 +490,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unopakundia@mopa.gov.bd",
+  "emailSource": "https://pakundia.kishoreganj.gov.bd/pages/officers (রূপম দাস)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-kuliarchar",
@@ -456,8 +501,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unokuliarchar@mopa.gov.bd",
+  "emailSource": "https://kuliarchar.kishoreganj.gov.bd/pages/officers (মোঃ ইয়াসিন খন্দকার)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-kishoreganj-sadar",
@@ -466,8 +512,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unokishoreganj@mopa.gov.bd",
+  "emailSource": "https://kishoreganjsadar.kishoreganj.gov.bd/pages/officers (মোঃ কামরুল হাসান মারুফ)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-karimgonj",
@@ -476,8 +523,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unokarimganj@mopa.gov.bd",
+  "emailSource": "https://karimgonj.kishoreganj.gov.bd/pages/officers (উম্মে মুসলিমা)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-bajitpur",
@@ -486,8 +534,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unobajitpur@mopa.gov.bd",
+  "emailSource": "https://bajitpur.kishoreganj.gov.bd/pages/officers (জালাল উদ্দিন)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-austagram",
@@ -497,7 +546,8 @@
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no UNO row on officers page @ austagram.kishoreganj.gov.bd"
  },
  {
   "slug": "kishoreganj-mithamoin",
@@ -506,8 +556,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unomithamoin@mopa.gov.bd",
+  "emailSource": "https://mithamoin.kishoreganj.gov.bd/pages/officers (মোহাম্মদ সাইফুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "kishoreganj-nikli",
@@ -516,8 +567,9 @@
   "districtId": "kishoreganj",
   "districtBn": "কিশোরগঞ্জ",
   "districtEn": "Kishoreganj",
-  "email": null,
-  "emailSource": null
+  "email": "unonikli@mopa.gov.bd",
+  "emailSource": "https://nikli.kishoreganj.gov.bd/pages/officers (রেহানা মজুমদার মুক্তি)",
+  "emailAlt": null
  },
  {
   "slug": "madaripur-madaripur-sadar",
@@ -526,8 +578,9 @@
   "districtId": "madaripur",
   "districtBn": "মাদারীপুর",
   "districtEn": "Madaripur",
-  "email": null,
-  "emailSource": null
+  "email": "unomadaripur@mopa.gov.bd",
+  "emailSource": "https://sadar.madaripur.gov.bd/pages/officers (ওয়াদিয়া শাবাব)",
+  "emailAlt": null
  },
  {
   "slug": "madaripur-shibchar",
@@ -536,8 +589,9 @@
   "districtId": "madaripur",
   "districtBn": "মাদারীপুর",
   "districtEn": "Madaripur",
-  "email": null,
-  "emailSource": null
+  "email": "unoshibchar@mopa.gov.bd",
+  "emailSource": "https://shibchar.madaripur.gov.bd/pages/officers (এইচ. এম. ইবনে মিজান)",
+  "emailAlt": null
  },
  {
   "slug": "madaripur-kalkini",
@@ -546,8 +600,9 @@
   "districtId": "madaripur",
   "districtBn": "মাদারীপুর",
   "districtEn": "Madaripur",
-  "email": null,
-  "emailSource": null
+  "email": "unokalkini@gmail.com",
+  "emailSource": "https://kalkini.madaripur.gov.bd/pages/officers (সাইফ-উল-আরেফীন)",
+  "emailAlt": null
  },
  {
   "slug": "madaripur-rajoir",
@@ -556,8 +611,9 @@
   "districtId": "madaripur",
   "districtBn": "মাদারীপুর",
   "districtEn": "Madaripur",
-  "email": null,
-  "emailSource": null
+  "email": "unorajoir@mopa.gov.bd",
+  "emailSource": "https://rajoir.madaripur.gov.bd/pages/officers (জনাব রোকসানা খাইরুন নেছা)",
+  "emailAlt": null
  },
  {
   "slug": "madaripur-dasar",
@@ -566,8 +622,9 @@
   "districtId": "madaripur",
   "districtBn": "মাদারীপুর",
   "districtEn": "Madaripur",
-  "email": null,
-  "emailSource": null
+  "email": "unodasar21@gmail.com",
+  "emailSource": "https://dasar.madaripur.gov.bd/pages/officers (জাকিয়া সুলতানা)",
+  "emailAlt": null
  },
  {
   "slug": "manikganj-harirampur",
@@ -576,8 +633,9 @@
   "districtId": "manikganj",
   "districtBn": "মানিকগঞ্জ",
   "districtEn": "Manikganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoharirampur@mopa.gov.bd",
+  "emailSource": "https://harirampur.manikganj.gov.bd/pages/officers (নাহিদা আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "manikganj-saturia",
@@ -586,8 +644,9 @@
   "districtId": "manikganj",
   "districtBn": "মানিকগঞ্জ",
   "districtEn": "Manikganj",
-  "email": null,
-  "emailSource": null
+  "email": "unosaturia@mopa.gov.bd",
+  "emailSource": "https://saturia.manikganj.gov.bd/pages/officers (কাজী মোহাম্মদ অনিক ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "manikganj-manikganj-sadar",
@@ -596,8 +655,9 @@
   "districtId": "manikganj",
   "districtBn": "মানিকগঞ্জ",
   "districtEn": "Manikganj",
-  "email": null,
-  "emailSource": null
+  "email": "uno.manikgonjsadar@gmail.com",
+  "emailSource": "https://sadar.manikganj.gov.bd/pages/officers (মৌসুমী নাসরিন)",
+  "emailAlt": null
  },
  {
   "slug": "manikganj-gior",
@@ -606,8 +666,9 @@
   "districtId": "manikganj",
   "districtBn": "মানিকগঞ্জ",
   "districtEn": "Manikganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoghior@mopa.gov.bd",
+  "emailSource": "https://gior.manikganj.gov.bd/pages/officers (নাশিতা-তুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "manikganj-shibaloy",
@@ -616,8 +677,9 @@
   "districtId": "manikganj",
   "districtBn": "মানিকগঞ্জ",
   "districtEn": "Manikganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoshibalay@mopa.gov.bd",
+  "emailSource": "https://shibaloy.manikganj.gov.bd/pages/officers (মনিষা রানী কর্মকার)",
+  "emailAlt": null
  },
  {
   "slug": "manikganj-doulatpur",
@@ -626,8 +688,9 @@
   "districtId": "manikganj",
   "districtBn": "মানিকগঞ্জ",
   "districtEn": "Manikganj",
-  "email": null,
-  "emailSource": null
+  "email": "unodaulatpurmanikganj@mopa.gov.bd",
+  "emailSource": "https://daulatpur.manikganj.gov.bd/pages/officers (সিলভিয়া স্নিগ্ধা)",
+  "emailAlt": null
  },
  {
   "slug": "manikganj-singiar",
@@ -636,8 +699,9 @@
   "districtId": "manikganj",
   "districtBn": "মানিকগঞ্জ",
   "districtEn": "Manikganj",
-  "email": null,
-  "emailSource": null
+  "email": "unosingair2020@gmail.com",
+  "emailSource": "https://singair.manikganj.gov.bd/pages/officers (জনাব খায়রুন্নাহার)",
+  "emailAlt": null
  },
  {
   "slug": "munshiganj-munshiganj-sadar",
@@ -646,8 +710,9 @@
   "districtId": "munshiganj",
   "districtBn": "মুন্সিগঞ্জ",
   "districtEn": "Munshiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unomunshiganjsadar@gmail.com",
+  "emailSource": "https://sadar.munshiganj.gov.bd/pages/officers (মোহাম্মদ গোলাম মোস্তফা)",
+  "emailAlt": null
  },
  {
   "slug": "munshiganj-sreenagar",
@@ -656,8 +721,9 @@
   "districtId": "munshiganj",
   "districtBn": "মুন্সিগঞ্জ",
   "districtEn": "Munshiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unosreenagar@mopa.gov.bd",
+  "emailSource": "https://sreenagar.munshiganj.gov.bd/pages/officers (হাছিবুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "munshiganj-sirajdikhan",
@@ -666,8 +732,9 @@
   "districtId": "munshiganj",
   "districtBn": "মুন্সিগঞ্জ",
   "districtEn": "Munshiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoserajdikhan@mopa.gov.bd",
+  "emailSource": "https://sirajdikhan.munshiganj.gov.bd/pages/officers (রুম্পা ঘোষ)",
+  "emailAlt": null
  },
  {
   "slug": "munshiganj-louhajanj",
@@ -676,8 +743,9 @@
   "districtId": "munshiganj",
   "districtBn": "মুন্সিগঞ্জ",
   "districtEn": "Munshiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unolouhajong@mopa.gov.bd",
+  "emailSource": "https://louhajanj.munshiganj.gov.bd/pages/officers (ফারজানা ববি মিতু)",
+  "emailAlt": null
  },
  {
   "slug": "munshiganj-gajaria",
@@ -686,8 +754,9 @@
   "districtId": "munshiganj",
   "districtBn": "মুন্সিগঞ্জ",
   "districtEn": "Munshiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unogajaria@mopa.gov.bd",
+  "emailSource": "https://gajaria.munshiganj.gov.bd/pages/officers (জনাব উম্মে হাফছা নাদিয়া)",
+  "emailAlt": null
  },
  {
   "slug": "munshiganj-tongibari",
@@ -696,8 +765,9 @@
   "districtId": "munshiganj",
   "districtBn": "মুন্সিগঞ্জ",
   "districtEn": "Munshiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unotongibri@mopa.gov.bd",
+  "emailSource": "https://tongibari.munshiganj.gov.bd/pages/officers (তানজিমা আনঞ্জুম সোহানিয়া)",
+  "emailAlt": null
  },
  {
   "slug": "narayanganj-araihazar",
@@ -706,8 +776,9 @@
   "districtId": "narayanganj",
   "districtBn": "নারায়ণগঞ্জ",
   "districtEn": "Narayanganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoaraihazar@mopa.gov.bd",
+  "emailSource": "https://araihazar.narayanganj.gov.bd/pages/officers (মো: আসাদুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "narayanganj-bandar",
@@ -716,8 +787,9 @@
   "districtId": "narayanganj",
   "districtBn": "নারায়ণগঞ্জ",
   "districtEn": "Narayanganj",
-  "email": null,
-  "emailSource": null
+  "email": "unobondor@mopa.gov.bd",
+  "emailSource": "https://bandar.narayanganj.gov.bd/pages/officers (শিবানী সরকার)",
+  "emailAlt": null
  },
  {
   "slug": "narayanganj-narayanganj-sadar",
@@ -726,8 +798,9 @@
   "districtId": "narayanganj",
   "districtBn": "নারায়ণগঞ্জ",
   "districtEn": "Narayanganj",
-  "email": null,
-  "emailSource": null
+  "email": "unonarayanganj@mopa.gov.bd",
+  "emailSource": "https://narayanganjsadar.narayanganj.gov.bd/pages/officers (এস এম ফয়েজ উদ্দিন)",
+  "emailAlt": null
  },
  {
   "slug": "narayanganj-rupganj",
@@ -736,8 +809,9 @@
   "districtId": "narayanganj",
   "districtBn": "নারায়ণগঞ্জ",
   "districtEn": "Narayanganj",
-  "email": null,
-  "emailSource": null
+  "email": "unorupganj@mopa.gov.bd",
+  "emailSource": "https://rupganj.narayanganj.gov.bd/pages/officers (জনাব মোঃ সাইফুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "narayanganj-sonargaon",
@@ -746,8 +820,9 @@
   "districtId": "narayanganj",
   "districtBn": "নারায়ণগঞ্জ",
   "districtEn": "Narayanganj",
-  "email": null,
-  "emailSource": null
+  "email": "unosonargaon@mopa.gov.bd",
+  "emailSource": "https://sonargaon.narayanganj.gov.bd/pages/officers (আসিফ আল জিনাত)",
+  "emailAlt": null
  },
  {
   "slug": "narsingdi-belabo",
@@ -756,8 +831,9 @@
   "districtId": "narsingdi",
   "districtBn": "নরসিংদী",
   "districtEn": "Narsingdi",
-  "email": null,
-  "emailSource": null
+  "email": "unobelabo@mopa.gov.bd",
+  "emailSource": "https://belabo.narsingdi.gov.bd/pages/officers (লাইলাতুল হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "narsingdi-monohardi",
@@ -766,8 +842,9 @@
   "districtId": "narsingdi",
   "districtBn": "নরসিংদী",
   "districtEn": "Narsingdi",
-  "email": null,
-  "emailSource": null
+  "email": "unomonohardi@mopa.gov.bd",
+  "emailSource": "https://monohardi.narsingdi.gov.bd/pages/officers (মাহামুদুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "narsingdi-narsingdi-sadar",
@@ -776,8 +853,9 @@
   "districtId": "narsingdi",
   "districtBn": "নরসিংদী",
   "districtEn": "Narsingdi",
-  "email": null,
-  "emailSource": null
+  "email": "unonarsingdi@mopa.gov.bd",
+  "emailSource": "https://narsingdisadar.narsingdi.gov.bd/pages/officers (আসমা জাহান সরকার)",
+  "emailAlt": null
  },
  {
   "slug": "narsingdi-palash",
@@ -786,8 +864,9 @@
   "districtId": "narsingdi",
   "districtBn": "নরসিংদী",
   "districtEn": "Narsingdi",
-  "email": null,
-  "emailSource": null
+  "email": "unopalash@mopa.gov.bd",
+  "emailSource": "https://palash.narsingdi.gov.bd/pages/officers (ইশতিয়াক আহমেদ)",
+  "emailAlt": null
  },
  {
   "slug": "narsingdi-raipura",
@@ -796,8 +875,9 @@
   "districtId": "narsingdi",
   "districtBn": "নরসিংদী",
   "districtEn": "Narsingdi",
-  "email": null,
-  "emailSource": null
+  "email": "unoraipura@mopa.gov.bd",
+  "emailSource": "https://raipura.narsingdi.gov.bd/pages/officers (মোঃ মাসুদ রানা)",
+  "emailAlt": null
  },
  {
   "slug": "narsingdi-shibpur",
@@ -806,8 +886,9 @@
   "districtId": "narsingdi",
   "districtBn": "নরসিংদী",
   "districtEn": "Narsingdi",
-  "email": null,
-  "emailSource": null
+  "email": "unoshibpur@mopa.gov.bd",
+  "emailSource": "https://shibpur.narsingdi.gov.bd/pages/officers (মোছাঃ ফারজানা ইয়াসমিন)",
+  "emailAlt": null
  },
  {
   "slug": "rajbari-rajbari-sadar",
@@ -816,8 +897,9 @@
   "districtId": "rajbari",
   "districtBn": "রাজবাড়ী",
   "districtEn": "Rajbari",
-  "email": null,
-  "emailSource": null
+  "email": "unorajbari@mopa.gov.bd",
+  "emailSource": "https://sadar.rajbari.gov.bd/pages/officers (নিরুপমা রায়)",
+  "emailAlt": null
  },
  {
   "slug": "rajbari-goalanda",
@@ -826,8 +908,9 @@
   "districtId": "rajbari",
   "districtBn": "রাজবাড়ী",
   "districtEn": "Rajbari",
-  "email": null,
-  "emailSource": null
+  "email": "unogoalanda@mopa.gov.bd",
+  "emailSource": "https://goalanda.rajbari.gov.bd/pages/officers (সাইফুল হুদা)",
+  "emailAlt": null
  },
  {
   "slug": "rajbari-pangsa",
@@ -836,8 +919,9 @@
   "districtId": "rajbari",
   "districtBn": "রাজবাড়ী",
   "districtEn": "Rajbari",
-  "email": null,
-  "emailSource": null
+  "email": "unopangsa@mopa.gov.bd",
+  "emailSource": "https://pangsa.rajbari.gov.bd/pages/officers (মোঃ রিফাতুল হক)",
+  "emailAlt": null
  },
  {
   "slug": "rajbari-baliakandi",
@@ -846,8 +930,9 @@
   "districtId": "rajbari",
   "districtBn": "রাজবাড়ী",
   "districtEn": "Rajbari",
-  "email": null,
-  "emailSource": null
+  "email": "unobaliakandi@mopa.gov.bd",
+  "emailSource": "https://baliakandi.rajbari.gov.bd/pages/officers (চৌধুরী মুস্তাফিজুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "rajbari-kalukhali",
@@ -856,8 +941,9 @@
   "districtId": "rajbari",
   "districtBn": "রাজবাড়ী",
   "districtEn": "Rajbari",
-  "email": null,
-  "emailSource": null
+  "email": "unokaluhali@mopa.gov.bd",
+  "emailSource": "https://kalukhali.rajbari.gov.bd/pages/officers (এস. এম. রেজাউল করিম)",
+  "emailAlt": null
  },
  {
   "slug": "shariatpur-shariatpur-sadar",
@@ -866,8 +952,9 @@
   "districtId": "shariatpur",
   "districtBn": "শরীয়তপুর",
   "districtEn": "Shariatpur",
-  "email": null,
-  "emailSource": null
+  "email": "unoshariatpur@mopa.gov.bd",
+  "emailSource": "https://sadar.shariatpur.gov.bd/pages/officers (ইলোরা ইয়াসমিন)",
+  "emailAlt": null
  },
  {
   "slug": "shariatpur-naria",
@@ -876,8 +963,9 @@
   "districtId": "shariatpur",
   "districtBn": "শরীয়তপুর",
   "districtEn": "Shariatpur",
-  "email": null,
-  "emailSource": null
+  "email": "unonaria@mopa.gov.bd",
+  "emailSource": "https://naria.shariatpur.gov.bd/pages/officers (জনাব মোঃ আব্দুল কাইয়ুম খান)",
+  "emailAlt": null
  },
  {
   "slug": "shariatpur-zajira",
@@ -886,8 +974,9 @@
   "districtId": "shariatpur",
   "districtBn": "শরীয়তপুর",
   "districtEn": "Shariatpur",
-  "email": null,
-  "emailSource": null
+  "email": "unozajira@mopa.gov.bd",
+  "emailSource": "https://zajira.shariatpur.gov.bd/pages/officers (মোঃ আল ইমরান)",
+  "emailAlt": null
  },
  {
   "slug": "shariatpur-gosairhat",
@@ -896,8 +985,9 @@
   "districtId": "shariatpur",
   "districtBn": "শরীয়তপুর",
   "districtEn": "Shariatpur",
-  "email": null,
-  "emailSource": null
+  "email": "unogoshairhat@mopa.gov.bd",
+  "emailSource": "https://gosairhat.shariatpur.gov.bd/pages/officers (নুশরাত আরা খানম)",
+  "emailAlt": null
  },
  {
   "slug": "shariatpur-bhedarganj",
@@ -906,8 +996,9 @@
   "districtId": "shariatpur",
   "districtBn": "শরীয়তপুর",
   "districtEn": "Shariatpur",
-  "email": null,
-  "emailSource": null
+  "email": "unobhedarganj@mopa.gov.bd",
+  "emailSource": "https://bhedarganj.shariatpur.gov.bd/pages/officers (মো: আবুবকর সিদ্দিক)",
+  "emailAlt": null
  },
  {
   "slug": "shariatpur-damudya",
@@ -916,8 +1007,9 @@
   "districtId": "shariatpur",
   "districtBn": "শরীয়তপুর",
   "districtEn": "Shariatpur",
-  "email": null,
-  "emailSource": null
+  "email": "unodamudya@mopa.gov.bd",
+  "emailSource": "https://damudya.shariatpur.gov.bd/pages/officers (মো: সালাহউদ্দিন আইয়ূবী)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-basail",
@@ -926,8 +1018,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unobashail@mopa.gov.bd",
+  "emailSource": "https://basail.tangail.gov.bd/pages/officers (মোঃ ইকবাল হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-bhuapur",
@@ -936,8 +1029,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unobhuapur@mopa.gov.bd",
+  "emailSource": "https://bhuapur.tangail.gov.bd/pages/officers (মো: মাহবুব হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-delduar",
@@ -946,8 +1040,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unodelduar@mopa.gov.bd",
+  "emailSource": "https://delduar.tangail.gov.bd/pages/officers (জোহরা সুলতানা যূথী)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-ghatail",
@@ -956,8 +1051,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unoghatail@mopa.gov.bd",
+  "emailSource": "https://ghatail.tangail.gov.bd/pages/officers (মোঃ মাহমাদুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-gopalpur",
@@ -966,8 +1062,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unogopalpur@mopa.gov.bd",
+  "emailSource": "https://gopalpur.tangail.gov.bd/pages/officers (মঞ্জুরুল মোর্শেদ)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-madhupur",
@@ -976,8 +1073,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unomadhupur@mopa.gov.bd",
+  "emailSource": "https://madhupur.tangail.gov.bd/pages/officers (মোঃ সাইফুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-mirzapur",
@@ -986,8 +1084,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unomirzapur@mopa.gov.bd",
+  "emailSource": "https://mirzapur.tangail.gov.bd/pages/officers (জহুরুল আলম)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-nagarpur",
@@ -996,8 +1095,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unonagarpur@mopa.gov.bd",
+  "emailSource": "https://nagarpur.tangail.gov.bd/pages/officers (লিখন বনিক)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-sakhipur",
@@ -1006,8 +1106,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unoshakhipur@mopa.gov.bd",
+  "emailSource": "https://sakhipur.tangail.gov.bd/pages/officers (মোঃ আশরাফুল আলম)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-tangail-sadar",
@@ -1016,8 +1117,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unotangail@mopa.gov.bd",
+  "emailSource": "https://tangailsadar.tangail.gov.bd/pages/officers (শাহীন মিয়া)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-kalihati",
@@ -1026,8 +1128,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unokalihati@mopa.gov.bd",
+  "emailSource": "https://kalihati.tangail.gov.bd/pages/officers (ফারজানা আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "tangail-dhanbari",
@@ -1036,8 +1139,9 @@
   "districtId": "tangail",
   "districtBn": "টাঙ্গাইল",
   "districtEn": "Tangail",
-  "email": null,
-  "emailSource": null
+  "email": "unodhanbari@mopa.gov.bd",
+  "emailSource": "https://dhanbari.tangail.gov.bd/pages/officers (নূরজাহান আক্তার সাথী)",
+  "emailAlt": null
  },
  {
   "slug": "bandarban-bandarban-sadar",
@@ -1046,8 +1150,9 @@
   "districtId": "bandarban",
   "districtBn": "বান্দরবান",
   "districtEn": "Bandarban",
-  "email": null,
-  "emailSource": null
+  "email": "unobandarban@mopa.gov.bd",
+  "emailSource": "https://sadar.bandarban.gov.bd/pages/officers (মারুফা সুলতানা খান হীরামনি)",
+  "emailAlt": null
  },
  {
   "slug": "bandarban-alikadam",
@@ -1056,8 +1161,9 @@
   "districtId": "bandarban",
   "districtBn": "বান্দরবান",
   "districtEn": "Bandarban",
-  "email": null,
-  "emailSource": null
+  "email": "unoalikadam@mopa.gov.bd",
+  "emailSource": "https://alikadam.bandarban.gov.bd/pages/officers (মনজুর আলম)",
+  "emailAlt": null
  },
  {
   "slug": "bandarban-naikhongchhari",
@@ -1066,8 +1172,9 @@
   "districtId": "bandarban",
   "districtBn": "বান্দরবান",
   "districtEn": "Bandarban",
-  "email": null,
-  "emailSource": null
+  "email": "unonaikhongchhari@mopa.gov.bd",
+  "emailSource": "https://naikhongchhari.bandarban.gov.bd/pages/officers (এনামুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "bandarban-rowangchhari",
@@ -1076,8 +1183,9 @@
   "districtId": "bandarban",
   "districtBn": "বান্দরবান",
   "districtEn": "Bandarban",
-  "email": null,
-  "emailSource": null
+  "email": "unorowangchari@mopa.gov.bd",
+  "emailSource": "https://rowangchhari.bandarban.gov.bd/pages/officers (তাজমিন আলম তুলি)",
+  "emailAlt": null
  },
  {
   "slug": "bandarban-lama",
@@ -1086,8 +1194,9 @@
   "districtId": "bandarban",
   "districtBn": "বান্দরবান",
   "districtEn": "Bandarban",
-  "email": null,
-  "emailSource": null
+  "email": "unolama@mopa.gov.bd",
+  "emailSource": "https://lama.bandarban.gov.bd/pages/officers (মোঃ মঈন উদ্দিন (১৮৫১৮))",
+  "emailAlt": null
  },
  {
   "slug": "bandarban-ruma",
@@ -1096,8 +1205,9 @@
   "districtId": "bandarban",
   "districtBn": "বান্দরবান",
   "districtEn": "Bandarban",
-  "email": null,
-  "emailSource": null
+  "email": "unoruma@mopa.gov.bd",
+  "emailSource": "https://ruma.bandarban.gov.bd/pages/officers (লিজা আক্তার বিথী)",
+  "emailAlt": null
  },
  {
   "slug": "bandarban-thanchi",
@@ -1106,8 +1216,9 @@
   "districtId": "bandarban",
   "districtBn": "বান্দরবান",
   "districtEn": "Bandarban",
-  "email": null,
-  "emailSource": null
+  "email": "unothanchi@mopa.gov.bd",
+  "emailSource": "https://thanchi.bandarban.gov.bd/pages/officers (মোহাম্মদ আব্দুল্লাহ-আল-ফয়সাল (১৮৩২৬))",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-brahmanbaria-sadar",
@@ -1116,8 +1227,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": null,
-  "emailSource": null
+  "email": "unobrahmanbaria@mopa.gov.bd",
+  "emailSource": "https://sadar.brahmanbaria.gov.bd/pages/officers (মাহমুদা জাহান)",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-kasba",
@@ -1126,8 +1238,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": null,
-  "emailSource": null
+  "email": "unokasba@mopa.gov.bd",
+  "emailSource": "https://kasba.brahmanbaria.gov.bd/pages/officers (মোঃ ছামিউল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-nasirnagar",
@@ -1136,8 +1249,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": null,
-  "emailSource": null
+  "email": "unonasirnagar@gmail.com",
+  "emailSource": "https://nasirnagar.brahmanbaria.gov.bd/pages/officers (শাহীনা নাছরিন)",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-sarail",
@@ -1146,8 +1260,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": null,
-  "emailSource": null
+  "email": "unosarail@mopa.gov.bd",
+  "emailSource": "https://sarail.brahmanbaria.gov.bd/pages/officers (মীর কামরুজ্জামান কবির)",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-ashuganj",
@@ -1156,8 +1271,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": null,
-  "emailSource": null
+  "email": "unoashuganj@mopa.gov.bd",
+  "emailSource": "https://ashuganj.brahmanbaria.gov.bd/pages/officers (মোঃ জামাল হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-akhaura",
@@ -1166,8 +1282,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": null,
-  "emailSource": null
+  "email": "unoakhaura@mopa.gov.bd",
+  "emailSource": "https://akhaura.brahmanbaria.gov.bd/pages/officers (তাপসী রাবেয়া)",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-nabinagar",
@@ -1176,8 +1293,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": "unonabinagar1@gmail.com",
-  "emailSource": "nabinagar.brahmanbaria.gov.bd notice PDF, hat-bazar ijara bigyapti, signed UNO Md Mahmudul Hasan, 26 Jan 2026"
+  "email": "unonabinagar@gmail.com",
+  "emailSource": "https://nabinagar.brahmanbaria.gov.bd/pages/officers (রাকিবুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-bancharampur",
@@ -1186,8 +1304,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": null,
-  "emailSource": null
+  "email": "unobancharampur@mopa.gov.bd",
+  "emailSource": "https://bancharampur.brahmanbaria.gov.bd/pages/officers (মোঃ আল এমরান খাঁন)",
+  "emailAlt": null
  },
  {
   "slug": "brahmanbaria-bijoynagar",
@@ -1196,8 +1315,9 @@
   "districtId": "brahmanbaria",
   "districtBn": "ব্রাহ্মণবাড়িয়া",
   "districtEn": "Brahmanbaria",
-  "email": null,
-  "emailSource": null
+  "email": "unobijoynagar@mopa.gov.bd",
+  "emailSource": "https://bijoynagar.brahmanbaria.gov.bd/pages/officers (মাহমুদুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "chandpur-haimchar",
@@ -1206,8 +1326,9 @@
   "districtId": "chandpur",
   "districtBn": "চাঁদপুর",
   "districtEn": "Chandpur",
-  "email": null,
-  "emailSource": null
+  "email": "unohaimcharchandpur@gmail.com",
+  "emailSource": "https://haimchar.chandpur.gov.bd/pages/officers (মোঃ নজরুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "chandpur-kachua",
@@ -1216,8 +1337,9 @@
   "districtId": "chandpur",
   "districtBn": "চাঁদপুর",
   "districtEn": "Chandpur",
-  "email": null,
-  "emailSource": null
+  "email": "unokachua@gmail.com",
+  "emailSource": "https://kachua.chandpur.gov.bd/pages/officers (জনাব অমিত রায়)",
+  "emailAlt": null
  },
  {
   "slug": "chandpur-shahrasti",
@@ -1226,8 +1348,9 @@
   "districtId": "chandpur",
   "districtBn": "চাঁদপুর",
   "districtEn": "Chandpur",
-  "email": null,
-  "emailSource": null
+  "email": "unoshahrastichandpur@gmail.com",
+  "emailSource": "https://shahrasti.chandpur.gov.bd/pages/officers (মনিরা খাতুন)",
+  "emailAlt": null
  },
  {
   "slug": "chandpur-chandpur-sadar",
@@ -1236,8 +1359,9 @@
   "districtId": "chandpur",
   "districtBn": "চাঁদপুর",
   "districtEn": "Chandpur",
-  "email": null,
-  "emailSource": null
+  "email": "unochandpursadar@gmail.com",
+  "emailSource": "https://sadar.chandpur.gov.bd/pages/officers (এস. এম. এন জামিউল হিকমা)",
+  "emailAlt": null
  },
  {
   "slug": "chandpur-matlab-south",
@@ -1246,8 +1370,9 @@
   "districtId": "chandpur",
   "districtBn": "চাঁদপুর",
   "districtEn": "Chandpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomatlabsouthchandpur@gmail.com",
+  "emailSource": "https://matlabsouth.chandpur.gov.bd/pages/officers (জনাব কে.এম. ইশমাম)",
+  "emailAlt": null
  },
  {
   "slug": "chandpur-hajiganj",
@@ -1257,7 +1382,9 @@
   "districtBn": "চাঁদপুর",
   "districtEn": "Chandpur",
   "email": null,
-  "emailSource": null
+  "emailSource": "https://hajiganj.chandpur.gov.bd/pages/officers (মো. ইবনে আল জায়েদ হোসেন)",
+  "emailAlt": null,
+  "lookupNote": "unusable address on portal: jayedyean@gmil.com"
  },
  {
   "slug": "chandpur-matlab-north",
@@ -1266,8 +1393,9 @@
   "districtId": "chandpur",
   "districtBn": "চাঁদপুর",
   "districtEn": "Chandpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomatlabnorthchandpur@gmail.com",
+  "emailSource": "https://matlabnorth.chandpur.gov.bd/pages/officers (জনাব মাহমুদা কুলসুম মনি)",
+  "emailAlt": null
  },
  {
   "slug": "chandpur-faridgonj",
@@ -1276,8 +1404,9 @@
   "districtId": "chandpur",
   "districtBn": "চাঁদপুর",
   "districtEn": "Chandpur",
-  "email": null,
-  "emailSource": null
+  "email": "unofaridgonjchandpur@gmail.com",
+  "emailSource": "https://faridgonj.chandpur.gov.bd/pages/officers (সেটু কুমার বড়ুয়া)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-rangunia",
@@ -1286,8 +1415,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unorangunia@mopa.gov.bd",
+  "emailSource": "https://rangunia.chattogram.gov.bd/pages/officers (মোঃ নাজমুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-sitakunda",
@@ -1296,8 +1426,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unositakunda@mopa.gov.bd",
+  "emailSource": "https://sitakunda.chattogram.gov.bd/pages/officers (মো: ফখরুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-mirsharai",
@@ -1306,8 +1437,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unomirsharai@mopa.gov.bd",
+  "emailSource": "https://mirsharai.chattogram.gov.bd/pages/officers (সোমাইয়া আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-patiya",
@@ -1316,8 +1448,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unopatiya30@gmail.com",
+  "emailSource": "https://patiya.chattogram.gov.bd/pages/officers (ফারহানুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-sandwip",
@@ -1326,8 +1459,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unosandwip@gmail.com",
+  "emailSource": "https://sandwip.chattogram.gov.bd/pages/officers (আমজাদ হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-banshkhali",
@@ -1336,8 +1470,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unobanshkhali@mopa.gov.bd",
+  "emailSource": "https://banshkhali.chattogram.gov.bd/pages/officers (মোঃ রুহুল আমিন)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-boalkhali",
@@ -1346,8 +1481,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unoboalkhali@mopa.gov.bd",
+  "emailSource": "https://boalkhali.chattogram.gov.bd/pages/officers (মেহেদী হাসান ফারুক)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-anwara",
@@ -1356,8 +1492,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unoanwara@mopa.gov.bd",
+  "emailSource": "https://anwara.chattogram.gov.bd/pages/officers (মোঃ মহিন উদ্দিন)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-chandanaish",
@@ -1366,8 +1503,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unochandanaish@mopa.gov.bd",
+  "emailSource": "https://chandanaish.chattogram.gov.bd/pages/officers (মো. আবদুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-satkania",
@@ -1376,8 +1514,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unosatkania@mopa.gov.bd",
+  "emailSource": "https://satkania.chattogram.gov.bd/pages/officers (খোন্দকার মাহমুদুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-lohagara",
@@ -1386,8 +1525,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unolohagara@gmail.com",
+  "emailSource": "https://lohagara.chattogram.gov.bd/pages/officers (মোঃ বায়েজীদ-বিন-আখন্দ)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-hathazari",
@@ -1396,8 +1536,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unohathazari@mopa.gov.bd",
+  "emailSource": "https://hathazari.chattogram.gov.bd/pages/officers (জনাব মুহাম্মদ আবদুল্লাহ আল মুমিন)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-fatikchhari",
@@ -1406,8 +1547,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unofatikchari@mopa.gov.bd",
+  "emailSource": "https://fatikchhari.chattogram.gov.bd/pages/officers (সাঈদ মোহাম্মদ ইব্রাহীম)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-raozan",
@@ -1416,8 +1558,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unorawzan@mopa.gov.bd",
+  "emailSource": "https://raozan.chattogram.gov.bd/pages/officers (এস. এম. রাহাতুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "chattogram-karnafuli",
@@ -1426,8 +1569,9 @@
   "districtId": "chattogram",
   "districtBn": "চট্টগ্রাম",
   "districtEn": "Chattogram",
-  "email": null,
-  "emailSource": null
+  "email": "unokarnafuli@mopa.gov.bd",
+  "emailSource": "https://karnafuli.chattogram.gov.bd/pages/officers (মোঃ রিদুয়ানুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-coxsbazar-sadar",
@@ -1436,8 +1580,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unocoxsbazar@mopa.gov.bd",
+  "emailSource": "https://sadar.coxsbazar.gov.bd/pages/officers (তাহমিনা আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-chakaria",
@@ -1446,8 +1591,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unochakaria2@gmail.com",
+  "emailSource": "https://chakaria.coxsbazar.gov.bd/pages/officers (শাহীন দেলোয়ার)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-kutubdia",
@@ -1456,8 +1602,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unokutubdia@mopa.gov.bd",
+  "emailSource": "https://kutubdia.coxsbazar.gov.bd/pages/officers (মোঃ মিজানুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-ukhiya",
@@ -1466,8 +1613,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unoukhia@mopa.gov.bd",
+  "emailSource": "https://ukhiya.coxsbazar.gov.bd/pages/officers (জনাব পান্না আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-moheshkhali",
@@ -1476,8 +1624,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unomoheshkhali@mopa.gov.bd",
+  "emailSource": "https://moheshkhali.coxsbazar.gov.bd/pages/officers (ইমরান-মাহমুদ-ডালিম)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-pekua",
@@ -1486,8 +1635,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unopekua@mopa.gov.bd",
+  "emailSource": "https://pekua.coxsbazar.gov.bd/pages/officers (রফিকুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-ramu",
@@ -1496,8 +1646,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unoramu@mopa.gov.bd",
+  "emailSource": "https://ramu.coxsbazar.gov.bd/pages/officers (মোঃ জিল্লুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-teknaf",
@@ -1506,8 +1657,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unoteknaf@mopa.gov.bd",
+  "emailSource": "https://teknaf.coxsbazar.gov.bd/pages/officers (এস.এম অনীক চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "coxsbazar-eidgaon",
@@ -1516,8 +1668,9 @@
   "districtId": "coxsbazar",
   "districtBn": "কক্সবাজার",
   "districtEn": "Cox's Bazar",
-  "email": null,
-  "emailSource": null
+  "email": "unoeidgaon@gmail.com",
+  "emailSource": "https://eidgaon.coxsbazar.gov.bd/pages/officers (মংচিংনু মারমা)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-debidwar",
@@ -1526,8 +1679,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unodebidwar@mopa.gov.bd",
+  "emailSource": "https://debidwar.cumilla.gov.bd/pages/officers (অশোক বিক্রম চাকমা)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-barura",
@@ -1536,8 +1690,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unobarura@gmail.com",
+  "emailSource": "https://barura.cumilla.gov.bd/pages/officers (আসাদুজ্জামান রনি)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-brahmanpara",
@@ -1546,8 +1701,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unobrahmanpara@gmail.com",
+  "emailSource": "https://brahmanpara.cumilla.gov.bd/pages/officers (মুন্নী ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-chandina",
@@ -1556,8 +1712,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unochandina@gmail.com",
+  "emailSource": "https://chandina.cumilla.gov.bd/pages/officers (মোহাম্মদ আশরাফুল হক)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-chauddagram",
@@ -1566,8 +1723,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unochouddagram1@gmail.com",
+  "emailSource": "https://chauddagram.cumilla.gov.bd/pages/officers (শাহাদাৎ হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-daudkandi",
@@ -1576,8 +1734,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unodaudkandi@mopa.gov.bd",
+  "emailSource": "https://daudkandi.cumilla.gov.bd/pages/officers (নাছরীন আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-homna",
@@ -1586,8 +1745,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unohomna@mopa.gov.bd",
+  "emailSource": "https://homna.cumilla.gov.bd/pages/officers (মোঃ শহিদুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-laksam",
@@ -1596,8 +1756,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unolaksam1@gmail.com",
+  "emailSource": "https://laksam.cumilla.gov.bd/pages/officers (নার্গিস সুলতানা)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-muradnagar",
@@ -1606,8 +1767,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unomuradnagar1@gmail.com",
+  "emailSource": "https://muradnagar.cumilla.gov.bd/pages/officers (এ.বি.এম. সারোয়ার রাব্বী)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-nangalkot",
@@ -1616,8 +1778,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unonangalkot@gmail.com",
+  "emailSource": "https://nangalkot.cumilla.gov.bd/pages/officers (মোঃ আবু রায়হান)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-comilla-sadar",
@@ -1626,8 +1789,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unocomillasadar@gmail.com",
+  "emailSource": "https://comillasadar.cumilla.gov.bd/pages/officers (ফাতেমা তুজ জোহরা)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-meghna",
@@ -1636,8 +1800,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unomeghna@mopa.gov.bd",
+  "emailSource": "https://meghna.cumilla.gov.bd/pages/officers (মৌসুমী আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-monohargonj",
@@ -1646,8 +1811,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unomonoharganj@gmail.com",
+  "emailSource": "https://monohargonj.cumilla.gov.bd/pages/officers (গাজালা পারভীন রুহি)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-sadarsouth",
@@ -1656,8 +1822,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unocomillasadarsouth@gmail.com",
+  "emailSource": "https://sadarsouth.cumilla.gov.bd/pages/officers (সুজন চন্দ্র রায়)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-titas",
@@ -1666,8 +1833,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unotitas1@gmail.com",
+  "emailSource": "https://titas.cumilla.gov.bd/pages/officers (মাহমুদুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-burichang",
@@ -1676,8 +1844,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unoburichang1@gmail.com",
+  "emailSource": "https://burichang.cumilla.gov.bd/pages/officers (মোঃ তানভীর হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "cumilla-lalmai",
@@ -1686,8 +1855,9 @@
   "districtId": "cumilla",
   "districtBn": "কুমিল্লা",
   "districtEn": "Cumilla",
-  "email": null,
-  "emailSource": null
+  "email": "unolalmai@gmail.com",
+  "emailSource": "https://lalmai.cumilla.gov.bd/pages/officers (সুব্রত বিশ্বাস দাস)",
+  "emailAlt": null
  },
  {
   "slug": "feni-chhagalnaiya",
@@ -1696,8 +1866,9 @@
   "districtId": "feni",
   "districtBn": "ফেনী",
   "districtEn": "Feni",
-  "email": null,
-  "emailSource": null
+  "email": "unochagalnaiya@mopa.gov.bd",
+  "emailSource": "https://chhagalnaiya.feni.gov.bd/pages/officers (সৈয়দ ফারহানা পৃথা)",
+  "emailAlt": null
  },
  {
   "slug": "feni-feni-sadar",
@@ -1706,8 +1877,9 @@
   "districtId": "feni",
   "districtBn": "ফেনী",
   "districtEn": "Feni",
-  "email": null,
-  "emailSource": null
+  "email": "unofenisadar@gmail.com",
+  "emailSource": "https://sadar.feni.gov.bd/pages/officers (সুলতানা নাসরিন কান্তা)",
+  "emailAlt": null
  },
  {
   "slug": "feni-sonagazi",
@@ -1716,8 +1888,9 @@
   "districtId": "feni",
   "districtBn": "ফেনী",
   "districtEn": "Feni",
-  "email": null,
-  "emailSource": null
+  "email": "unosonagazi@mopa.gov.bd",
+  "emailSource": "https://sonagazi.feni.gov.bd/pages/officers (মারজান হোসাইন)",
+  "emailAlt": null
  },
  {
   "slug": "feni-fulgazi",
@@ -1726,8 +1899,9 @@
   "districtId": "feni",
   "districtBn": "ফেনী",
   "districtEn": "Feni",
-  "email": null,
-  "emailSource": null
+  "email": "unofulgazi@mopa.gov.bd",
+  "emailSource": "https://fulgazi.feni.gov.bd/pages/officers (মোহাম্মদ কাউছার হামিদ)",
+  "emailAlt": null
  },
  {
   "slug": "feni-parshuram",
@@ -1736,8 +1910,9 @@
   "districtId": "feni",
   "districtBn": "ফেনী",
   "districtEn": "Feni",
-  "email": null,
-  "emailSource": null
+  "email": "unoparshuram@mopa.gov.bd",
+  "emailSource": "https://parshuram.feni.gov.bd/pages/officers (জনাব অতনু বড়ুয়া)",
+  "emailAlt": null
  },
  {
   "slug": "feni-daganbhuiyan",
@@ -1746,8 +1921,9 @@
   "districtId": "feni",
   "districtBn": "ফেনী",
   "districtEn": "Feni",
-  "email": null,
-  "emailSource": null
+  "email": "unodaganbhuiyan@mopa.gov.bd",
+  "emailSource": "https://daganbhuiyan.feni.gov.bd/pages/officers (মোঃ শাহীদুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-khagrachhari-sadar",
@@ -1756,8 +1932,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unokhagrachari@mopa.gov.bd",
+  "emailSource": "https://sadar.khagrachhari.gov.bd/pages/officers (ফারিয়া সুলতানা)",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-dighinala",
@@ -1766,8 +1943,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unodighinala@mopa.gov.bd",
+  "emailSource": "https://dighinala.khagrachhari.gov.bd/pages/officers (জনাব তানজিল পারভেজ)",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-panchari",
@@ -1776,8 +1954,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unopanchhari@mopa.gov.bd",
+  "emailSource": "https://panchari.khagrachhari.gov.bd/pages/officers (ফারহানা নাসরিন)",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-laxmichhari",
@@ -1786,8 +1965,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unolaxmichari@gmail.com",
+  "emailSource": "https://laxmichhari.khagrachhari.gov.bd/pages/officers (মোঃ রিফাতুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-mohalchari",
@@ -1796,8 +1976,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unomohalchari@mopa.gov.bd",
+  "emailSource": "https://mohalchari.khagrachhari.gov.bd/pages/officers (জনাব মো: এরফানুল হক চৌধুরী (১৮৩৪৮))",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-manikchari",
@@ -1806,8 +1987,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unomanikchari@mopa.gov.bd",
+  "emailSource": "https://manikchari.khagrachhari.gov.bd/pages/officers (তাহমিনা আফরোজ ভূঁইয়া)",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-ramgarh",
@@ -1816,8 +1998,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unoramgarh@gmail.com",
+  "emailSource": "https://ramgarh.khagrachhari.gov.bd/pages/officers (কাজী শামীম)",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-matiranga",
@@ -1826,8 +2009,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unomatiranga@mopa.gov.bd",
+  "emailSource": "https://matiranga.khagrachhari.gov.bd/pages/officers (উম্মে তাহমিনা মিতু)",
+  "emailAlt": null
  },
  {
   "slug": "khagrachhari-guimara",
@@ -1836,8 +2020,9 @@
   "districtId": "khagrachhari",
   "districtBn": "খাগড়াছড়ি",
   "districtEn": "Khagrachhari",
-  "email": null,
-  "emailSource": null
+  "email": "unoguimara@gmail.com",
+  "emailSource": "https://guimara.khagrachhari.gov.bd/pages/officers (মিসকাতুল তামান্না)",
+  "emailAlt": null
  },
  {
   "slug": "lakshmipur-lakshmipur-sadar",
@@ -1846,8 +2031,9 @@
   "districtId": "lakshmipur",
   "districtBn": "লক্ষ্মীপুর",
   "districtEn": "Lakshmipur",
-  "email": null,
-  "emailSource": null
+  "email": "unosadarlakshmipur@gmail.com",
+  "emailSource": "https://sadar.lakshmipur.gov.bd/pages/officers (ক্যাথোয়াইপ্রু মারমা)",
+  "emailAlt": null
  },
  {
   "slug": "lakshmipur-kamalnagar",
@@ -1856,8 +2042,9 @@
   "districtId": "lakshmipur",
   "districtBn": "লক্ষ্মীপুর",
   "districtEn": "Lakshmipur",
-  "email": null,
-  "emailSource": null
+  "email": "unokamalnagar@mopa.gov.bd",
+  "emailSource": "https://kamalnagar.lakshmipur.gov.bd/pages/officers (মো: রাহাত উজ জামান)",
+  "emailAlt": null
  },
  {
   "slug": "lakshmipur-raipur",
@@ -1866,8 +2053,9 @@
   "districtId": "lakshmipur",
   "districtBn": "লক্ষ্মীপুর",
   "districtEn": "Lakshmipur",
-  "email": null,
-  "emailSource": null
+  "email": "unoraipurlakshmipur@gmail.com",
+  "emailSource": "https://raipur.lakshmipur.gov.bd/pages/officers (মেহেদী হাসান কাউছার)",
+  "emailAlt": null
  },
  {
   "slug": "lakshmipur-ramgati",
@@ -1876,8 +2064,9 @@
   "districtId": "lakshmipur",
   "districtBn": "লক্ষ্মীপুর",
   "districtEn": "Lakshmipur",
-  "email": null,
-  "emailSource": null
+  "email": "unoramgati@mopa.gov.bd",
+  "emailSource": "https://ramgati.lakshmipur.gov.bd/pages/officers (শেখ এহসান উদ্দীন)",
+  "emailAlt": null
  },
  {
   "slug": "lakshmipur-ramganj",
@@ -1886,8 +2075,9 @@
   "districtId": "lakshmipur",
   "districtBn": "লক্ষ্মীপুর",
   "districtEn": "Lakshmipur",
-  "email": null,
-  "emailSource": null
+  "email": "unoramganj@gmail.com",
+  "emailSource": "https://ramganj.lakshmipur.gov.bd/pages/officers (কাজী আতিকুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-noakhali-sadar",
@@ -1896,8 +2086,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unonoakhali@mopa.gov.bd",
+  "emailSource": "https://sadar.noakhali.gov.bd/pages/officers (হোমায়রা ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-companiganj",
@@ -1906,8 +2097,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unocompaniganjnoakhali@mopa.gov.bd",
+  "emailSource": "https://companiganj.noakhali.gov.bd/pages/officers (মোঃ মাসুদুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-begumganj",
@@ -1916,8 +2108,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unobegumganj@mopa.gov.bd",
+  "emailSource": "https://begumganj.noakhali.gov.bd/pages/officers (মো. কায়েসুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-hatia",
@@ -1926,8 +2119,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unohatiya@mopa.gov.bd",
+  "emailSource": "https://hatia.noakhali.gov.bd/pages/officers (রাসেল ইকবাল)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-subarnachar",
@@ -1936,8 +2130,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unoshubarnachar@mopa.gov.bd",
+  "emailSource": "https://subarnachar.noakhali.gov.bd/pages/officers (আকিব ওসমান)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-kabirhat",
@@ -1946,8 +2141,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unokabirhat@mopa.gov.bd",
+  "emailSource": "https://kabirhat.noakhali.gov.bd/pages/officers (পূদম পুষ্প চাকমা)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-senbug",
@@ -1956,8 +2152,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unosenbug@mopa.gov.bd",
+  "emailSource": "https://senbug.noakhali.gov.bd/pages/officers (মুহসিয়া তাবাসসুম)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-chatkhil",
@@ -1966,8 +2163,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unochatkhil@mopa.gov.bd",
+  "emailSource": "https://chatkhil.noakhali.gov.bd/pages/officers (মিজানুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "noakhali-sonaimori",
@@ -1976,8 +2174,9 @@
   "districtId": "noakhali",
   "districtBn": "নোয়াখালী",
   "districtEn": "Noakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unosonaimuri@mopa.gov.bd",
+  "emailSource": "https://sonaimuri.noakhali.gov.bd/pages/officers (নাছরিন আকতার)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-rangamati-sadar",
@@ -1986,8 +2185,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unorangamati@mopa.gov.bd",
+  "emailSource": "https://sadar.rangamati.gov.bd/pages/officers (মোঃ রাজিব হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-kaptai",
@@ -1996,8 +2196,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unokaptai@mopa.gov.bd",
+  "emailSource": "https://kaptai.rangamati.gov.bd/pages/officers (মোঃ রায়হানুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-kawkhali",
@@ -2006,8 +2207,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unokawkhalirangamati@mopa.gov.bd",
+  "emailSource": "https://kawkhali.rangamati.gov.bd/pages/officers (মোঃ রাজিব হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-baghaichari",
@@ -2016,8 +2218,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unobaghaichari@mopa.gov.bd",
+  "emailSource": "https://baghaichari.rangamati.gov.bd/pages/officers (জনাব আমেনা মারজান)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-barkal",
@@ -2026,8 +2229,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unobarkal@mopa.gov.bd",
+  "emailSource": "https://barkal.rangamati.gov.bd/pages/officers (রাজীব দাশ পুরকায়স্থ)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-langadu",
@@ -2036,8 +2240,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unolangadu@mopa.gov.bd",
+  "emailSource": "https://langadu.rangamati.gov.bd/pages/officers (জাহাঙ্গীর হোসাইন)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-rajasthali",
@@ -2046,8 +2251,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unorajasthali@mopa.gov.bd",
+  "emailSource": "https://rajasthali.rangamati.gov.bd/pages/officers (ইউছুফ হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-belaichari",
@@ -2056,8 +2262,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unobelaichhari@mopa.gov.bd",
+  "emailSource": "https://belaichari.rangamati.gov.bd/pages/officers (মো: জাকির হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-juraichari",
@@ -2066,8 +2273,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unojuraichari@mopa.gov.bd",
+  "emailSource": "https://juraichari.rangamati.gov.bd/pages/officers (মো: জাকির হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "rangamati-naniarchar",
@@ -2076,8 +2284,9 @@
   "districtId": "rangamati",
   "districtBn": "রাঙ্গামাটি",
   "districtEn": "Rangamati",
-  "email": null,
-  "emailSource": null
+  "email": "unonaniarcharrangamati@mopa.gov.bd",
+  "emailSource": "https://naniarchar.rangamati.gov.bd/pages/officers (রাজীব দাশ পুরকায়স্থ)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-kahaloo",
@@ -2086,8 +2295,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unokahaloo@mopa.gov.bd",
+  "emailSource": "https://kahaloo.bogura.gov.bd/pages/officers (মোছাঃ মলিহা খানম)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-bogra-sadar",
@@ -2096,8 +2306,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unobogra@mopa.gov.bd",
+  "emailSource": "https://sadar.bogura.gov.bd/pages/officers (মোঃ আব্দুল ওয়াজেদ)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-shariakandi",
@@ -2106,8 +2317,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unosariakandi@mopa.gov.bd",
+  "emailSource": "https://shariakandi.bogura.gov.bd/pages/officers (এস এম মিকাইল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-shajahanpur",
@@ -2116,8 +2328,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unoshajahanpur@mopa.gov.bd",
+  "emailSource": "https://shajahanpur.bogura.gov.bd/pages/officers (মোঃ তাইফুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-dupchanchia",
@@ -2126,8 +2339,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unodupchanchia@mopa.gov.bd",
+  "emailSource": "https://dupchanchia.bogura.gov.bd/pages/officers (মোঃ শাহ্‌রুখ খান)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-adamdighi",
@@ -2136,8 +2350,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unoadamdighi@mopa.gov.bd",
+  "emailSource": "https://adamdighi.bogura.gov.bd/pages/officers (মাসুমা বেগম)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-nondigram",
@@ -2146,8 +2361,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unonandigram@mopa.gov.bd",
+  "emailSource": "https://nondigram.bogura.gov.bd/pages/officers (শারমিন আরা)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-sonatala",
@@ -2156,8 +2372,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unosonatala@mopa.gov.bd",
+  "emailSource": "https://sonatala.bogura.gov.bd/pages/officers (স্বীকৃতি প্রামানিক)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-dhunot",
@@ -2166,8 +2383,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unodhunat@mopa.gov.bd",
+  "emailSource": "https://dhunot.bogura.gov.bd/pages/officers (আরিফ উল্লাহ নিজামী)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-gabtali",
@@ -2176,8 +2394,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unogabtali@mopa.gov.bd",
+  "emailSource": "https://gabtali.bogura.gov.bd/pages/officers (জনাব মোহাম্মদ হাফিজুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-sherpur",
@@ -2186,8 +2405,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unosherpurbogra@mopa.gov.bd",
+  "emailSource": "https://sherpur.bogura.gov.bd/pages/officers (মোঃ সাইদুজ্জামান হিমু)",
+  "emailAlt": null
  },
  {
   "slug": "bogura-shibganj",
@@ -2196,8 +2416,9 @@
   "districtId": "bogura",
   "districtBn": "বগুড়া",
   "districtEn": "Bogura",
-  "email": null,
-  "emailSource": null
+  "email": "unoshibganjbogra@mopa.gov.bd",
+  "emailSource": "https://shibganj.bogura.gov.bd/pages/officers (জিয়াউর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "chapainawabganj-chapainawabganj-sadar",
@@ -2206,8 +2427,9 @@
   "districtId": "chapainawabganj",
   "districtBn": "চাঁপাইনবাবগঞ্জ",
   "districtEn": "Chapainawabganj",
-  "email": null,
-  "emailSource": null
+  "email": "unosadarchapai@gmail.com",
+  "emailSource": "https://chapainawabganjsadar.chapainawabganj.gov.bd/pages/officers (মারুফ আফজাল রাজন)",
+  "emailAlt": null
  },
  {
   "slug": "chapainawabganj-gomostapur",
@@ -2216,8 +2438,9 @@
   "districtId": "chapainawabganj",
   "districtBn": "চাঁপাইনবাবগঞ্জ",
   "districtEn": "Chapainawabganj",
-  "email": null,
-  "emailSource": null
+  "email": "unogomastapur@mopa.gov.bd",
+  "emailSource": "https://gomostapur.chapainawabganj.gov.bd/pages/officers (মোঃ জিল্লুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "chapainawabganj-nachol",
@@ -2226,8 +2449,9 @@
   "districtId": "chapainawabganj",
   "districtBn": "চাঁপাইনবাবগঞ্জ",
   "districtEn": "Chapainawabganj",
-  "email": null,
-  "emailSource": null
+  "email": "unonachole@mopa.gov.bd",
+  "emailSource": "https://nachol.chapainawabganj.gov.bd/pages/officers (প্রিয়াংকা দাস)",
+  "emailAlt": null
  },
  {
   "slug": "chapainawabganj-bholahat",
@@ -2236,8 +2460,9 @@
   "districtId": "chapainawabganj",
   "districtBn": "চাঁপাইনবাবগঞ্জ",
   "districtEn": "Chapainawabganj",
-  "email": null,
-  "emailSource": null
+  "email": "unobholahat@mopa.gov.bd",
+  "emailSource": "https://bholahat.chapainawabganj.gov.bd/pages/officers (মোঃ নাহিদ হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "chapainawabganj-shibganj",
@@ -2246,8 +2471,9 @@
   "districtId": "chapainawabganj",
   "districtBn": "চাঁপাইনবাবগঞ্জ",
   "districtEn": "Chapainawabganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoshibganjchapainawabganj@mopa.gov.bd",
+  "emailSource": "https://shibganj.chapainawabganj.gov.bd/pages/officers (মাজহারুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "joypurhat-akkelpur",
@@ -2256,8 +2482,9 @@
   "districtId": "joypurhat",
   "districtBn": "জয়পুরহাট",
   "districtEn": "Joypurhat",
-  "email": null,
-  "emailSource": null
+  "email": "unoakkelpur@mopa.gov.bd",
+  "emailSource": "https://akkelpur.joypurhat.gov.bd/pages/officers (আশিক-উর-রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "joypurhat-kalai",
@@ -2266,8 +2493,9 @@
   "districtId": "joypurhat",
   "districtBn": "জয়পুরহাট",
   "districtEn": "Joypurhat",
-  "email": null,
-  "emailSource": null
+  "email": "unokalai@mopa.gov.bd",
+  "emailSource": "https://kalai.joypurhat.gov.bd/pages/officers (ফয়সাল আহমেদ)",
+  "emailAlt": null
  },
  {
   "slug": "joypurhat-khetlal",
@@ -2276,8 +2504,9 @@
   "districtId": "joypurhat",
   "districtBn": "জয়পুরহাট",
   "districtEn": "Joypurhat",
-  "email": null,
-  "emailSource": null
+  "email": "unokhetlal@mopa.gov.bd",
+  "emailSource": "https://khetlal.joypurhat.gov.bd/pages/officers (জাকির মুন্সী)",
+  "emailAlt": null
  },
  {
   "slug": "joypurhat-panchbibi",
@@ -2286,8 +2515,9 @@
   "districtId": "joypurhat",
   "districtBn": "জয়পুরহাট",
   "districtEn": "Joypurhat",
-  "email": null,
-  "emailSource": null
+  "email": "unopanchbibi@mopa.gov.bd",
+  "emailSource": "https://panchbibi.joypurhat.gov.bd/pages/officers (কাশপিয়া তাসরিন)",
+  "emailAlt": null
  },
  {
   "slug": "joypurhat-joypurhat-sadar",
@@ -2296,8 +2526,9 @@
   "districtId": "joypurhat",
   "districtBn": "জয়পুরহাট",
   "districtEn": "Joypurhat",
-  "email": null,
-  "emailSource": null
+  "email": "unojoypurhat@mopa.gov.bd",
+  "emailSource": "https://joypurhatsadar.joypurhat.gov.bd/pages/officers (মো: মাহমুদুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-mohadevpur",
@@ -2306,8 +2537,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unomohadevpur@mopa.gov.bd",
+  "emailSource": "https://mohadevpur.naogaon.gov.bd/pages/officers (মানজুরা মুশাররফ)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-badalgachi",
@@ -2316,8 +2548,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unobadalgachi@mopa.gov.bd",
+  "emailSource": "https://badalgachi.naogaon.gov.bd/pages/officers (জনাব ইসরাত জাহান ছনি)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-patnitala",
@@ -2326,8 +2559,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unopatnitala@mopa.gov.bd",
+  "emailSource": "https://patnitala.naogaon.gov.bd/pages/officers (রিফাত আরা)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-dhamoirhat",
@@ -2336,8 +2570,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unodhamoirhat@mopa.gov.bd",
+  "emailSource": "https://dhamoirhat.naogaon.gov.bd/pages/officers (কাজী তাহমিনা সারমিন)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-niamatpur",
@@ -2346,8 +2581,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unoniamatpur@mopa.gov.bd",
+  "emailSource": "https://niamatpur.naogaon.gov.bd/pages/officers (মোছাঃ মুর্শিদা খাতুন)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-manda",
@@ -2356,8 +2592,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unomanda@mopa.gov.bd",
+  "emailSource": "https://manda.naogaon.gov.bd/pages/officers (আখতার জাহান সাথী)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-atrai",
@@ -2366,8 +2603,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unoatrai@mopa.gov.bd",
+  "emailSource": "https://atrai.naogaon.gov.bd/pages/officers (মোঃ মনিরুজ্জামান)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-raninagar",
@@ -2376,8 +2614,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unoraninagar@mopa.gov.bd",
+  "emailSource": "https://raninagar.naogaon.gov.bd/pages/officers (মোঃ রাকিবুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-naogaon-sadar",
@@ -2386,8 +2625,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unonaogaon@mopa.gov.bd",
+  "emailSource": "https://naogaonsadar.naogaon.gov.bd/pages/officers (মোঃ নূরুল আমিন)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-porsha",
@@ -2396,8 +2636,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unoporsha@mopa.gov.bd",
+  "emailSource": "https://porsha.naogaon.gov.bd/pages/officers (রাকিবুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "naogaon-sapahar",
@@ -2406,8 +2647,9 @@
   "districtId": "naogaon",
   "districtBn": "নওগাঁ",
   "districtEn": "Naogaon",
-  "email": null,
-  "emailSource": null
+  "email": "unosapahar@mopa.gov.bd",
+  "emailSource": "https://sapahar.naogaon.gov.bd/pages/officers (রোমানা রিয়াজ)",
+  "emailAlt": null
  },
  {
   "slug": "natore-natore-sadar",
@@ -2416,8 +2658,9 @@
   "districtId": "natore",
   "districtBn": "নাটোর",
   "districtEn": "Natore",
-  "email": null,
-  "emailSource": null
+  "email": "unonatore@mopa.gov.bd",
+  "emailSource": "https://natoresadar.natore.gov.bd/pages/officers (মোঃ আজাহার আলী)",
+  "emailAlt": null
  },
  {
   "slug": "natore-singra",
@@ -2426,8 +2669,9 @@
   "districtId": "natore",
   "districtBn": "নাটোর",
   "districtEn": "Natore",
-  "email": null,
-  "emailSource": null
+  "email": "unosingra@mopa.gov.bd",
+  "emailSource": "https://singra.natore.gov.bd/pages/officers (আব্দুল্লাহ আল রিফাত)",
+  "emailAlt": null
  },
  {
   "slug": "natore-baraigram",
@@ -2436,8 +2680,9 @@
   "districtId": "natore",
   "districtBn": "নাটোর",
   "districtEn": "Natore",
-  "email": null,
-  "emailSource": null
+  "email": "unobaraigram@mopa.gov.bd",
+  "emailSource": "https://baraigram.natore.gov.bd/pages/officers (লায়লা জান্নাতুল ফেরদৌস)",
+  "emailAlt": null
  },
  {
   "slug": "natore-bagatipara",
@@ -2446,8 +2691,9 @@
   "districtId": "natore",
   "districtBn": "নাটোর",
   "districtEn": "Natore",
-  "email": null,
-  "emailSource": null
+  "email": "unobagatipara@mopa.gov.bd",
+  "emailSource": "https://bagatipara.natore.gov.bd/pages/officers (ইশরাত জাহান পিয়া)",
+  "emailAlt": null
  },
  {
   "slug": "natore-lalpur",
@@ -2456,8 +2702,9 @@
   "districtId": "natore",
   "districtBn": "নাটোর",
   "districtEn": "Natore",
-  "email": null,
-  "emailSource": null
+  "email": "unolalpur@mopa.gov.bd",
+  "emailSource": "https://lalpur.natore.gov.bd/pages/officers (মোঃ আবীর হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "natore-gurudaspur",
@@ -2466,8 +2713,9 @@
   "districtId": "natore",
   "districtBn": "নাটোর",
   "districtEn": "Natore",
-  "email": null,
-  "emailSource": null
+  "email": "unogurudaspur@mopa.gov.bd",
+  "emailSource": "https://gurudaspur.natore.gov.bd/pages/officers (ফাহমিদা আফরোজ)",
+  "emailAlt": null
  },
  {
   "slug": "natore-naldanga",
@@ -2476,8 +2724,9 @@
   "districtId": "natore",
   "districtBn": "নাটোর",
   "districtEn": "Natore",
-  "email": null,
-  "emailSource": null
+  "email": "unonaldanga@mopa.gov.bd",
+  "emailSource": "https://naldanga.natore.gov.bd/pages/officers (মোঃ আল এমরান খাঁন)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-sujanagar",
@@ -2486,8 +2735,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unosujanagar@gmail.com",
+  "emailSource": "https://sujanagar.pabna.gov.bd/pages/officers (মীর রাশেদুজ্জামান রাশেদ)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-ishurdi",
@@ -2496,8 +2746,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unoishurdi@mopa.gov.bd",
+  "emailSource": "https://ishurdi.pabna.gov.bd/pages/officers (হাসান মোহাম্মদ শোয়াইব)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-bhangura",
@@ -2506,8 +2757,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unobhangura@mopa.gov.bd",
+  "emailSource": "https://bhangura.pabna.gov.bd/pages/officers (মোঃ আরিফুজ্জামান)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-pabna-sadar",
@@ -2516,8 +2768,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unopabna@mopa.gov.bd",
+  "emailSource": "https://pabnasadar.pabna.gov.bd/pages/officers (তামারা তাসবিহা)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-bera",
@@ -2526,8 +2779,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unobera@mopa.gov.bd",
+  "emailSource": "https://bera.pabna.gov.bd/pages/officers (রুনাল্ট চাকমা)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-atghoria",
@@ -2536,8 +2790,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unoatghoria@mopa.gov.bd",
+  "emailSource": "https://atghoria.pabna.gov.bd/pages/officers (মোঃ তাহমিদুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-chatmohar",
@@ -2546,8 +2801,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unochatmohar@mopa.gov.bd",
+  "emailSource": "https://chatmohar.pabna.gov.bd/pages/officers (মুসা নাসের চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-santhia",
@@ -2556,8 +2812,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unosanthia@mopa.gov.bd",
+  "emailSource": "https://santhia.pabna.gov.bd/pages/officers (রিজু তামান্না)",
+  "emailAlt": null
  },
  {
   "slug": "pabna-faridpur",
@@ -2566,8 +2823,9 @@
   "districtId": "pabna",
   "districtBn": "পাবনা",
   "districtEn": "Pabna",
-  "email": null,
-  "emailSource": null
+  "email": "unofaridpurpabna@mopa.gov.bd",
+  "emailSource": "https://faridpur.pabna.gov.bd/pages/officers (উম্মে ইমামা বানিন)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-paba",
@@ -2576,8 +2834,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unopaba@mopa.gov.bd",
+  "emailSource": "https://paba.rajshahi.gov.bd/pages/officers (মো: ইবনুল আবেদীন)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-durgapur",
@@ -2586,8 +2845,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unodurgapurrajshahi@mopa.gov.bd",
+  "emailSource": "https://durgapur.rajshahi.gov.bd/pages/officers (উম্মে হাবিবা ফারজানা)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-mohonpur",
@@ -2596,8 +2856,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unomohanpur@mopa.gov.bd",
+  "emailSource": "https://mohonpur.rajshahi.gov.bd/pages/officers (ফাহিমা বিনতে আখতার)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-charghat",
@@ -2606,8 +2867,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unocharghat@mopa.gov.bd",
+  "emailSource": "https://charghat.rajshahi.gov.bd/pages/officers (জান্নাতুল ফেরদৌস)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-puthia",
@@ -2616,8 +2878,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unoputhia@mopa.gov.bd",
+  "emailSource": "https://puthia.rajshahi.gov.bd/pages/officers (লিয়াকত সালমান)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-bagha",
@@ -2626,8 +2889,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unobagha@mopa.gov.bd",
+  "emailSource": "https://bagha.rajshahi.gov.bd/pages/officers (মোঃ তকী ফয়সাল তালুকদার)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-godagari",
@@ -2636,8 +2900,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unogodagari@mopa.gov.bd",
+  "emailSource": "https://godagari.rajshahi.gov.bd/pages/officers (ইসরাত জাহান)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-tanore",
@@ -2646,8 +2911,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unotanore@mopa.gov.bd",
+  "emailSource": "https://tanore.rajshahi.gov.bd/pages/officers (নাঈমা খান)",
+  "emailAlt": null
  },
  {
   "slug": "rajshahi-bagmara",
@@ -2656,8 +2922,9 @@
   "districtId": "rajshahi",
   "districtBn": "রাজশাহী",
   "districtEn": "Rajshahi",
-  "email": null,
-  "emailSource": null
+  "email": "unobagmara@mopa.gov.bd",
+  "emailSource": "https://bagmara.rajshahi.gov.bd/pages/officers (সেলিম আহমেদ)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-belkuchi",
@@ -2666,8 +2933,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "unobelkuchi@mopa.gov.bd",
+  "emailSource": "https://belkuchi.sirajganj.gov.bd/pages/officers (আফরিন জাহান)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-chauhali",
@@ -2676,8 +2944,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "unochowhali@mopa.gov.bd",
+  "emailSource": "https://chauhali.sirajganj.gov.bd/pages/officers (মো. মেহেদী হাসান শাকিল)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-kamarkhand",
@@ -2686,8 +2955,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "unokamarkhand@mopa.gov.bd",
+  "emailSource": "https://kamarkhand.sirajganj.gov.bd/pages/officers (ড. বিপাশা হোসাইন)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-kazipur",
@@ -2696,8 +2966,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "unokazipur@mopa.gov.bd",
+  "emailSource": "https://kazipur.sirajganj.gov.bd/pages/officers (মোঃ মোস্তাফিজুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-raigonj",
@@ -2706,8 +2977,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoraiganj@mopa.gov.bd",
+  "emailSource": "https://raigonj.sirajganj.gov.bd/pages/officers (আবদুল খালেক পাটোয়ারী)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-shahjadpur",
@@ -2716,8 +2988,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "uno.shahzadpur@yahoo.com",
+  "emailSource": "https://shahjadpur.sirajganj.gov.bd/pages/officers (সাবরিনা শারমিন)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-sirajganj-sadar",
@@ -2726,8 +2999,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "unosirajganj@mopa.gov.bd",
+  "emailSource": "https://sirajganjsadar.sirajganj.gov.bd/pages/officers (মোঃ মামুন খান)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-tarash",
@@ -2736,8 +3010,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "unotarash@mopa.gov.bd",
+  "emailSource": "https://tarash.sirajganj.gov.bd/pages/officers (নুসরাত জাহান)",
+  "emailAlt": null
  },
  {
   "slug": "sirajganj-ullapara",
@@ -2746,8 +3021,9 @@
   "districtId": "sirajganj",
   "districtBn": "সিরাজগঞ্জ",
   "districtEn": "Sirajganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoullapara@gmail.com",
+  "emailSource": "https://ullapara.sirajganj.gov.bd/pages/officers (মোহাম্মদ রায়হানুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-fakirhat",
@@ -2756,8 +3032,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unofakirhat@mopa.gov.bd",
+  "emailSource": "https://fakirhat.bagerhat.gov.bd/pages/officers (মোঃ রোকনুজ জামান)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-bagerhat-sadar",
@@ -2766,8 +3043,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unobagerhat@mopa.gov.bd",
+  "emailSource": "https://sadar.bagerhat.gov.bd/pages/officers (শাহনাজ পারভীন বীথি)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-mollahat",
@@ -2776,8 +3054,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unomollahat@mopa.gov.bd",
+  "emailSource": "https://mollahat.bagerhat.gov.bd/pages/officers (সুমনা আইরিন)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-sarankhola",
@@ -2786,8 +3065,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unosarankhola@mopa.gov.bd",
+  "emailSource": "https://sarankhola.bagerhat.gov.bd/pages/officers (মোঃ রেজোয়ান ইফতেকার)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-rampal",
@@ -2796,8 +3076,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unorampal@mopa.gov.bd",
+  "emailSource": "https://rampal.bagerhat.gov.bd/pages/officers (মিজ তামান্না ফেরদৌসি)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-morrelganj",
@@ -2806,8 +3087,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unomoralganj@mopa.gov.bd",
+  "emailSource": "https://morrelganj.bagerhat.gov.bd/pages/officers (হাবিবুল্লাহ)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-kachua",
@@ -2816,8 +3098,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unokachuabagerhat@mopa.gov.bd",
+  "emailSource": "https://kachua.bagerhat.gov.bd/pages/officers (মোঃ আলী হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-mongla",
@@ -2826,8 +3109,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unomongla@mopa.gov.bd",
+  "emailSource": "https://mongla.bagerhat.gov.bd/pages/officers (শারমিন আক্তার সুমী)",
+  "emailAlt": null
  },
  {
   "slug": "bagerhat-chitalmari",
@@ -2836,8 +3120,9 @@
   "districtId": "bagerhat",
   "districtBn": "বাগেরহাট",
   "districtEn": "Bagerhat",
-  "email": null,
-  "emailSource": null
+  "email": "unochitalmari@gmail.com",
+  "emailSource": "https://chitalmari.bagerhat.gov.bd/pages/officers (খাদিজা আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "chuadanga-chuadanga-sadar",
@@ -2846,8 +3131,9 @@
   "districtId": "chuadanga",
   "districtBn": "চুয়াডাঙ্গা",
   "districtEn": "Chuadanga",
-  "email": null,
-  "emailSource": null
+  "email": "unochuadanga@mopa.gov.bd",
+  "emailSource": "https://chuadangasadar.chuadanga.gov.bd/pages/officers (তিথি মিত্র)",
+  "emailAlt": null
  },
  {
   "slug": "chuadanga-alamdanga",
@@ -2856,8 +3142,9 @@
   "districtId": "chuadanga",
   "districtBn": "চুয়াডাঙ্গা",
   "districtEn": "Chuadanga",
-  "email": null,
-  "emailSource": null
+  "email": "unoalamdanga@mopa.gov.bd",
+  "emailSource": "https://alamdanga.chuadanga.gov.bd/pages/officers (শাহীনুর আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "chuadanga-damurhuda",
@@ -2866,8 +3153,9 @@
   "districtId": "chuadanga",
   "districtBn": "চুয়াডাঙ্গা",
   "districtEn": "Chuadanga",
-  "email": null,
-  "emailSource": null
+  "email": "unodamurhuda@mopa.gov.bd",
+  "emailSource": "https://damurhuda.chuadanga.gov.bd/pages/officers (লাভলী ইয়াসমিন)",
+  "emailAlt": null
  },
  {
   "slug": "chuadanga-jibannagar",
@@ -2876,8 +3164,9 @@
   "districtId": "chuadanga",
   "districtBn": "চুয়াডাঙ্গা",
   "districtEn": "Chuadanga",
-  "email": null,
-  "emailSource": null
+  "email": "unojibannagar@mopa.gov.bd",
+  "emailSource": "https://jibannagar.chuadanga.gov.bd/pages/officers (সুমাইয়া সুলতানা এ্যানি)",
+  "emailAlt": null
  },
  {
   "slug": "jashore-manirampur",
@@ -2886,8 +3175,9 @@
   "districtId": "jashore",
   "districtBn": "যশোর",
   "districtEn": "Jashore",
-  "email": null,
-  "emailSource": null
+  "email": "unomanirampur@mopa.gov.bd",
+  "emailSource": "https://manirampur.jashore.gov.bd/pages/officers (মোঃ সম্রাট হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "jashore-abhaynagar",
@@ -2896,8 +3186,9 @@
   "districtId": "jashore",
   "districtBn": "যশোর",
   "districtEn": "Jashore",
-  "email": null,
-  "emailSource": null
+  "email": "unoabhaynagar@mopa.gov.bd",
+  "emailSource": "https://abhaynagar.jashore.gov.bd/pages/officers (শেখ সালাউদ্দীন দিপু)",
+  "emailAlt": null
  },
  {
   "slug": "jashore-bagherpara",
@@ -2906,8 +3197,9 @@
   "districtId": "jashore",
   "districtBn": "যশোর",
   "districtEn": "Jashore",
-  "email": null,
-  "emailSource": null
+  "email": "unobagherpara@mopa.gov.bd",
+  "emailSource": "https://bagherpara.jashore.gov.bd/pages/officers (ভুপালী সরকার)",
+  "emailAlt": null
  },
  {
   "slug": "jashore-chougachha",
@@ -2916,8 +3208,9 @@
   "districtId": "jashore",
   "districtBn": "যশোর",
   "districtEn": "Jashore",
-  "email": null,
-  "emailSource": null
+  "email": "unochougachha11@gmail.com",
+  "emailSource": "https://chougachha.jashore.gov.bd/pages/officers (ফারজানা ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "jashore-jhikargacha",
@@ -2926,8 +3219,9 @@
   "districtId": "jashore",
   "districtBn": "যশোর",
   "districtEn": "Jashore",
-  "email": null,
-  "emailSource": null
+  "email": "unojhikargacha@mopa.gov.bd",
+  "emailSource": "https://jhikargacha.jashore.gov.bd/pages/officers (এম. সাইফুল্লাহ)",
+  "emailAlt": null
  },
  {
   "slug": "jashore-keshabpur",
@@ -2936,8 +3230,9 @@
   "districtId": "jashore",
   "districtBn": "যশোর",
   "districtEn": "Jashore",
-  "email": null,
-  "emailSource": null
+  "email": "unokeshabpur@mopa.gov.bd",
+  "emailSource": "https://keshabpur.jashore.gov.bd/pages/officers (আনোয়ার হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "jashore-jessore-sadar",
@@ -2946,8 +3241,9 @@
   "districtId": "jashore",
   "districtBn": "যশোর",
   "districtEn": "Jashore",
-  "email": null,
-  "emailSource": null
+  "email": "unojessore@mopa.gov.bd",
+  "emailSource": "https://sadar.jashore.gov.bd/pages/officers (মোঃ শাহরিয়ার হক)",
+  "emailAlt": null
  },
  {
   "slug": "jashore-sharsha",
@@ -2956,8 +3252,9 @@
   "districtId": "jashore",
   "districtBn": "যশোর",
   "districtEn": "Jashore",
-  "email": null,
-  "emailSource": null
+  "email": "unosharsha@mopa.gov.bd",
+  "emailSource": "https://sharsha.jashore.gov.bd/pages/officers (ফজলে ওয়াহিদ)",
+  "emailAlt": null
  },
  {
   "slug": "jhenaidah-jhenaidah-sadar",
@@ -2966,8 +3263,9 @@
   "districtId": "jhenaidah",
   "districtBn": "ঝিনাইদহ",
   "districtEn": "Jhenaidah",
-  "email": null,
-  "emailSource": null
+  "email": "unojhenaidah@mopa.gov.bd",
+  "emailSource": "https://sadar.jhenaidah.gov.bd/pages/officers (দীপা রাণী সরকার)",
+  "emailAlt": null
  },
  {
   "slug": "jhenaidah-shailkupa",
@@ -2976,8 +3274,9 @@
   "districtId": "jhenaidah",
   "districtBn": "ঝিনাইদহ",
   "districtEn": "Jhenaidah",
-  "email": null,
-  "emailSource": null
+  "email": "unoshailkupa@mopa.gov.bd",
+  "emailSource": "https://shailkupa.jhenaidah.gov.bd/pages/officers (মোঃমাহফুজুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "jhenaidah-harinakundu",
@@ -2986,8 +3285,9 @@
   "districtId": "jhenaidah",
   "districtBn": "ঝিনাইদহ",
   "districtEn": "Jhenaidah",
-  "email": null,
-  "emailSource": null
+  "email": "unoharinakunda@mopa.gov.bd",
+  "emailSource": "https://harinakundu.jhenaidah.gov.bd/pages/officers (প্রদীপ্ত রায় দীপন)",
+  "emailAlt": null
  },
  {
   "slug": "jhenaidah-kaliganj",
@@ -2996,8 +3296,9 @@
   "districtId": "jhenaidah",
   "districtBn": "ঝিনাইদহ",
   "districtEn": "Jhenaidah",
-  "email": null,
-  "emailSource": null
+  "email": "unokaliganjjhenaidah@mopa.gov.bd",
+  "emailSource": "https://kaliganj.jhenaidah.gov.bd/pages/officers (রেজওয়ানা নাহিদ)",
+  "emailAlt": null
  },
  {
   "slug": "jhenaidah-kotchandpur",
@@ -3007,7 +3308,8 @@
   "districtBn": "ঝিনাইদহ",
   "districtEn": "Jhenaidah",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no verified host"
  },
  {
   "slug": "jhenaidah-moheshpur",
@@ -3016,8 +3318,9 @@
   "districtId": "jhenaidah",
   "districtBn": "ঝিনাইদহ",
   "districtEn": "Jhenaidah",
-  "email": null,
-  "emailSource": null
+  "email": "unomoheshpur@mopa.gov.bd",
+  "emailSource": "https://moheshpur.jhenaidah.gov.bd/pages/officers (মোঃ সাজ্জাদ হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-paikgasa",
@@ -3026,8 +3329,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unopaikgacha@mopa.gov.bd",
+  "emailSource": "https://paikgasa.khulna.gov.bd/pages/officers (ওয়াসিউজ্জামান চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-fultola",
@@ -3036,8 +3340,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unofultola4769@gmail.com",
+  "emailSource": "https://fultola.khulna.gov.bd/pages/officers (সুচি রানী সাহা)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-digholia",
@@ -3046,8 +3351,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unodigholia@mopa.gov.bd",
+  "emailSource": "https://digholia.khulna.gov.bd/pages/officers (সুজন দাশ গুপ্ত)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-rupsha",
@@ -3056,8 +3362,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unorupsha@mopa.gov.bd",
+  "emailSource": "https://rupsha.khulna.gov.bd/pages/officers (সানজিদা রিক্‌তা)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-terokhada",
@@ -3066,8 +3373,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unoterokhada@gmail.com",
+  "emailSource": "https://terokhada.khulna.gov.bd/pages/officers (তাহ্‌মিনা সুলতানা নীলা)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-dumuria",
@@ -3076,8 +3384,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unodumuria@mopa.gov.bd",
+  "emailSource": "https://dumuria.khulna.gov.bd/pages/officers (সবিতা সরকার)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-botiaghata",
@@ -3086,8 +3395,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unobatiaghata@mopa.gov.bd",
+  "emailSource": "https://botiaghata.khulna.gov.bd/pages/officers (থান্দার কামরুজ্জামান)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-dakop",
@@ -3096,8 +3406,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unodacope@mopa.gov.bd",
+  "emailSource": "https://dakop.khulna.gov.bd/pages/officers (মোঃ বোরহান উদ্দিন মিঠু)",
+  "emailAlt": null
  },
  {
   "slug": "khulna-koyra",
@@ -3106,8 +3417,9 @@
   "districtId": "khulna",
   "districtBn": "খুলনা",
   "districtEn": "Khulna",
-  "email": null,
-  "emailSource": null
+  "email": "unokoyra@mopa.gov.bd",
+  "emailSource": "https://koyra.khulna.gov.bd/pages/officers (মোঃ আব্দুল্লাহ আল বাকী)",
+  "emailAlt": null
  },
  {
   "slug": "kushtia-kushtia-sadar",
@@ -3116,8 +3428,9 @@
   "districtId": "kushtia",
   "districtBn": "কুষ্টিয়া",
   "districtEn": "Kushtia",
-  "email": null,
-  "emailSource": null
+  "email": "unokushtia@mopa.gov.bd",
+  "emailSource": "https://kushtiasadar.kushtia.gov.bd/pages/officers (মোঃ হারুন অর রশিদ)",
+  "emailAlt": null
  },
  {
   "slug": "kushtia-kumarkhali",
@@ -3126,8 +3439,9 @@
   "districtId": "kushtia",
   "districtBn": "কুষ্টিয়া",
   "districtEn": "Kushtia",
-  "email": null,
-  "emailSource": null
+  "email": "unokumarkhali@mopa.gov.bd",
+  "emailSource": "https://kumarkhali.kushtia.gov.bd/pages/officers (ফারজানা আখতার)",
+  "emailAlt": null
  },
  {
   "slug": "kushtia-khoksa",
@@ -3136,8 +3450,9 @@
   "districtId": "kushtia",
   "districtBn": "কুষ্টিয়া",
   "districtEn": "Kushtia",
-  "email": null,
-  "emailSource": null
+  "email": "unokhoksa@mopa.gov.bd",
+  "emailSource": "https://khoksa.kushtia.gov.bd/pages/officers (খালিদ বিন মনসুর)",
+  "emailAlt": null
  },
  {
   "slug": "kushtia-mirpur",
@@ -3146,8 +3461,9 @@
   "districtId": "kushtia",
   "districtBn": "কুষ্টিয়া",
   "districtEn": "Kushtia",
-  "email": null,
-  "emailSource": null
+  "email": "unomirpur@mopa.gov.bd",
+  "emailSource": "https://mirpur.kushtia.gov.bd/pages/officers (আফরোজ শাহীন খসরু)",
+  "emailAlt": null
  },
  {
   "slug": "kushtia-daulatpur",
@@ -3156,8 +3472,9 @@
   "districtId": "kushtia",
   "districtBn": "কুষ্টিয়া",
   "districtEn": "Kushtia",
-  "email": null,
-  "emailSource": null
+  "email": "unodaulatpurkushtia@gmail.com",
+  "emailSource": "https://daulatpur.kushtia.gov.bd/pages/officers (অনিন্দ্য গুহ)",
+  "emailAlt": null
  },
  {
   "slug": "kushtia-bheramara",
@@ -3166,8 +3483,9 @@
   "districtId": "kushtia",
   "districtBn": "কুষ্টিয়া",
   "districtEn": "Kushtia",
-  "email": null,
-  "emailSource": null
+  "email": "unobheramara@mopa.gov.bd",
+  "emailSource": "https://bheramara.kushtia.gov.bd/pages/officers (মো: আমিরুল আরাফাত)",
+  "emailAlt": null
  },
  {
   "slug": "magura-shalikha",
@@ -3176,8 +3494,9 @@
   "districtId": "magura",
   "districtBn": "মাগুরা",
   "districtEn": "Magura",
-  "email": null,
-  "emailSource": null
+  "email": "unoshalikha@gmail.com",
+  "emailSource": "https://shalikha.magura.gov.bd/pages/officers (তানভীর হাসান চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "magura-sreepur",
@@ -3186,8 +3505,9 @@
   "districtId": "magura",
   "districtBn": "মাগুরা",
   "districtEn": "Magura",
-  "email": null,
-  "emailSource": null
+  "email": "unosreepurmagura@mopa.gov.bd",
+  "emailSource": "https://sreepur.magura.gov.bd/pages/officers (মোঃ নাজমুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "magura-magura-sadar",
@@ -3196,8 +3516,9 @@
   "districtId": "magura",
   "districtBn": "মাগুরা",
   "districtEn": "Magura",
-  "email": null,
-  "emailSource": null
+  "email": "unomagura@mopa.gov.bd",
+  "emailSource": "https://magurasadar.magura.gov.bd/pages/officers (মেহেরুন্নাহার)",
+  "emailAlt": null
  },
  {
   "slug": "magura-mohammadpur",
@@ -3206,8 +3527,9 @@
   "districtId": "magura",
   "districtBn": "মাগুরা",
   "districtEn": "Magura",
-  "email": null,
-  "emailSource": null
+  "email": "unomohammadpur@gmail.com",
+  "emailSource": "https://mohammadpur.magura.gov.bd/pages/officers (বেদবতী মিস্ত্রী)",
+  "emailAlt": null
  },
  {
   "slug": "meherpur-mujibnagar",
@@ -3216,8 +3538,9 @@
   "districtId": "meherpur",
   "districtBn": "মেহেরপুর",
   "districtEn": "Meherpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomujibnagar@mopa.gov.bd",
+  "emailSource": "https://mujibnagar.meherpur.gov.bd/pages/officers (রুপায়ন দেব)",
+  "emailAlt": null
  },
  {
   "slug": "meherpur-meherpur-sadar",
@@ -3226,8 +3549,9 @@
   "districtId": "meherpur",
   "districtBn": "মেহেরপুর",
   "districtEn": "Meherpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomeherpur@mopa.gov.bd",
+  "emailSource": "https://meherpursadar.meherpur.gov.bd/pages/officers (বাবলু সূত্রধর)",
+  "emailAlt": null
  },
  {
   "slug": "meherpur-gangni",
@@ -3237,7 +3561,8 @@
   "districtBn": "মেহেরপুর",
   "districtEn": "Meherpur",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no UNO row on officers page @ gangni.meherpur.gov.bd"
  },
  {
   "slug": "narail-narail-sadar",
@@ -3246,8 +3571,9 @@
   "districtId": "narail",
   "districtBn": "নড়াইল",
   "districtEn": "Narail",
-  "email": null,
-  "emailSource": null
+  "email": "unonarail@mopa.gov.bd",
+  "emailSource": "https://narailsadar.narail.gov.bd/pages/officers (টি. এম. রাহসিন কবির)",
+  "emailAlt": null
  },
  {
   "slug": "narail-lohagara",
@@ -3256,8 +3582,9 @@
   "districtId": "narail",
   "districtBn": "নড়াইল",
   "districtEn": "Narail",
-  "email": null,
-  "emailSource": null
+  "email": "unolohagaranarail@mopa.gov.bd",
+  "emailSource": "https://lohagara.narail.gov.bd/pages/officers (এস. এম. মুস্তাফিজুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "narail-kalia",
@@ -3266,8 +3593,9 @@
   "districtId": "narail",
   "districtBn": "নড়াইল",
   "districtEn": "Narail",
-  "email": null,
-  "emailSource": null
+  "email": "unokalia@mopa.gov.bd",
+  "emailSource": "https://kalia.narail.gov.bd/pages/officers (মোঃ জিন্নাতুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "satkhira-assasuni",
@@ -3276,8 +3604,9 @@
   "districtId": "satkhira",
   "districtBn": "সাতক্ষীরা",
   "districtEn": "Satkhira",
-  "email": null,
-  "emailSource": null
+  "email": "unoashasuni@mopa.gov.bd",
+  "emailSource": "https://assasuni.satkhira.gov.bd/pages/officers (শ্যামানন্দ কুন্ডু)",
+  "emailAlt": null
  },
  {
   "slug": "satkhira-debhata",
@@ -3286,8 +3615,9 @@
   "districtId": "satkhira",
   "districtBn": "সাতক্ষীরা",
   "districtEn": "Satkhira",
-  "email": null,
-  "emailSource": null
+  "email": "unodebhata@mopa.gov.bd",
+  "emailSource": "https://debhata.satkhira.gov.bd/pages/officers (মিলন সাহা)",
+  "emailAlt": null
  },
  {
   "slug": "satkhira-kalaroa",
@@ -3296,8 +3626,9 @@
   "districtId": "satkhira",
   "districtBn": "সাতক্ষীরা",
   "districtEn": "Satkhira",
-  "email": null,
-  "emailSource": null
+  "email": "unokalaroa@mopa.gov.bd",
+  "emailSource": "https://kalaroa.satkhira.gov.bd/pages/officers (আরিফুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "satkhira-satkhira-sadar",
@@ -3306,8 +3637,9 @@
   "districtId": "satkhira",
   "districtBn": "সাতক্ষীরা",
   "districtEn": "Satkhira",
-  "email": null,
-  "emailSource": null
+  "email": "unosatkhira@mopa.gov.bd",
+  "emailSource": "https://satkhirasadar.satkhira.gov.bd/pages/officers (জনাব অর্ণব দত্ত)",
+  "emailAlt": null
  },
  {
   "slug": "satkhira-shyamnagar",
@@ -3316,8 +3648,9 @@
   "districtId": "satkhira",
   "districtBn": "সাতক্ষীরা",
   "districtEn": "Satkhira",
-  "email": null,
-  "emailSource": null
+  "email": "unoshyamnagar14@gmail.com",
+  "emailSource": "https://shyamnagar.satkhira.gov.bd/pages/officers (শামসুজ্জাহান কনক)",
+  "emailAlt": null
  },
  {
   "slug": "satkhira-tala",
@@ -3326,8 +3659,9 @@
   "districtId": "satkhira",
   "districtBn": "সাতক্ষীরা",
   "districtEn": "Satkhira",
-  "email": null,
-  "emailSource": null
+  "email": "unotala@mopa.gov.bd",
+  "emailSource": "https://tala.satkhira.gov.bd/pages/officers (জান্নাতুল আফরোজ স্বর্ণা)",
+  "emailAlt": null
  },
  {
   "slug": "satkhira-kaliganj",
@@ -3336,8 +3670,9 @@
   "districtId": "satkhira",
   "districtBn": "সাতক্ষীরা",
   "districtEn": "Satkhira",
-  "email": null,
-  "emailSource": null
+  "email": "unokaliganj@gmail.com",
+  "emailSource": "https://kaliganj.satkhira.gov.bd/pages/officers (মিলন সাহা)",
+  "emailAlt": null
  },
  {
   "slug": "barguna-amtali",
@@ -3346,8 +3681,9 @@
   "districtId": "barguna",
   "districtBn": "বরগুনা",
   "districtEn": "Barguna",
-  "email": null,
-  "emailSource": null
+  "email": "unoamtali@mopa.gov.bd",
+  "emailSource": "https://amtali.barguna.gov.bd/pages/officers (মুহাম্মাদ জাফর আরিফ চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "barguna-barguna-sadar",
@@ -3356,8 +3692,9 @@
   "districtId": "barguna",
   "districtBn": "বরগুনা",
   "districtEn": "Barguna",
-  "email": null,
-  "emailSource": null
+  "email": "unobarguna@mopa.gov.bd",
+  "emailSource": "https://sadar.barguna.gov.bd/pages/officers (মোঃ শাহ আজিজ)",
+  "emailAlt": null
  },
  {
   "slug": "barguna-betagi",
@@ -3366,8 +3703,9 @@
   "districtId": "barguna",
   "districtBn": "বরগুনা",
   "districtEn": "Barguna",
-  "email": null,
-  "emailSource": null
+  "email": "unobetagi@mopa.gov.bd",
+  "emailSource": "https://betagi.barguna.gov.bd/pages/officers (মুহ. সাদ্দাম হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "barguna-bamna",
@@ -3376,8 +3714,9 @@
   "districtId": "barguna",
   "districtBn": "বরগুনা",
   "districtEn": "Barguna",
-  "email": null,
-  "emailSource": null
+  "email": "unobamna@mopa.gov.bd",
+  "emailSource": "https://bamna.barguna.gov.bd/pages/officers (মোসাঃ নিকহাত আরা)",
+  "emailAlt": null
  },
  {
   "slug": "barguna-pathorghata",
@@ -3386,8 +3725,9 @@
   "districtId": "barguna",
   "districtBn": "বরগুনা",
   "districtEn": "Barguna",
-  "email": null,
-  "emailSource": null
+  "email": "unopatharghata@mopa.gov.bd",
+  "emailSource": "https://pathorghata.barguna.gov.bd/pages/officers (তাপস পাল)",
+  "emailAlt": null
  },
  {
   "slug": "barguna-taltali",
@@ -3396,8 +3736,9 @@
   "districtId": "barguna",
   "districtBn": "বরগুনা",
   "districtEn": "Barguna",
-  "email": null,
-  "emailSource": null
+  "email": "unotaltoli@mopa.gov.bd",
+  "emailSource": "https://taltali.barguna.gov.bd/pages/officers (অতীশ সরকার)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-barisal-sadar",
@@ -3406,8 +3747,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unobarishal@mopa.gov.bd",
+  "emailSource": "https://barisalsadar.barishal.gov.bd/pages/officers (মোছাঃ ফরিদা সুলতানা)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-bakerganj",
@@ -3416,8 +3758,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unobakerganj@mopa.gov.bd",
+  "emailSource": "https://bakerganj.barishal.gov.bd/pages/officers (মিলটন চন্দ্র পাল)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-babuganj",
@@ -3426,8 +3769,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unobabuganj@mopa.gov.bd",
+  "emailSource": "https://babuganj.barishal.gov.bd/pages/officers (আসমা উল হুসনা)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-wazirpur",
@@ -3436,8 +3780,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unowazirpur@mopa.gov.bd",
+  "emailSource": "https://wazirpur.barishal.gov.bd/pages/officers (মোঃ আলী সুজা)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-banaripara",
@@ -3446,8 +3791,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unobanaripara@mopa.gov.bd",
+  "emailSource": "https://banaripara.barishal.gov.bd/pages/officers (মোঃ বায়েজিদুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-gournadi",
@@ -3456,8 +3802,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unogournadi@mopa.gov.bd",
+  "emailSource": "https://gournadi.barishal.gov.bd/pages/officers (মোঃ ইব্রাহীম)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-agailjhara",
@@ -3466,8 +3813,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unoagailjhara@mopa.gov.bd",
+  "emailSource": "https://agailjhara.barishal.gov.bd/pages/officers (নিরুপম মজুমদার)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-mehendiganj",
@@ -3476,8 +3824,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unomehendiganj@mopa.gov.bd",
+  "emailSource": "https://mehendiganj.barishal.gov.bd/pages/officers (জনাব মোঃ রিয়াজুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "barishal-muladi",
@@ -3486,8 +3835,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unomuladi@mopa.gov.bd",
+  "emailSource": "https://muladi.barishal.gov.bd/pages/officers (মোঃ গোলাম সরওয়ার (Md. Golam Sarowar))",
+  "emailAlt": null
  },
  {
   "slug": "barishal-hizla",
@@ -3496,8 +3846,9 @@
   "districtId": "barishal",
   "districtBn": "বরিশাল",
   "districtEn": "Barishal",
-  "email": null,
-  "emailSource": null
+  "email": "unohizla@mopa.gov.bd",
+  "emailSource": "https://hizla.barishal.gov.bd/pages/officers (মোঃ ইলিয়াস সিকদার)",
+  "emailAlt": null
  },
  {
   "slug": "bhola-bhola-sadar",
@@ -3507,7 +3858,8 @@
   "districtBn": "ভোলা",
   "districtEn": "Bhola",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no UNO row on officers page @ sadar.bhola.gov.bd"
  },
  {
   "slug": "bhola-borhan-sddin",
@@ -3516,8 +3868,9 @@
   "districtId": "bhola",
   "districtBn": "ভোলা",
   "districtEn": "Bhola",
-  "email": null,
-  "emailSource": null
+  "email": "unoborhanuddin@mopa.gov.bd",
+  "emailSource": "https://borhanuddin.bhola.gov.bd/pages/officers (মনোরঞ্জন বর্মন)",
+  "emailAlt": null
  },
  {
   "slug": "bhola-charfesson",
@@ -3526,8 +3879,9 @@
   "districtId": "bhola",
   "districtBn": "ভোলা",
   "districtEn": "Bhola",
-  "email": null,
-  "emailSource": null
+  "email": "unocharfesson@mopa.gov.bd",
+  "emailSource": "https://charfesson.bhola.gov.bd/pages/officers (রুমানা আফরোজ)",
+  "emailAlt": null
  },
  {
   "slug": "bhola-doulatkhan",
@@ -3536,8 +3890,9 @@
   "districtId": "bhola",
   "districtBn": "ভোলা",
   "districtEn": "Bhola",
-  "email": null,
-  "emailSource": null
+  "email": "unodaulatkhan@mopa.gov.bd",
+  "emailSource": "https://doulatkhan.bhola.gov.bd/pages/officers (আবদুল মতিন খান)",
+  "emailAlt": null
  },
  {
   "slug": "bhola-monpura",
@@ -3546,8 +3901,9 @@
   "districtId": "bhola",
   "districtBn": "ভোলা",
   "districtEn": "Bhola",
-  "email": null,
-  "emailSource": null
+  "email": "unomonpura@mopa.gov.bd",
+  "emailSource": "https://monpura.bhola.gov.bd/pages/officers (খান সালমান হাবীব)",
+  "emailAlt": null
  },
  {
   "slug": "bhola-tazumuddin",
@@ -3556,8 +3912,9 @@
   "districtId": "bhola",
   "districtBn": "ভোলা",
   "districtEn": "Bhola",
-  "email": null,
-  "emailSource": null
+  "email": "unotazumuddin@mopa.gov.bd",
+  "emailSource": "https://tazumuddin.bhola.gov.bd/pages/officers (মোঃ বনি আমিন (১৮৩৮৬))",
+  "emailAlt": "uno.tazumuddin@gmail.com"
  },
  {
   "slug": "bhola-lalmohan",
@@ -3566,8 +3923,9 @@
   "districtId": "bhola",
   "districtBn": "ভোলা",
   "districtEn": "Bhola",
-  "email": null,
-  "emailSource": null
+  "email": "unolalmohan@mopa.gov.bd",
+  "emailSource": "https://lalmohan.bhola.gov.bd/pages/officers (মোঃ শাহ আজিজ)",
+  "emailAlt": null
  },
  {
   "slug": "jhalokati-jhalakathi-sadar",
@@ -3576,8 +3934,9 @@
   "districtId": "jhalokati",
   "districtBn": "ঝালকাঠি",
   "districtEn": "Jhalokati",
-  "email": null,
-  "emailSource": null
+  "email": "unojhalakathi@mopa.gov.bd",
+  "emailSource": "https://sadar.jhalakathi.gov.bd/pages/officers (সেগুফতা মেহনাজ)",
+  "emailAlt": null
  },
  {
   "slug": "jhalokati-kathalia",
@@ -3586,8 +3945,9 @@
   "districtId": "jhalokati",
   "districtBn": "ঝালকাঠি",
   "districtEn": "Jhalokati",
-  "email": null,
-  "emailSource": null
+  "email": "unokathalia@mopa.gov.bd",
+  "emailSource": "https://kathalia.jhalakathi.gov.bd/pages/officers (মোঃ মকবুল হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "jhalokati-nalchity",
@@ -3596,8 +3956,9 @@
   "districtId": "jhalokati",
   "districtBn": "ঝালকাঠি",
   "districtEn": "Jhalokati",
-  "email": null,
-  "emailSource": null
+  "email": "unonalchity@mopa.gov.bd",
+  "emailSource": "https://nalchity.jhalakathi.gov.bd/pages/officers (প্রতীক কুমার কুন্ডু)",
+  "emailAlt": null
  },
  {
   "slug": "jhalokati-rajapur",
@@ -3606,8 +3967,9 @@
   "districtId": "jhalokati",
   "districtBn": "ঝালকাঠি",
   "districtEn": "Jhalokati",
-  "email": null,
-  "emailSource": null
+  "email": "unorajapur@mopa.gov.bd",
+  "emailSource": "https://rajapur.jhalakathi.gov.bd/pages/officers (রিফাত আরা মৌরি)",
+  "emailAlt": null
  },
  {
   "slug": "patuakhali-bauphal",
@@ -3616,8 +3978,9 @@
   "districtId": "patuakhali",
   "districtBn": "পটুয়াখালী",
   "districtEn": "Patuakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unobawphal@mopa.gov.bd",
+  "emailSource": "https://bauphal.patuakhali.gov.bd/pages/officers (সালেহ আহমেদ)",
+  "emailAlt": null
  },
  {
   "slug": "patuakhali-patuakhali-sadar",
@@ -3626,8 +3989,9 @@
   "districtId": "patuakhali",
   "districtBn": "পটুয়াখালী",
   "districtEn": "Patuakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unopatuakhali@mopa.gov.bd",
+  "emailSource": "https://sadar.patuakhali.gov.bd/pages/officers (মোঃ আবু মুসা)",
+  "emailAlt": null
  },
  {
   "slug": "patuakhali-dumki",
@@ -3636,8 +4000,9 @@
   "districtId": "patuakhali",
   "districtBn": "পটুয়াখালী",
   "districtEn": "Patuakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unodhumki@mopa.gov.bd",
+  "emailSource": "https://dumki.patuakhali.gov.bd/pages/officers (আবদুল্লাহ খায়রুল ইসলাম চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "patuakhali-dashmina",
@@ -3646,8 +4011,9 @@
   "districtId": "patuakhali",
   "districtBn": "পটুয়াখালী",
   "districtEn": "Patuakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unodashmina@mopa.gov.bd",
+  "emailSource": "https://dashmina.patuakhali.gov.bd/pages/officers (মাহমুদ হাসান মৃধা)",
+  "emailAlt": null
  },
  {
   "slug": "patuakhali-kalapara",
@@ -3656,8 +4022,9 @@
   "districtId": "patuakhali",
   "districtBn": "পটুয়াখালী",
   "districtEn": "Patuakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unokalapara@mopa.gov.bd",
+  "emailSource": "https://kalapara.patuakhali.gov.bd/pages/officers (মো: আরিফুজ্জামান)",
+  "emailAlt": null
  },
  {
   "slug": "patuakhali-mirzaganj",
@@ -3666,8 +4033,9 @@
   "districtId": "patuakhali",
   "districtBn": "পটুয়াখালী",
   "districtEn": "Patuakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unomirzagonj@gmail.com",
+  "emailSource": "https://mirzaganj.patuakhali.gov.bd/pages/officers (শেখ মোঃ রাসেল)",
+  "emailAlt": null
  },
  {
   "slug": "patuakhali-galachipa",
@@ -3676,8 +4044,9 @@
   "districtId": "patuakhali",
   "districtBn": "পটুয়াখালী",
   "districtEn": "Patuakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unogalachipa@mopa.gov.bd",
+  "emailSource": "https://galachipa.patuakhali.gov.bd/pages/officers (আবুজর মোঃ ইজাজুল হক)",
+  "emailAlt": null
  },
  {
   "slug": "patuakhali-rangabali",
@@ -3686,8 +4055,9 @@
   "districtId": "patuakhali",
   "districtBn": "পটুয়াখালী",
   "districtEn": "Patuakhali",
-  "email": null,
-  "emailSource": null
+  "email": "unorangabali@mopa.gov.bd",
+  "emailSource": "https://rangabali.patuakhali.gov.bd/pages/officers (নাজমুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "pirojpur-pirojpur-sadar",
@@ -3696,8 +4066,9 @@
   "districtId": "pirojpur",
   "districtBn": "পিরোজপুর",
   "districtEn": "Pirojpur",
-  "email": null,
-  "emailSource": null
+  "email": "unopirojpur@mopa.gov.bd",
+  "emailSource": "https://sadar.pirojpur.gov.bd/pages/officers (জনাব মামুনুর রশীদ)",
+  "emailAlt": null
  },
  {
   "slug": "pirojpur-nazirpur",
@@ -3706,8 +4077,9 @@
   "districtId": "pirojpur",
   "districtBn": "পিরোজপুর",
   "districtEn": "Pirojpur",
-  "email": null,
-  "emailSource": null
+  "email": "unonajirpur@gmail.com",
+  "emailSource": "https://nazirpur.pirojpur.gov.bd/pages/officers (জনাব সাজিয়া শাহনাজ তমা)",
+  "emailAlt": null
  },
  {
   "slug": "pirojpur-kawkhali",
@@ -3716,8 +4088,9 @@
   "districtId": "pirojpur",
   "districtBn": "পিরোজপুর",
   "districtEn": "Pirojpur",
-  "email": null,
-  "emailSource": null
+  "email": "unokawkhali@gmail.com",
+  "emailSource": "https://kawkhali.pirojpur.gov.bd/pages/officers (মোঃ আসাদুজ্জামান)",
+  "emailAlt": null
  },
  {
   "slug": "pirojpur-zianagar",
@@ -3726,8 +4099,9 @@
   "districtId": "pirojpur",
   "districtBn": "পিরোজপুর",
   "districtEn": "Pirojpur",
-  "email": null,
-  "emailSource": null
+  "email": "unozianagar@gmail.com",
+  "emailSource": "https://zianagar.pirojpur.gov.bd/pages/officers (মোঃ ওয়ালিউর রহমান রুবেল)",
+  "emailAlt": null
  },
  {
   "slug": "pirojpur-bhandaria",
@@ -3736,8 +4110,9 @@
   "districtId": "pirojpur",
   "districtBn": "পিরোজপুর",
   "districtEn": "Pirojpur",
-  "email": null,
-  "emailSource": null
+  "email": "unovandaria@gmail.com",
+  "emailSource": "https://bhandaria.pirojpur.gov.bd/pages/officers (মোঃ হাসিবুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "pirojpur-mathbaria",
@@ -3746,8 +4121,9 @@
   "districtId": "pirojpur",
   "districtBn": "পিরোজপুর",
   "districtEn": "Pirojpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomathbaria@gmail.com",
+  "emailSource": "https://mathbaria.pirojpur.gov.bd/pages/officers (মোঃ আতাউর রাব্বী)",
+  "emailAlt": null
  },
  {
   "slug": "pirojpur-nesarabad",
@@ -3756,8 +4132,9 @@
   "districtId": "pirojpur",
   "districtBn": "পিরোজপুর",
   "districtEn": "Pirojpur",
-  "email": null,
-  "emailSource": null
+  "email": "unonesarabad@mopa.gov.bd",
+  "emailSource": "https://nesarabad.pirojpur.gov.bd/pages/officers (অমিত দত্ত)",
+  "emailAlt": null
  },
  {
   "slug": "habiganj-nabiganj",
@@ -3766,8 +4143,9 @@
   "districtId": "habiganj",
   "districtBn": "হবিগঞ্জ",
   "districtEn": "Habiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unonabiganj@mopa.gov.bd",
+  "emailSource": "https://nabiganj.habiganj.gov.bd/pages/officers (সুলতানা জেরিন)",
+  "emailAlt": null
  },
  {
   "slug": "habiganj-bahubal",
@@ -3776,8 +4154,9 @@
   "districtId": "habiganj",
   "districtBn": "হবিগঞ্জ",
   "districtEn": "Habiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unobahubal@mopa.gov.bd",
+  "emailSource": "https://bahubal.habiganj.gov.bd/pages/officers (উজ্জ্বল রায়)",
+  "emailAlt": null
  },
  {
   "slug": "habiganj-ajmiriganj",
@@ -3786,8 +4165,9 @@
   "districtId": "habiganj",
   "districtBn": "হবিগঞ্জ",
   "districtEn": "Habiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoajmiriganj@mopa.gov.bd",
+  "emailSource": "https://ajmiriganj.habiganj.gov.bd/pages/officers (মোঃ জসিম উদ্দিন চৌঃ)",
+  "emailAlt": null
  },
  {
   "slug": "habiganj-baniachong",
@@ -3796,8 +4176,9 @@
   "districtId": "habiganj",
   "districtBn": "হবিগঞ্জ",
   "districtEn": "Habiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unobaniachong@mopa.gov.bd",
+  "emailSource": "https://baniachong.habiganj.gov.bd/pages/officers (মাহমুদা বেগম সাথী)",
+  "emailAlt": null
  },
  {
   "slug": "habiganj-lakhai",
@@ -3806,8 +4187,9 @@
   "districtId": "habiganj",
   "districtBn": "হবিগঞ্জ",
   "districtEn": "Habiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unolakhai@mopa.gov.bd",
+  "emailSource": "https://lakhai.habiganj.gov.bd/pages/officers (সৈয়দ মুরাদ ইসলাম(১৮৮০৫))",
+  "emailAlt": null
  },
  {
   "slug": "habiganj-chunarughat",
@@ -3816,8 +4198,9 @@
   "districtId": "habiganj",
   "districtBn": "হবিগঞ্জ",
   "districtEn": "Habiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unochunarughat@mopa.gov.bd",
+  "emailSource": "https://chunarughat.habiganj.gov.bd/pages/officers (গালিব চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "habiganj-habiganj-sadar",
@@ -3826,8 +4209,9 @@
   "districtId": "habiganj",
   "districtBn": "হবিগঞ্জ",
   "districtEn": "Habiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unohabiganj@mopa.gov.bd",
+  "emailSource": "https://habiganjsadar.habiganj.gov.bd/pages/officers (আব্দুল্লাহ্‌-আবু-জাহের)",
+  "emailAlt": null
  },
  {
   "slug": "habiganj-madhabpur",
@@ -3836,8 +4220,9 @@
   "districtId": "habiganj",
   "districtBn": "হবিগঞ্জ",
   "districtEn": "Habiganj",
-  "email": null,
-  "emailSource": null
+  "email": "unomadhabpur@mopa.gov.bd",
+  "emailSource": "https://madhabpur.habiganj.gov.bd/pages/officers (মোঃ মেহেদী হাসান (১৮৬৩৩))",
+  "emailAlt": null
  },
  {
   "slug": "moulvibazar-barlekha",
@@ -3846,8 +4231,9 @@
   "districtId": "moulvibazar",
   "districtBn": "মৌলভীবাজার",
   "districtEn": "Moulvibazar",
-  "email": null,
-  "emailSource": null
+  "email": "uno.baralekha@mopa.gov.bd",
+  "emailSource": "https://barlekha.moulvibazar.gov.bd/pages/officers (মাহবুব আলম মাহবুব)",
+  "emailAlt": null
  },
  {
   "slug": "moulvibazar-kamolganj",
@@ -3856,8 +4242,9 @@
   "districtId": "moulvibazar",
   "districtBn": "মৌলভীবাজার",
   "districtEn": "Moulvibazar",
-  "email": null,
-  "emailSource": null
+  "email": "unokamalganj@gmail.com",
+  "emailSource": "https://kamolganj.moulvibazar.gov.bd/pages/officers (সন্দ্বীপ তালুকদার (১৮৩৩২))",
+  "emailAlt": null
  },
  {
   "slug": "moulvibazar-kulaura",
@@ -3866,8 +4253,9 @@
   "districtId": "moulvibazar",
   "districtBn": "মৌলভীবাজার",
   "districtEn": "Moulvibazar",
-  "email": null,
-  "emailSource": null
+  "email": "unokulaura@mopa.gov.bd",
+  "emailSource": "https://kulaura.moulvibazar.gov.bd/pages/officers (সানজিদা আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "moulvibazar-moulvibazar-sadar",
@@ -3876,8 +4264,9 @@
   "districtId": "moulvibazar",
   "districtBn": "মৌলভীবাজার",
   "districtEn": "Moulvibazar",
-  "email": null,
-  "emailSource": null
+  "email": "unomoulvibazar@mopa.gov.bd",
+  "emailSource": "https://moulvibazarsadar.moulvibazar.gov.bd/pages/officers (মো. রাজিব হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "moulvibazar-rajnagar",
@@ -3886,8 +4275,9 @@
   "districtId": "moulvibazar",
   "districtBn": "মৌলভীবাজার",
   "districtEn": "Moulvibazar",
-  "email": null,
-  "emailSource": null
+  "email": "unorajnagar@mopa.gov.bd",
+  "emailSource": "https://rajnagar.moulvibazar.gov.bd/pages/officers (বিপুল সিকদার)",
+  "emailAlt": null
  },
  {
   "slug": "moulvibazar-sreemangal",
@@ -3896,8 +4286,9 @@
   "districtId": "moulvibazar",
   "districtBn": "মৌলভীবাজার",
   "districtEn": "Moulvibazar",
-  "email": null,
-  "emailSource": null
+  "email": "unosreemangal@mopa.gov.bd",
+  "emailSource": "https://sreemangal.moulvibazar.gov.bd/pages/officers (মোঃ জিয়াউর রহমান (১৮৫৮০))",
+  "emailAlt": null
  },
  {
   "slug": "moulvibazar-juri",
@@ -3906,8 +4297,9 @@
   "districtId": "moulvibazar",
   "districtBn": "মৌলভীবাজার",
   "districtEn": "Moulvibazar",
-  "email": null,
-  "emailSource": null
+  "email": "unojuri@mopa.gov.bd",
+  "emailSource": "https://juri.moulvibazar.gov.bd/pages/officers (মোঃ ফজলে রাব্বানী চৌধুরী (পরিচিতি নং-১৮৭১৭))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-sunamganj-sadar",
@@ -3916,8 +4308,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unosunamganjsadar@gmail.com",
+  "emailSource": "https://sadar.sunamganj.gov.bd/pages/officers (মো: রুহুল আমিন (পরিচিতি নং- ১৮৩৩৪))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-south-sunamganj",
@@ -3927,7 +4320,8 @@
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
   "email": null,
-  "emailSource": null
+  "emailSource": null,
+  "lookupNote": "no UNO row on officers page @ shantiganj.sunamganj.gov.bd"
  },
  {
   "slug": "sunamganj-bishwambarpur",
@@ -3936,8 +4330,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unobishwamvarpur@mopa.gov.bd",
+  "emailSource": "https://bishwambarpur.sunamganj.gov.bd/pages/officers (সকিনা আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-chhatak",
@@ -3946,8 +4341,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unochatak@gmail.com",
+  "emailSource": "https://chhatak.sunamganj.gov.bd/pages/officers (মোঃ মহিউদ্দিন (পরিচিতি নম্বর- ১৮০৫৯))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-jagannathpur",
@@ -3956,8 +4352,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unojagannathpur@mopa.gov.bd",
+  "emailSource": "https://jagannathpur.sunamganj.gov.bd/pages/officers (মো: ইসলাম উদ্দিন (পরিচিতি নম্বর- ১৮৩১৪))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-dowarabazar",
@@ -3966,8 +4363,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unodoarabazar@mopa.gov.bd",
+  "emailSource": "https://dowarabazar.sunamganj.gov.bd/pages/officers (অরূপ রতন সিংহ (18180))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-tahirpur",
@@ -3976,8 +4374,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unotahirpur@mopa.gov.bd",
+  "emailSource": "https://tahirpur.sunamganj.gov.bd/pages/officers (মোঃ মেহেদী হাসান মানিক (পরিচিতি নম্বর-১৮২৮২))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-dharmapasha",
@@ -3986,8 +4385,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unodharmapasha@gmail.com",
+  "emailSource": "https://dharmapasha.sunamganj.gov.bd/pages/officers (জনি রায় (১৮৩২৯))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-jamalganj",
@@ -3996,8 +4396,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unojamalganjsunamganj@gmail.com",
+  "emailSource": "https://jamalganj.sunamganj.gov.bd/pages/officers (শিল্পী রাণী মোদক)",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-shalla",
@@ -4006,8 +4407,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoshalla@mopa.gov.bd",
+  "emailSource": "https://shalla.sunamganj.gov.bd/pages/officers (পিয়াস চন্দ্র দাস (পরিচিতি নম্বর-১৮৩৬০))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-derai",
@@ -4016,8 +4418,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unoderai@mopa.gov.bd",
+  "emailSource": "https://derai.sunamganj.gov.bd/pages/officers (সনজীব সরকার (পরিচিতি নম্বর-১৮২৭৯))",
+  "emailAlt": null
  },
  {
   "slug": "sunamganj-madhyanagar",
@@ -4026,8 +4429,9 @@
   "districtId": "sunamganj",
   "districtBn": "সুনামগঞ্জ",
   "districtEn": "Sunamganj",
-  "email": null,
-  "emailSource": null
+  "email": "unomadhyanagar@gmail.com",
+  "emailSource": "https://madhyanagar.sunamganj.gov.bd/pages/officers (জনি রায়)",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-balaganj",
@@ -4036,8 +4440,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unobalaganj@mopa.gov.bd",
+  "emailSource": "https://balaganj.sylhet.gov.bd/pages/officers (মেরিনা দেবনাথ)",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-beanibazar",
@@ -4046,8 +4451,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unobeanibazar@mopa.gov.bd",
+  "emailSource": "https://beanibazar.sylhet.gov.bd/pages/officers (উম্মে হাবিবা মজুমদার)",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-bishwanath",
@@ -4056,8 +4462,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unobishwanath@gmail.com",
+  "emailSource": "https://bishwanath.sylhet.gov.bd/pages/officers (মোঃ জাহিদ বিন কাশেম)",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-companiganj",
@@ -4066,8 +4473,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unocompaniganjsylhet@gmail.com",
+  "emailSource": "https://companiganj.sylhet.gov.bd/pages/officers (মোহাম্মদ রবিন মিয়া (১৮৩৩৩))",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-fenchuganj",
@@ -4076,8 +4484,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unofenchuganj@mopa.gov.bd",
+  "emailSource": "https://fenchuganj.sylhet.gov.bd/pages/officers (আজিজুন্নাহার (১৮৩১৩))",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-golapganj",
@@ -4086,8 +4495,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unogolapganj@mopa.gov.bd",
+  "emailSource": "https://golapganj.sylhet.gov.bd/pages/officers (মোঃ রফিকুল ইসলাম(১৮৫৮৫))",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-gowainghat",
@@ -4096,8 +4506,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unogowainghatsyl@gmail.com",
+  "emailSource": "https://gowainghat.sylhet.gov.bd/pages/officers (রতন কুমার অধিকারী)",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-jaintiapur",
@@ -4106,8 +4517,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unojaintapur@mopa.gov.bd",
+  "emailSource": "https://jaintiapur.sylhet.gov.bd/pages/officers (সুনন্দা রায় (১৮০৭৯))",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-kanaighat",
@@ -4116,8 +4528,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unokanaighat@mopa.gov.bd",
+  "emailSource": "https://kanaighat.sylhet.gov.bd/pages/officers (সুমাইয়া ফেরদৌস)",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-sylhet-sadar",
@@ -4126,8 +4539,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unosylhet@mopa.gov.bd",
+  "emailSource": "https://sylhetsadar.sylhet.gov.bd/pages/officers (খোশনূর রুবাইয়াৎ(১৭৯২৮))",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-zakiganj",
@@ -4136,8 +4550,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unozakiganj@mopa.gov.bd",
+  "emailSource": "https://zakiganj.sylhet.gov.bd/pages/officers (সুজিত কুমার চন্দ)",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-dakshinsurma",
@@ -4146,8 +4561,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unosouthshurma@gmail.com",
+  "emailSource": "https://dakshinsurma.sylhet.gov.bd/pages/officers (জনাব মোঃ এমদাদুল হক শরীফ)",
+  "emailAlt": null
  },
  {
   "slug": "sylhet-osmaninagar",
@@ -4156,8 +4572,9 @@
   "districtId": "sylhet",
   "districtBn": "সিলেট",
   "districtEn": "Sylhet",
-  "email": null,
-  "emailSource": null
+  "email": "unoosmaninagar@mopa.gov.bd",
+  "emailSource": "https://osmaninagar.sylhet.gov.bd/pages/officers (মুনমুন নাহার আশা)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-nawabganj",
@@ -4166,8 +4583,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unonawabganjdinajpur@mopa.gov.bd",
+  "emailSource": "https://nawabganj.dinajpur.gov.bd/pages/officers (বিধান কান্তি হালদার)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-birganj",
@@ -4176,8 +4594,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unobirganj@mopa.gov.bd",
+  "emailSource": "https://birganj.dinajpur.gov.bd/pages/officers (সুমা খাতুন)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-ghoraghat",
@@ -4186,8 +4605,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unoghoraghat@mopa.gov.bd",
+  "emailSource": "https://ghoraghat.dinajpur.gov.bd/pages/officers (রুবানা তানজিন)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-birampur",
@@ -4196,8 +4616,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unobirampur@gmail.com",
+  "emailSource": "https://birampur.dinajpur.gov.bd/pages/officers (মোছাঃ তানজিনা খাতুন)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-parbatipur",
@@ -4206,8 +4627,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unoparbatipur@mopa.gov.bd",
+  "emailSource": "https://parbatipur.dinajpur.gov.bd/pages/officers (আরাফাত আমান আজিজ)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-bochaganj",
@@ -4216,8 +4638,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unobochaganj@mopa.gov.bd",
+  "emailSource": "https://bochaganj.dinajpur.gov.bd/pages/officers (মোঃ মারুফ হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-kaharol",
@@ -4226,8 +4649,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unokaharole@mopa.gov.bd",
+  "emailSource": "https://kaharol.dinajpur.gov.bd/pages/officers (মোকলেদা খাতুন মীম)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-fulbari",
@@ -4236,8 +4660,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unofulbaridinajpur@mopa.gov.bd",
+  "emailSource": "https://fulbari.dinajpur.gov.bd/pages/officers (জনাব আহমেদ হাছান)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-dinajpur-sadar",
@@ -4246,8 +4671,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unodinajpur@mopa.gov.bd",
+  "emailSource": "https://dinajpursadar.dinajpur.gov.bd/pages/officers (মোঃ রুহুল আমিন শরিফ)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-hakimpur",
@@ -4256,8 +4682,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unohakimpur@mopa.gov.bd",
+  "emailSource": "https://hakimpur.dinajpur.gov.bd/pages/officers (জনাব জর্জ মিত্র চাকমা)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-khansama",
@@ -4266,8 +4693,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unokhansama@mopa.gov.bd",
+  "emailSource": "https://khansama.dinajpur.gov.bd/pages/officers (মোঃ কামরুজ্জামান সরকার)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-birol",
@@ -4276,8 +4704,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unobirol@mopa.gov.bd",
+  "emailSource": "https://birol.dinajpur.gov.bd/pages/officers (মোঃ রেজাউল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "dinajpur-chirirbandar",
@@ -4286,8 +4715,9 @@
   "districtId": "dinajpur",
   "districtBn": "দিনাজপুর",
   "districtEn": "Dinajpur",
-  "email": null,
-  "emailSource": null
+  "email": "unochirirbandar@mopa.gov.bd",
+  "emailSource": "https://chirirbandar.dinajpur.gov.bd/pages/officers (ফাতেহা তুজ জোহরা)",
+  "emailAlt": null
  },
  {
   "slug": "gaibandha-sadullapur",
@@ -4296,8 +4726,9 @@
   "districtId": "gaibandha",
   "districtBn": "গাইবান্ধা",
   "districtEn": "Gaibandha",
-  "email": null,
-  "emailSource": null
+  "email": "unosadullapur@mopa.gov.bd",
+  "emailSource": "https://sadullapur.gaibandha.gov.bd/pages/officers (রওজাতুন জান্নাত)",
+  "emailAlt": null
  },
  {
   "slug": "gaibandha-gaibandha-sadar",
@@ -4306,8 +4737,9 @@
   "districtId": "gaibandha",
   "districtBn": "গাইবান্ধা",
   "districtEn": "Gaibandha",
-  "email": null,
-  "emailSource": null
+  "email": "unogaibandha@mopa.gov.bd",
+  "emailSource": "https://gaibandhasadar.gaibandha.gov.bd/pages/officers (সবুজ কুমার বসাক)",
+  "emailAlt": null
  },
  {
   "slug": "gaibandha-palashbari",
@@ -4316,8 +4748,9 @@
   "districtId": "gaibandha",
   "districtBn": "গাইবান্ধা",
   "districtEn": "Gaibandha",
-  "email": null,
-  "emailSource": null
+  "email": "unopalashbari@gmail.com",
+  "emailSource": "https://palashbari.gaibandha.gov.bd/pages/officers (আমিনুল ইসলাম বুলবুল)",
+  "emailAlt": null
  },
  {
   "slug": "gaibandha-saghata",
@@ -4326,8 +4759,9 @@
   "districtId": "gaibandha",
   "districtBn": "গাইবান্ধা",
   "districtEn": "Gaibandha",
-  "email": null,
-  "emailSource": null
+  "email": "unosaghatta@mopa.gov.bd",
+  "emailSource": "https://saghata.gaibandha.gov.bd/pages/officers (মোঃ আশরাফুল কবীর)",
+  "emailAlt": null
  },
  {
   "slug": "gaibandha-gobindaganj",
@@ -4336,8 +4770,9 @@
   "districtId": "gaibandha",
   "districtBn": "গাইবান্ধা",
   "districtEn": "Gaibandha",
-  "email": null,
-  "emailSource": null
+  "email": "unogobindaganj@mopa.gov.bd",
+  "emailSource": "https://gobindaganj.gaibandha.gov.bd/pages/officers (সৈয়দা ইয়াসমিন সুলতানা)",
+  "emailAlt": null
  },
  {
   "slug": "gaibandha-sundarganj",
@@ -4346,8 +4781,9 @@
   "districtId": "gaibandha",
   "districtBn": "গাইবান্ধা",
   "districtEn": "Gaibandha",
-  "email": null,
-  "emailSource": null
+  "email": "unosundarganj@mopa.gov.bd",
+  "emailSource": "https://sundarganj.gaibandha.gov.bd/pages/officers (ঈফফাত জাহান তুলি)",
+  "emailAlt": null
  },
  {
   "slug": "gaibandha-phulchari",
@@ -4356,8 +4792,9 @@
   "districtId": "gaibandha",
   "districtBn": "গাইবান্ধা",
   "districtEn": "Gaibandha",
-  "email": null,
-  "emailSource": null
+  "email": "uno.phulgai5@gmail.com",
+  "emailSource": "https://phulchari.gaibandha.gov.bd/pages/officers (মোঃ মোস্তাফিজুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-kurigram-sadar",
@@ -4366,8 +4803,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unokurigram@mopa.gov.bd",
+  "emailSource": "https://kurigramsadar.kurigram.gov.bd/pages/officers (মো: ইসমাইল হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-nageshwari",
@@ -4376,8 +4814,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unonageswari@mopa.gov.bd",
+  "emailSource": "https://nageshwari.kurigram.gov.bd/pages/officers (মোহাম্মদ আলাউদ্দিন)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-bhurungamari",
@@ -4386,8 +4825,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unobhurungamari@mopa.gov.bd",
+  "emailSource": "https://bhurungamari.kurigram.gov.bd/pages/officers (অমৃত দেব নাথ)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-phulbari",
@@ -4396,8 +4836,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unophulbarikurigram@mopa.gov.bd",
+  "emailSource": "https://phulbari.kurigram.gov.bd/pages/officers (দিলারা আকতার)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-rajarhat",
@@ -4406,8 +4847,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unorajarhat@mopa.gov.bd",
+  "emailSource": "https://rajarhat.kurigram.gov.bd/pages/officers (মিজ্‌ তানজিলা তাসনিম)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-ulipur",
@@ -4416,8 +4858,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unoulipur@mopa.gov.bd",
+  "emailSource": "https://ulipur.kurigram.gov.bd/pages/officers (এ. টি. এম. আরিফ)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-chilmari",
@@ -4426,8 +4869,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unochilmari@mopa.gov.bd",
+  "emailSource": "https://chilmari.kurigram.gov.bd/pages/officers (মো: মাহমুদুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-rowmari",
@@ -4436,8 +4880,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unorowmari@mopa.gov.bd",
+  "emailSource": "https://rowmari.kurigram.gov.bd/pages/officers (মোঃ মাহবুবুল হাসান)",
+  "emailAlt": null
  },
  {
   "slug": "kurigram-charrajibpur",
@@ -4446,8 +4891,9 @@
   "districtId": "kurigram",
   "districtBn": "কুড়িগ্রাম",
   "districtEn": "Kurigram",
-  "email": null,
-  "emailSource": null
+  "email": "unorajibpur@mopa.gov.bd",
+  "emailSource": "https://charrajibpur.kurigram.gov.bd/pages/officers (সায়েকুল হাসান খান)",
+  "emailAlt": null
  },
  {
   "slug": "lalmonirhat-lalmonirhat-sadar",
@@ -4456,8 +4902,9 @@
   "districtId": "lalmonirhat",
   "districtBn": "লালমনিরহাট",
   "districtEn": "Lalmonirhat",
-  "email": null,
-  "emailSource": null
+  "email": "unolalmonirhat@mopa.gov.bd",
+  "emailSource": "https://sadar.lalmonirhat.gov.bd/pages/officers (মনোনীতা দাস)",
+  "emailAlt": null
  },
  {
   "slug": "lalmonirhat-kaliganj",
@@ -4466,8 +4913,9 @@
   "districtId": "lalmonirhat",
   "districtBn": "লালমনিরহাট",
   "districtEn": "Lalmonirhat",
-  "email": null,
-  "emailSource": null
+  "email": "unokaliganj@mopa.gov.bd",
+  "emailSource": "https://kaliganj.lalmonirhat.gov.bd/pages/officers (মোঃ সাইফুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "lalmonirhat-hatibandha",
@@ -4476,8 +4924,9 @@
   "districtId": "lalmonirhat",
   "districtBn": "লালমনিরহাট",
   "districtEn": "Lalmonirhat",
-  "email": null,
-  "emailSource": null
+  "email": "unohatibandha@mopa.gov.bd",
+  "emailSource": "https://hatibandha.lalmonirhat.gov.bd/pages/officers (দীপ জন মিত্র)",
+  "emailAlt": null
  },
  {
   "slug": "lalmonirhat-patgram",
@@ -4486,8 +4935,9 @@
   "districtId": "lalmonirhat",
   "districtBn": "লালমনিরহাট",
   "districtEn": "Lalmonirhat",
-  "email": null,
-  "emailSource": null
+  "email": "unopatgram@mopa.gov.bd",
+  "emailSource": "https://patgram.lalmonirhat.gov.bd/pages/officers (দীপ জন মিত্র(অ. দা.))",
+  "emailAlt": null
  },
  {
   "slug": "lalmonirhat-aditmari",
@@ -4496,8 +4946,9 @@
   "districtId": "lalmonirhat",
   "districtBn": "লালমনিরহাট",
   "districtEn": "Lalmonirhat",
-  "email": null,
-  "emailSource": null
+  "email": "unoaditmari@mopa.gov.bd",
+  "emailSource": "https://aditmari.lalmonirhat.gov.bd/pages/officers (গুঞ্জন বিশ্বাস)",
+  "emailAlt": null
  },
  {
   "slug": "nilphamari-syedpur",
@@ -4506,8 +4957,9 @@
   "districtId": "nilphamari",
   "districtBn": "নীলফামারী",
   "districtEn": "Nilphamari",
-  "email": null,
-  "emailSource": null
+  "email": "unosyedpur@mopa.gov.bd",
+  "emailSource": "https://syedpur.nilphamari.gov.bd/pages/officers (ফারাহ ফাতেহা তাকমিলা)",
+  "emailAlt": null
  },
  {
   "slug": "nilphamari-domar",
@@ -4516,8 +4968,9 @@
   "districtId": "nilphamari",
   "districtBn": "নীলফামারী",
   "districtEn": "Nilphamari",
-  "email": null,
-  "emailSource": null
+  "email": "unodomar@mopa.gov.bd",
+  "emailSource": "https://domar.nilphamari.gov.bd/pages/officers (শায়লা সাঈদ তন্বী)",
+  "emailAlt": null
  },
  {
   "slug": "nilphamari-dimla",
@@ -4526,8 +4979,9 @@
   "districtId": "nilphamari",
   "districtBn": "নীলফামারী",
   "districtEn": "Nilphamari",
-  "email": null,
-  "emailSource": null
+  "email": "unodimla@mopa.gov.bd",
+  "emailSource": "https://dimla.nilphamari.gov.bd/pages/officers (মোঃ ইমরানুজ্জামান)",
+  "emailAlt": null
  },
  {
   "slug": "nilphamari-jaldhaka",
@@ -4536,8 +4990,9 @@
   "districtId": "nilphamari",
   "districtBn": "নীলফামারী",
   "districtEn": "Nilphamari",
-  "email": null,
-  "emailSource": null
+  "email": "unojaldhaka@mopa.gov.bd",
+  "emailSource": "https://jaldhaka.nilphamari.gov.bd/pages/officers (জান্নাতুল ফেরদৌস হ্যাপি)",
+  "emailAlt": null
  },
  {
   "slug": "nilphamari-kishorganj",
@@ -4546,8 +5001,9 @@
   "districtId": "nilphamari",
   "districtBn": "নীলফামারী",
   "districtEn": "Nilphamari",
-  "email": null,
-  "emailSource": null
+  "email": "unokishoreganjnilphamari@mopa.gov.bd",
+  "emailSource": "https://kishorganj.nilphamari.gov.bd/pages/officers (মোঃ আরিফুর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "nilphamari-nilphamari-sadar",
@@ -4556,8 +5012,9 @@
   "districtId": "nilphamari",
   "districtBn": "নীলফামারী",
   "districtEn": "Nilphamari",
-  "email": null,
-  "emailSource": null
+  "email": "unonilphamari@mopa.gov.bd",
+  "emailSource": "https://nilphamarisadar.nilphamari.gov.bd/pages/officers (মুবাশ্বিরা আমাতুল্লাহ)",
+  "emailAlt": null
  },
  {
   "slug": "panchagarh-panchagarh-sadar",
@@ -4566,8 +5023,9 @@
   "districtId": "panchagarh",
   "districtBn": "পঞ্চগড়",
   "districtEn": "Panchagarh",
-  "email": null,
-  "emailSource": null
+  "email": "unopanchagarh@mopa.gov.bd",
+  "emailSource": "https://panchagarhsadar.panchagarh.gov.bd/pages/officers (ফাহমিদা সুলতানা)",
+  "emailAlt": null
  },
  {
   "slug": "panchagarh-debiganj",
@@ -4576,8 +5034,9 @@
   "districtId": "panchagarh",
   "districtBn": "পঞ্চগড়",
   "districtEn": "Panchagarh",
-  "email": null,
-  "emailSource": null
+  "email": "unodebiganj@mopa.gov.bd",
+  "emailSource": "https://debiganj.panchagarh.gov.bd/pages/officers (ইন্দ্রজীত সাহা)",
+  "emailAlt": null
  },
  {
   "slug": "panchagarh-boda",
@@ -4586,8 +5045,9 @@
   "districtId": "panchagarh",
   "districtBn": "পঞ্চগড়",
   "districtEn": "Panchagarh",
-  "email": null,
-  "emailSource": null
+  "email": "unoboda@mopa.gov.bd",
+  "emailSource": "https://boda.panchagarh.gov.bd/pages/officers (মোঃ রবিউল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "panchagarh-atwari",
@@ -4596,8 +5056,9 @@
   "districtId": "panchagarh",
   "districtBn": "পঞ্চগড়",
   "districtEn": "Panchagarh",
-  "email": null,
-  "emailSource": null
+  "email": "uno.atwari@mopa.gov.bd",
+  "emailSource": "https://atwari.panchagarh.gov.bd/pages/officers (রিপামনি দেবী)",
+  "emailAlt": null
  },
  {
   "slug": "panchagarh-tetulia",
@@ -4606,8 +5067,9 @@
   "districtId": "panchagarh",
   "districtBn": "পঞ্চগড়",
   "districtEn": "Panchagarh",
-  "email": null,
-  "emailSource": null
+  "email": "unotetulia@mopa.gov.bd",
+  "emailSource": "https://tetulia.panchagarh.gov.bd/pages/officers (মোঃ আনোয়ার হোসাইন)",
+  "emailAlt": null
  },
  {
   "slug": "rangpur-rangpur-sadar",
@@ -4616,8 +5078,9 @@
   "districtId": "rangpur",
   "districtBn": "রংপুর",
   "districtEn": "Rangpur",
-  "email": null,
-  "emailSource": null
+  "email": "unorangpur@mopa.gov.bd",
+  "emailSource": "https://rangpursadar.rangpur.gov.bd/pages/officers (মোঃ লোকমান হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "rangpur-gangachara",
@@ -4626,8 +5089,9 @@
   "districtId": "rangpur",
   "districtBn": "রংপুর",
   "districtEn": "Rangpur",
-  "email": null,
-  "emailSource": null
+  "email": "unogangachara@mopa.gov.bd",
+  "emailSource": "https://gangachara.rangpur.gov.bd/pages/officers (মোছাঃ জেসমিন আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "rangpur-taragonj",
@@ -4636,8 +5100,9 @@
   "districtId": "rangpur",
   "districtBn": "রংপুর",
   "districtEn": "Rangpur",
-  "email": null,
-  "emailSource": null
+  "email": "unotaraganj@gmail.com",
+  "emailSource": "https://taragonj.rangpur.gov.bd/pages/officers (মোঃ মোনাববর হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "rangpur-badargonj",
@@ -4646,8 +5111,9 @@
   "districtId": "rangpur",
   "districtBn": "রংপুর",
   "districtEn": "Rangpur",
-  "email": null,
-  "emailSource": null
+  "email": "unobadarganj@mopa.gov.bd",
+  "emailSource": "https://badargonj.rangpur.gov.bd/pages/officers (আঞ্জুমান সুলতানা)",
+  "emailAlt": null
  },
  {
   "slug": "rangpur-mithapukur",
@@ -4656,8 +5122,9 @@
   "districtId": "rangpur",
   "districtBn": "রংপুর",
   "districtEn": "Rangpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomithapukur@gmail.com",
+  "emailSource": "https://mithapukur.rangpur.gov.bd/pages/officers (মোঃ পারভেজ)",
+  "emailAlt": null
  },
  {
   "slug": "rangpur-pirgonj",
@@ -4666,8 +5133,9 @@
   "districtId": "rangpur",
   "districtBn": "রংপুর",
   "districtEn": "Rangpur",
-  "email": null,
-  "emailSource": null
+  "email": "unopirganjrangpur@mopa.gov.bd",
+  "emailSource": "https://pirgonj.rangpur.gov.bd/pages/officers (মোঃ মাহমুদুল হাসান (১৮৬৭৪))",
+  "emailAlt": null
  },
  {
   "slug": "rangpur-kaunia",
@@ -4676,8 +5144,9 @@
   "districtId": "rangpur",
   "districtBn": "রংপুর",
   "districtEn": "Rangpur",
-  "email": null,
-  "emailSource": null
+  "email": "unokaunia@mopa.gov.bd",
+  "emailSource": "https://kaunia.rangpur.gov.bd/pages/officers (পাপিয়া সুলতানা)",
+  "emailAlt": null
  },
  {
   "slug": "rangpur-pirgacha",
@@ -4686,8 +5155,9 @@
   "districtId": "rangpur",
   "districtBn": "রংপুর",
   "districtEn": "Rangpur",
-  "email": null,
-  "emailSource": null
+  "email": "unopirgacha@mopa.gov.bd",
+  "emailSource": "https://pirgacha.rangpur.gov.bd/pages/officers (মো: জায়িদ ইমরুল মোজাক্কিন)",
+  "emailAlt": null
  },
  {
   "slug": "thakurgaon-thakurgaon-sadar",
@@ -4696,8 +5166,9 @@
   "districtId": "thakurgaon",
   "districtBn": "ঠাকুরগাঁও",
   "districtEn": "Thakurgaon",
-  "email": null,
-  "emailSource": null
+  "email": "unothakurgaon@mopa.gov.bd",
+  "emailSource": "https://thakurgaonsadar.thakurgaon.gov.bd/pages/officers (মোঃ খাইরুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "thakurgaon-pirganj",
@@ -4706,8 +5177,9 @@
   "districtId": "thakurgaon",
   "districtBn": "ঠাকুরগাঁও",
   "districtEn": "Thakurgaon",
-  "email": null,
-  "emailSource": null
+  "email": "unopirganjthakurgaon@mopa.gov.bd",
+  "emailSource": "https://pirganj.thakurgaon.gov.bd/pages/officers (মোঃ গোলাম রব্বানী সরদার)",
+  "emailAlt": null
  },
  {
   "slug": "thakurgaon-ranisankail",
@@ -4716,8 +5188,9 @@
   "districtId": "thakurgaon",
   "districtBn": "ঠাকুরগাঁও",
   "districtEn": "Thakurgaon",
-  "email": null,
-  "emailSource": null
+  "email": "unoranisankail@mopa.gov.bd",
+  "emailSource": "https://ranisankail.thakurgaon.gov.bd/pages/officers (মোঃ গোলাম রব্বানী সরদার)",
+  "emailAlt": null
  },
  {
   "slug": "thakurgaon-haripur",
@@ -4726,8 +5199,9 @@
   "districtId": "thakurgaon",
   "districtBn": "ঠাকুরগাঁও",
   "districtEn": "Thakurgaon",
-  "email": null,
-  "emailSource": null
+  "email": "unoharipur@mopa.gov.bd",
+  "emailSource": "https://haripur.thakurgaon.gov.bd/pages/officers (চন্দন কর)",
+  "emailAlt": null
  },
  {
   "slug": "thakurgaon-baliadangi",
@@ -4736,8 +5210,9 @@
   "districtId": "thakurgaon",
   "districtBn": "ঠাকুরগাঁও",
   "districtEn": "Thakurgaon",
-  "email": null,
-  "emailSource": null
+  "email": "unobaliadangi@mopa.gov.bd",
+  "emailSource": "https://baliadangi.thakurgaon.gov.bd/pages/officers (অঞ্জন কুমার দাস)",
+  "emailAlt": null
  },
  {
   "slug": "jamalpur-jamalpur-sadar",
@@ -4746,8 +5221,9 @@
   "districtId": "jamalpur",
   "districtBn": "জামালপুর",
   "districtEn": "Jamalpur",
-  "email": null,
-  "emailSource": null
+  "email": "unojamalpur@mopa.gov.bd",
+  "emailSource": "https://jamalpursadar.jamalpur.gov.bd/pages/officers (নাজনীন আখতার)",
+  "emailAlt": null
  },
  {
   "slug": "jamalpur-melandah",
@@ -4756,8 +5232,9 @@
   "districtId": "jamalpur",
   "districtBn": "জামালপুর",
   "districtEn": "Jamalpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomelandah@gmail.com",
+  "emailSource": "https://melandah.jamalpur.gov.bd/pages/officers (জিন্নাতুল আরা)",
+  "emailAlt": null
  },
  {
   "slug": "jamalpur-islampur",
@@ -4766,8 +5243,9 @@
   "districtId": "jamalpur",
   "districtBn": "জামালপুর",
   "districtEn": "Jamalpur",
-  "email": null,
-  "emailSource": null
+  "email": "unoislampur@gmail.com",
+  "emailSource": "https://islampur.jamalpur.gov.bd/pages/officers (শাহ্ মো: জুবায়ের)",
+  "emailAlt": null
  },
  {
   "slug": "jamalpur-dewangonj",
@@ -4776,8 +5254,9 @@
   "districtId": "jamalpur",
   "districtBn": "জামালপুর",
   "districtEn": "Jamalpur",
-  "email": null,
-  "emailSource": null
+  "email": "unodewanganj@mopa.gov.bd",
+  "emailSource": "https://dewangonj.jamalpur.gov.bd/pages/officers (শাহ জহুরুল হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "jamalpur-sarishabari",
@@ -4786,8 +5265,9 @@
   "districtId": "jamalpur",
   "districtBn": "জামালপুর",
   "districtEn": "Jamalpur",
-  "email": null,
-  "emailSource": null
+  "email": "unosarishabari@mopa.gov.bd",
+  "emailSource": "https://sarishabari.jamalpur.gov.bd/pages/officers (আফরোজা আফসানা)",
+  "emailAlt": null
  },
  {
   "slug": "jamalpur-madarganj",
@@ -4796,8 +5276,9 @@
   "districtId": "jamalpur",
   "districtBn": "জামালপুর",
   "districtEn": "Jamalpur",
-  "email": null,
-  "emailSource": null
+  "email": "unomadarganj@mopa.gov.bd",
+  "emailSource": "https://madarganj.jamalpur.gov.bd/pages/officers (সুমন চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "jamalpur-bokshiganj",
@@ -4806,8 +5287,9 @@
   "districtId": "jamalpur",
   "districtBn": "জামালপুর",
   "districtEn": "Jamalpur",
-  "email": null,
-  "emailSource": null
+  "email": "unobakshiganj@mopa.gov.bd",
+  "emailSource": "https://bokshiganj.jamalpur.gov.bd/pages/officers (মুরাদ হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-fulbaria",
@@ -4816,8 +5298,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unofulbaria@mopa.gov.bd",
+  "emailSource": "https://fulbaria.mymensingh.gov.bd/pages/officers (শহীদুল ইসলাম সোহাগ)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-trishal",
@@ -4826,8 +5309,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unotrishal@mopa.gov.bd",
+  "emailSource": "https://trishal.mymensingh.gov.bd/pages/officers (মিজ্ হাসনাত জাহান খান)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-bhaluka",
@@ -4836,8 +5320,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unobhaluka@mopa.gov.bd",
+  "emailSource": "https://bhaluka.mymensingh.gov.bd/pages/officers (জনাব মোঃ ফিরোজ হোসেন)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-muktagacha",
@@ -4846,8 +5331,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unomuktagacha@mopa.gov.bd",
+  "emailSource": "https://muktagacha.mymensingh.gov.bd/pages/officers (কৃষ্ণ চন্দ্র)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-mymensingh-sadar",
@@ -4856,8 +5342,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unomymensingh@mopa.gov.bd",
+  "emailSource": "https://mymensinghsadar.mymensingh.gov.bd/pages/officers (মো: আরিফুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-dhobaura",
@@ -4866,8 +5353,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unodhobaura@mopa.gov.bd",
+  "emailSource": "https://dhobaura.mymensingh.gov.bd/pages/officers (মোঃ মোশারফ হোসাইন)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-phulpur",
@@ -4876,8 +5364,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unophulpur@mopa.gov.bd",
+  "emailSource": "https://phulpur.mymensingh.gov.bd/pages/officers (সাধনা ত্রিপুরা)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-haluaghat",
@@ -4886,8 +5375,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unohaluaghat@mopa.gov.bd",
+  "emailSource": "https://haluaghat.mymensingh.gov.bd/pages/officers (ফয়সাল আহমেদ)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-gouripur",
@@ -4896,8 +5386,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unogouripur@mopa.gov.bd",
+  "emailSource": "https://gouripur.mymensingh.gov.bd/pages/officers (মিজ আফিয়া আমীন পাপ্পা)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-gafargaon",
@@ -4906,8 +5397,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unogaffargaon@mopa.gov.bd",
+  "emailSource": "https://gafargaon.mymensingh.gov.bd/pages/officers (মোহাম্মদ ইউসুফ)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-iswarganj",
@@ -4916,8 +5408,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unoiswarganj@mopa.gov.bd",
+  "emailSource": "https://iswarganj.mymensingh.gov.bd/pages/officers (সানজিদা রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-nandail",
@@ -4926,8 +5419,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unonandail@mopa.gov.bd",
+  "emailSource": "https://nandail.mymensingh.gov.bd/pages/officers (ফাতেমা জান্নাত)",
+  "emailAlt": null
  },
  {
   "slug": "mymensingh-tarakanda",
@@ -4936,8 +5430,9 @@
   "districtId": "mymensingh",
   "districtBn": "ময়মনসিংহ",
   "districtEn": "Mymensingh",
-  "email": null,
-  "emailSource": null
+  "email": "unotarakanda@mopa.gov.bd",
+  "emailSource": "https://tarakanda.mymensingh.gov.bd/pages/officers (মো: আমিনুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-barhatta",
@@ -4946,8 +5441,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unobarhatta@mopa.gov.bd",
+  "emailSource": "https://barhatta.netrokona.gov.bd/pages/officers (জনাব সেলিনা আক্তার)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-durgapur",
@@ -4956,8 +5452,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unodurgapur@yahoo.com",
+  "emailSource": "https://durgapur.netrokona.gov.bd/pages/officers (জনাব আহমেদ সাদাত)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-kendua",
@@ -4966,8 +5463,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unokendua@yahoo.com",
+  "emailSource": "https://kendua.netrokona.gov.bd/pages/officers (সানজিদা চৌধুরী)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-atpara",
@@ -4976,8 +5474,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unoatpara@yahoo.com",
+  "emailSource": "https://atpara.netrokona.gov.bd/pages/officers (মোঃ শাহ্‌নূর রহমান)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-madan",
@@ -4986,8 +5485,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unomadan@mopa.gov.bd",
+  "emailSource": "https://madan.netrokona.gov.bd/pages/officers (নাদির হোসেন শামীম)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-khaliajuri",
@@ -4996,8 +5496,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unokhaliajuri@yahoo.com",
+  "emailSource": "https://khaliajuri.netrokona.gov.bd/pages/officers (অলিদুজ্জামান)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-kalmakanda",
@@ -5006,8 +5507,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unokalmakanda@mopa.gov.bd",
+  "emailSource": "https://kalmakanda.netrokona.gov.bd/pages/officers (এন. এম. আবদুল্লাহ-আল-মামুন)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-mohongonj",
@@ -5016,8 +5518,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unomohonganj@yahoo.com",
+  "emailSource": "https://mohongonj.netrokona.gov.bd/pages/officers (আমেনা খাতুন)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-purbadhala",
@@ -5026,8 +5529,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unopurbadhala@mopa.gov.bd",
+  "emailSource": "https://purbadhala.netrokona.gov.bd/pages/officers (জনাব শফিকুল ইসলাম)",
+  "emailAlt": null
  },
  {
   "slug": "netrokona-netrokona-sadar",
@@ -5036,8 +5540,9 @@
   "districtId": "netrokona",
   "districtBn": "নেত্রকোণা",
   "districtEn": "Netrokona",
-  "email": null,
-  "emailSource": null
+  "email": "unontksadar@yahoo.com",
+  "emailSource": "https://netrokonasadar.netrokona.gov.bd/pages/officers (আব্দুল্লাহ্ আল বাকিউল বারী)",
+  "emailAlt": null
  },
  {
   "slug": "sherpur-sherpur-sadar",
@@ -5046,8 +5551,9 @@
   "districtId": "sherpur",
   "districtBn": "শেরপুর",
   "districtEn": "Sherpur",
-  "email": null,
-  "emailSource": null
+  "email": "unosherpur@mopa.gov.bd",
+  "emailSource": "https://sherpursadar.sherpur.gov.bd/pages/officers (আসমা বিনতে রফিক (১৮২৯৫))",
+  "emailAlt": null
  },
  {
   "slug": "sherpur-nalitabari",
@@ -5056,8 +5562,9 @@
   "districtId": "sherpur",
   "districtBn": "শেরপুর",
   "districtEn": "Sherpur",
-  "email": null,
-  "emailSource": null
+  "email": "unonalitabari@mopa.gov.bd",
+  "emailSource": "https://nalitabari.sherpur.gov.bd/pages/officers (মোঃ আব্দুল মালেক (১৮৬৬৪))",
+  "emailAlt": null
  },
  {
   "slug": "sherpur-sreebordi",
@@ -5066,8 +5573,9 @@
   "districtId": "sherpur",
   "districtBn": "শেরপুর",
   "districtEn": "Sherpur",
-  "email": null,
-  "emailSource": null
+  "email": "unosreebardi@mopa.gov.bd",
+  "emailSource": "https://sreebordi.sherpur.gov.bd/pages/officers (মনীষা আহমেদ (১৮৫৩৯))",
+  "emailAlt": null
  },
  {
   "slug": "sherpur-nokla",
@@ -5076,8 +5584,9 @@
   "districtId": "sherpur",
   "districtBn": "শেরপুর",
   "districtEn": "Sherpur",
-  "email": null,
-  "emailSource": null
+  "email": "unonakhla@mopa.gov.bd",
+  "emailSource": "https://nokla.sherpur.gov.bd/pages/officers (মোঃ জাহাঙ্গীর আলম (১৮৩৭৩))",
+  "emailAlt": null
  },
  {
   "slug": "sherpur-jhenaigati",
@@ -5086,7 +5595,8 @@
   "districtId": "sherpur",
   "districtBn": "শেরপুর",
   "districtEn": "Sherpur",
-  "email": null,
-  "emailSource": null
+  "email": "unojhenaigati@mopa.gov.bd",
+  "emailSource": "https://jhenaigati.sherpur.gov.bd/pages/officers (মোঃ আল-আমীন (১৮৩২৫))",
+  "emailAlt": null
  }
 ]
