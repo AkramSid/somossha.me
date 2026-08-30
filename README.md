@@ -187,6 +187,56 @@ retrieval date on a citation means what it says. A reader who never exports pays
 nothing for any of this: the CSV link is a plain anchor to a server route and
 works with JavaScript off.
 
+## Being found
+
+Indexable, with a 110-URL sitemap, `hreflang` pairing the two languages, and
+per-page Open Graph cards. Three things had to be fixed before any of that could
+work, and they are worth knowing because they all failed silently.
+
+**Every complaint shared one title.** 110 distinct pages presented the site's own
+identity to a crawler, so no report could rank for the thing it is about, and the
+one reader worth the most, somebody searching for their own union parishad, could
+never arrive. Titles are now the subject trimmed on a word boundary plus the
+office and district; descriptions are the narrative in the reporter's own words,
+since Google discards descriptions it judges boilerplate. Nothing new is exposed:
+every one of those fields already renders in full on the page.
+
+**Nothing was cached.** `cache: 'no-store'` on every read opted every route out
+of ISR, so the front page made seven Supabase round trips per visitor and a
+sequential test measured a 7.6-second outlier. Fixed by letting the aggregates
+cache for 60 seconds, which is what those pages already claimed. `/explore`,
+`/offices`, `/flagged` and `/privacy` went from dynamic to prerendered, and
+`x-vercel-cache` now reads HIT with a TTFB around 0.11s. Speed is a ranking
+input, but the real point is surviving whatever marketing brings.
+
+**No structured data.** A crawler reading prose cannot tell that this is one
+organisation publishing a dataset about a named country's public administration.
+`Organization`, `WebSite` with a real `SearchAction` pointing at `/track`, and
+the ledger as a `Dataset`, in about 900 bytes once in the layout. Each complaint
+carries a schema.org `Report` whose `author` is the ORGANISATION and never the
+reporter, because structured data is published content and nothing published here
+names a person. No address, founder or employee on the `Organization`: every
+optional field there would link an anonymously operated ledger to a person, and
+none is needed to be understood.
+
+### Metadata streams, which looks exactly like a bug
+
+Next 16 appends metadata to `<body>` for clients that run JavaScript and only
+blocks in `<head>` for HTML-limited bots. So `curl … | grep '<title>'` returns
+the LAYOUT's title and looks precisely like `generateMetadata` being ignored.
+Verify with `-A facebookexternalhit`.
+
+### Two steps that need a person
+
+| | |
+|---|---|
+| **Google Search Console** | Google is not an IndexNow participant and retired its sitemap ping in 2023, so this is the only route. Verify the domain with a DNS TXT record, submit `https://somossha.me/sitemap.xml`, and request indexing on the home page. Nothing in the repository can do this |
+| **Bing Webmaster Tools** | optional, since `npm run submit` already reaches Bing. Worth it only for the query reports |
+
+`npm run submit` covers everything that can be automated, and should be run after
+a batch of complaints publishes. `-- --url /r/<id>` submits one page, which is
+what to use when an office answers and a page's content changes.
+
 ## AI, and the line it does not cross
 
 The free tier of every Gemini model states, on Google's own pricing page,
@@ -239,6 +289,7 @@ Node 20+.
 | `npm run lint` | eslint over the whole tree |
 | `npm run verify` | i18n check, AI key guard, plus QR round-trip against an independent decoder |
 | `npm run stats [-- --write] [-- --this]` | per-session hours and lines. A session is a conversation, so the clock starts before any code exists to commit; `--write` regenerates `SESSIONS.md`. Reads only timestamps and counts out of a transcript, never message content |
+| `npm run submit [-- --url /r/x] [-- --dry]` | ask the search engines to crawl. Posts the sitemap's URLs to IndexNow, which reaches Bing, Yandex, Seznam and Naver with no account. Verifies the key file resolves first, because IndexNow answers 200 and silently discards a submission whose key does not |
 | `npm run i18n` | fails if any English string contains Bengali characters |
 | `npm run keys` | generate `SOMOSSHA_CONTACT_KEY` and `SOMOSSHA_CONTACT_PEPPER` |
 | `npm run guard` | fails if the free-tier AI key or its client reaches `app/`, `lib/` or `components/` |

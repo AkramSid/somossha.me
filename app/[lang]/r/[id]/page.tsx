@@ -65,7 +65,7 @@ export async function generateMetadata(
     .filter(Boolean).join(', ')
 
   const url = path(lang, `/r/${r.id}`)
-  const title = `${clip(r.subject, 62)}${place ? ` — ${place}` : ''}`
+  const title = `${clip(r.subject, 62)}${place ? ` · ${place}` : ''}`
   const description = clip(r.narrative, 155)
 
   return {

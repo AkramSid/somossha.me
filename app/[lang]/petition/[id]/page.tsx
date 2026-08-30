@@ -48,7 +48,7 @@ export async function generateMetadata(
     .filter(Boolean).join(', ')
 
   const url = path(lang, `/petition/${p.id}`)
-  const title = `${clip(p.title, 62)}${place ? ` — ${place}` : ''}`
+  const title = `${clip(p.title, 62)}${place ? ` · ${place}` : ''}`
   const description = clip(p.body, 155)
 
   return {

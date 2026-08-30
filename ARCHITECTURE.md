@@ -1901,6 +1901,72 @@ mailto is right on a phone with mail set up and wrong on a shared desktop, and
 somebody who does not yet trust the site will not hand it their mail client at
 all.
 
+## Caching, and the one default that must not move
+
+`lib/rest.ts` set `cache: 'no-store'` on every read. That opts a route out of ISR
+entirely, so all fourteen `export const revalidate = 60` declarations in this
+codebase were **dead**, and the front page made seven separate Supabase round
+trips per visitor. Eight sequential requests to production measured between 0.47s
+and 7.6s, with one person testing.
+
+Caching is now **opt in per call site**, `CACHE_SECONDS = 60` in `lib/db.ts`, and
+only the aggregate reads take it. Three things about that shape are deliberate.
+
+**The default stays `no-store`.** Three client components import readers from
+`lib/db` and therefore run them in a browser: `LiveFeed` polls for new
+complaints, `ReportPeek` opens one in place, `TransparencyGrid` re-reads on
+filter. A cached read there hands back a page from before the last report was
+filed, which on a ledger is not a stale cache, it is a wrong number. So
+`fetchRecentReports`, `fetchReport` and `fetchPlaceRows` are excluded, and the
+exclusion list lives in the comment above the constant rather than in anyone's
+memory.
+
+**Opt in rather than opt out, because of a trap.** Next 16's segment
+`revalidate = 0` "leaves fetch requests that use a positive revalidate as is".
+`/transparency` declares 0 precisely so its citation names the exact table the
+reader narrowed, and it would NOT have been protected by its own declaration
+against a default set in `rest.ts`. `force-dynamic` does force `no-store` on
+every fetch, which is why the `/data` routes were safe either way. Opt-in is the
+only shape that cannot get this wrong by accident.
+
+**A number here is a promise about how wrong a figure may be.** Sixty seconds on
+a district total is invisible. Sixty seconds on "did my complaint publish" is a
+bug report. That is the test to apply before adding a call site to the list.
+
+Result: `/explore`, `/offices`, `/flagged` and `/privacy` moved from dynamic to
+prerendered, and `x-vercel-cache` reads HIT with a TTFB near 0.11s. `/` stays
+dynamic on purpose, because the live feed's initial rows are in its HTML and that
+is worth one uncached read: a feed that renders empty and fills in on mount has
+nothing in the document for a crawler to see.
+
+## Being findable
+
+Three separate failures, all silent, all fixed together. The reasoning is in
+README under "Being found"; what belongs here is the one framework behaviour that
+will waste somebody's time again.
+
+**Next 16 streams metadata.** `generateMetadata` does not block rendering for
+clients that execute JavaScript; its tags are appended to `<body>` when the
+promise resolves. Only HTML-limited bots, `facebookexternalhit` among them, get
+blocking metadata in `<head>`. So `curl … | grep '<title>'` returns the LAYOUT's
+title and looks exactly like a page's `generateMetadata` being ignored. It cost
+half an hour and three probe builds to find, including one wasted lead where
+three stale `next start` processes were serving an old build on the same port.
+Verify metadata with `-A facebookexternalhit`, and check `lsof -ti:3000` before
+believing any local result.
+
+**`author` on a complaint's structured data is the organisation, never the
+reporter.** Structured data is published content, and the content rule that
+nothing published here names a person applies to a JSON-LD field exactly as it
+applies to a paragraph. The `Organization` entry carries no address, founder or
+employee for the same reason: every optional schema.org field there is one that
+would link an anonymously operated ledger to a person, and none of them is needed
+for a search engine to understand the site.
+
+**The `Dataset` declares no `distribution`.** The CSV routes are keyed and answer
+404, and advertising a download that does not exist is a broken promise to a
+crawler as much as to a person.
+
 ## Decisions not to relitigate
 
 **Three ledgers, never summed.** If one headline number is ever wanted, it is a
@@ -1921,6 +1987,12 @@ Derivations are generated columns, so the headline cannot drift from the rule.
 camera and breaks screen readers, and a public ledger is *for* being quoted.
 The drag and context-menu blocks on evidence images are the one exception, and
 they are described as friction everywhere they appear, never as protection.
+
+**Reads are live by default and cached by exception.** The exception list is in
+`lib/db.ts`. Adding to it means deciding how wrong a figure may be.
+
+**Structured data obeys the content rules.** No names, no addresses, nothing that
+links the operator to a person, and no advertised download that 404s.
 
 **Pulled is not deleted, and there is a tool that proves it.** No migration
 contains a delete against `reports`, and the cascades can only fire if a report

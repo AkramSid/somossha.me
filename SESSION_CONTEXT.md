@@ -57,6 +57,40 @@ tell a reader that a ledger about Bangladeshi offices is kept from outside
 Bangladesh. That is a judgement about how the site is received, not a technical
 one. One string pair in `lib/i18n.ts` (`theme.setIn`), removable in a minute.
 
+### 3b. THE ONE REAL BLOCKER: the nameserver fingerprint. Yours, not mine.
+
+`somossha.me` and `pliho.com` resolve to the same Cloudflare nameserver pair,
+`alberto` / `michelle`. Cloudflare assigns those **per account**, so the pair is
+a public fingerprint: anyone can `dig NS somossha.me`, query a reverse-NS
+dataset, and arrive at the real-name entity. WHOIS privacy is working and is
+irrelevant to this.
+
+Verified live again at the end of session 19. `SECURITY.md` has carried it as its
+most serious item for several sessions.
+
+**Why it is now urgent rather than theoretical.** We took the build credit off
+the site this session, and the site was submitted to the search engines. Both
+raise the chance somebody looks. The link is also unfixable retroactively: once
+somebody has made it, they have made it.
+
+**The fix is yours and takes minutes:** create a separate Cloudflare account,
+move this zone into it, and the pair changes. Nothing in the codebase can
+compensate.
+
+### 3c. Google Search Console. Also yours.
+
+`npm run submit` handled everything that can be automated: 110 URLs accepted by
+IndexNow, which reaches Bing, Yandex, Seznam and Naver. Google participates in
+neither IndexNow nor sitemap pings any more, so it needs an account:
+
+1. Search Console, add `somossha.me` as a **Domain** property.
+2. Verify with the DNS TXT record it gives you, in Cloudflare.
+3. Submit `https://somossha.me/sitemap.xml`.
+4. Request indexing on the home page to prime the crawl.
+
+Consider whether the Search Console account itself should be a fresh one. It is
+another place the site touches an identity.
+
 ### 4. Carried forward, unchanged from session 18
 
 - **Set `SOMOSSHA_EXPORT_KEY` in Vercel.** The keyed `/data` route has still
@@ -577,16 +611,22 @@ like an expired token and is not. The right one is in
 Nothing in this list blocks anything else, which is the first time that has been
 true. The site is in a state where it can be shown to a government agency.
 
-1. **Print `/r/c861c4/print` and scan the QR with a real phone.** The only
-   remaining unproven thing in this session's work, and it is on a document
-   meant to be handed across a desk. Two minutes with a printer.
-2. **Decide on "Set in New York City"** (waiting-on-you 3). One string pair.
-3. **Set `SOMOSSHA_EXPORT_KEY` in Vercel.** The keyed route has never served
+1. **Split the Cloudflare account** (3b). The only item that gets worse with
+   time, and the site has just been handed to search engines.
+2. **Google Search Console** (3c). The one indexing route that cannot be
+   automated.
+3. **Print `/r/c861c4/print` and scan the QR with a real phone.** The only
+   unproven thing in the design work, on a document meant to be handed across a
+   desk. Two minutes with a printer.
+4. **Decide on "Set in New York City"** (waiting-on-you 3). One string pair.
+5. **Set `SOMOSSHA_EXPORT_KEY` in Vercel.** The keyed route has never served
    production traffic.
-4. **Talk to the agency.** This was the stated goal several sessions ago and
-   there is no longer a known false claim on the site. Expect the first question
-   to be "how many complaints do you have", and the honest answer is one; the
-   front page already says so in its own words.
+6. **Talk to the agency.** No known false claim remains on the site. Expect the
+   first question to be "how many complaints do you have", and the honest answer
+   is one; the front page already says so in its own words.
+7. **Decide about analytics.** There is none, so marketing would be blind. It
+   also cuts against the privacy posture, which makes self-hosted the only
+   version worth having. A real decision, not an oversight.
 5. **Decide `--contacts`** on `npm run export`.
 6. **Sign the petition on production**, then **upload a PDF**, which unblocks
    the watermark proof on the live runtime.
@@ -600,6 +640,24 @@ true. The site is in a state where it can be shown to a government agency.
 ## Gotchas worth not rediscovering
 
 New this session:
+
+- **Next 16 STREAMS metadata.** Appended to `<body>` for JS-capable clients,
+  blocking in `<head>` only for HTML-limited bots. `curl | grep '<title>'` shows
+  the layout's title and looks identical to `generateMetadata` being ignored.
+  Verify with `-A facebookexternalhit`.
+- **Check `lsof -ti:3000` before trusting any local result.** Three stale
+  `next start` processes served an old build and sent me chasing a framework bug
+  that did not exist.
+- **`cache: 'no-store'` on a fetch opts the whole route out of ISR**, which
+  silently kills every `export const revalidate` in the tree.
+- **Segment `revalidate = 0` does NOT override a positive fetch revalidate.**
+  Only `force-dynamic` forces `no-store` on every fetch. So a page declaring 0
+  for citation accuracy is not protected from a default set in a shared helper.
+- **A client component cannot export `generateMetadata`.** It needs a
+  `layout.tsx`, which is why `/report`, `/served` and `/suggest` have one.
+- **IndexNow answers 200 and silently discards** a submission whose key file
+  does not resolve. Verify the key URL first; `npm run submit` does.
+- **Google retired sitemap pings in 2023.** Search Console is the only route.
 
 - **Clicking an export button and reading its blob in ONE CDP call times out.**
   Split it across two calls, or read the downloaded file from `~/Downloads`.
@@ -697,6 +755,38 @@ Still true from earlier sessions:
 - Comments explain *why*, and name the alternative that was rejected.
 - Published content names a role and an office, never a person.
 - Green, red and blue stay out of the charts. All three are party palettes.
+
+---
+
+## Session 19b: caching, SEO, and the tracker
+
+Four more commits after the handoff above was first written.
+
+**`ebe1eaf` / `b890fa7`** the per-session tracker. See `SESSIONS.md` and the
+"Closing a session" section below. The thing worth knowing: commit-interval
+arithmetic cannot measure this repo, because it commits in batches, and put six
+real sessions at 0.0 hours. Transcripts are the only honest source.
+
+**`5441998`** caching plus per-page metadata. Both were silent failures:
+
+- `cache: 'no-store'` in `lib/rest.ts` opted every route out of ISR, so fourteen
+  `revalidate = 60` declarations were dead and the front page made seven Supabase
+  round trips per visitor. Now opt-in, aggregates only, and `/explore`,
+  `/offices`, `/flagged`, `/privacy` prerender. TTFB 0.5-7.6s to 0.11s, and
+  `x-vercel-cache` reads HIT.
+- Every complaint and petition shared the site's generic title, so 110 pages had
+  one identity and none could rank. Now subject plus office and district, with
+  the narrative as the description.
+
+**`494e53f`** `npm run submit`, IndexNow. 110 URLs accepted.
+
+**The trap that cost the most time, written down properly in ARCHITECTURE:** Next
+16 streams metadata, appending it to `<body>` for JS-capable clients and blocking
+in `<head>` only for HTML-limited bots. `curl | grep '<title>'` therefore shows
+the layout's title and looks exactly like `generateMetadata` being ignored. It
+also cost three probe builds because **three stale `next start` processes** were
+serving an old build on port 3000. Check `lsof -ti:3000` before believing a local
+result.
 
 ---
 
