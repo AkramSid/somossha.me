@@ -175,12 +175,32 @@ for (const { row, built } of ready.slice(0, limit)) {
       subject: built.subject, text: built.text, html: built.html,
       attachments: [{ filename: 'somossha-c861c4.pdf', content: attachment }],
     })
-    log.push({ slug: row.slug, to: row.email, messageId: res?.data?.id ?? null,
+    // THE SDK DOES NOT THROW ON A REJECTED SEND. It resolves with
+    // { data: null, error: {...} }, so the catch below never ran and 105
+    // offices were written into the tracker as contacted after the daily quota
+    // was exhausted. Because the tracker is what makes this script idempotent,
+    // those offices would have been skipped forever on every later run: a
+    // silent failure that looks exactly like success and is only visible as a
+    // null messageId. An id is now the proof of sending, and its absence is a
+    // failure like any other.
+    const id = res?.data?.id
+    if (!id) {
+      const why = res?.error?.message ?? res?.error?.name ?? 'no message id returned'
+      throw new Error(why)
+    }
+    log.push({ slug: row.slug, to: row.email, messageId: id,
                sentAt: new Date().toISOString(), deliveryState: 'sent', repliedAt: null })
     ok++
   } catch (e) {
     failed++
-    console.log(`   FAILED ${row.slug}: ${String(e).slice(0, 120)}`)
+    const why = String(e?.message ?? e).slice(0, 140)
+    console.log(`   FAILED ${row.slug}: ${why}`)
+    // A quota rejection will reject every remaining message too. Continuing
+    // would print 300 identical failures and waste the rest of the run.
+    if (/quota|rate.?limit|too many/i.test(why)) {
+      console.log('   quota reached, stopping. Re-run when it resets; sent offices are skipped.')
+      break
+    }
   }
   // Written every time, not at the end. A crash mid-run must not lose the
   // record of what already went out, or the next run sends those again.

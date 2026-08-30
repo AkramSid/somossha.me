@@ -156,6 +156,75 @@ function clean() {
   console.log(`usable addresses: ${rows.filter(x => x.email).length} / ${rows.length}`)
 }
 
+/**
+ * Move bounced addresses aside, and propose a correction where the portal's own
+ * spelling is the thing that is wrong.
+ *
+ *   outreach.mjs bounces          report only
+ *   outreach.mjs bounces --apply  move to emailBounced, set the correction
+ *
+ * A BOUNCE IS NOT A REFUSAL and must never be treated as one, so the office
+ * comes off the sent list entirely and goes back in the queue. The address that
+ * failed is kept in emailBounced and shown in the sheet, so nobody re-derives
+ * it from the portal later and sends into the same hole twice.
+ *
+ * THE CORRECTION IS A CONVENTION, NOT A GUESS. 380-odd verified addresses are
+ * uno + the upazila name @mopa.gov.bd, and two of the five bounces are the
+ * portal misspelling its own upazila against that pattern: unotongibri for
+ * Tongibari, unokaluhali for Kalukhali. Each is one dropped letter. There is
+ * exactly one Tongibari and one Kalukhali in Bangladesh, so the corrected
+ * address cannot belong to a different office; the worst case is that it
+ * bounces again, which costs nothing.
+ *
+ * WHERE THE PORTAL SPELLING IS ALREADY RIGHT, NOTHING IS INVENTED. Kishoreganj
+ * Sadar, Belabo and Damudya publish addresses that match the convention exactly
+ * and still bounced, so the mailbox is the problem and no amount of respelling
+ * fixes it. Those rows keep their address, are marked for a retry, and carry
+ * the officer's published phone number, because a phone call is the honest next
+ * step when the published mailbox does not exist.
+ */
+function bounces() {
+  const apply = process.argv.includes('--apply')
+  const rows = read(LIST, [])
+  const log = read(LOG, [])
+  const bad = log.filter(e => String(e.deliveryState).startsWith('bounce'))
+  if (!bad.length) return console.log('no bounces recorded')
+
+  const norm = s => s.toLowerCase().replace(/[^a-z]/g, '')
+  const out = []
+  for (const e of bad) {
+    const r = rows.find(x => x.slug === e.slug)
+    if (!r) continue
+    const [local, domain] = e.to.split('@')
+    const expect = `uno${norm(r.upazilaEn)}`
+    // Only when the published local part is a near-miss of the convention.
+    const fixable = local !== expect && domain === 'mopa.gov.bd'
+      && Math.abs(local.length - expect.length) <= 2
+    const next = fixable ? `${expect}@${domain}` : (r.emailAlt ?? null)
+    out.push([r, e.to, next, fixable ? 'spelling corrected to convention'
+      : next ? 'falling back to the second published address'
+      : 'no alternative; use the published phone'])
+    if (apply) {
+      r.emailBounced = e.to
+      r.email = next ?? e.to
+      r.emailNote = fixable ? 'corrected from portal misspelling'
+        : next ? 'second published address, after the first bounced'
+        : 'bounced; address matches convention, mailbox appears not to exist'
+    }
+  }
+  if (apply) {
+    write(LIST, rows)
+    // Off the sent list, so the next run picks them up rather than skipping.
+    write(LOG, log.filter(e => !bad.includes(e)))
+  }
+  console.log(`${bad.length} bounced${apply ? ', applied' : ' (report only, pass --apply)'}\n`)
+  for (const [r, was, next, why] of out) {
+    console.log(`  ${r.upazilaEn} (${r.districtEn})`)
+    console.log(`      bounced : ${was}`)
+    console.log(`      retry   : ${next ?? '(none)'}   ${why}`)
+  }
+}
+
 function csv() {
   const list = read(LIST, [])
   const log = new Map(read(LOG, []).map(e => [e.slug, e]))
@@ -180,6 +249,8 @@ function csv() {
     ['district_en',  r => r.districtEn],
     ['email',        r => r.email],
     ['email_alt',    r => r.emailAlt],
+    ['email_bounced', r => r.emailBounced],
+    ['email_note',   r => r.emailNote],
     ['email_source', r => r.emailSource],
     ['sent_at',      r => r.e?.sentAt],
     ['delivery',     r => r.e?.deliveryState],
@@ -200,5 +271,6 @@ if (cmd === 'build') await build()
 else if (cmd === 'status') await status()
 else if (cmd === 'replied') replied(a)
 else if (cmd === 'clean') clean()
+else if (cmd === 'bounces') bounces()
 else if (cmd === 'csv') csv()
-else console.log('commands: build | clean | status | replied <slug> | csv')
+else console.log('commands: build | clean | bounces [--apply] | status | replied <slug> | csv')

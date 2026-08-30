@@ -514,7 +514,9 @@
   "districtEn": "Kishoreganj",
   "email": "unokishoreganj@mopa.gov.bd",
   "emailSource": "https://kishoreganjsadar.kishoreganj.gov.bd/pages/officers (মোঃ কামরুল হাসান মারুফ)",
-  "emailAlt": null
+  "emailAlt": null,
+  "emailBounced": "unokishoreganj@mopa.gov.bd",
+  "emailNote": "bounced; address matches convention, mailbox appears not to exist"
  },
  {
   "slug": "kishoreganj-karimgonj",
@@ -765,9 +767,11 @@
   "districtId": "munshiganj",
   "districtBn": "মুন্সিগঞ্জ",
   "districtEn": "Munshiganj",
-  "email": "unotongibri@mopa.gov.bd",
+  "email": "unotongibari@mopa.gov.bd",
   "emailSource": "https://tongibari.munshiganj.gov.bd/pages/officers (তানজিমা আনঞ্জুম সোহানিয়া)",
-  "emailAlt": null
+  "emailAlt": null,
+  "emailBounced": "unotongibri@mopa.gov.bd",
+  "emailNote": "corrected from portal misspelling"
  },
  {
   "slug": "narayanganj-araihazar",
@@ -833,7 +837,9 @@
   "districtEn": "Narsingdi",
   "email": "unobelabo@mopa.gov.bd",
   "emailSource": "https://belabo.narsingdi.gov.bd/pages/officers (লাইলাতুল হোসেন)",
-  "emailAlt": null
+  "emailAlt": null,
+  "emailBounced": "unobelabo@mopa.gov.bd",
+  "emailNote": "bounced; address matches convention, mailbox appears not to exist"
  },
  {
   "slug": "narsingdi-monohardi",
@@ -941,9 +947,11 @@
   "districtId": "rajbari",
   "districtBn": "রাজবাড়ী",
   "districtEn": "Rajbari",
-  "email": "unokaluhali@mopa.gov.bd",
+  "email": "unokalukhali@mopa.gov.bd",
   "emailSource": "https://kalukhali.rajbari.gov.bd/pages/officers (এস. এম. রেজাউল করিম)",
-  "emailAlt": null
+  "emailAlt": null,
+  "emailBounced": "unokaluhali@mopa.gov.bd",
+  "emailNote": "corrected from portal misspelling"
  },
  {
   "slug": "shariatpur-shariatpur-sadar",
@@ -1009,7 +1017,9 @@
   "districtEn": "Shariatpur",
   "email": "unodamudya@mopa.gov.bd",
   "emailSource": "https://damudya.shariatpur.gov.bd/pages/officers (মো: সালাহউদ্দিন আইয়ূবী)",
-  "emailAlt": null
+  "emailAlt": null,
+  "emailBounced": "unodamudya@mopa.gov.bd",
+  "emailNote": "bounced; address matches convention, mailbox appears not to exist"
  },
  {
   "slug": "tangail-basail",
