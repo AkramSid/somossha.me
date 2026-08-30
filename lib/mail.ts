@@ -35,6 +35,9 @@ export type SendOpts = {
   /** Which voice this message is sent in. Decides from, reply-to and footer. */
   identity: IdentityId
   to: string | string[]
+  /** Rare. Used once, for a press/institutional pitch cc'd to an organisation's
+   *  own general inbox so the outreach is on their official record too. */
+  cc?: string | string[]
   subject: string
   text: string
   /** Optional. Present means multipart, with `text` as the alternative. Never
@@ -60,6 +63,7 @@ export async function send(opts: SendOpts) {
   return resend.emails.send({
     from: id.from,
     to: opts.to,
+    ...(opts.cc ? { cc: opts.cc } : {}),
     subject: opts.subject,
     text: opts.text,
     ...(opts.html ? { html: opts.html } : {}),
