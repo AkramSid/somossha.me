@@ -1,10 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 /**
- * Language routing.
+ * Two jobs, host-scoped first.
  *
- * Bengali is the product, not a translation of it, so it keeps the clean URLs:
- * somossha.me/report, not somossha.me/bn/report. English is prefixed.
+ * ADMIN HOST. xtx.somossha.me and somossha.me are the same Vercel deployment;
+ * Next's own routing is host-blind. This is the one place that isn't: on the
+ * admin host, every path is rewritten under /xtx (app/xtx/**, its own root
+ * layout, no [lang]). On the public host, /xtx/** 404s outright, so the admin
+ * tree is unreachable through the public domain even though the files ship in
+ * the same build. Neither host falls through to the language routing below.
+ *
+ * LANGUAGE ROUTING. Bengali is the product, not a translation of it, so it
+ * keeps the clean URLs: somossha.me/report, not somossha.me/bn/report. English
+ * is prefixed.
  *
  * A rewrite rather than a redirect. Every page lives under app/[lang], and an
  * unprefixed request is rewritten to the bn segment internally, so the reader's
@@ -19,8 +27,31 @@ import { NextResponse, type NextRequest } from 'next/server'
  * convention and warns on every dev boot until the rename is done. Same runtime,
  * same matcher, default export instead of a named one.
  */
+
+const ADMIN_HOST = 'xtx.somossha.me'
+const isAdminHost = (host: string): boolean =>
+  host === ADMIN_HOST || host.startsWith('xtx.localhost')
+
 export default function proxy(req: NextRequest) {
+  const host = req.headers.get('host') ?? ''
   const { pathname } = req.nextUrl
+
+  if (isAdminHost(host)) {
+    // Guards against a direct hit on the already-prefixed internal path,
+    // which would otherwise double up to /xtx/xtx/....
+    if (pathname === '/xtx' || pathname.startsWith('/xtx/')) {
+      return new NextResponse('Not found', { status: 404 })
+    }
+    const url = req.nextUrl.clone()
+    url.pathname = pathname === '/' ? '/xtx' : `/xtx${pathname}`
+    return NextResponse.rewrite(url)
+  }
+
+  // The admin tree exists in this same build but must never answer on the
+  // public host, even by someone guessing the path.
+  if (pathname === '/xtx' || pathname.startsWith('/xtx/')) {
+    return new NextResponse('Not found', { status: 404 })
+  }
 
   if (pathname === '/en' || pathname.startsWith('/en/')) {
     return NextResponse.next()

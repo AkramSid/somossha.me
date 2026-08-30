@@ -42,6 +42,11 @@ export const LIMITS = {
   // this is the belt for that pair of braces, and an office replying legitimately
   // needs one or two attempts.
   reply:      { max: 10,  windowSeconds: 3600 },
+  // The admin sign-in start. Cheap to call and each call sends two real
+  // emails, to ops@ and to developer@pliho.com, so this is about protecting
+  // those two inboxes from being bombed, not about guessing anything: there is
+  // nothing here to guess.
+  adminLogin: { max: 5,   windowSeconds: 3600 },
 } as const satisfies Record<string, Limit>
 
 export type LimitName = keyof typeof LIMITS

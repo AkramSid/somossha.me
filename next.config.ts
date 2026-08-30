@@ -47,7 +47,10 @@ const nextConfig: NextConfig = {
   // bundle would ship without it, which is the tofu-box bug over again. Traced
   // for every route rather than the three that upload, because the cost is 15 KB
   // and the failure is silent.
-  outputFileTracingIncludes: { '/**': ['./assets/fonts/**'] },
+  // outreach/tracker.json is read at runtime by the admin dashboard's
+  // outreach stats (lib/model/admin-stats.ts), the same way the watermark
+  // font above is: nothing imports it, so the tracer cannot see it either.
+  outputFileTracingIncludes: { '/**': ['./assets/fonts/**', './outreach/*.json'] },
 
   // Advertising the framework and version tells an attacker which CVEs to try.
   poweredByHeader: false,

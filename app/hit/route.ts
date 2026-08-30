@@ -34,10 +34,15 @@ export async function POST() {
     const ip = fwd.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown'
     const day = new Date().toISOString().slice(0, 10)
     const hash = createHmac('sha256', `${PEPPER}:${day}`).update(ip).digest('hex').slice(0, 32)
-    await admin.rpc('record_visit', {
-      p_hash: hash,
-      p_country: h.get('x-vercel-ip-country') ?? '',
-    })
+    await Promise.allSettled([
+      admin.rpc('record_visit', {
+        p_hash: hash,
+        p_country: h.get('x-vercel-ip-country') ?? '',
+      }),
+      // Hourly pageview volume for the admin dashboard. No hash, no visitor
+      // identity at all -- see migration 0021.
+      admin.rpc('record_hourly_hit'),
+    ])
   } catch { /* counting is never worth an error a reader can see */ }
   return new Response(null, { status: 204 })
 }
