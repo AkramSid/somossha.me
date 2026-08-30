@@ -301,7 +301,7 @@ body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
 }
 
 /* ---------------------------------------------------------------------------
-   The team page's mark and its one link.
+   The team page's mark, and the one link that leaves.
 
    Both live here rather than in a <style> tag beside the component so that the
    reduced-motion rule sits next to every other one on the site and cannot be
@@ -325,11 +325,10 @@ body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
   animation: thread-draw 5.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
-/* The link that carries a name off this site: the rule sweeps out from the
-   left rather than fading in under the whole word, so the gesture has a
-   direction and reads as a handover. It replaced an arrow glyph that was
-   carrying two jobs at 13px, "this leaves the site" and "hover me", and was
-   faint at both. */
+/* The link that hands the reader off somewhere this site does not control: the
+   address they can write to. The rule sweeps out from the left rather than
+   fading in under the whole word, so the gesture has a direction and reads as a
+   handover rather than as a hover state. */
 .hand-off { position: relative }
 .hand-off::after {
   content: '';

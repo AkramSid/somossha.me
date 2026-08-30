@@ -682,9 +682,6 @@ const bn = {
         p: 'এটি সরকারি অভিযোগ কর্তৃপক্ষ নয়, কোনো রাজনৈতিক দলের নয়, কোনো দাতা সংস্থার প্রকল্পও নয়। এখানে বিজ্ঞাপন নেই, কারও তথ্য বিক্রি হয় না, আর টাকা দিয়ে কেউ নিজের দপ্তরের হিসাব বদলাতে পারে না। বদলানোর একটাই উপায়: জবাব দেওয়া।',
       },
     ],
-    buildLabel: 'সাইটটি বানিয়েছে',
-    buildName: 'Pliho Technologies',
-    buildNote: 'কোড, নকশা ও অবকাঠামো।',
   },
   privacy: {
     title: 'গোপনীয়তা',
@@ -1412,9 +1409,6 @@ const en: typeof bn = {
         p: 'This is not a government complaints authority, it belongs to no party, and it is not a donor’s project. There is no advertising, nobody’s data is sold, and no amount of money changes what an office’s record says. There is exactly one way to change it, which is to answer it.',
       },
     ],
-    buildLabel: 'Built by',
-    buildName: 'Pliho Technologies',
-    buildNote: 'Code, design and infrastructure.',
   },
   privacy: {
     title: 'Privacy',

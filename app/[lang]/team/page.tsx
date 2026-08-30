@@ -26,10 +26,6 @@ import { isLang, strings, type Lang } from '@/lib/i18n'
  */
 export const revalidate = 3600
 
-/** Written once, shown twice: the href and the words under it must not drift. */
-const PLIHO = 'https://pliho.com'
-const PLIHO_HOST = 'pliho.com'
-
 export async function generateMetadata(
   { params }: { params: Promise<{ lang: string }> },
 ): Promise<Metadata> {
@@ -68,40 +64,7 @@ export default async function TeamPage({ params }: { params: Promise<{ lang: str
         ))}
       </div>
 
-      {/* The colophon: the one link on this site that sends a reader somewhere
-          else, so it is set as a record rather than as a sentence.
-          A LABEL COLUMN, NOT A STACK. Three lines of different sizes left
-          aligned under each other read as an afterthought at the bottom of a
-          page. Setting the label in its own column turns the same three lines
-          into an entry: the reader's eye lands on the name, and the label is
-          there for whoever wants to know what the name is doing there.
-          NO ARROW. It was carrying two jobs, "this leaves the site" and
-          "hover me", and doing both faintly at 13px. The domain underneath says
-          where the link goes in words, which is the more useful half, and the
-          rule sweeping out from the left on hover is the other half. */}
-      <section className="mt-14 border border-line p-6 sm:grid sm:grid-cols-[minmax(0,8.5rem)_1fr] sm:gap-x-8 sm:p-8">
-        {/* No uppercase and no letter-spacing. Both are Latin devices for
-            making a small label read as a label, and Bangla has no upper case
-            at all: tracking just prises a conjunct's parts away from each
-            other. Size and colour do the same job in either script. */}
-        <p className="mb-3 text-xs leading-relaxed font-medium text-ink-mute sm:mt-2 sm:mb-0">
-          {s.team.buildLabel}
-        </p>
-        <div>
-          <a
-            href={PLIHO}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hand-off text-2xl font-semibold tracking-tight text-ink no-underline transition-colors hover:text-brand focus-visible:text-brand"
-          >
-            {s.team.buildName}
-          </a>
-          <p className="mt-3 mb-0 text-sm leading-relaxed text-ink-soft">{s.team.buildNote}</p>
-          <p className="mt-3 mb-0 font-mono text-[13px] text-ink-mute">{PLIHO_HOST}</p>
-        </div>
-      </section>
-
-      <Ask lang={lang} href={ASK_HREF} className="mt-12" />
+      <Ask lang={lang} href={ASK_HREF} className="mt-14 border-t border-line pt-9" />
     </main>
   )
 }

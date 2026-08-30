@@ -331,16 +331,27 @@ export default async function ReportView({ params, searchParams }: {
           {escalationPath(r.officeId).length > 0 && (
             <section className="no-print mt-12 border border-brand/30 bg-brand-tint p-5 sm:p-6">
               <h3 className="mb-4 text-base">{s.rv.escalateTitle}</h3>
+              {/* THE ARROW TRAILS ITS CHIP, it does not lead the next one.
+                  A wrapping chain that puts the separator before each step
+                  starts its second line with a stray "›" hanging in the margin,
+                  which reads as a rendering fault. Trailing it means a line
+                  ends with "›", which is what a chain continuing overleaf has
+                  always looked like. Same marks, same order, and the wrap now
+                  says something true. */}
               <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
-                <li className="max-w-full truncate border border-line bg-paper px-3 py-1 text-ink-mute">
-                  {pick(office, lang)}
-                </li>
-                {escalationPath(r.officeId).map((o, i) => (
-                  <li key={o.id} className="flex items-center gap-2">
-                    <span className="shrink-0 text-brand" aria-hidden="true">›</span>
-                    <span className={`max-w-full truncate border px-3 py-1 ${i === 0 ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
+                {[office, ...escalationPath(r.officeId)].filter(x => !!x).map((o, i, all) => (
+                  <li key={o.id} className="flex min-w-0 items-center gap-2">
+                    {/* i === 0 is the office complained about, i === 1 is the
+                        first place to take it, which is the one to press. */}
+                    <span className={`max-w-full truncate border px-3 py-1 ${
+                      i === 0 ? 'border-line bg-paper text-ink-mute'
+                      : i === 1 ? 'border-brand bg-brand text-white'
+                      : 'border-line bg-paper text-ink-soft'}`}>
                       {pick(o, lang)}
                     </span>
+                    {i < all.length - 1 && (
+                      <span className="shrink-0 text-brand" aria-hidden="true">›</span>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -395,7 +406,12 @@ export default async function ReportView({ params, searchParams }: {
             Sticky from the large breakpoint up, so a reader three screens into
             a long narrative can still reach the PDF and the petition. Below
             that it is simply the last block on the page. */}
-        <aside className="no-print lg:sticky lg:top-8">
+        {/* top-24, not top-8. The header is sticky and about 60px tall, so a
+            rail pinned 32px from the viewport slid underneath it and the first
+            action in the panel was permanently half hidden. 24 is the same
+            clearance `scroll-mt-24` uses everywhere else on the site for the
+            same header. */}
+        <aside className="no-print lg:sticky lg:top-24">
           <div className="glass-soft relative overflow-hidden p-5">
             <div aria-hidden="true" className="glass-bloom -top-16 -right-10 h-40 w-40 bg-brand/20" />
             <h2 className="relative mb-4 text-[11px] font-semibold tracking-[0.08em] text-ink-mute uppercase">

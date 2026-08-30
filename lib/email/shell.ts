@@ -114,7 +114,13 @@ export function shell(opts: {
     <tr><td style="background:#fafafa;border-top:1px solid ${BRAND.line};padding:22px 30px">
       <p style="margin:0 0 10px;font:12px/1.7 ${FONT};color:${BRAND.mute}">${opts.footer}</p>
       <p style="margin:0;font:12px/1.7 ${FONT};color:${BRAND.mute}">
-        <a href="${SITE}" style="color:${BRAND.orange};text-decoration:none">somossha.me</a>
+        <!-- The wordmark carries the brand SPLIT, not the brand colour: the
+             name in ink and the TLD in orange, which is how it is set
+             everywhere else. Flat orange made the domain read as one more
+             link in a footer of links rather than as the signature. Two
+             spans inside one anchor, because a client that strips the spans
+             still has a working link. -->
+        <a href="${SITE}" style="text-decoration:none"><span style="color:${BRAND.ink};font-weight:600">somossha</span><span style="color:${BRAND.orange};font-weight:600">.me</span></a>
         &nbsp;&middot;&nbsp;
         <a href="mailto:${opts.contact}" style="color:${BRAND.orange};text-decoration:none">${opts.contact}</a>
       </p>
