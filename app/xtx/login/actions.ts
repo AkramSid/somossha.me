@@ -8,6 +8,9 @@ export async function requestLogin(): Promise<void> {
   if (!(await allow('adminLogin'))) {
     redirect(`/login?err=${encodeURIComponent(tooMany('adminLogin'))}`)
   }
-  await startChallenge()
+  const { ok } = await startChallenge()
+  if (!ok) {
+    redirect(`/login?err=${encodeURIComponent('Could not start sign-in. The database may not be reachable, or migration 0021 has not been applied.')}`)
+  }
   redirect('/login?sent=1')
 }
