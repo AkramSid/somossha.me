@@ -60,6 +60,7 @@ async function status() {
   if (!log.length) return console.log('nothing sent yet')
   for (const e of log) {
     if (!key || !e.messageId || e.deliveryState === 'delivered') continue
+    if (e.provider === 'zeptomail') continue // Resend's API can't look up a ZeptoMail send
     try {
       const r = await fetch(`https://api.resend.com/emails/${e.messageId}`,
         { headers: { Authorization: `Bearer ${key}` } })

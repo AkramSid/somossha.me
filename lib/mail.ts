@@ -29,7 +29,9 @@ export type IdentityId = keyof typeof IDENTITIES
 
 const key = process.env.RESEND_API_KEY
 export const resend = key ? new Resend(key) : null
-export const mailEnabled = (): boolean => !!resend
+
+const zeptoToken = process.env.ZEPTOMAIL_TOKEN
+export const mailEnabled = (): boolean => !!resend || !!zeptoToken
 
 export type SendOpts = {
   /** Which voice this message is sent in. Decides from, reply-to and footer. */
@@ -57,8 +59,72 @@ export type SendOpts = {
   attachments?: { filename: string; content: string }[]
 }
 
+/** 'সমস্যা <ops@somossha.me>' -> { address: 'ops@somossha.me', name: 'সমস্যা' } */
+function parseFrom(nameAddr: string): { address: string; name?: string } {
+  const m = nameAddr.match(/^(.*)<(.+)>$/)
+  if (!m) return { address: nameAddr.trim() }
+  return { address: m[2].trim(), name: m[1].trim() || undefined }
+}
+
+const toEmailAddress = (v: string | string[]) =>
+  (Array.isArray(v) ? v : [v]).map(address => ({ email_address: { address } }))
+
+const MIME_BY_EXT: Record<string, string> = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+}
+
+/**
+ * ZeptoMail (Zoho's transactional API). Used ahead of Resend when configured:
+ * Resend's free tier caps at 100 sends/day, which the UNO outreach batch and
+ * press pitches blow through immediately; ZeptoMail is pay-per-credit with no
+ * daily ceiling. Normalised to the same { data: { id } | null, error } shape
+ * Resend returns, so every caller's `res?.data?.id` / `res?.error` check works
+ * unchanged regardless of which provider actually sent the mail.
+ */
+async function sendViaZepto(opts: SendOpts) {
+  const id = IDENTITIES[opts.identity]
+  const body: Record<string, unknown> = {
+    from: parseFrom(id.from),
+    to: toEmailAddress(opts.to),
+    reply_to: [{ address: id.replyTo }],
+    subject: opts.subject,
+    textbody: opts.text,
+  }
+  if (opts.cc) body.cc = toEmailAddress(opts.cc)
+  if (opts.html) body.htmlbody = opts.html
+  if (opts.attachments?.length) {
+    body.attachments = opts.attachments.map(a => ({
+      name: a.filename,
+      content: a.content,
+      mime_type: MIME_BY_EXT[a.filename.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream',
+    }))
+  }
+
+  const res = await fetch('https://api.zeptomail.com/v1.1/email', {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: zeptoToken as string,
+    },
+    body: JSON.stringify(body),
+  })
+  const json = await res.json().catch(() => null)
+  if (!res.ok || json?.error) {
+    const message = json?.error?.details?.[0]?.message ?? json?.error?.message ?? `HTTP ${res.status}`
+    return { data: null, error: { message, name: json?.error?.code ?? String(res.status) } }
+  }
+  return { data: { id: json?.request_id ?? null }, error: null }
+}
+
 export async function send(opts: SendOpts) {
-  if (!resend) throw new Error('RESEND_API_KEY is not set')
+  if (zeptoToken) return sendViaZepto(opts)
+
+  if (!resend) throw new Error('Neither ZEPTOMAIL_TOKEN nor RESEND_API_KEY is set')
   const id = IDENTITIES[opts.identity]
   return resend.emails.send({
     from: id.from,

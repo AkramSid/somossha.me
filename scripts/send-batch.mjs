@@ -189,6 +189,7 @@ for (const { row, built } of ready.slice(0, limit)) {
       throw new Error(why)
     }
     log.push({ slug: row.slug, to: row.email, messageId: id,
+               provider: process.env.ZEPTOMAIL_TOKEN ? 'zeptomail' : 'resend',
                sentAt: new Date().toISOString(), deliveryState: 'sent', repliedAt: null })
     ok++
   } catch (e) {
@@ -197,7 +198,7 @@ for (const { row, built } of ready.slice(0, limit)) {
     console.log(`   FAILED ${row.slug}: ${why}`)
     // A quota rejection will reject every remaining message too. Continuing
     // would print 300 identical failures and waste the rest of the run.
-    if (/quota|rate.?limit|too many/i.test(why)) {
+    if (/quota|rate.?limit|too many|sending limit/i.test(why)) {
       console.log('   quota reached, stopping. Re-run when it resets; sent offices are skipped.')
       break
     }
