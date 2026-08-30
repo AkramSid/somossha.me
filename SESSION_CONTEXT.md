@@ -700,6 +700,26 @@ Still true from earlier sessions:
 
 ---
 
+## Closing a session
+
+Standing instruction, from session 19 onward: **every session ends by updating
+the per-session ledger.** The numbers are tracked per session on purpose, so a
+session that skips this loses a row.
+
+```bash
+git tag session-N              # on the last commit of the session
+npm run stats -- --write       # regenerates SESSIONS.md
+git add SESSIONS.md && git commit && git push origin main --tags
+```
+
+`npm run stats -- --this` prints just the session in progress, which is the quick
+answer to "how long has this taken". The table needs no tag to be correct, since
+commits are attributed by timestamp; the tag exists because transcripts live in
+`~/.claude/` outside the repository and can be pruned, and a committed
+`SESSIONS.md` outlives them.
+
+---
+
 ## Credentials and deploy
 
 | What | Where |
