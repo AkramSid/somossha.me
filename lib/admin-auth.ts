@@ -55,7 +55,7 @@ export async function startChallenge(): Promise<{ ok: boolean }> {
 
   // Both go out regardless of which inbox is checked first. Neither message
   // says what the other token is, only that it exists and is required.
-  await Promise.allSettled([
+  const [loginRes, factorRes] = await Promise.allSettled([
     send({
       identity: 'office',
       to: ADMIN_LOGIN_EMAIL,
@@ -83,6 +83,15 @@ export async function startChallenge(): Promise<{ ok: boolean }> {
       ].join('\n'),
     }),
   ])
+
+  // Neither link is usable if either mail never left -- both clicks are
+  // required, so one silently-lost email strands the other one forever. A
+  // dead challenge row is harmless (it just expires unused), but reporting
+  // "Sent" when nothing sent is not: this is the same shape of bug the
+  // pre-migration insert failure was, just one layer further out.
+  const loginOk = loginRes.status === 'fulfilled' && !loginRes.value.error
+  const factorOk = factorRes.status === 'fulfilled' && !factorRes.value.error
+  if (!loginOk || !factorOk) return { ok: false }
 
   return { ok: true }
 }

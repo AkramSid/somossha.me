@@ -10,7 +10,7 @@ export async function requestLogin(): Promise<void> {
   }
   const { ok } = await startChallenge()
   if (!ok) {
-    redirect(`/login?err=${encodeURIComponent('Could not start sign-in. The database may not be reachable, or migration 0021 has not been applied.')}`)
+    redirect(`/login?err=${encodeURIComponent('Could not send both links. Either the database is unreachable, or the mail providers are out of daily quota — try again once that resets.')}`)
   }
   redirect('/login?sent=1')
 }
