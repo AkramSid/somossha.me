@@ -10,7 +10,12 @@ import PrintFrame, { PrintTag } from '@/components/PrintFrame'
 
 /** A duplicate of the page it prints, so it is kept out of the index. robots.txt
  *  stops the crawl; this stops an index entry arriving from an external link. */
-export const metadata = { robots: { index: false, follow: false } }
+/** The id goes in the title because the title is the saved PDF's filename.
+ *  Same reasoning as the report print view; see app/[lang]/r/[id]/print. */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return { title: `somossha-petition-${id}`, robots: { index: false, follow: false } }
+}
 
 export const revalidate = 30
 

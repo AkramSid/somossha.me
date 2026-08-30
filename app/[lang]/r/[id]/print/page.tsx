@@ -9,9 +9,26 @@ import { upazilaLabel } from '@/lib/registry/upazilas'
 import { ancestry, officeById } from '@/lib/registry/offices'
 import PrintButton from './PrintButton'
 
-/** A duplicate of the page it prints, so it is kept out of the index. robots.txt
- *  stops the crawl; this stops an index entry arriving from an external link. */
-export const metadata = { robots: { index: false, follow: false } }
+/**
+ * THE TITLE IS THE FILENAME. Every browser names a "Save as PDF" after
+ * document.title, so with the layout's title inheriting through, every report
+ * anyone exported landed as "সমস্যা _ সরকারি দপ্তরের জবাবদিহি.pdf". Save two
+ * and the second is "(1)". That is the wrong artefact to hand a UNO, who ends
+ * up with a folder of identically-named files and no way to tell which
+ * complaint is which without opening each one.
+ *
+ * So the id goes in the title, and in ASCII: this file gets attached to mail,
+ * uploaded to government portals and copied onto Windows machines, and a Bangla
+ * filename survives none of that reliably. The page is still entirely Bangla;
+ * only its name is transliterated.
+ *
+ * Still noindex. It duplicates the page it prints, robots.txt stops the crawl,
+ * and this stops an index entry arriving from an external link.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return { title: `somossha-${id}`, robots: { index: false, follow: false } }
+}
 
 export const revalidate = 60
 
@@ -173,8 +190,11 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
         </p>
         <p className="mb-0">
           সমস্যা একটি স্বাধীন নাগরিক হিসাব, কোনো সরকারি অভিযোগ কর্তৃপক্ষ নয়। অভিযোগ মানেই
-          দোষ প্রমাণিত নয়। প্রকাশের আগে প্রতিটি প্রতিবেদন যাচাই করা হয় এবং সংশ্লিষ্ট দপ্তরের
-          জবাব দেওয়ার অধিকার সবসময় উন্মুক্ত থাকে। অভিযোগকারীর পরিচয় এনক্রিপ্টেড অবস্থায় সংরক্ষিত।
+          দোষ প্রমাণিত নয়। এই বিবরণ নাগরিকের নিজস্ব বক্তব্য, কোনো তদন্তপ্রাপ্ত বা প্রমাণিত
+          সিদ্ধান্ত নয়। আপত্তি জানানোর ব্যবস্থা রয়েছে এবং নির্দিষ্টসংখ্যক আপত্তিতে প্রতিবেদনটি
+          স্বয়ংক্রিয়ভাবে জনসমক্ষ থেকে সরে যায়। সংশ্লিষ্ট দপ্তরের জবাব দেওয়ার অধিকার সবসময়
+          উন্মুক্ত থাকে এবং সেই জবাব সম্পাদনা করার সুযোগ সমস্যার নেই। অভিযোগকারীর পরিচয়
+          এনক্রিপ্টেড অবস্থায় সংরক্ষিত।
         </p>
       </footer>
     </main>
