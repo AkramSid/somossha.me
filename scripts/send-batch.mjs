@@ -189,7 +189,7 @@ for (const { row, built } of ready.slice(0, limit)) {
       throw new Error(why)
     }
     log.push({ slug: row.slug, to: row.email, messageId: id,
-               provider: process.env.ZEPTOMAIL_TOKEN ? 'zeptomail' : 'resend',
+               provider: res.data.provider ?? 'resend',
                sentAt: new Date().toISOString(), deliveryState: 'sent', repliedAt: null })
     ok++
   } catch (e) {

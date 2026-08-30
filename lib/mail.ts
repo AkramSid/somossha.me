@@ -77,15 +77,25 @@ const MIME_BY_EXT: Record<string, string> = {
   jpeg: 'image/jpeg',
 }
 
+/** Same shape both providers are normalised into, plus which one actually sent. */
+type SendResult =
+  | { data: { id: string | null; provider: 'zeptomail' | 'resend' }; error: null }
+  | { data: null; error: { message: string; name: string } }
+
 /**
- * ZeptoMail (Zoho's transactional API). Used ahead of Resend when configured:
- * Resend's free tier caps at 100 sends/day, which the UNO outreach batch and
- * press pitches blow through immediately; ZeptoMail is pay-per-credit with no
- * daily ceiling. Normalised to the same { data: { id } | null, error } shape
- * Resend returns, so every caller's `res?.data?.id` / `res?.error` check works
- * unchanged regardless of which provider actually sent the mail.
+ * ZeptoMail (Zoho's transactional API) and Resend, both capped at 100
+ * sends/day right now: Resend's free tier by design, ZeptoMail because the
+ * account is still pending Zoho's manual review (their compliance form, not
+ * something that clears itself). Neither ceiling moves on its own, so `send`
+ * tries ZeptoMail first and falls back to Resend the moment ZeptoMail turns
+ * one down, giving ~200/day combined instead of ~100 from either alone.
+ * Revisit this once ZeptoMail's review completes and its cap lifts for real.
+ *
+ * Both paths are normalised to the same { data: { id, provider } | null,
+ * error } shape, so every caller's `res?.data?.id` / `res?.error` check keeps
+ * working unchanged no matter which provider actually sent a given message.
  */
-async function sendViaZepto(opts: SendOpts) {
+async function sendViaZepto(opts: SendOpts): Promise<SendResult> {
   const id = IDENTITIES[opts.identity]
   const body: Record<string, unknown> = {
     from: parseFrom(id.from),
@@ -118,15 +128,13 @@ async function sendViaZepto(opts: SendOpts) {
     const message = json?.error?.details?.[0]?.message ?? json?.error?.message ?? `HTTP ${res.status}`
     return { data: null, error: { message, name: json?.error?.code ?? String(res.status) } }
   }
-  return { data: { id: json?.request_id ?? null }, error: null }
+  return { data: { id: json?.request_id ?? null, provider: 'zeptomail' }, error: null }
 }
 
-export async function send(opts: SendOpts) {
-  if (zeptoToken) return sendViaZepto(opts)
-
-  if (!resend) throw new Error('Neither ZEPTOMAIL_TOKEN nor RESEND_API_KEY is set')
+async function sendViaResend(opts: SendOpts): Promise<SendResult> {
+  if (!resend) return { data: null, error: { message: 'RESEND_API_KEY is not set', name: 'no_provider' } }
   const id = IDENTITIES[opts.identity]
-  return resend.emails.send({
+  const res = await resend.emails.send({
     from: id.from,
     to: opts.to,
     ...(opts.cc ? { cc: opts.cc } : {}),
@@ -136,4 +144,19 @@ export async function send(opts: SendOpts) {
     ...(opts.attachments?.length ? { attachments: opts.attachments } : {}),
     replyTo: id.replyTo,
   })
+  if (!res?.data?.id) {
+    return { data: null, error: { message: res?.error?.message ?? 'no message id returned', name: res?.error?.name ?? 'unknown' } }
+  }
+  return { data: { id: res.data.id, provider: 'resend' }, error: null }
+}
+
+export async function send(opts: SendOpts): Promise<SendResult> {
+  if (!zeptoToken && !resend) throw new Error('Neither ZEPTOMAIL_TOKEN nor RESEND_API_KEY is set')
+
+  if (zeptoToken) {
+    const first = await sendViaZepto(opts)
+    if (first.data || !resend) return first
+    return sendViaResend(opts) // ZeptoMail turned this one down; try the other provider before failing the send
+  }
+  return sendViaResend(opts)
 }
