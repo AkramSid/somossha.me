@@ -1,7 +1,9 @@
-import { ADMIN_FACTOR_EMAIL, ADMIN_LOGIN_EMAIL } from '@/lib/admin-auth'
 import { BrandDiagram, CornerMark } from '../../BrandScene'
 import { Wordmark } from '@/components/Logo'
 
+/** Not the recipient's address, on purpose -- see BrandDiagram's own comment.
+ *  Whoever is actually mid-flow already knows both inboxes; this page is
+ *  reachable by anyone who guesses the URL, signed in or not. */
 export default async function Waiting({
   searchParams,
 }: {
@@ -9,7 +11,7 @@ export default async function Waiting({
 }) {
   const sp = await searchParams
   const lit = sp.half === 'login' ? 'login' : sp.half === 'factor' ? 'factor' : undefined
-  const other = sp.half === 'login' ? ADMIN_FACTOR_EMAIL : ADMIN_LOGIN_EMAIL
+  const otherLabel = sp.half === 'login' ? 'B' : 'A'
 
   return (
     <main className="relative min-h-screen overflow-hidden">
@@ -22,9 +24,9 @@ export default async function Waiting({
           Half the circuit<br /><span className="text-brand">is closed.</span>
         </h1>
         <p className="mx-auto mt-4 max-w-md text-ink-soft">
-          Now check <strong className="text-ink">{other}</strong> and click the link
-          there. Signing in finishes the moment that click lands, in whatever
-          browser it happens in.
+          Now check inbox <strong className="text-ink">{otherLabel}</strong> and click the
+          link there. Signing in finishes the moment that click lands, in
+          whatever browser it happens in.
         </p>
 
         <div className="mt-10 w-full">

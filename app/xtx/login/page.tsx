@@ -1,5 +1,4 @@
 import { requestLogin } from './actions'
-import { ADMIN_FACTOR_EMAIL, ADMIN_LOGIN_EMAIL } from '@/lib/admin-auth'
 import { BrandDiagram, CornerMark } from '../BrandScene'
 import { Wordmark } from '@/components/Logo'
 
@@ -32,13 +31,7 @@ export default async function LoginPage({
           <BrandDiagram />
         </div>
 
-        <p className="mt-6 text-sm text-ink-mute">
-          <span className="text-ink-soft">{ADMIN_LOGIN_EMAIL}</span>
-          <span className="mx-2">+</span>
-          <span className="text-ink-soft">{ADMIN_FACTOR_EMAIL}</span>
-          <span className="mx-2">·</span>
-          both within 30 minutes
-        </p>
+        <p className="mt-6 text-sm text-ink-mute">A + B, both within 30 minutes</p>
 
         {sp.sent && (
           <p className="mt-6 max-w-md rounded-lg border border-brand/30 bg-brand-tint px-4 py-3 text-sm text-ink">
