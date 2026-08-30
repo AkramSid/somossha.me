@@ -1,190 +1,226 @@
-# Session handoff: 2026-08-29 (sessions 17 and 18)
+# Session handoff: 2026-08-30 (session 19)
 
-Session 18 opened the site to search engines, built **the flag review console**,
-and verified the circuit breaker end to end against the live database. Its work
-is under "What got done" below. Session 17 built **the right of reply**, which is the one thing that had to exist
-before anyone walks into a government office and asks them to use this. Sessions
-15 and 16 are summarised at the bottom under "Earlier sessions"; their open items
-are still open and are carried forward below.
+Session 19 was a long design pass driven by screenshots, plus two pieces of real
+mechanism. It shipped **eleven commits**, `501ab0b` at HEAD, all pushed and live.
 
-`git status` clean, `main` pushed. **Production is at HEAD, and the database is
-NOT.** Migration `0019` has to be run by hand, and until it is, the right of reply
-is inert: the reply page rejects every link and the reply rate stays unmeasured.
-That is item 1 and it is the only thing between this session's work and it being
-real. The code is deliberately safe to deploy first: see item 1.
+`git status` clean, `main == origin/main == production`. **The database is
+unchanged at `0019`.** Nothing here needs a migration, so there is no
+waiting-on-you item blocking any of this work, which is a first for several
+sessions.
 
-### What the site was claiming, and why this mattered
+**The one thing that was blocking a conversation with a government agency is
+now resolved.** The outstanding notice on `c861c4` was withdrawn (see item 1
+below), so the site no longer makes a false public claim about a named office.
+Everything published is now true of a real office.
 
-The disclaimer under every complaint, in both languages, said "the office
-concerned always has the right of reply, and any reply is added to this page".
-The transparency index scored every office on a **Reply rate** inside the
-Accountability domain, weighted **0.30**, with `repliesRequested` set to every
-published report.
-
-None of it was wired. `officeNotice()` was written, verified and called from
-nowhere. `'replied'` appeared in nineteen places, every one a read filter and not
-one a write. There was no route, no form and no token by which any office could
-answer. So the numerator was structurally pinned at zero, and every office in the
-country carried a hard zero on a third of its public score for ignoring a letter
-that was never posted.
-
-An office asked to use this would have found that in the first meeting, and it is
-a fairness problem before it is a missing feature.
+---
 
 ## What is waiting on you
 
-### 1. DONE. Migration `0019` is applied, and the fallbacks are gone.
+### 1. DONE. The notice on `c861c4` is withdrawn.
 
-Applied 2026-08-29 through the Supabase SQL editor against project `somossha`,
-branch `main PRODUCTION`. Verified from the anon key afterwards: the five reply
-columns read 200, `office_totals.notices_sent` and `reply_days` read 200, and
-`reply_tokens` answers **401** to anon, which is the whole point of it living in
-its own ungranted table.
+You ran `npm run notice -- --report c861c4 --withdraw` this session. It deleted
+the reply token first (so no outstanding link survives a partial failure), then
+cleared `reply_requested_at` and `reply_deadline`. Running it a second time
+answers `No notice is on record for c861c4. Nothing to withdraw.`, which is the
+idempotent path confirming the write landed.
 
-The first run **failed and rolled back cleanly**, which is worth knowing:
+Verified live in both languages: `জবাব চাওয়া হয়েছে` and "A reply was requested"
+both return zero on `/r/c861c4`. The report itself is untouched and still
+published, evidence and PDF included.
 
-```
-42P16: cannot change name of view column "with_evidence" to "notices_sent"
-```
+**What this bought:** Union Parishad Brahmanbaria is unmeasured on Reply rate
+again rather than scored 0/1 on a 0.30-weighted component of its transparency
+index, computed from a letter that had gone to our own ops address.
 
-`CREATE OR REPLACE VIEW` may only append columns; it cannot reorder or rename.
-The new columns had been inserted before `with_evidence`, which Postgres reads as
-renaming column seven. The same constraint is noted at the top of 0015. Changing
-what an existing column MEANS is fine, which is why `replied` could move off
-`state`; only its name and position are pinned. Fixed by appending.
+### 2. Scan the printed QR with a real phone. Still open, still worth doing.
 
-The two schema fallbacks in `lib/db.ts` have been removed, along with `restTry`,
-which existed only to serve them.
+The code changed twice this session and is now brand field, brand rings, **pure
+black cores**, no emblem, level M, 29 modules in a 124px box. It is verified
+about as far as software can verify it:
 
-### 2. DONE. The reply was exercised end to end on production, and it was broken.
+- `npm run verify` decodes the exact rendered geometry in colour, in greyscale
+  and at one bit, at both EC levels, at a 2-module quiet zone, and asserts every
+  module centre matches the encoder's matrix.
+- Chrome's own rendering of the live page hashes to `523989eb1af7da0e` across
+  all 841 module centres at 4, 9, 12 and 16 px per module, identical to
+  `encode()`. Exactly two inks reach the canvas: `179,43,0` and `0,0,0`.
 
-A token was minted directly in the database (no mail sent to anybody), the page
-opened on production, the form filled and submitted. The reply landed correctly:
-`state` moved to `replied`, `replied_at`, `reply_body` and `reply_designation`
-were stored, the token was burned, and the answer rendered on `/r/c861c4` under
-the narrative with the designation and the verbatim note. Every test row was then
-deleted and the report is back to `documented`.
+None of that is a printed sheet under a fluorescent tube in a government office,
+which is the only test that counts.
 
-**And the officer was told their link was broken.** `revalidatePath` refreshes the
-route the action was called from, so the page re-ran its own loader, found the
-token it had just burned, and replaced the success card with "This link is not
-working". The reply was published; the person who sent it had no way to know.
+### 3. Decide whether "Set in New York City" stays.
 
-Two fixes. The action now redirects to `/r/{id}?replied=1`, which sidesteps the
-stale render and lands them on their published answer. And `used` became a state
-of its own, so an officer who clicks the mailed link twice is told their reply is
-in, not that their link is broken.
+It is the new colophon line at the foot of every page, in both languages. It is a
+city and not a name, and nothing else on the site identifies anyone, but it does
+tell a reader that a ledger about Bangladeshi offices is kept from outside
+Bangladesh. That is a judgement about how the site is received, not a technical
+one. One string pair in `lib/i18n.ts` (`theme.setIn`), removable in a minute.
 
-Nobody has yet received a real notice by email. `npm run notice` is written and
-its dry run works, but no mail has been sent to any address:
+### 4. Carried forward, unchanged from session 18
 
-```bash
-npm run notice -- --report c861c4 --to you@yourdomain --dry
-npm run notice -- --report c861c4 --to you@yourdomain
-```
-
-### 3. Set `SOMOSSHA_EXPORT_KEY` in Vercel, or accept that `/data` stays shut.
-
-The route is fail-closed by design: with the variable unset it answers 404 to
-everybody including you. That is deliberate (a forgotten variable must never be
-the thing that publishes a table) but right now it means the keyed route has
-never served a byte on production.
-
-```
-Vercel > somossha-web > Settings > Environment Variables > Production
-SOMOSSHA_EXPORT_KEY=<openssl rand -base64 32>
-```
-
-Then redeploy (any push, or Redeploy in the dashboard) and check:
-
-```bash
-curl -s -o /dev/null -w '%{http_code}\n' 'https://somossha.me/data/districts.csv?key=<key>'   # 200
-curl -s -o /dev/null -w '%{http_code}\n' 'https://somossha.me/data/districts.csv'             # 404
-```
-
-All four branches were exercised locally against `next start` with the variable
-set: no key 404, wrong key 404, correct key by query 200, correct key by
-`x-export-key` header 200, and an unknown slug with a valid key 404 identical to
-the closed reply. Only production is unproven, and only because of the variable.
-
-### 4. Decide whether `--contacts` should exist at all.
-
-`npm run export -- --contacts` decrypts every sealed reporter address into a
-plaintext CSV. `lib/model/contact.ts` says in as many words that there is no
-bulk decrypt and there should never be one, and this flag is that loop.
-
-It was built because you asked for it, it is your data and your key, and the
-rule it bends was never *the operator may not read this*. It is that a plaintext
-column of people who reported the government is a target list for whoever ends
-up holding it. So the flag is the thing that makes the decision explicit: off by
-default, output gitignored, `contact_hash` dropped under every flag, and a
-printed line telling you to delete the file.
-
-It was tested once against the live database, on the single existing report, and
-**that dump was deleted immediately**. If you would rather it not exist, delete
-`scripts/export.mjs` and the `export` line in `package.json`; nothing else
-depends on it.
-
-### 5. CLOSED in session 16. Both copy buttons verified, and one was broken.
-
-Verified on production (`44d6ace`) with a real click and a real `cmd+v` paste:
-the citation copy puts the exact sentence on the clipboard, and the image copy
-puts a 520x580 PNG there, which is the 260x260 SVG at 2x plus the citation strip
-at 2x. The pasted PNG carries the donut, the `somossha.me` wordmark and the
-citation line along the bottom, so it is self-describing wherever it lands.
-
-Doing it found a real bug, now fixed in `44d6ace`. `copyImage` awaited
-`render()` and only then called `navigator.clipboard.write`, spending the
-roughly five seconds of transient user activation the write needs on rasterising
-(about a second on this desktop, and much more on a cheap phone). Once activation
-expired the write **never settled**: with the document focused it neither
-resolves nor rejects, so the `finally` never cleared the lock. And because a
-single `busy` flag guarded both image controls, one stalled copy left the copy
-button *and* the download button disabled until the reader reloaded.
-
-The fix is three independent defences: the write is issued first and handed
-`render()` still pending, which is what `ClipboardItem`'s promise-valued types
-are for; the two controls now hold separate locks so the download fallback
-cannot be held down by a failed copy; and the write is raced against a ten second
-backstop. Confirmed on production: lock taken, tick shown, lock released in about
-100ms, download never disabled at any point.
-
-Note the asymmetry that hid this for two sessions: **unfocused, the write rejects
-in about 10ms** and looks like an ordinary permission failure. Only the focused
-case hangs.
-
-### 6. Look at a PNG export as a file. Open since session 14, and now changed.
-
-Still nobody has opened one. It matters more than it did: the citation strip
-grew from 26px to 30px with a 10px inset this session, and the wordmark inside
-the chart changed colour and position. Its legibility pasted into a WhatsApp
-thread is still a guess.
-
-### 7. Sign the live petition. Open since session 14.
-
-Unchanged and still true: `petition_signatures` is empty, the petition's "3" is
-entirely inherited from the report (reporter plus two corroborators), and the
-20 second poll has never had a number to move.
-`somossha.me/petition/f9b393ae21?invite=1#sign` on a phone, second device
-watching.
-
-### 8. Upload a PDF through the live site. Open since session 12.
-
-One image, no documents. The document row in the peek has never rendered a real
-document.
-
-### 9. Prove the watermark on the live runtime. Open since session 9.
-
-```bash
-node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs
-```
-
-Locally `watermarkAvailable()` returns true regardless, because macOS pango uses
-CoreText. Item 6 produces what this needs.
+- **Set `SOMOSSHA_EXPORT_KEY` in Vercel.** The keyed `/data` route has still
+  never served production traffic.
+- **Decide `--contacts`** on `npm run export`. Keeping it is worth deciding on
+  purpose rather than by default.
+- **Sign the petition on production**, then **upload a PDF**, which unblocks
+  **the watermark proof** on the live runtime.
+- **`/data/districts.csv` cites itself as পুরো তালিকা.** One line plus two i18n
+  values. Lower priority since the route is keyed.
+- **The search `rank()` fix**: worth 3.9 points with zero regressions. Treat the
+  9 proposed aliases separately and sceptically; 7 are the failing query verbatim.
+- **`doc-extract.mjs` against a real government PDF.** Needs a file, not a key.
+- **Rotate the Gemini key**, at your timing. Never a blocker.
 
 ---
 
 ## What got done this session
+
+Eleven commits, oldest first. Every one is pushed and live.
+
+### `5b05fef` Figure export as a figure, and a house QR that still scans
+
+**`components/ChartCite.tsx`** The exported PNG was a poster headline over a
+picture of a donut: a 17px semibold legend on an image 260px wide, and a grey
+footer that came out horizontally squashed because `fillText`'s `maxWidth`
+**condenses rather than wraps**. Rebuilt as a print-style figure and the document
+is now widened to whatever the type actually measures.
+
+**The colour key was a real hole.** A donut's slices are an SVG and its key is an
+HTML list beside them, so the key was simply absent from every exported donut.
+`components/Charts.tsx` now declares it with `data-legend` / `data-key` /
+`data-fill` / `data-value` so restyling the list cannot silently empty the legend
+in the file.
+
+**`lib/qr.ts`** gained level H, `look: 'soft'` and a `finder` split. The eye
+radius is measured, not chosen: `√2·(rr − 0.5) ≤ rr` caps it near 1.71, and the
+first cut at 2 rendered four modules per eye that the encoder calls dark as
+light. Found by sampling Chrome's own rendering and hashing it against
+`encode()`.
+
+**`app/[lang]/r/[id]/print/PrintButton.tsx`** Chrome stamps the page URL into the
+footer of every printed sheet, so an evidence document went out footed with
+`/r/<id>/print`. `replaceState` puts the record's address there for the duration
+of the print and back afterwards.
+
+### `654cf32` A page saying who runs this, and a question instead of a contact link
+
+**`app/[lang]/team/page.tsx`**, **`components/ThreadMark.tsx`**,
+**`components/Ask.tsx`**, **`lib/contact.ts`**, `app/sitemap.ts`, footer, i18n.
+
+The mark is three nodes and the threads between them, which are the only three
+parties this ledger has. SVG geometry plus one CSS keyframe on
+`stroke-dashoffset`, about a kilobyte, no library and no JavaScript, and it stops
+on the finished picture under `prefers-reduced-motion`.
+
+The address is never labelled contact or email: the label is a question and
+`somossha@somossha.me` is the answer.
+
+### `7c479d3` The team page argues from safety, not from risk
+
+Every sentence on it led with what could go wrong. A page about being anonymous
+that reads as a page about danger recruits nobody. Rewritten to **nobody is at
+risk**, **anonymous and still controlled**, **supported by citizens for
+citizens**, with the middle section listing the actual mechanisms.
+
+The footer creed's note went back to the roads-allocations-allowances-votes line
+and gained a new lead: **হিসাব চাইতে কারও অনুমতি লাগে না।** The question lost its
+second line, because "a person answers these" is a promise every support page in
+the world makes.
+
+### `ee7adca` The colophon becomes an entry, and the archive of pulled reports gets a reader
+
+**`scripts/flags.mjs`: `npm run flags -- --pulled [-- --kind <id>]`**
+
+Nothing in this codebase has ever deleted a report. What was missing was a way to
+**read** the archive: `/flagged` deliberately omits the subject and narrative,
+which is correct and makes it useless for cross-matching. This groups every
+hidden report by kind, because five reports about one office all pulled on
+`false_claim` inside a week is the signature of an office organising its own
+takedowns and is invisible unless they can be read side by side.
+
+Per report it prints which reason tripped it and when (the `created_at` of the
+flag that actually crossed the threshold, replayed in order), what is still held
+with it, and the exact `--dismiss` commands. A hidden report with nothing
+counting against it says so in those words, because that one did not come down
+through the breaker.
+
+Exercised against the live database on both the empty path and, through a
+temporary copy pointed at `documented`, the full listing path. No data touched.
+
+### `c4a29e2` The first nav item names the thing, not the idea
+
+`হিসাব` to **অভিযোগ** / Complaints. The first item in a nav is where a visitor
+decides whether the site is for them.
+
+### `5a9ed2c` The escalation chain stops breaking mid-arrow, and the credit comes off
+
+The chain put its separator **before** each step, so a wrap started line two with
+a stray `›` in the margin. It trails its chip now. The actions rail moved from
+`lg:top-8` to `lg:top-24`, since a sticky ~60px header was covering its first
+action. The email footer wordmark took the brand split. The og cards' eyebrow was
+recoloured by recovering each pixel's antialiasing coverage and re-compositing in
+black, so the letterforms keep their edges.
+
+### `ea62d7d` The language rule in email carries its label in the middle
+
+Three cells, two 50% rules and the label between them, `vertical-align: middle`
+on all three so Outlook's Word engine agrees. Label in brand orange.
+
+### `72ffa51` The sheet carries its own margin, and the notice says who is speaking
+
+**The PDF margin bug was real.** Chrome's print dialog overrides an author
+`@page` margin whenever the reader picks one, so at "Margins: None" the 15mm rule
+evaporated and the document printed to the paper's edge. `.doc-page` holds 14mm
+of its own in print; `@page` drops to 10mm and still earns its keep on
+continuation pages.
+
+The office notice now says, in its second line and in both languages and in the
+plain-text alternative, that it is **one complaint from a single citizen about
+one office**. An office that gets an unexpected letter about itself from a
+website reads it as the opening of a campaign.
+
+### `f6c1dd3` The QR loses its letter and moves the black to where a scanner looks
+
+The স came out and the 7x7 clearing with it, so the code drops back to level M:
+29 modules instead of 33, about a tenth of a millimetre more module on paper. The
+eyes are two colours now, brand ring and pure black core, which puts the deepest
+contrast at the three points a scanner fixes on first while letting the ring
+carry the brand.
+
+`qr-verify` now tests the printed palette rather than a black stand-in, and
+asserts the SVG reaches the file with **two** eye colours: a `finderCore` that
+silently fell back to the ring would decode, pass every other test, and ship a
+code with no black on it.
+
+### `b7a231e` Light, dark, or whatever the phone says
+
+**`components/ThemeSwitch.tsx`**, `app/globals.css`, `app/[lang]/layout.tsx`,
+`components/SiteFooter.tsx`, `components/Charts.tsx`,
+`components/TransparencyGrid.tsx`, `components/ThreadMark.tsx`, i18n.
+
+The full reasoning is in `ARCHITECTURE.md` under "Light, dark, or the device".
+The short version: it is the fourteen tokens and nothing else, there is no
+`dark:` variant anywhere, system is the absence of an attribute so the theme
+works with JavaScript off, chart ink is set twice on purpose so exports stay
+light, and the print block resets every token so nobody hands an office a sheet
+of black toner.
+
+### `501ab0b` The exported figure gets a colophon foot and a right-hand key
+
+Key right-aligned at 10px so the counts stack into one column. Foot is a
+colophon: date at the left margin, wordmark at the right.
+
+**The wordmark left the chart**, and this is the one trade in the session worth
+re-examining. It lived inside the SVG, hidden on screen and revealed for the
+export, specifically so it survived a crop. `Watermark` and the `[data-mark]`
+reveal are deleted. Crop an exported figure down to the ring alone and it is now
+unattributed, where before it was not. One line to put back if that matters more
+than the composition.
+
+## Earlier sessions
+
+### Sessions 17 and 18 (2026-08-29)
 
 ### Session 18: the breaker got an off switch, and the site got indexed
 
@@ -260,7 +296,6 @@ is one string shown on both sites, so it would have printed unchanged on `/en`.
 is enough; your response will be recorded". There is no inbound mail parsing and
 there never was, so that was false. It now carries the one-time link.
 
-## Earlier sessions
 
 ### `dfdbb88` The citation goes behind one icon, and the CSV link leaves the chart
 
@@ -332,40 +367,57 @@ comment.
 
 ## Current state
 
-**Production is at HEAD. The database is one migration behind, on purpose:**
-see item 1. Measured against the live site after session 15's release:
+`main == origin/main == production` at **`501ab0b`**. Working tree clean, nothing
+untracked, nothing staged. Database unchanged at `0019`.
+
+Local gates, all green as of the end of the session:
 
 ```
-CSV নামান / Download CSV in the bundle : 0
-ছবি কপি করুন / Copy image              : present
-citation sentences printed on the page  : 0
-old grey watermark fill #a1a1aa         : 0
-branded two-tone tspans in served SVG   : present
-/data/districts.csv, no key             : 404
-/data/districts.csv?key=nope            : 404
-footer                                  : 4 packed columns, 16/15/12/12 links
+tsc --noEmit            clean
+npm run lint            clean except one pre-existing unused-var warning
+                        in scripts/alias-fix.mjs (TOP_N)
+npm run verify          i18n clean, key-guard clean, 9 QR cases,
+                        300/300 id sweep, styled QR ok at both EC levels,
+                        module centres match the matrix
+next build              compiles, 2 new static pages (/bn/team, /en/team)
 ```
 
-Gate on the local build: `tsc` clean, `npm run lint` clean apart from one
-pre-existing unused-variable warning in `scripts/alias-fix.mjs`, `npm run verify`
-passing (i18n, key guard, 9 QR cases, 300/300 id sweep), `next build` compiling
-115 static pages.
+Live verification, run against `https://somossha.me` after the last deploy:
 
-**Two warts left deliberately.**
+```
+every route 200         / /en /explore /transparency /offices /petition
+                        /served /team /en/team /report /track /privacy
+                        /flagged /suggest /r/c861c4 /r/c861c4/print
+                        /robots.txt /sitemap.xml
+colophon                "Set in New York City" and নিউ ইয়র্ক সিটিতে বানানো present
+theme                   no-flash script present, three switch labels present
+QR                      4 brand fills (body + 3 rings), 3 black cores,
+                        no emblem <text>, viewBox 0 0 33 33
+PDF margin              .doc-page present on both print documents
+team page               zero occurrences of "pliho"
+notice                  "A reply was requested" returns 0
+og cards                SOMOSSHA 1547 dark px / 0 orange; .ME 421 orange / 0 dark
+data-mark               0 (Watermark fully removed)
+```
 
-`/data/districts.csv` still cites itself as **পুরো তালিকা** ("Full list"),
-because the set reuses the chart's on-page caption as its citation title. Fine
-above a chart, weak in a downloaded file. One line plus two i18n values, carried
-from session 14 and now lower priority since the route is keyed.
+**What works.** Everything listed in README's current-state table. The theme,
+`/team`, the ask block, the pulled-report archive, the two-tone QR, the print
+margin and the colophon figure export are all live and all exercised on
+production rather than only locally.
 
-`components/Dropdown.tsx:304` and `components/TransparencyGrid.tsx:329` each
-still hold an em dash. Both are placeholder glyphs for an empty cell rather than
-prose, both predate this work, and changing them is a look decision. Note that
-`Dropdown.tsx:304` takes a `noMatchLabel` prop that no call site sets except the
-transparency grid, so on every other dropdown a search with no matches shows a
-bare dash. That is worth a real string.
+**What is broken.** Nothing known.
 
----
+**What is half-finished.** Nothing structurally. Three loose ends, all cosmetic
+or carried:
+
+- `/data/districts.csv` still cites itself as পুরো তালিকা.
+- **One** em dash remains, `components/TransparencyGrid.tsx:363`, a placeholder
+  glyph for an unmeasured cell rather than prose. The `Dropdown.tsx` one is gone:
+  `noMatchLabel` now falls back to `strings(lang).grid.noMatch`, so a dropdown
+  with no matches shows a real string. Session 18's note about a bare dash there
+  is out of date.
+- Level H in `lib/qr.ts` has no caller. Deliberate, documented, and the verifier
+  round-trips it, so it is not dead weight; just know it is unused.
 
 ## Key decisions, so they are not relitigated
 
@@ -401,6 +453,41 @@ or subpoenaed, and it turns "the operator can read this" into "whoever holds the
 password can read this, from anywhere". The script needs two secrets that have
 never left `.env.local`.
 
+**The theme is the tokens, and system is the absence of an attribute.** No
+`dark:` variant anywhere in the tree. The palette is written twice because CSS
+cannot share a declaration block across a media-query boundary, and resolving
+"system" in JavaScript would be simpler and would take the theme away from
+readers with JavaScript off. Do not "simplify" this without re-reading the
+reasoning in `ARCHITECTURE.md`.
+
+**A figure exports light whatever the page is.** Screen theming for charts is CSS
+classes; the literal `fill` / `stroke` attributes stay light because they are
+what gets serialised into somebody else's white-page document.
+
+**Paper is always light.** The print block resets all fourteen tokens.
+
+**The QR's black lives in the eye CORES, not the whole eye.** The 1:1:3:1:1 run
+only needs ring and core to binarise dark, and `#b32b00` flattens to 38% grey,
+so the ring can carry the brand while the deepest contrast sits where a scanner
+looks first. The eye radius is 1 and that number is measured: see
+`ARCHITECTURE.md`. Do not raise it.
+
+**Pulled is not deleted.** No migration contains a delete against `reports`.
+`npm run flags -- --pulled` is the archive and it groups by kind because that is
+what cross-matching reads along.
+
+**The printed sheet carries its own margin.** `@page` alone is not enough,
+because Chrome's dialog overrides it.
+
+**The address is a question, not a contact link.** "Contact" and "Email us" are
+furniture and get skipped. The label is the question; the address is the answer.
+
+**`/team` argues from safety, not risk.** A page about being anonymous that reads
+as a page about danger recruits nobody. It lists jobs, never posts.
+
+**No build credit on the site.** Removed on request, and it also closes the
+exposure of tying this domain to a registered company.
+
 **The footer packs; the aligned grid lost.** Its argument was that a heading
 partway down a column reads as a continuation of the list above it. That is
 wrong about how these are read: a heading is ink and semibold above a run of
@@ -414,86 +501,128 @@ try it again without new evidence.**
 
 ## Fiddly things that cost time this session
 
-### Clipboard *reads* freeze the renderer under CDP. Writes are fine.
+### The clipboard write in `ChartCite` freezes the renderer under CDP
 
-Calling `navigator.clipboard.readText()` from `javascript_tool` raises Chrome's
-permission prompt, which blocks the renderer, and every subsequent CDP command
-times out after 45 seconds. It recovers on its own once the prompt resolves, and
-`computer` screenshots keep working throughout, which makes it look like a page
-problem rather than a prompt.
+New shape of an old problem. Clicking the **image download** button and then
+reading the captured blob back in the SAME `javascript_tool` call times out after
+45 seconds, every time. Two separate calls work: click in one, read in the next.
+The download itself is fine; it is the round trip that hangs.
 
-Corrected in session 16: the prompt is raised by **reads**, not writes.
-`clipboard-write` is already `granted` on this origin, so `writeText` and
-`write` are safe to drive; `readText()` is what sits at `prompt` and freezes the
-renderer. So never call `readText()`. To check what actually landed, paste
-instead: drop a `contenteditable` div on the page, focus it, and send `cmd+v`
-with `computer`. A paste needs no read permission and is the real acceptance
-test anyway. Beware that the system clipboard is shared with whatever else is
-running, so copy and paste back to back or you will read someone else's.
+Two working ways to inspect an exported PNG:
 
-### The Vercel token in the shell is the wrong project's
+1. Let it download and `Read` the file from `~/Downloads`. This is the reliable
+   one. **Delete the file afterwards** so it does not accumulate.
+2. Swap the page for the blob: `document.documentElement.innerHTML = '<body
+   ...><img src="' + URL.createObjectURL(window.__png) + '">'` then screenshot.
+   This survived where `getImageData` did not.
 
-`echo $VERCEL_TOKEN` is set in a plain Terminal and belongs to **4eye.me**. Used
-against this project it returns `{"error":{"code":"forbidden"}}`, which reads
-like an expired token and is not. The right one:
+Also: `URL.createObjectURL` must be shimmed as
+`(b) => { if (b instanceof Blob) window.__png = b; return real(b) }`. Without the
+`instanceof` guard the shim swallows `MediaSource` arguments and throws
+`Overload resolution failed`.
 
-```bash
-TOKEN=$(grep -E '^VERCEL_TOKEN=' ~/.somossha/credentials.env | cut -d= -f2-)
-```
+### CDN scripts are blocked in the page, so jsQR cannot be loaded client-side
 
-`.env.local` deliberately holds no Vercel token, which is why nothing in the
-repo can deploy itself.
+`cdnjs.cloudflare.com` is refused by the site's own CSP, so decoding a QR inside
+the page is not possible. What worked instead: sample the **module centres** of
+the browser-rendered SVG, hash the bit string, and compare that hash to the same
+walk over `encode()`'s matrix in Node. That is a stronger test than decoding
+anyway, because a decoder's error correction hides exactly the fixed-pattern bugs
+we were hunting.
 
-### The first probe after `next start` fails whatever host you use
+A local HTTP receiver on port 3999 to POST the bitmap out of the page **does not
+work**: `fetch` to localhost from an https page is blocked, and `sendBeacon`
+returns `true` while delivering nothing. Do not spend time on it again.
 
-`curl` returns exit 7 or `000` on the first burst against a freshly started
-server, on both `localhost` and `127.0.0.1`, even after the log prints
-`✓ Ready`. Retry rather than concluding the port is wrong. (Session 14's note
-that `127.0.0.1` hangs where `localhost` works is a special case of this; it is
-a startup race, not a host difference.)
+### `file://` cannot be navigated by the browser tool
 
-### A naive line split cannot read these CSVs
+To preview a rendered email, write the HTML to the scratchpad and serve it:
+`python3 -m http.server 4321` in that directory, then navigate to
+`http://localhost:4321/notice.html`. Kill the server afterwards.
 
-`reports.narrative` contains newlines, so splitting on `\r\n` to skip the three
-`#` comment lines mangles the file. Parse with a real CSV reader and filter rows
-whose first cell starts with `#`.
+### The dev server must be running before the browser tool is pointed at it
 
-### `/bn/*` 308-redirects to `/*`
+Obvious in hindsight, but two screenshots this session were taken against a
+Supabase tab that happened to be tab 1, which returned "legend: false" and looked
+like a code bug. **Always `tabs_create_mcp` a fresh tab**, and check the tab
+title in the result matches the site.
 
-Bengali is the default language and its prefix is stripped. Follow redirects, or
-fetch the unprefixed path.
+### `grep -F` is mandatory for the token strings in this repo
 
----
+The machine's `grep` is `ugrep`, which parses `--color-paper:#0f0f10` as a
+malformed long option. Every CSS-token check needs `grep -o -F`.
+
+### Screenshot coordinates drift from the viewport
+
+The screenshot is scaled relative to the real viewport, so a coordinate read off
+one image can miss by 80px. Get the real rectangle with
+`getBoundingClientRect()` through `javascript_tool` and zoom to that instead of
+eyeballing it.
+
+### Still true from earlier sessions
+
+**Only clipboard *reads* prompt and freeze the renderer.** `clipboard-write` is
+granted on this origin; `readText()` sits at `prompt` and blocks. Never call it.
+
+**The shell's `VERCEL_TOKEN` is 4eye.me's** and returns `forbidden`, which reads
+like an expired token and is not. The right one is in
+`~/.somossha/credentials.env`.
+
+**The first curl after starting a server fails on any host.** Retry.
+
+**`/bn/*` 308-redirects to `/*`.**
 
 ## Next steps, in priority order
 
-1. **Answer the notice sitting in ops@somossha.me**, or withdraw it. One real
-   notice for `c861c4` was sent there on 2026-08-29 and is outstanding, so the
-   complaint page currently says Union Parishad Brahmanbaria was asked and has
-   not replied, and scores them 0/1. That is not true of the office: the letter
-   went to our own address. Either finish the test by clicking the link, or
-   `npm run notice -- --report c861c4 --withdraw`, which clears both.
-2. **Set `SOMOSSHA_EXPORT_KEY` in Vercel** (waiting-on-you 3). Until then the
-   keyed route has never served production traffic.
-3. **Decide `--contacts`** (waiting-on-you 4). Keeping it is a decision worth
-   making on purpose rather than by default.
-4. **Look at a PNG export as a file** (waiting-on-you 6).
-5. **Sign the petition on production** (waiting-on-you 7), then **upload a PDF**
-   (8), which unblocks **the watermark proof** (9).
-6. **Give `/data/districts.csv` its own citation title.** One line plus two i18n
-   values.
-7. **Apply the search `rank()` fix, or decide not to.** Worth 3.9 points with
-   zero regressions. Treat the 9 aliases separately and sceptically: 7 are the
-   failing query verbatim.
-8. **Run `doc-extract.mjs` against a real government PDF.** Needs a file, not a
-   key.
-9. **Rotate the Gemini key**, at your timing. Never a blocker on anything.
+Nothing in this list blocks anything else, which is the first time that has been
+true. The site is in a state where it can be shown to a government agency.
 
----
+1. **Print `/r/c861c4/print` and scan the QR with a real phone.** The only
+   remaining unproven thing in this session's work, and it is on a document
+   meant to be handed across a desk. Two minutes with a printer.
+2. **Decide on "Set in New York City"** (waiting-on-you 3). One string pair.
+3. **Set `SOMOSSHA_EXPORT_KEY` in Vercel.** The keyed route has never served
+   production traffic.
+4. **Talk to the agency.** This was the stated goal several sessions ago and
+   there is no longer a known false claim on the site. Expect the first question
+   to be "how many complaints do you have", and the honest answer is one; the
+   front page already says so in its own words.
+5. **Decide `--contacts`** on `npm run export`.
+6. **Sign the petition on production**, then **upload a PDF**, which unblocks
+   the watermark proof on the live runtime.
+7. **Give `/data/districts.csv` its own citation title**, and give
+   `Dropdown.tsx` a real `noMatchLabel` default.
+8. **Apply the search `rank()` fix, or decide not to.** 3.9 points, zero
+   regressions. The 9 aliases are a separate and more sceptical decision.
+9. **Run `doc-extract.mjs` against a real government PDF.**
+10. **Rotate the Gemini key**, at your timing.
 
 ## Gotchas worth not rediscovering
 
 New this session:
+
+- **Clicking an export button and reading its blob in ONE CDP call times out.**
+  Split it across two calls, or read the downloaded file from `~/Downloads`.
+- **A `URL.createObjectURL` shim needs an `instanceof Blob` guard**, or it throws
+  `Overload resolution failed` on `MediaSource`.
+- **CDN scripts are CSP-blocked in the page.** No client-side jsQR. Sample module
+  centres and hash instead.
+- **`fetch` and `sendBeacon` to `localhost:PORT` from an https page deliver
+  nothing.** `sendBeacon` even returns `true`.
+- **`file://` cannot be navigated by the browser tool.** Serve the scratchpad
+  over `python3 -m http.server`.
+- **This machine's `grep` is `ugrep`** and reads `--color-paper:#fff` as a long
+  option. Use `grep -F`.
+- **`fillText`'s `maxWidth` condenses, it does not wrap.** Measure and widen the
+  canvas instead.
+- **`CREATE OR REPLACE VIEW` and Chrome's print dialog have the same shape of
+  trap:** an author declaration that a later actor silently overrides. `@page`
+  margin is overridden by the reader's dialog choice; give the document its own.
+- **`react-hooks/set-state-in-effect` also blocks the obvious localStorage read.**
+  `useSyncExternalStore` with a server snapshot is the sanctioned shape, and it
+  gets cross-tab sync free via the `storage` event.
+- **Bangla has no upper case**, so `uppercase` plus `tracking-*` on a Bangla
+  label prises conjuncts apart. Gate both on `lang === 'en'`.
 
 - **Only clipboard *reads* prompt and freeze the renderer under CDP.** Writes
   are granted. Verify with a real `cmd+v` paste, never `readText()`. See above.
@@ -559,8 +688,9 @@ Still true from earlier sessions:
 ## House style
 
 - **No em dashes anywhere.** Chat, UI copy, email, docs. Check with
-  `grep -rn '—' app lib components` before committing. This session shipped
-  none; two pre-existing placeholder glyphs remain, listed under Current state.
+  `grep -rn '—' app lib components` before committing. Session 19 shipped none;
+  the same two pre-existing placeholder glyphs remain, listed under Current
+  state.
 - Bengali is the source language; English is its own copy, never a translation.
   `npm run verify` fails if an English value contains Bangla.
 - Bangla says **অভিযোগ**, never রিপোর্ট. English says **complaint**, never report.
@@ -577,7 +707,7 @@ Still true from earlier sessions:
 | `VERCEL_TOKEN` | `~/.somossha/credentials.env`. **Not** the `$VERCEL_TOKEN` in your shell, which is 4eye.me's |
 | Supabase DB password | `~/.somossha/supabase_db_pass` |
 | App secrets | `.env.local`, gitignored, documented in `.env.local.example` |
-| `SOMOSSHA_EXPORT_KEY` | new this session. Unset everywhere; `/data` is shut until you set it |
+| `SOMOSSHA_EXPORT_KEY` | still unset everywhere; `/data` is shut until you set it |
 | Repo | `git@github.com:AkramSid/somossha-web.git`, private |
 | Vercel project | `somossha/somossha-web`, `prj_lYoS8P02vBYWaeQAJMag53rPGHGt` |
 | Deploy | a push to `main`. No command, no token to remember |
@@ -598,7 +728,7 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 Hard-refresh before judging anything by eye.
 
 **Applying a migration** (none needed this session; the schema is unchanged at
-`0018`):
+`0019`):
 
 ```bash
 export PGPASSWORD=$(cat ~/.somossha/supabase_db_pass | tr -d '\n')

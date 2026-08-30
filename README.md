@@ -84,7 +84,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Evidence viewer | photographs open in a lightbox over the page, never as a link to the storage URL |
 | Header | locked to the top on every page, with a real backdrop-blur glass bar |
 | Complaint number | labelled, and copyable on hover; petitions are searchable by it |
-| Filed PDF | branded margin that repeats on every sheet, corner tag, brand-colour QR to the complaint |
+| Filed PDF | branded margin that repeats on every sheet, corner tag, and the house QR to the complaint. The sheet carries **its own 14mm inset** rather than trusting `@page`, because Chrome's print dialog overrides an author margin whenever the reader picks one and "Margins: None" printed the document to the edge of the paper |
 | Upazila registry | 494 upazilas and Dhaka's 15 thana offices, both scripts, chosen from a list rather than typed. Stored as ids, so one place is one row in every aggregate |
 | Feed cards | subject, office, chips and figures only. No photograph and no coloured spine: a hairline on four sides, and as many columns as the screen has room for. Hovering one signs its evidence before the click |
 | Watermark | a font ships with the code, so the burned-in mark is legible on the runtime that serves it |
@@ -104,7 +104,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Where row | divides evenly at three fields or four; the thana field no longer drops onto a second row alone, and বিভাগ and জেলা carry their own accessible labels instead of both announcing "কোথায়?" |
 | Chart palette | one ramp for every chart, brand first: `#ff3d00` through `#ffdccd`. Segments and slices run largest first, so the largest share now takes the strongest tone instead of the faintest. Label ink is `#2b0d04`, which clears 4.5:1 on the brand fill where white did not |
 | Citation | every chart carries a source line: the wordmark, the retrieval date, and small icon controls. One copies the citation sentence and reveals it at the same time, so a reader whose browser blocks the clipboard has something to select; on the two SVG charts, one copies the image and one downloads it |
-| Exported chart | the PNG is a document, not a screenshot: its own title, the narrowing the reader applied, a hairline, the wordmark and the full citation, at 3x. The wordmark is drawn inside the SVG but hidden on screen and revealed only on the way out, because on the page the masthead is above the figure and the source line is under it |
+| Exported chart | the PNG is a figure, not a screenshot: the chart, its **colour key** read off the page, the legend centred under it, a hairline, then a colophon foot with the retrieval date at the left margin and the wordmark at the right. 3x. The width is **measured**, because `fillText`'s `maxWidth` condenses rather than wraps and a caption longer than the chart came out horizontally squashed |
 | Cited view | the citation names how the reader narrowed the chart and its URL reproduces that narrowing. `/transparency` keeps its filters in the query string, parsed on the server, so a link in a citation reopens the table the sentence describes |
 | Data export | `/data/{districts,categories,offices,transparency,petitions}.csv`, **keyed, not published**: 404 without `SOMOSSHA_EXPORT_KEY`. Read live on every request with no caching. UTF-8 BOM so Excel does not render Bangla as mojibake, CRLF per RFC 4180, and three comment lines naming the source, the page and the retrieval date |
 | Operator export | `npm run export` writes every table to `exports/` from your own machine. No reporter identity unless `--contacts` is passed, which is the one bulk decrypt in the codebase and is off by default |
@@ -113,6 +113,11 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Petition threshold | the six presets stay as the fast answer, plus any number from 5 to 10,000 typed in either script. The database has accepted that range since migration `0007`; only the form was narrower |
 | Petition invitations | share to WhatsApp, Facebook, SMS, the native sheet or the clipboard. The link is `?invite=1#sign`, which lands the reader on the signing form with no JavaScript and names what they are being asked to vouch for. No per-sender tracking token |
 | Live petition counts | signature totals poll every 20 seconds, one poll shared by every meter on the page, so a fifty-row list costs the same request as a one-row list |
+| Theme | light, dark, or the device's own setting, chosen at the foot of every page. It is the fourteen colour tokens and nothing else: no `dark:` variant anywhere in the tree. System is the **absence** of an attribute, so `prefers-color-scheme` decides and the theme still works with JavaScript off. Paper is always light: the print block resets every token |
+| `/team` | who runs this. Nobody is at risk, anonymous and still controlled, supported by citizens for citizens. Three jobs described, no names, no faces. Its mark is three nodes and the threads between them, one CSS keyframe and about a kilobyte |
+| Asking | not a contact link. The label is a question, `somossha@somossha.me` is the answer, and it is both a mailto and a copy: tapping a mailto is right on a phone with mail set up and wrong on a shared desktop |
+| House QR | rounded modules that fuse into strokes, sculpted finder rings in brand, **pure black cores**. The deepest contrast sits at the three points a scanner fixes on first, and the ring can carry the brand because the 1:1:3:1:1 run only needs both to binarise dark. Every module centre is proven identical to the plain code's |
+| Pulled archive | `npm run flags -- --pulled` groups every hidden report by kind, which is what cross-matching reads along. Nothing is ever deleted: no migration contains a delete against `reports` |
 
 **Not built yet**
 
@@ -138,9 +143,12 @@ it at the same time, and, where the chart is an SVG, one that copies the image
 and one that downloads it. The sentence names how the reader had narrowed the
 chart and the URL in it carries the same narrowing, so a figure quoted from the
 districts of one division cites that table rather than the national default.
-The wordmark is drawn inside the chart but hidden on screen, and revealed on the
-clone at export time, so it travels with the file without sitting in the corner
-of a figure on a page that already says the domain twice.
+
+The exported PNG signs itself in the corner: retrieval date at the left margin,
+`somossha.me` at the right, under a hairline. The wordmark used to be drawn
+inside the SVG and revealed on the way out, so that it survived a crop; it moved
+to the foot in session 19 and that trade is named rather than buried, because
+cropping the image down to the ring alone now yields an unattributed figure.
 
 **The CSV routes are no longer published.** They answer 404 without
 `SOMOSSHA_EXPORT_KEY`, passed as `?key=` or an `x-export-key` header, and 404
@@ -169,10 +177,10 @@ is gitignored. It carries no reporter identity unless `--contacts` is passed,
 which decrypts the sealed addresses and is the one bulk decrypt this codebase
 has; read the head of `scripts/export.mjs` before using it.
 
-Attribution has to survive all three ways a chart actually travels, so it is
-applied three times. A screenshot carries the wordmark because it is drawn
-inside the SVG. A spreadsheet carries the comment lines. An exported PNG carries
-a citation strip rasterised into the image itself.
+Attribution is applied wherever the file can carry it. A spreadsheet carries the
+comment lines. An exported PNG carries the date and the wordmark rasterised into
+the image. A screenshot of the page carries neither, which is the cost of moving
+the mark off the figure and onto the document.
 
 The figures are read live on every request, `cache-control: no-store`, so a
 retrieval date on a citation means what it says. A reader who never exports pays
@@ -242,6 +250,7 @@ Node 20+.
 | `npm run notice -- --report <id> --to <email> [--days 21] [--dry]` | send one office its right of reply. Mints a single-use token, mails the link, and only then marks the report as notified: that column is the denominator of a public score, so it must never say a letter went out that did not. `--dry` prints the link and writes nothing |
 | `npm run notice -- --report <id> --withdraw` | retract a notice. Revokes any outstanding link and clears `reply_requested_at`, so the complaint stops saying a reply was requested and the office goes back to unmeasured instead of scored zero. Refuses once an answer exists: deleting a reply an office actually sent is suppression, not a retraction |
 | `npm run flags [-- --all] [-- --report <id>] [-- --uphold <flagId>] [-- --dismiss <flagId>]` | the flag review console. Reads the queue, prints each report's counts against the asymmetric thresholds, and records a decision. A dismissal that takes a reason back under its threshold un-hides the report immediately |
+| `npm run flags -- --pulled [-- --kind <categoryId>]` | the archive: every report currently hidden, grouped by kind. Per report it prints which reason tripped it and when, what is still held with it, and the exact `--dismiss` commands that bring it back. Grouped by kind because five reports about one office all pulled on `false_claim` inside a week is the signature of an office organising its own takedowns, and it is invisible unless they can be read side by side |
 | `bash scripts/rotate.sh` | rotate the app secrets. It exists because these rotate, which is the reason the deploy does not keep a Vercel token in GitHub |
 | `node scripts/en-scan.mjs` | fetch the live English pages, flag rendered Bangla |
 | `node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs [id]` | prove the watermark on the LIVE runtime: downloads the newest stored evidence image and compares its mark against a local Noto Sans reference (see `ARCHITECTURE.md`) |
@@ -372,8 +381,8 @@ person running the site.
 ## Docs
 
 - `ARCHITECTURE.md`: registries, ledgers, ranking, search, QR, i18n, security
-- `SESSION_CONTEXT.md`: the handoff. What is unproven, what is waiting on the
-  operator, and the gotchas that cost time. Read it before changing anything
+- `SESSION_CONTEXT.md`: the handoff. State, decisions, next steps, what is
+  unproven, what is waiting on the operator, and the gotchas that cost time.
+  Read it before changing anything
 - `SECURITY.md`: threat model, audit findings, what is still open
-- `SESSION_CONTEXT.md`: handoff: state, decisions, next steps
 - `~/Projects/obsidian-vault/Somossha/`: strategy, competitive read, DNS records
