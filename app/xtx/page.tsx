@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { currentSession } from '@/lib/admin-auth'
 import { loadAdminStats, sumCustomRange, type DailyPoint, type Growth } from '@/lib/model/admin-stats'
+import { Wordmark } from '@/components/Logo'
 
 export const dynamic = 'force-dynamic'
 
@@ -76,10 +77,13 @@ export default async function AdminDashboard({
 
   return (
     <main style={{ maxWidth: 960, margin: '0 auto', padding: '32px 20px 80px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 24 }}>
-        <h1 style={{ fontSize: 20, margin: 0 }}>somossha.me admin</h1>
+      <div className="mb-6 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Wordmark className="h-6 w-auto" />
+          <span className="text-xs uppercase tracking-[0.2em] text-ink-mute">admin</span>
+        </div>
         <form action="/logout" method="post">
-          <button type="submit" style={{ background: 'transparent', border: '1px solid #333', color: '#9aa2b1' }}>
+          <button type="submit" className="border border-line bg-transparent text-ink-mute hover:bg-transparent hover:text-ink">
             Sign out
           </button>
         </form>
