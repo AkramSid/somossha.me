@@ -26,6 +26,14 @@ export default function proxy(req: NextRequest) {
     return NextResponse.next()
   }
 
+  // Routes that are not pages and have no language. The matcher below excludes
+  // anything with a file extension, which already covers /robots.txt,
+  // /sitemap.xml and the /data/*.csv downloads, but /hit has no extension and
+  // was being rewritten to /bn/hit, a route that does not exist. It answered
+  // 404 to every beacon and the visit table stayed empty while the endpoint
+  // itself was perfectly healthy.
+  if (pathname === '/hit') return NextResponse.next()
+
   if (pathname === '/bn' || pathname.startsWith('/bn/')) {
     const url = req.nextUrl.clone()
     url.pathname = pathname.slice(3) || '/'
