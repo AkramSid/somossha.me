@@ -41,61 +41,6 @@ import { strings, type Lang } from '@/lib/i18n'
  */
 const RAMP = ['#ff3d00', '#ff6a3d', '#ff9270', '#ffb69f', '#ffdccd']
 
-/**
- * THE WORDMARK IS INSIDE THE SVG, not beside it.
- *
- * Charts travel. The way a figure from a site like this actually reaches an
- * argument is that somebody screenshots it and puts it in a slide, a WhatsApp
- * thread or a newspaper, and everything outside the chart's own box, the
- * heading, the caption, the source line, is cropped away in that act. A
- * wordmark drawn as part of the drawing survives the crop, and it survives the
- * PNG export in components/ChartCite.tsx for free, because that export is a
- * canvas render of this same SVG.
- *
- * IT IS THE BRANDED WORDMARK, in the two tones the masthead and every figure
- * caption use: the name in ink, the domain in brand orange. It was flat grey,
- * which is what an attribution looks like when nobody has to recognise it. The
- * whole reason to draw it inside the chart is that this is the copy of the mark
- * a stranger sees, on a screenshot, with no page around it, so it should be the
- * mark rather than a monochrome trace of it.
- *
- * WITH A MARGIN. It sat four pixels off the edge, and on the donut the baseline
- * was the last row of the viewBox, so the descender in the "somossha" was
- * clipped by the frame. The inset is the caller's, because only the caller
- * knows where its own data is drawn.
- *
- * It is `aria-hidden` because the chart's own aria-label already names what it
- * is, and a screen reader reading "somossha.me" at the end of every chart is
- * noise. It carries no font-family, so it renders in the page's font in the
- * browser and in the canvas export alike.
- *
- * HIDDEN ON SCREEN, VISIBLE IN THE EXPORT. On the page the mark is redundant:
- * the reader is already on somossha.me, the masthead is above the chart and the
- * source line is directly under it, so a third statement of the domain is just
- * ink in the corner of a figure. It earns its place only once the chart has
- * left, which is exactly what the export is.
- *
- * The hiding is a `visibility` ATTRIBUTE and not a CSS class, deliberately.
- * `render()` in ChartCite serialises a clone of this SVG to a standalone
- * document with no stylesheet attached, so a class would vanish from the export
- * by accident, which is the right result reached by luck and lost the first
- * time somebody inlines the styles. An attribute survives serialisation and is
- * flipped explicitly on the clone. See `revealMarks` there.
- */
-export function Watermark({ x, y }: { x: number; y: number }) {
-  return (
-    // 8px, not 11. It is a mark of origin on somebody else's slide, not a
-    // headline: big enough to read at 3x, small enough that the eye goes to the
-    // data first. See ChartCite's TITLE_F for the same reasoning on the caption.
-    <text x={x} y={y} textAnchor="end" fontSize={8} fontWeight={600}
-          letterSpacing="0.02em" aria-hidden="true"
-          data-mark="1" visibility="hidden">
-      <tspan fill="#111111" className="chart-ink">somossha</tspan>
-      <tspan fill="#ff3d00">.me</tspan>
-    </text>
-  )
-}
-
 function Empty({ label }: { label: string }) {
   return (
     <div className="flex h-56 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
@@ -168,7 +113,6 @@ export function Scatter({
       <text x={(W + P.l) / 2} y={H - 6} textAnchor="middle" fontSize={12} fill="#3d3d40" className="chart-soft">{xLabel}</text>
       <text x={14} y={H / 2} textAnchor="middle" fontSize={12} fill="#3d3d40" className="chart-soft"
             transform={`rotate(-90 14 ${H / 2})`}>{yLabel}</text>
-      <Watermark x={W - 14} y={P.t + 8} />
     </svg>
   )
 }
@@ -236,7 +180,6 @@ export function Donut({
         ))}
         <text x={C} y={C - 4} textAnchor="middle" fontSize={26} fontWeight={800} fill="#111" className="chart-ink">{f.num(total)}</text>
         <text x={C} y={C + 16} textAnchor="middle" fontSize={11} fill="#71717a" className="chart-mute">{centreLabel ?? t.common.reports}</text>
-        <Watermark x={250} y={252} />
       </svg>
       {/* `data-legend` and the per-row data attributes are what the PNG export
           reads to redraw this key inside the image. The slices are an SVG and

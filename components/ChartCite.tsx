@@ -15,8 +15,15 @@ import { strings, type Lang } from '@/lib/i18n'
  */
 const TITLE_F = '600 13px sans-serif'
 const SCOPE_F = '11px sans-serif'
-const KEY_F = '11px sans-serif'
-const STAMP_F = '9px sans-serif'
+const KEY_F = '10px sans-serif'
+const STAMP_F = '8px sans-serif'
+/** The signature in the corner. Bold and a size up from the date beside it,
+ *  because one of them is a source and the other is a timestamp. */
+const MARK_F = '700 10px sans-serif'
+/** Drawn in two pieces so the TLD can take the brand colour, which is how the
+ *  wordmark is set everywhere else on the site. */
+const MARK_NAME = 'somossha'
+const MARK_TLD = '.me'
 
 /**
  * The source line under a chart: cite it, take the picture.
@@ -51,12 +58,18 @@ const STAMP_F = '9px sans-serif'
  * anything, that is the right price: paid once, shared across every page.
  *
  * THE EXPORTED IMAGE IS A FIGURE, NOT A SCREENSHOT. It carries its own legend,
- * its colour key, the narrowing the reader applied, the wordmark and the date,
+ * its colour key, the narrowing the reader applied, the date and the wordmark,
  * because an exported chart lands in a slide or a WhatsApp thread with no page
  * around it and a bare donut with no caption tells nobody what it counts. The
  * page itself needs none of that: the heading is above the chart and the source
- * line is under it, which is why the wordmark is hidden on screen and revealed
- * only here. See `Watermark` in components/Charts.tsx.
+ * line is under it.
+ *
+ * THE WORDMARK IS DRAWN ON THE DOCUMENT, not inside the chart. It used to live
+ * in the SVG, hidden on screen and revealed for the export, so that it survived
+ * somebody cropping the caption away. It signs the foot now, opposite the date,
+ * which is where a colophon goes and what was asked for. The cost is real and
+ * worth naming: a reader who crops this image down to the ring alone gets an
+ * unattributed figure, where before they could not.
  *
  * RENDERED AT 3x. A chart pasted into a document at 1x on a modern screen looks
  * like a scan of a fax, and at 2x it still softens once anyone zooms. This is
@@ -137,23 +150,32 @@ export default function ChartCite({
   /**
    * The chart as a PNG blob, laid out the way a figure is laid out in print:
    *
-   *     the chart              centred, with its wordmark revealed
-   *     colour key             when the chart has one on the page
-   *     Title                  the figure legend: centred, bold, black, small
-   *     scope                  how the reader narrowed it, when they did
-   *     ---------------------
-   *     retrieved 2026-08-29   the timestamp, small and quiet
+   *     the chart                          centred
+   *                            colour key  right, small
+   *          Title                         the figure legend: centred, black
+   *          scope                         how the reader narrowed it
+   *     -----------------------------------
+   *     2026-08-29        somossha.me      date left, signature right
    *
    * THE LEGEND SITS UNDER THE FIGURE, not over it, because that is where a
    * reader who has just looked at a chart expects to find out what it was.
    *
-   * NO URL AND NO SITE NAME IN THE FOOTER. Both were there and both were
-   * redundant: the wordmark on the figure already says somossha.me, and it says
-   * it in the one place that survives somebody cropping the caption off. What is
-   * left under the rule is the thing the wordmark cannot carry, which is WHEN.
-   * Every figure here is live and returns a bigger number tomorrow, so the date
-   * is the part that makes the image checkable. The full citation sentence, with
-   * the URL that reproduces the exact view, is still one tap away on the page.
+   * THE KEY IS RIGHT-ALIGNED so the counts stack into a column against the
+   * document's edge and the labels ragged out from them. Justified across the
+   * full width it read as a table with two empty columns in the middle, which
+   * at one or two rows is most of the width of the file.
+   *
+   * THE FOOT IS A COLOPHON: when on the left, who on the right. They are the
+   * two things a stranger holding this image needs and they are different
+   * kinds of fact, so they sit at opposite ends of one line rather than
+   * stacked in the middle.
+   *
+   * NO URL. The wordmark says somossha.me, and a second copy of the domain
+   * spelled out as a link adds nothing to an image nobody can click. What the
+   * pair does carry is WHEN, and every figure here is live and returns a bigger
+   * number tomorrow, so the date is what makes the image checkable. The full
+   * citation, with the URL that reproduces the exact view, is one tap away on
+   * the page.
    *
    * WIDTH IS MEASURED, NOT ASSUMED. `fillText` with a `maxWidth` does not wrap,
    * it CONDENSES, so a caption longer than the chart came out horizontally
@@ -177,10 +199,6 @@ export default function ChartCite({
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
     clone.setAttribute('width', String(cw))
     clone.setAttribute('height', String(ch))
-    // The wordmark is `visibility="hidden"` on the page and belongs only to the
-    // copy that leaves. Flipped on the CLONE, so nothing on screen changes even
-    // for the frame this takes.
-    clone.querySelectorAll('[data-mark]').forEach(el => el.setAttribute('visibility', 'visible'))
     const xml = new XMLSerializer().serializeToString(clone)
 
     const img = new Image()
@@ -203,9 +221,19 @@ export default function ChartCite({
       need.push(ctx.measureText(scope).width)
     }
     ctx.font = KEY_F
-    for (const k of keys) need.push(ctx.measureText(k.label).width + ctx.measureText(k.value).width + 34)
+    const keyRows = keys.map(k => ({
+      ...k,
+      labelW: ctx.measureText(k.label).width,
+      valueW: ctx.measureText(k.value).width,
+    }))
+    // swatch 9 + 6 gap + label + 14 gap + value
+    const rowW = (r: { labelW: number; valueW: number }) => 9 + 6 + r.labelW + 14 + r.valueW
+    for (const r of keyRows) need.push(rowW(r))
+    ctx.font = MARK_F
+    const nameW = ctx.measureText(MARK_NAME).width
+    const tldW = ctx.measureText(MARK_TLD).width
     ctx.font = STAMP_F
-    need.push(ctx.measureText(stamp).width)
+    need.push(ctx.measureText(stamp).width + 24 + nameW + tldW)
 
     const pad = 24
     // Floored so the caption is never cramped, capped so one long Bangla title
@@ -213,15 +241,15 @@ export default function ChartCite({
     const inner = Math.min(880, Math.max(cw, 380, Math.ceil(Math.max(...need))))
     const docW = inner + pad * 2
 
-    const rowH = 15
+    const rowH = 14
     const chartY = pad
-    const keyY = chartY + ch + 20            // baseline of the first key row
-    const keyEnd = keys.length ? keyY + (keys.length - 1) * rowH : chartY + ch
+    const keyY = chartY + ch + 18            // baseline of the first key row
+    const keyEnd = keyRows.length ? keyY + (keyRows.length - 1) * rowH : chartY + ch
     const titleY = keyEnd + 26               // baseline of the figure legend
     const scopeY = titleY + 15
     const ruleY = Math.round((scope ? scopeY : titleY) + 16)
-    const stampY = ruleY + 14
-    const docH = stampY + pad
+    const footY = ruleY + 14                 // the date and the signature share it
+    const docH = footY + pad
 
     const scale = 3
     canvas.width = docW * scale
@@ -235,14 +263,17 @@ export default function ChartCite({
 
     ctx.drawImage(img, pad + (inner - cw) / 2, chartY, cw, ch)
 
+    // Each row is right-aligned as a unit, so the counts land in one column
+    // against the document's edge whatever length the labels are.
     ctx.textAlign = 'left'
     ctx.font = KEY_F
-    keys.forEach((k, i) => {
+    keyRows.forEach((k, i) => {
       const y = keyY + i * rowH
+      const x = pad + inner - rowW(k)
       ctx.fillStyle = k.fill
-      ctx.fillRect(pad, y - 8, 9, 9)
+      ctx.fillRect(x, y - 7, 8, 8)
       ctx.fillStyle = '#111111'
-      ctx.fillText(k.label, pad + 15, y, inner - 60)
+      ctx.fillText(k.label, x + 15, y)
       ctx.fillStyle = '#71717a'
       ctx.textAlign = 'right'
       ctx.fillText(k.value, pad + inner, y)
@@ -268,10 +299,21 @@ export default function ChartCite({
     ctx.fillStyle = '#e4e4e7'
     ctx.fillRect(pad, ruleY, inner, 1)
 
+    // The colophon. Date at the left margin, signature at the right, both on
+    // the same baseline under the rule.
+    ctx.textAlign = 'left'
     ctx.fillStyle = '#71717a'
     ctx.font = STAMP_F
-    ctx.fillText(stamp, docW / 2, stampY, inner)
-    ctx.textAlign = 'left'
+    ctx.fillText(stamp, pad, footY)
+
+    // Two draws, because the wordmark is two colours. Measured above, so the
+    // pair ends exactly on the right margin however wide the font renders it.
+    ctx.font = MARK_F
+    const markX = pad + inner - nameW - tldW
+    ctx.fillStyle = '#111111'
+    ctx.fillText(MARK_NAME, markX, footY)
+    ctx.fillStyle = '#ff3d00'
+    ctx.fillText(MARK_TLD, markX + nameW, footY)
 
     return new Promise(done => canvas.toBlob(done, 'image/png'))
   }
