@@ -69,10 +69,22 @@ export const callout = (t: string): string =>
 
 /** Small caps rule separating the Bengali and English halves. */
 export const langRule = (label: string): string =>
+  // THE LABEL SITS IN THE MIDDLE OF THE RULE, with an equal half on each side.
+  // It used to be a single full-width rule cell with the label pushed against
+  // the right margin, which reads as a line that ran out of room rather than as
+  // a divider, and the rule floated above the label's baseline because a
+  // zero-height cell has nothing to align to.
+  //
+  // Three cells: two 50% rules and the label between them. `vertical-align:
+  // middle` on all three is what puts the rule through the label's centre in
+  // Outlook's Word engine as well as everywhere else. The label is brand
+  // orange, because this is the one structural mark inside the message body
+  // and grey made it read as another caption.
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:32px 0 20px">
     <tr>
-      <td style="width:100%;border-top:1px solid ${BRAND.line};font-size:0;line-height:0">&nbsp;</td>
-      <td style="padding-left:12px;white-space:nowrap;font:600 11px ${FONT};color:${BRAND.mute};letter-spacing:.14em;text-transform:uppercase">${label}</td>
+      <td width="50%" style="width:50%;border-top:1px solid ${BRAND.line};font-size:0;line-height:0;vertical-align:middle">&nbsp;</td>
+      <td style="padding:0 14px;white-space:nowrap;font:600 11px ${FONT};color:${BRAND.orange};letter-spacing:.14em;text-transform:uppercase;vertical-align:middle">${label}</td>
+      <td width="50%" style="width:50%;border-top:1px solid ${BRAND.line};font-size:0;line-height:0;vertical-align:middle">&nbsp;</td>
     </tr></table>`
 
 /**
