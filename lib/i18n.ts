@@ -37,7 +37,10 @@ const bn = {
     titleLine: 'সরকারি দপ্তরের জবাবদিহি',
   },
   nav: {
-    ledger: 'হিসাব',
+    // 'হিসাব' named the idea; this names the thing. A visitor arriving at the
+    // top of the page has no way to know what an account of what is, and the
+    // first item in a nav is where they decide whether the site is for them.
+    ledger: 'অভিযোগ',
     data: 'তথ্যচিত্র',
     grid: 'স্বচ্ছতা সূচক',
     offices: 'দপ্তর',
@@ -52,7 +55,7 @@ const bn = {
     switchTo: 'English',
     // One line each, shown under the label in the mobile menu.
     desc: {
-      ledger: 'তিনটি হিসাব এক জায়গায়',
+      ledger: 'জমা পড়া অভিযোগ, একসঙ্গে গোনা',
       data: 'সংখ্যা, চিত্র ও প্যাটার্ন',
       grid: 'এলাকাভিত্তিক স্বচ্ছতার ছক',
       offices: 'দপ্তর ও জনপ্রতিনিধির তালিকা',
@@ -796,7 +799,7 @@ const en: typeof bn = {
     titleLine: 'Public offices, held to account',
   },
   nav: {
-    ledger: 'Ledger',
+    ledger: 'Complaints',
     data: 'Data',
     grid: 'Transparency index',
     offices: 'Offices',
@@ -810,7 +813,7 @@ const en: typeof bn = {
     flagged: 'Pulled reports',
     switchTo: 'বাংলা',
     desc: {
-      ledger: 'All three ledgers in one place',
+      ledger: 'Every complaint filed, counted together',
       data: 'Figures, charts and patterns',
       grid: 'The index across every place',
       offices: 'Every office and representative',
