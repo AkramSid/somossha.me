@@ -62,23 +62,32 @@ const bn = {
     },
   },
   footer: {
-    // Why a ledger exists at all, in two beats. Not the brand motto: that one is
-    // about problems, this one is about what happens to a complaint.
+    // Why a ledger exists at all, in two beats. Not the brand motto: that one
+    // is about problems, this one is about who the accounting belongs to.
     //
-    // It replaced "যা সবার, তার হিসাব সবার।", which stated a principle nobody
-    // disputes and so asked nothing of the reader. This one names the thing that
-    // actually happens when a citizen files at a counter, and the single reason
-    // to file here instead.
-    creed: 'অভিযোগ হারিয়ে যায়। হিসাব থেকে যায়।',
-    creedNote: 'দপ্তরে জমা দেওয়া অভিযোগ সেই দপ্তরের ভেতরেই থেকে যায়। এখানে জমা দিলে সেটি গোনা হয়, তারিখসহ থাকে, এবং যে কেউ যাচাই করতে পারে।',
+    // The note is the original one and came back deliberately. It names the four
+    // things a reader can picture (a road, an allocation, an allowance, a vote)
+    // where a sentence about where a complaint form ends up names none.
+    //
+    // The line above it does the work the note cannot: the note says the account
+    // BELONGS to the public, and this says what follows from that, which is that
+    // nobody has to be asked. That is the sentence a person needs before they
+    // will type anything into a box on this site.
+    creed: 'হিসাব চাইতে কারও অনুমতি লাগে না।',
+    creedNote: 'রাস্তা, বরাদ্দ, ভাতা, ভোট: যা কিছু জনগণের, তার হিসাব জনগণের কাছেই থাকা উচিত।',
     about: 'সমস্যা কী',
     browse: 'ঘুরে দেখুন',
     take: 'অংশ নিন',
     // NOT 'যোগাযোগ'. A contact link is furniture, and furniture gets scrolled
     // past. A question gets answered. This is the only place on the site that
     // asks the reader for anything other than a complaint.
+    //
+    // The question and the address, and nothing between them. A line promising
+    // that a human answers is a promise made by every support page ever built,
+    // so it reassures nobody and it pushed the address a line further from the
+    // question it answers.
     ask: 'কিছু জিজ্ঞেস করার আছে?',
-    askNote: 'একজন মানুষ পড়েন, একজন মানুষই উত্তর দেন।',
+    askCopy: 'ঠিকানাটি কপি করুন',
     disclaimer: 'অভিযোগ মানেই দোষ প্রমাণিত নয়। সমস্যা একটি নাগরিক হিসাব, কোনো সরকারি অভিযোগ কর্তৃপক্ষ নয়। অভিযোগ সঙ্গে সঙ্গেই প্রকাশিত হয় এবং পাঠকরাই যাচাই করেন; যথেষ্ট আপত্তি জমা হলে অভিযোগ স্বয়ংক্রিয়ভাবে সরে যায়। সংশ্লিষ্ট দপ্তরের জবাব দেওয়ার অধিকার সবসময় খোলা থাকে।',
     privacy: 'কোনো ব্যক্তির নাম বা ছবি এখানে প্রকাশ করা হয় না, শুধু পদ ও দপ্তর। অভিযোগকারীর পরিচয় এনক্রিপ্ট করা অবস্থায় থাকে।',
   },
@@ -655,18 +664,18 @@ const bn = {
   },
   team: {
     title: 'কারা চালায়',
-    lead: 'সমস্যা চালায় খুব ছোট একটি দল, নাম ছাড়া। কেন নাম ছাড়া, আর ঠিক কী কী করা হয়, নিচে লেখা আছে।',
+    lead: 'এখানে কারও ঝুঁকি নেই। সবকিছু নামহীন, তবু নিয়ন্ত্রিত, যাতে হিসাব নির্ভুল থাকে আর গুজব জায়গা না পায়। নাগরিকের সমর্থনে, নাগরিকের জন্য, আর সবটাই প্রকাশ্যে।',
     sections: [
       {
-        h: 'নাম নেই, আর সেটাই নকশা',
-        p: 'এখানে যিনি অভিযোগ করেন, ঝুঁকিটা তাঁর, আমাদের নয়। আমাদের নাম প্রকাশ্যে থাকলে সেই নামই হয়ে ওঠে চাপ দেওয়ার জায়গা: একটা ফোন, একটা উকিলের চিঠি, আর একটা প্রতিবেদন নিঃশব্দে সরে যায়। নাম না থাকলে অভিযোগ সরানোর পথ থাকে মাত্র দুটি, আর দুটোই প্রকাশ্য: দপ্তর জবাব দেবে, নয়তো পাঠকরা যথেষ্ট আপত্তি জানাবেন। দুটোই এই সাইটেই দেখা যায়।',
+        h: 'কারও ঝুঁকি নেই',
+        p: 'এখানে কোনো পক্ষেরই নাম, ছবি বা পরিচয় প্রকাশ পায় না। যিনি অভিযোগ করেন তাঁর পরিচয় এনক্রিপ্ট করা অবস্থায় থাকে, যিনি পড়েন তাঁর কোনো হিসাব রাখা হয় না, আর যাঁরা সাইটটি চালান তাঁরাও নামহীন। অভিযোগ লেখা হয় পদ ও দপ্তরের নামে, কোনো ব্যক্তির নামে নয়। নামহীনতা এখানে লুকোনোর জন্য নয়, সুরক্ষার জন্য।',
       },
       {
-        h: 'দল মানে কয়েকটা কাজ, কয়েকজন মানুষ নয়',
-        p: 'অভিযোগ সঙ্গে সঙ্গেই প্রকাশিত হয়, তাই কেউ বসে অনুমোদন দেয় না, দেওয়ার সুযোগও নেই। যা করা হয় তা চারটি: সংশ্লিষ্ট দপ্তরকে জবাব দেওয়ার নোটিশ পাঠানো, আপত্তি জমা হলে তা খতিয়ে দেখা, দপ্তর ও এলাকার তালিকা হালনাগাদ রাখা, আর কোডটা লেখা। প্রতিটির ফল সাইটেই দেখা যায়, তারিখসহ।',
+        h: 'নামহীন, তবু নিয়ন্ত্রিত',
+        p: 'নিয়ন্ত্রণ ছাড়া নামহীনতা গুজব হয়ে ওঠে, তাই নির্ভুলতা এখানে কারও সততার ওপর ছাড়া হয়নি, নিয়মের ওপর রাখা হয়েছে। প্রতিটি অভিযোগের নম্বর ও তারিখ থাকে; সংশ্লিষ্ট দপ্তর জবাব দেওয়ার নোটিশ পায় এবং সেই জবাব অসম্পাদিত অবস্থায় প্রকাশিত হয়; পাঠকরা সমর্থন বা আপত্তি জানাতে পারেন, নিজের কাগজ যোগ করতে পারেন; যথেষ্ট আপত্তি জমা হলে অভিযোগ স্বয়ংক্রিয়ভাবে সরে যায়। সাইটের প্রতিটি সংখ্যা এমন সারি থেকে গোনা, যা যে কেউ নামিয়ে মিলিয়ে দেখতে পারেন।',
       },
       {
-        h: 'যা সমস্যা নয়',
+        h: 'নাগরিকের সমর্থনে, নাগরিকের জন্য',
         p: 'এটি সরকারি অভিযোগ কর্তৃপক্ষ নয়, কোনো রাজনৈতিক দলের নয়, কোনো দাতা সংস্থার প্রকল্পও নয়। এখানে বিজ্ঞাপন নেই, কারও তথ্য বিক্রি হয় না, আর টাকা দিয়ে কেউ নিজের দপ্তরের হিসাব বদলাতে পারে না। বদলানোর একটাই উপায়: জবাব দেওয়া।',
       },
     ],
@@ -813,13 +822,13 @@ const en: typeof bn = {
   footer: {
     // The public-goods claim, stated plainly. Not the brand motto: that one is
     // about problems, this one is about who the accounting belongs to.
-    creed: 'A complaint gets lost. A record does not.',
-    creedNote: 'A complaint filed at an office stays inside that office. Filed here it is counted, dated, and open for anyone to check.',
+    creed: 'Asking for the account needs nobody’s permission.',
+    creedNote: 'Roads, allocations, allowances, votes: whatever is the public’s, the account of it belongs to the public.',
     about: 'What Somossha is',
     browse: 'Browse',
     take: 'Take part',
     ask: 'Something you want to ask?',
-    askNote: 'A person reads these, and a person answers them.',
+    askCopy: 'Copy the address',
     disclaimer: 'An allegation is not a finding of guilt. Somossha is a citizens’ ledger, not a government complaints authority. Reports publish immediately and readers verify them; enough flags pull a report automatically. The office concerned always has the right of reply.',
     privacy: 'No individual is named or pictured here, only the role and the office. A reporter’s identity is held encrypted.',
   },
@@ -1385,19 +1394,19 @@ const en: typeof bn = {
   },
   team: {
     title: 'Who runs this',
-    lead: 'Somossha is run by a very small group, without names. Why without names, and exactly what gets done, is below.',
+    lead: 'Nobody is at risk here. Everything is anonymous and still controlled, so the record stays accurate and rumour gets no foothold. Supported by citizens, for citizens, and all of it in the open.',
     sections: [
       {
-        h: 'No names, and that is the design',
-        p: 'The person filing here carries the risk, not us. A named operator becomes the place to apply pressure: one phone call, one lawyer’s letter, and a report quietly comes down. With no name there are only two ways to move a report, and both of them are public: the office answers it, or readers flag it enough times. Both are visible on this site.',
+        h: 'Nobody is at risk',
+        p: 'No name, photograph or identity is published here, on any side of it. A reporter’s identity is held encrypted, a reader is never counted or tracked, and the people who keep the site are anonymous too. Complaints are written against a role and an office, never against a person. Anonymity here is protection, not concealment.',
       },
       {
-        h: 'A team here means a few jobs, not a few people',
-        p: 'Reports publish the moment they are filed, so nobody sits in the middle approving them, and there is no mechanism to. What is actually done is four things: sending the office its notice of the right of reply, reviewing flags when they come in, keeping the registries of offices and places current, and writing the code. Every one of those leaves a dated trace on the site itself.',
+        h: 'Anonymous, and still controlled',
+        p: 'Anonymity without control turns into rumour, so accuracy here does not rest on anyone’s good faith, it rests on mechanism. Every report carries a number and a date; the office concerned is sent notice of its right of reply and that reply publishes unedited; readers can corroborate, dispute, or attach their own paper; enough flags pull a report automatically. Every figure on the site is counted from rows anyone can download and check for themselves.',
       },
       {
-        h: 'What Somossha is not',
-        p: 'It is not a government complaints authority, it belongs to no party, and it is not a donor’s project. There is no advertising, nobody’s data is sold, and no amount of money changes what an office’s record says. There is exactly one way to change it, which is to answer it.',
+        h: 'Supported by citizens, for citizens',
+        p: 'This is not a government complaints authority, it belongs to no party, and it is not a donor’s project. There is no advertising, nobody’s data is sold, and no amount of money changes what an office’s record says. There is exactly one way to change it, which is to answer it.',
       },
     ],
     buildLabel: 'Built by',
