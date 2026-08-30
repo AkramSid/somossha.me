@@ -678,6 +678,7 @@ rules were enforced there. So the control moved rather than disappearing.
 | Harm | one-click flag with evidence, public |
 | Enforcement | a `FOR EACH ROW` trigger pulls the report when a reason crosses its threshold |
 | Review | `npm run flags`, an operator script. Upholds or dismisses, and the trigger recomputes |
+| Retention | `npm run flags -- --pulled`, the archive of everything currently down, grouped by kind |
 
 ### The breaker had no off switch until session 18
 
@@ -703,6 +704,37 @@ report to public view with no second command and nothing to remember. Verified
 against the live database: one `names_person` flag left the report published, a
 second hid it, dismissing one restored it, and deleting both left the state
 exactly as found.
+
+### Pulled is not deleted, and there is a tool that shows it
+
+Nothing in this codebase deletes a report. No migration contains a delete against
+`reports`, and the `on delete cascade` on evidence, corroborations, flags and
+reply tokens can only fire if a report row is removed, which nothing does. When a
+reason crosses its threshold the trigger sets `state = 'hidden'` and stops: the
+narrative, the evidence files, the corroborations, the office's reply and every
+flag with its timestamp all stay exactly where they were.
+
+`/flagged` publishes the fact of every takedown, with the reason and the count,
+and **deliberately omits the subject and the narrative**: republishing the text of
+a report pulled for naming a person would defeat the takedown on the page
+explaining it. That omission is enforced in the `hidden_reports` view, and it is
+also what makes that page useless for the operator's job.
+
+`npm run flags -- --pulled` is the operator's side of the same archive, grouped by
+kind because that is what cross-matching reads along. Five reports about one
+office, all pulled on `false_claim` inside a week, is the clearest signature there
+is of an office organising its own takedowns, and it is invisible unless somebody
+can read them side by side. `--kind <id>` narrows to one category. A report
+carries one to six kinds and is listed under every one it claims, so the section
+counts sum to more than the total: a takedown pattern is a pattern within ONE
+kind, and tidying the arithmetic is how you would miss it.
+
+It prints, per report, which reason tripped it and when (the `created_at` of the
+flag that actually took a reason to its threshold, replayed in order, not an
+approximation), what is still held with it, and the exact `--dismiss` commands
+that would bring it back. **Pulled is a count, not a verdict**: `upheld` is null
+on every flag until a human decides, so a report can be down without anyone
+having looked at it.
 
 **The tool prints counts against thresholds, not a verdict**, because the
 thresholds are deliberately asymmetric and the reviewer needs to see which one

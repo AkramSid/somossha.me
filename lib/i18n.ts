@@ -672,7 +672,7 @@ const bn = {
       },
       {
         h: 'নামহীন, তবু নিয়ন্ত্রিত',
-        p: 'নিয়ন্ত্রণ ছাড়া নামহীনতা গুজব হয়ে ওঠে, তাই নির্ভুলতা এখানে কারও সততার ওপর ছাড়া হয়নি, নিয়মের ওপর রাখা হয়েছে। প্রতিটি অভিযোগের নম্বর ও তারিখ থাকে; সংশ্লিষ্ট দপ্তর জবাব দেওয়ার নোটিশ পায় এবং সেই জবাব অসম্পাদিত অবস্থায় প্রকাশিত হয়; পাঠকরা সমর্থন বা আপত্তি জানাতে পারেন, নিজের কাগজ যোগ করতে পারেন; যথেষ্ট আপত্তি জমা হলে অভিযোগ স্বয়ংক্রিয়ভাবে সরে যায়। সাইটের প্রতিটি সংখ্যা এমন সারি থেকে গোনা, যা যে কেউ নামিয়ে মিলিয়ে দেখতে পারেন।',
+        p: 'নিয়ন্ত্রণ ছাড়া নামহীনতা গুজব হয়ে ওঠে, তাই নির্ভুলতা এখানে কারও সততার ওপর ছাড়া হয়নি, নিয়মের ওপর রাখা হয়েছে। প্রতিটি অভিযোগের নম্বর ও তারিখ থাকে; সংশ্লিষ্ট দপ্তর জবাব দেওয়ার নোটিশ পায় এবং সেই জবাব অসম্পাদিত অবস্থায় প্রকাশিত হয়; পাঠকরা সমর্থন বা আপত্তি জানাতে পারেন, নিজের কাগজ যোগ করতে পারেন; যথেষ্ট আপত্তি জমা হলে অভিযোগ স্বয়ংক্রিয়ভাবে সরে যায়। সরে যাওয়া মানে মুছে যাওয়া নয়: প্রতিবেদনটি প্রমাণসহ অক্ষত থাকে, কী সরেছে ও কেন সরেছে তা সরানো অভিযোগের পাতায় প্রকাশ্যে থাকে, আর আপত্তি ভুল প্রমাণিত হলে সেটি ফিরে আসে। সাইটের প্রতিটি সংখ্যা এমন সারি থেকে গোনা, যা যে কেউ নামিয়ে মিলিয়ে দেখতে পারেন।',
       },
       {
         h: 'নাগরিকের সমর্থনে, নাগরিকের জন্য',
@@ -1402,7 +1402,7 @@ const en: typeof bn = {
       },
       {
         h: 'Anonymous, and still controlled',
-        p: 'Anonymity without control turns into rumour, so accuracy here does not rest on anyone’s good faith, it rests on mechanism. Every report carries a number and a date; the office concerned is sent notice of its right of reply and that reply publishes unedited; readers can corroborate, dispute, or attach their own paper; enough flags pull a report automatically. Every figure on the site is counted from rows anyone can download and check for themselves.',
+        p: 'Anonymity without control turns into rumour, so accuracy here does not rest on anyone’s good faith, it rests on mechanism. Every report carries a number and a date; the office concerned is sent notice of its right of reply and that reply publishes unedited; readers can corroborate, dispute, or attach their own paper; enough flags pull a report automatically. Pulled is not deleted: the report stays intact with its evidence, what came down and why is listed in public on the pulled reports page, and if the objection turns out to be wrong it comes back. Every figure on the site is counted from rows anyone can download and check for themselves.',
       },
       {
         h: 'Supported by citizens, for citizens',

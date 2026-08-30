@@ -325,9 +325,11 @@ body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
   animation: thread-draw 5.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
-/* The link that carries a name off this site. The rule sweeps out from the
-   left as the arrow steps right: two halves of one gesture, both 220ms, so it
-   reads as the link handing you over rather than as two effects firing. */
+/* The link that carries a name off this site: the rule sweeps out from the
+   left rather than fading in under the whole word, so the gesture has a
+   direction and reads as a handover. It replaced an arrow glyph that was
+   carrying two jobs at 13px, "this leaves the site" and "hover me", and was
+   faint at both. */
 .hand-off { position: relative }
 .hand-off::after {
   content: '';
@@ -341,13 +343,9 @@ body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
 }
 .hand-off:hover::after,
 .hand-off:focus-visible::after { transform: scaleX(1) }
-.hand-off .hand-off-arrow { transition: transform 220ms cubic-bezier(0.65, 0, 0.35, 1) }
-.hand-off:hover .hand-off-arrow,
-.hand-off:focus-visible .hand-off-arrow { transform: translateX(4px) }
 
 @media (prefers-reduced-motion: reduce) {
   /* The finished picture, not an empty one. */
   .thread { animation: none; stroke-dashoffset: 0 }
   .hand-off::after { transition: none; transform: scaleX(1) }
-  .hand-off .hand-off-arrow { transition: none }
 }
