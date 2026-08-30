@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...both('/petition', undefined, 0.7),
     ...both('/served', undefined, 0.6),
     ...both('/report', undefined, 0.6),
+    ...both('/team', undefined, 0.4),
     ...both('/privacy', undefined, 0.4),
     ...both('/flagged', undefined, 0.3),
     ...CATEGORIES.flatMap(c => both(`/c/${c.id}`, undefined, 0.6)),

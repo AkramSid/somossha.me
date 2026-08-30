@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import Ask from '@/components/Ask'
 import { Mark } from '@/components/Logo'
+import { ASK_HREF } from '@/lib/contact'
 import { nf, path, pick, strings, type Lang } from '@/lib/i18n'
 import { navLinks } from '@/lib/nav'
 import { CATEGORIES, GROUPS, categoriesIn } from '@/lib/registry/categories'
@@ -127,6 +129,7 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
         { href: '/petition/new', label: s.petition.startNew },
         { href: '/flagged', label: s.nav.flagged },
         { href: '/suggest', label: s.nav.suggest },
+        { href: '/team', label: s.nav.team },
         { href: '/privacy', label: s.nav.privacy },
       ],
     },
@@ -151,6 +154,12 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
 
             <p className="mt-7 mb-3 text-sm leading-relaxed text-ink-mute">{s.footer.disclaimer}</p>
             <p className="mb-0 text-sm leading-relaxed text-ink-mute">{s.footer.privacy}</p>
+
+            {/* The question sits ABOVE the wordmark, not below it, because the
+                wordmark and the coverage count are where the rail ends. A line
+                after the signature reads as small print, and this is the one
+                thing on the page addressed to the reader personally. */}
+            <Ask lang={lang} href={ASK_HREF} className="mt-8" />
 
             {/* The domain is the wordmark in Latin, so it gets the brand split:
                 the name in ink, the TLD in brand orange. */}

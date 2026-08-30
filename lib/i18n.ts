@@ -45,6 +45,7 @@ const bn = {
     track: 'অভিযোগ খুঁজুন',
     served: 'সেবা পেয়েছি',
     privacy: 'গোপনীয়তা',
+    team: 'কারা চালায়',
     report: 'অভিযোগ করুন',
     suggest: 'সংশোধন বা সংযোজন',
     flagged: 'সরানো অভিযোগ',
@@ -73,6 +74,11 @@ const bn = {
     about: 'সমস্যা কী',
     browse: 'ঘুরে দেখুন',
     take: 'অংশ নিন',
+    // NOT 'যোগাযোগ'. A contact link is furniture, and furniture gets scrolled
+    // past. A question gets answered. This is the only place on the site that
+    // asks the reader for anything other than a complaint.
+    ask: 'কিছু জিজ্ঞেস করার আছে?',
+    askNote: 'একজন মানুষ পড়েন, একজন মানুষই উত্তর দেন।',
     disclaimer: 'অভিযোগ মানেই দোষ প্রমাণিত নয়। সমস্যা একটি নাগরিক হিসাব, কোনো সরকারি অভিযোগ কর্তৃপক্ষ নয়। অভিযোগ সঙ্গে সঙ্গেই প্রকাশিত হয় এবং পাঠকরাই যাচাই করেন; যথেষ্ট আপত্তি জমা হলে অভিযোগ স্বয়ংক্রিয়ভাবে সরে যায়। সংশ্লিষ্ট দপ্তরের জবাব দেওয়ার অধিকার সবসময় খোলা থাকে।',
     privacy: 'কোনো ব্যক্তির নাম বা ছবি এখানে প্রকাশ করা হয় না, শুধু পদ ও দপ্তর। অভিযোগকারীর পরিচয় এনক্রিপ্ট করা অবস্থায় থাকে।',
   },
@@ -647,6 +653,27 @@ const bn = {
     toLedger: 'হিসাব দেখুন',
     problemInstead: 'খারাপ অভিজ্ঞতা হয়েছে? অভিযোগ করুন',
   },
+  team: {
+    title: 'কারা চালায়',
+    lead: 'সমস্যা চালায় খুব ছোট একটি দল, নাম ছাড়া। কেন নাম ছাড়া, আর ঠিক কী কী করা হয়, নিচে লেখা আছে।',
+    sections: [
+      {
+        h: 'নাম নেই, আর সেটাই নকশা',
+        p: 'এখানে যিনি অভিযোগ করেন, ঝুঁকিটা তাঁর, আমাদের নয়। আমাদের নাম প্রকাশ্যে থাকলে সেই নামই হয়ে ওঠে চাপ দেওয়ার জায়গা: একটা ফোন, একটা উকিলের চিঠি, আর একটা প্রতিবেদন নিঃশব্দে সরে যায়। নাম না থাকলে অভিযোগ সরানোর পথ থাকে মাত্র দুটি, আর দুটোই প্রকাশ্য: দপ্তর জবাব দেবে, নয়তো পাঠকরা যথেষ্ট আপত্তি জানাবেন। দুটোই এই সাইটেই দেখা যায়।',
+      },
+      {
+        h: 'দল মানে কয়েকটা কাজ, কয়েকজন মানুষ নয়',
+        p: 'অভিযোগ সঙ্গে সঙ্গেই প্রকাশিত হয়, তাই কেউ বসে অনুমোদন দেয় না, দেওয়ার সুযোগও নেই। যা করা হয় তা চারটি: সংশ্লিষ্ট দপ্তরকে জবাব দেওয়ার নোটিশ পাঠানো, আপত্তি জমা হলে তা খতিয়ে দেখা, দপ্তর ও এলাকার তালিকা হালনাগাদ রাখা, আর কোডটা লেখা। প্রতিটির ফল সাইটেই দেখা যায়, তারিখসহ।',
+      },
+      {
+        h: 'যা সমস্যা নয়',
+        p: 'এটি সরকারি অভিযোগ কর্তৃপক্ষ নয়, কোনো রাজনৈতিক দলের নয়, কোনো দাতা সংস্থার প্রকল্পও নয়। এখানে বিজ্ঞাপন নেই, কারও তথ্য বিক্রি হয় না, আর টাকা দিয়ে কেউ নিজের দপ্তরের হিসাব বদলাতে পারে না। বদলানোর একটাই উপায়: জবাব দেওয়া।',
+      },
+    ],
+    buildLabel: 'সাইটটি বানিয়েছে',
+    buildName: 'Pliho Technologies',
+    buildNote: 'কোড, নকশা ও অবকাঠামো।',
+  },
   privacy: {
     title: 'গোপনীয়তা',
     updated: 'সর্বশেষ হালনাগাদ: ২৭ আগস্ট ২০২৬',
@@ -768,6 +795,7 @@ const en: typeof bn = {
     track: 'Track a report',
     served: 'I was served',
     privacy: 'Privacy',
+    team: 'Who runs this',
     report: 'File a complaint',
     suggest: 'Corrections and additions',
     flagged: 'Pulled reports',
@@ -790,6 +818,8 @@ const en: typeof bn = {
     about: 'What Somossha is',
     browse: 'Browse',
     take: 'Take part',
+    ask: 'Something you want to ask?',
+    askNote: 'A person reads these, and a person answers them.',
     disclaimer: 'An allegation is not a finding of guilt. Somossha is a citizens’ ledger, not a government complaints authority. Reports publish immediately and readers verify them; enough flags pull a report automatically. The office concerned always has the right of reply.',
     privacy: 'No individual is named or pictured here, only the role and the office. A reporter’s identity is held encrypted.',
   },
@@ -1352,6 +1382,27 @@ const en: typeof bn = {
     another: 'Add another',
     toLedger: 'See the ledger',
     problemInstead: 'Did it go badly instead? File a report',
+  },
+  team: {
+    title: 'Who runs this',
+    lead: 'Somossha is run by a very small group, without names. Why without names, and exactly what gets done, is below.',
+    sections: [
+      {
+        h: 'No names, and that is the design',
+        p: 'The person filing here carries the risk, not us. A named operator becomes the place to apply pressure: one phone call, one lawyer’s letter, and a report quietly comes down. With no name there are only two ways to move a report, and both of them are public: the office answers it, or readers flag it enough times. Both are visible on this site.',
+      },
+      {
+        h: 'A team here means a few jobs, not a few people',
+        p: 'Reports publish the moment they are filed, so nobody sits in the middle approving them, and there is no mechanism to. What is actually done is four things: sending the office its notice of the right of reply, reviewing flags when they come in, keeping the registries of offices and places current, and writing the code. Every one of those leaves a dated trace on the site itself.',
+      },
+      {
+        h: 'What Somossha is not',
+        p: 'It is not a government complaints authority, it belongs to no party, and it is not a donor’s project. There is no advertising, nobody’s data is sold, and no amount of money changes what an office’s record says. There is exactly one way to change it, which is to answer it.',
+      },
+    ],
+    buildLabel: 'Built by',
+    buildName: 'Pliho Technologies',
+    buildNote: 'Code, design and infrastructure.',
   },
   privacy: {
     title: 'Privacy',
