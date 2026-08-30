@@ -9,6 +9,7 @@
     "lint": "eslint",
     "keys": "node scripts/keys.mjs",
     "stats": "node scripts/stats.mjs",
+    "submit": "node scripts/submit.mjs",
     "verify": "node scripts/i18n-check.mjs && node scripts/key-guard.mjs && node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/qr-verify.mjs",
     "i18n": "node scripts/i18n-check.mjs",
     "guard": "node scripts/key-guard.mjs",
