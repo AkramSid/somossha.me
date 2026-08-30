@@ -1,0 +1,5092 @@
+[
+ {
+  "slug": "dhaka-savar",
+  "upazilaBn": "সাভার",
+  "upazilaEn": "Savar",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-dhamrai",
+  "upazilaBn": "ধামরাই",
+  "upazilaEn": "Dhamrai",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-keraniganj",
+  "upazilaBn": "কেরাণীগঞ্জ",
+  "upazilaEn": "Keraniganj",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-nawabganj",
+  "upazilaBn": "নবাবগঞ্জ",
+  "upazilaEn": "Nawabganj",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-dohar",
+  "upazilaBn": "দোহার",
+  "upazilaEn": "Dohar",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-kotwali",
+  "upazilaBn": "কোতোয়ালী",
+  "upazilaEn": "Kotwali",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-mohammadpur",
+  "upazilaBn": "মোহাম্মদপুর",
+  "upazilaEn": "Mohammadpur",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-lalbagh",
+  "upazilaBn": "লালবাগ",
+  "upazilaEn": "Lalbagh",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-sutrapur",
+  "upazilaBn": "সূত্রাপুর",
+  "upazilaEn": "Sutrapur",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-motijheel",
+  "upazilaBn": "মতিঝিল",
+  "upazilaEn": "Motijheel",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-demra",
+  "upazilaBn": "ডেমরা",
+  "upazilaEn": "Demra",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-sabujbagh",
+  "upazilaBn": "সবুজবাগ",
+  "upazilaEn": "Sabujbagh",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-mirpur",
+  "upazilaBn": "মিরপুর",
+  "upazilaEn": "Mirpur",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-gulshan",
+  "upazilaBn": "গুলশান",
+  "upazilaEn": "Gulshan",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-uttara",
+  "upazilaBn": "উত্তরা",
+  "upazilaEn": "Uttara",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-pallabi",
+  "upazilaBn": "পল্লবী",
+  "upazilaEn": "Pallabi",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-cantonment",
+  "upazilaBn": "ক্যান্টনমেন্ট",
+  "upazilaEn": "Cantonment",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-dhanmondi",
+  "upazilaBn": "ধানমন্ডি",
+  "upazilaEn": "Dhanmondi",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-tejgaon",
+  "upazilaBn": "তেজগাঁও",
+  "upazilaEn": "Tejgaon",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dhaka-ramna",
+  "upazilaBn": "রমনা",
+  "upazilaEn": "Ramna",
+  "districtId": "dhaka",
+  "districtBn": "ঢাকা",
+  "districtEn": "Dhaka",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-faridpur-sadar",
+  "upazilaBn": "ফরিদপুর সদর",
+  "upazilaEn": "Faridpur Sadar",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-alfadanga",
+  "upazilaBn": "আলফাডাঙ্গা",
+  "upazilaEn": "Alfadanga",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-boalmari",
+  "upazilaBn": "বোয়ালমারী",
+  "upazilaEn": "Boalmari",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-sadarpur",
+  "upazilaBn": "সদরপুর",
+  "upazilaEn": "Sadarpur",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-nagarkanda",
+  "upazilaBn": "নগরকান্দা",
+  "upazilaEn": "Nagarkanda",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-bhanga",
+  "upazilaBn": "ভাঙ্গা",
+  "upazilaEn": "Bhanga",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-charbhadrasan",
+  "upazilaBn": "চরভদ্রাসন",
+  "upazilaEn": "Charbhadrasan",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-madhukhali",
+  "upazilaBn": "মধুখালী",
+  "upazilaEn": "Madhukhali",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "faridpur-saltha",
+  "upazilaBn": "সালথা",
+  "upazilaEn": "Saltha",
+  "districtId": "faridpur",
+  "districtBn": "ফরিদপুর",
+  "districtEn": "Faridpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gazipur-kaliganj",
+  "upazilaBn": "কালীগঞ্জ",
+  "upazilaEn": "Kaliganj",
+  "districtId": "gazipur",
+  "districtBn": "গাজীপুর",
+  "districtEn": "Gazipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gazipur-kaliakair",
+  "upazilaBn": "কালিয়াকৈর",
+  "upazilaEn": "Kaliakair",
+  "districtId": "gazipur",
+  "districtBn": "গাজীপুর",
+  "districtEn": "Gazipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gazipur-kapasia",
+  "upazilaBn": "কাপাসিয়া",
+  "upazilaEn": "Kapasia",
+  "districtId": "gazipur",
+  "districtBn": "গাজীপুর",
+  "districtEn": "Gazipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gazipur-gazipur-sadar",
+  "upazilaBn": "গাজীপুর সদর",
+  "upazilaEn": "Gazipur Sadar",
+  "districtId": "gazipur",
+  "districtBn": "গাজীপুর",
+  "districtEn": "Gazipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gazipur-sreepur",
+  "upazilaBn": "শ্রীপুর",
+  "upazilaEn": "Sreepur",
+  "districtId": "gazipur",
+  "districtBn": "গাজীপুর",
+  "districtEn": "Gazipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gopalganj-gopalganj-sadar",
+  "upazilaBn": "গোপালগঞ্জ সদর",
+  "upazilaEn": "Gopalganj Sadar",
+  "districtId": "gopalganj",
+  "districtBn": "গোপালগঞ্জ",
+  "districtEn": "Gopalganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gopalganj-kashiani",
+  "upazilaBn": "কাশিয়ানী",
+  "upazilaEn": "Kashiani",
+  "districtId": "gopalganj",
+  "districtBn": "গোপালগঞ্জ",
+  "districtEn": "Gopalganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gopalganj-tungipara",
+  "upazilaBn": "টুংগীপাড়া",
+  "upazilaEn": "Tungipara",
+  "districtId": "gopalganj",
+  "districtBn": "গোপালগঞ্জ",
+  "districtEn": "Gopalganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gopalganj-kotalipara",
+  "upazilaBn": "কোটালীপাড়া",
+  "upazilaEn": "Kotalipara",
+  "districtId": "gopalganj",
+  "districtBn": "গোপালগঞ্জ",
+  "districtEn": "Gopalganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gopalganj-muksudpur",
+  "upazilaBn": "মুকসুদপুর",
+  "upazilaEn": "Muksudpur",
+  "districtId": "gopalganj",
+  "districtBn": "গোপালগঞ্জ",
+  "districtEn": "Gopalganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-itna",
+  "upazilaBn": "ইটনা",
+  "upazilaEn": "Itna",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-katiadi",
+  "upazilaBn": "কটিয়াদী",
+  "upazilaEn": "Katiadi",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-bhairab",
+  "upazilaBn": "ভৈরব",
+  "upazilaEn": "Bhairab",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-tarail",
+  "upazilaBn": "তাড়াইল",
+  "upazilaEn": "Tarail",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-hossainpur",
+  "upazilaBn": "হোসেনপুর",
+  "upazilaEn": "Hossainpur",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-pakundia",
+  "upazilaBn": "পাকুন্দিয়া",
+  "upazilaEn": "Pakundia",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-kuliarchar",
+  "upazilaBn": "কুলিয়ারচর",
+  "upazilaEn": "Kuliarchar",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-kishoreganj-sadar",
+  "upazilaBn": "কিশোরগঞ্জ সদর",
+  "upazilaEn": "Kishoreganj Sadar",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-karimgonj",
+  "upazilaBn": "করিমগঞ্জ",
+  "upazilaEn": "Karimgonj",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-bajitpur",
+  "upazilaBn": "বাজিতপুর",
+  "upazilaEn": "Bajitpur",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-austagram",
+  "upazilaBn": "অষ্টগ্রাম",
+  "upazilaEn": "Austagram",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-mithamoin",
+  "upazilaBn": "মিঠামইন",
+  "upazilaEn": "Mithamoin",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kishoreganj-nikli",
+  "upazilaBn": "নিকলী",
+  "upazilaEn": "Nikli",
+  "districtId": "kishoreganj",
+  "districtBn": "কিশোরগঞ্জ",
+  "districtEn": "Kishoreganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "madaripur-madaripur-sadar",
+  "upazilaBn": "মাদারীপুর সদর",
+  "upazilaEn": "Madaripur Sadar",
+  "districtId": "madaripur",
+  "districtBn": "মাদারীপুর",
+  "districtEn": "Madaripur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "madaripur-shibchar",
+  "upazilaBn": "শিবচর",
+  "upazilaEn": "Shibchar",
+  "districtId": "madaripur",
+  "districtBn": "মাদারীপুর",
+  "districtEn": "Madaripur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "madaripur-kalkini",
+  "upazilaBn": "কালকিনি",
+  "upazilaEn": "Kalkini",
+  "districtId": "madaripur",
+  "districtBn": "মাদারীপুর",
+  "districtEn": "Madaripur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "madaripur-rajoir",
+  "upazilaBn": "রাজৈর",
+  "upazilaEn": "Rajoir",
+  "districtId": "madaripur",
+  "districtBn": "মাদারীপুর",
+  "districtEn": "Madaripur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "madaripur-dasar",
+  "upazilaBn": "ডাসার",
+  "upazilaEn": "Dasar",
+  "districtId": "madaripur",
+  "districtBn": "মাদারীপুর",
+  "districtEn": "Madaripur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "manikganj-harirampur",
+  "upazilaBn": "হরিরামপুর",
+  "upazilaEn": "Harirampur",
+  "districtId": "manikganj",
+  "districtBn": "মানিকগঞ্জ",
+  "districtEn": "Manikganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "manikganj-saturia",
+  "upazilaBn": "সাটুরিয়া",
+  "upazilaEn": "Saturia",
+  "districtId": "manikganj",
+  "districtBn": "মানিকগঞ্জ",
+  "districtEn": "Manikganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "manikganj-manikganj-sadar",
+  "upazilaBn": "মানিকগঞ্জ সদর",
+  "upazilaEn": "Manikganj Sadar",
+  "districtId": "manikganj",
+  "districtBn": "মানিকগঞ্জ",
+  "districtEn": "Manikganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "manikganj-gior",
+  "upazilaBn": "ঘিওর",
+  "upazilaEn": "Gior",
+  "districtId": "manikganj",
+  "districtBn": "মানিকগঞ্জ",
+  "districtEn": "Manikganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "manikganj-shibaloy",
+  "upazilaBn": "শিবালয়",
+  "upazilaEn": "Shibaloy",
+  "districtId": "manikganj",
+  "districtBn": "মানিকগঞ্জ",
+  "districtEn": "Manikganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "manikganj-doulatpur",
+  "upazilaBn": "দৌলতপুর",
+  "upazilaEn": "Doulatpur",
+  "districtId": "manikganj",
+  "districtBn": "মানিকগঞ্জ",
+  "districtEn": "Manikganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "manikganj-singiar",
+  "upazilaBn": "সিংগাইর",
+  "upazilaEn": "Singiar",
+  "districtId": "manikganj",
+  "districtBn": "মানিকগঞ্জ",
+  "districtEn": "Manikganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "munshiganj-munshiganj-sadar",
+  "upazilaBn": "মুন্সিগঞ্জ সদর",
+  "upazilaEn": "Munshiganj Sadar",
+  "districtId": "munshiganj",
+  "districtBn": "মুন্সিগঞ্জ",
+  "districtEn": "Munshiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "munshiganj-sreenagar",
+  "upazilaBn": "শ্রীনগর",
+  "upazilaEn": "Sreenagar",
+  "districtId": "munshiganj",
+  "districtBn": "মুন্সিগঞ্জ",
+  "districtEn": "Munshiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "munshiganj-sirajdikhan",
+  "upazilaBn": "সিরাজদিখান",
+  "upazilaEn": "Sirajdikhan",
+  "districtId": "munshiganj",
+  "districtBn": "মুন্সিগঞ্জ",
+  "districtEn": "Munshiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "munshiganj-louhajanj",
+  "upazilaBn": "লৌহজং",
+  "upazilaEn": "Louhajanj",
+  "districtId": "munshiganj",
+  "districtBn": "মুন্সিগঞ্জ",
+  "districtEn": "Munshiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "munshiganj-gajaria",
+  "upazilaBn": "গজারিয়া",
+  "upazilaEn": "Gajaria",
+  "districtId": "munshiganj",
+  "districtBn": "মুন্সিগঞ্জ",
+  "districtEn": "Munshiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "munshiganj-tongibari",
+  "upazilaBn": "টংগীবাড়ি",
+  "upazilaEn": "Tongibari",
+  "districtId": "munshiganj",
+  "districtBn": "মুন্সিগঞ্জ",
+  "districtEn": "Munshiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narayanganj-araihazar",
+  "upazilaBn": "আড়াইহাজার",
+  "upazilaEn": "Araihazar",
+  "districtId": "narayanganj",
+  "districtBn": "নারায়ণগঞ্জ",
+  "districtEn": "Narayanganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narayanganj-bandar",
+  "upazilaBn": "বন্দর",
+  "upazilaEn": "Bandar",
+  "districtId": "narayanganj",
+  "districtBn": "নারায়ণগঞ্জ",
+  "districtEn": "Narayanganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narayanganj-narayanganj-sadar",
+  "upazilaBn": "নারায়নগঞ্জ সদর",
+  "upazilaEn": "Narayanganj Sadar",
+  "districtId": "narayanganj",
+  "districtBn": "নারায়ণগঞ্জ",
+  "districtEn": "Narayanganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narayanganj-rupganj",
+  "upazilaBn": "রূপগঞ্জ",
+  "upazilaEn": "Rupganj",
+  "districtId": "narayanganj",
+  "districtBn": "নারায়ণগঞ্জ",
+  "districtEn": "Narayanganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narayanganj-sonargaon",
+  "upazilaBn": "সোনারগাঁ",
+  "upazilaEn": "Sonargaon",
+  "districtId": "narayanganj",
+  "districtBn": "নারায়ণগঞ্জ",
+  "districtEn": "Narayanganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narsingdi-belabo",
+  "upazilaBn": "বেলাবো",
+  "upazilaEn": "Belabo",
+  "districtId": "narsingdi",
+  "districtBn": "নরসিংদী",
+  "districtEn": "Narsingdi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narsingdi-monohardi",
+  "upazilaBn": "মনোহরদী",
+  "upazilaEn": "Monohardi",
+  "districtId": "narsingdi",
+  "districtBn": "নরসিংদী",
+  "districtEn": "Narsingdi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narsingdi-narsingdi-sadar",
+  "upazilaBn": "নরসিংদী সদর",
+  "upazilaEn": "Narsingdi Sadar",
+  "districtId": "narsingdi",
+  "districtBn": "নরসিংদী",
+  "districtEn": "Narsingdi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narsingdi-palash",
+  "upazilaBn": "পলাশ",
+  "upazilaEn": "Palash",
+  "districtId": "narsingdi",
+  "districtBn": "নরসিংদী",
+  "districtEn": "Narsingdi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narsingdi-raipura",
+  "upazilaBn": "রায়পুরা",
+  "upazilaEn": "Raipura",
+  "districtId": "narsingdi",
+  "districtBn": "নরসিংদী",
+  "districtEn": "Narsingdi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narsingdi-shibpur",
+  "upazilaBn": "শিবপুর",
+  "upazilaEn": "Shibpur",
+  "districtId": "narsingdi",
+  "districtBn": "নরসিংদী",
+  "districtEn": "Narsingdi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajbari-rajbari-sadar",
+  "upazilaBn": "রাজবাড়ী সদর",
+  "upazilaEn": "Rajbari Sadar",
+  "districtId": "rajbari",
+  "districtBn": "রাজবাড়ী",
+  "districtEn": "Rajbari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajbari-goalanda",
+  "upazilaBn": "গোয়ালন্দ",
+  "upazilaEn": "Goalanda",
+  "districtId": "rajbari",
+  "districtBn": "রাজবাড়ী",
+  "districtEn": "Rajbari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajbari-pangsa",
+  "upazilaBn": "পাংশা",
+  "upazilaEn": "Pangsa",
+  "districtId": "rajbari",
+  "districtBn": "রাজবাড়ী",
+  "districtEn": "Rajbari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajbari-baliakandi",
+  "upazilaBn": "বালিয়াকান্দি",
+  "upazilaEn": "Baliakandi",
+  "districtId": "rajbari",
+  "districtBn": "রাজবাড়ী",
+  "districtEn": "Rajbari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajbari-kalukhali",
+  "upazilaBn": "কালুখালী",
+  "upazilaEn": "Kalukhali",
+  "districtId": "rajbari",
+  "districtBn": "রাজবাড়ী",
+  "districtEn": "Rajbari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "shariatpur-shariatpur-sadar",
+  "upazilaBn": "শরিয়তপুর সদর",
+  "upazilaEn": "Shariatpur Sadar",
+  "districtId": "shariatpur",
+  "districtBn": "শরীয়তপুর",
+  "districtEn": "Shariatpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "shariatpur-naria",
+  "upazilaBn": "নড়িয়া",
+  "upazilaEn": "Naria",
+  "districtId": "shariatpur",
+  "districtBn": "শরীয়তপুর",
+  "districtEn": "Shariatpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "shariatpur-zajira",
+  "upazilaBn": "জাজিরা",
+  "upazilaEn": "Zajira",
+  "districtId": "shariatpur",
+  "districtBn": "শরীয়তপুর",
+  "districtEn": "Shariatpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "shariatpur-gosairhat",
+  "upazilaBn": "গোসাইরহাট",
+  "upazilaEn": "Gosairhat",
+  "districtId": "shariatpur",
+  "districtBn": "শরীয়তপুর",
+  "districtEn": "Shariatpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "shariatpur-bhedarganj",
+  "upazilaBn": "ভেদরগঞ্জ",
+  "upazilaEn": "Bhedarganj",
+  "districtId": "shariatpur",
+  "districtBn": "শরীয়তপুর",
+  "districtEn": "Shariatpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "shariatpur-damudya",
+  "upazilaBn": "ডামুড্যা",
+  "upazilaEn": "Damudya",
+  "districtId": "shariatpur",
+  "districtBn": "শরীয়তপুর",
+  "districtEn": "Shariatpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-basail",
+  "upazilaBn": "বাসাইল",
+  "upazilaEn": "Basail",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-bhuapur",
+  "upazilaBn": "ভুয়াপুর",
+  "upazilaEn": "Bhuapur",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-delduar",
+  "upazilaBn": "দেলদুয়ার",
+  "upazilaEn": "Delduar",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-ghatail",
+  "upazilaBn": "ঘাটাইল",
+  "upazilaEn": "Ghatail",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-gopalpur",
+  "upazilaBn": "গোপালপুর",
+  "upazilaEn": "Gopalpur",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-madhupur",
+  "upazilaBn": "মধুপুর",
+  "upazilaEn": "Madhupur",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-mirzapur",
+  "upazilaBn": "মির্জাপুর",
+  "upazilaEn": "Mirzapur",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-nagarpur",
+  "upazilaBn": "নাগরপুর",
+  "upazilaEn": "Nagarpur",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-sakhipur",
+  "upazilaBn": "সখিপুর",
+  "upazilaEn": "Sakhipur",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-tangail-sadar",
+  "upazilaBn": "টাঙ্গাইল সদর",
+  "upazilaEn": "Tangail Sadar",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-kalihati",
+  "upazilaBn": "কালিহাতী",
+  "upazilaEn": "Kalihati",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "tangail-dhanbari",
+  "upazilaBn": "ধনবাড়ী",
+  "upazilaEn": "Dhanbari",
+  "districtId": "tangail",
+  "districtBn": "টাঙ্গাইল",
+  "districtEn": "Tangail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bandarban-bandarban-sadar",
+  "upazilaBn": "বান্দরবান সদর",
+  "upazilaEn": "Bandarban Sadar",
+  "districtId": "bandarban",
+  "districtBn": "বান্দরবান",
+  "districtEn": "Bandarban",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bandarban-alikadam",
+  "upazilaBn": "আলীকদম",
+  "upazilaEn": "Alikadam",
+  "districtId": "bandarban",
+  "districtBn": "বান্দরবান",
+  "districtEn": "Bandarban",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bandarban-naikhongchhari",
+  "upazilaBn": "নাইক্ষ্যংছড়ি",
+  "upazilaEn": "Naikhongchhari",
+  "districtId": "bandarban",
+  "districtBn": "বান্দরবান",
+  "districtEn": "Bandarban",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bandarban-rowangchhari",
+  "upazilaBn": "রোয়াংছড়ি",
+  "upazilaEn": "Rowangchhari",
+  "districtId": "bandarban",
+  "districtBn": "বান্দরবান",
+  "districtEn": "Bandarban",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bandarban-lama",
+  "upazilaBn": "লামা",
+  "upazilaEn": "Lama",
+  "districtId": "bandarban",
+  "districtBn": "বান্দরবান",
+  "districtEn": "Bandarban",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bandarban-ruma",
+  "upazilaBn": "রুমা",
+  "upazilaEn": "Ruma",
+  "districtId": "bandarban",
+  "districtBn": "বান্দরবান",
+  "districtEn": "Bandarban",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bandarban-thanchi",
+  "upazilaBn": "থানচি",
+  "upazilaEn": "Thanchi",
+  "districtId": "bandarban",
+  "districtBn": "বান্দরবান",
+  "districtEn": "Bandarban",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "brahmanbaria-brahmanbaria-sadar",
+  "upazilaBn": "ব্রাহ্মণবাড়িয়া সদর",
+  "upazilaEn": "Brahmanbaria Sadar",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "brahmanbaria-kasba",
+  "upazilaBn": "কসবা",
+  "upazilaEn": "Kasba",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "brahmanbaria-nasirnagar",
+  "upazilaBn": "নাসিরনগর",
+  "upazilaEn": "Nasirnagar",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "brahmanbaria-sarail",
+  "upazilaBn": "সরাইল",
+  "upazilaEn": "Sarail",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "brahmanbaria-ashuganj",
+  "upazilaBn": "আশুগঞ্জ",
+  "upazilaEn": "Ashuganj",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "brahmanbaria-akhaura",
+  "upazilaBn": "আখাউড়া",
+  "upazilaEn": "Akhaura",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "brahmanbaria-nabinagar",
+  "upazilaBn": "নবীনগর",
+  "upazilaEn": "Nabinagar",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": "unonabinagar1@gmail.com",
+  "emailSource": "nabinagar.brahmanbaria.gov.bd notice PDF, hat-bazar ijara bigyapti, signed UNO Md Mahmudul Hasan, 26 Jan 2026"
+ },
+ {
+  "slug": "brahmanbaria-bancharampur",
+  "upazilaBn": "বাঞ্ছারামপুর",
+  "upazilaEn": "Bancharampur",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "brahmanbaria-bijoynagar",
+  "upazilaBn": "বিজয়নগর",
+  "upazilaEn": "Bijoynagar",
+  "districtId": "brahmanbaria",
+  "districtBn": "ব্রাহ্মণবাড়িয়া",
+  "districtEn": "Brahmanbaria",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chandpur-haimchar",
+  "upazilaBn": "হাইমচর",
+  "upazilaEn": "Haimchar",
+  "districtId": "chandpur",
+  "districtBn": "চাঁদপুর",
+  "districtEn": "Chandpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chandpur-kachua",
+  "upazilaBn": "কচুয়া",
+  "upazilaEn": "Kachua",
+  "districtId": "chandpur",
+  "districtBn": "চাঁদপুর",
+  "districtEn": "Chandpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chandpur-shahrasti",
+  "upazilaBn": "শাহরাস্তি\t",
+  "upazilaEn": "Shahrasti",
+  "districtId": "chandpur",
+  "districtBn": "চাঁদপুর",
+  "districtEn": "Chandpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chandpur-chandpur-sadar",
+  "upazilaBn": "চাঁদপুর সদর",
+  "upazilaEn": "Chandpur Sadar",
+  "districtId": "chandpur",
+  "districtBn": "চাঁদপুর",
+  "districtEn": "Chandpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chandpur-matlab-south",
+  "upazilaBn": "মতলব দক্ষিণ",
+  "upazilaEn": "Matlab South",
+  "districtId": "chandpur",
+  "districtBn": "চাঁদপুর",
+  "districtEn": "Chandpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chandpur-hajiganj",
+  "upazilaBn": "হাজীগঞ্জ",
+  "upazilaEn": "Hajiganj",
+  "districtId": "chandpur",
+  "districtBn": "চাঁদপুর",
+  "districtEn": "Chandpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chandpur-matlab-north",
+  "upazilaBn": "মতলব উত্তর",
+  "upazilaEn": "Matlab North",
+  "districtId": "chandpur",
+  "districtBn": "চাঁদপুর",
+  "districtEn": "Chandpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chandpur-faridgonj",
+  "upazilaBn": "ফরিদগঞ্জ",
+  "upazilaEn": "Faridgonj",
+  "districtId": "chandpur",
+  "districtBn": "চাঁদপুর",
+  "districtEn": "Chandpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-rangunia",
+  "upazilaBn": "রাঙ্গুনিয়া",
+  "upazilaEn": "Rangunia",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-sitakunda",
+  "upazilaBn": "সীতাকুন্ড",
+  "upazilaEn": "Sitakunda",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-mirsharai",
+  "upazilaBn": "মীরসরাই",
+  "upazilaEn": "Mirsharai",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-patiya",
+  "upazilaBn": "পটিয়া",
+  "upazilaEn": "Patiya",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-sandwip",
+  "upazilaBn": "সন্দ্বীপ",
+  "upazilaEn": "Sandwip",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-banshkhali",
+  "upazilaBn": "বাঁশখালী",
+  "upazilaEn": "Banshkhali",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-boalkhali",
+  "upazilaBn": "বোয়ালখালী",
+  "upazilaEn": "Boalkhali",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-anwara",
+  "upazilaBn": "আনোয়ারা",
+  "upazilaEn": "Anwara",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-chandanaish",
+  "upazilaBn": "চন্দনাইশ",
+  "upazilaEn": "Chandanaish",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-satkania",
+  "upazilaBn": "সাতকানিয়া",
+  "upazilaEn": "Satkania",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-lohagara",
+  "upazilaBn": "লোহাগাড়া",
+  "upazilaEn": "Lohagara",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-hathazari",
+  "upazilaBn": "হাটহাজারী",
+  "upazilaEn": "Hathazari",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-fatikchhari",
+  "upazilaBn": "ফটিকছড়ি",
+  "upazilaEn": "Fatikchhari",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-raozan",
+  "upazilaBn": "রাউজান",
+  "upazilaEn": "Raozan",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chattogram-karnafuli",
+  "upazilaBn": "কর্ণফুলী",
+  "upazilaEn": "Karnafuli",
+  "districtId": "chattogram",
+  "districtBn": "চট্টগ্রাম",
+  "districtEn": "Chattogram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-coxsbazar-sadar",
+  "upazilaBn": "কক্সবাজার সদর",
+  "upazilaEn": "Coxsbazar Sadar",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-chakaria",
+  "upazilaBn": "চকরিয়া",
+  "upazilaEn": "Chakaria",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-kutubdia",
+  "upazilaBn": "কুতুবদিয়া",
+  "upazilaEn": "Kutubdia",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-ukhiya",
+  "upazilaBn": "উখিয়া",
+  "upazilaEn": "Ukhiya",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-moheshkhali",
+  "upazilaBn": "মহেশখালী",
+  "upazilaEn": "Moheshkhali",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-pekua",
+  "upazilaBn": "পেকুয়া",
+  "upazilaEn": "Pekua",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-ramu",
+  "upazilaBn": "রামু",
+  "upazilaEn": "Ramu",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-teknaf",
+  "upazilaBn": "টেকনাফ",
+  "upazilaEn": "Teknaf",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "coxsbazar-eidgaon",
+  "upazilaBn": "ঈদগাঁও",
+  "upazilaEn": "Eidgaon",
+  "districtId": "coxsbazar",
+  "districtBn": "কক্সবাজার",
+  "districtEn": "Cox's Bazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-debidwar",
+  "upazilaBn": "দেবিদ্বার",
+  "upazilaEn": "Debidwar",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-barura",
+  "upazilaBn": "বরুড়া",
+  "upazilaEn": "Barura",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-brahmanpara",
+  "upazilaBn": "ব্রাহ্মণপাড়া",
+  "upazilaEn": "Brahmanpara",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-chandina",
+  "upazilaBn": "চান্দিনা",
+  "upazilaEn": "Chandina",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-chauddagram",
+  "upazilaBn": "চৌদ্দগ্রাম",
+  "upazilaEn": "Chauddagram",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-daudkandi",
+  "upazilaBn": "দাউদকান্দি",
+  "upazilaEn": "Daudkandi",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-homna",
+  "upazilaBn": "হোমনা",
+  "upazilaEn": "Homna",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-laksam",
+  "upazilaBn": "লাকসাম",
+  "upazilaEn": "Laksam",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-muradnagar",
+  "upazilaBn": "মুরাদনগর",
+  "upazilaEn": "Muradnagar",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-nangalkot",
+  "upazilaBn": "নাঙ্গলকোট",
+  "upazilaEn": "Nangalkot",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-comilla-sadar",
+  "upazilaBn": "কুমিল্লা সদর",
+  "upazilaEn": "Comilla Sadar",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-meghna",
+  "upazilaBn": "মেঘনা",
+  "upazilaEn": "Meghna",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-monohargonj",
+  "upazilaBn": "মনোহরগঞ্জ",
+  "upazilaEn": "Monohargonj",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-sadarsouth",
+  "upazilaBn": "সদর দক্ষিণ",
+  "upazilaEn": "Sadarsouth",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-titas",
+  "upazilaBn": "তিতাস",
+  "upazilaEn": "Titas",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-burichang",
+  "upazilaBn": "বুড়িচং",
+  "upazilaEn": "Burichang",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "cumilla-lalmai",
+  "upazilaBn": "লালমাই",
+  "upazilaEn": "Lalmai",
+  "districtId": "cumilla",
+  "districtBn": "কুমিল্লা",
+  "districtEn": "Cumilla",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "feni-chhagalnaiya",
+  "upazilaBn": "ছাগলনাইয়া",
+  "upazilaEn": "Chhagalnaiya",
+  "districtId": "feni",
+  "districtBn": "ফেনী",
+  "districtEn": "Feni",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "feni-feni-sadar",
+  "upazilaBn": "ফেনী সদর",
+  "upazilaEn": "Feni Sadar",
+  "districtId": "feni",
+  "districtBn": "ফেনী",
+  "districtEn": "Feni",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "feni-sonagazi",
+  "upazilaBn": "সোনাগাজী",
+  "upazilaEn": "Sonagazi",
+  "districtId": "feni",
+  "districtBn": "ফেনী",
+  "districtEn": "Feni",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "feni-fulgazi",
+  "upazilaBn": "ফুলগাজী",
+  "upazilaEn": "Fulgazi",
+  "districtId": "feni",
+  "districtBn": "ফেনী",
+  "districtEn": "Feni",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "feni-parshuram",
+  "upazilaBn": "পরশুরাম",
+  "upazilaEn": "Parshuram",
+  "districtId": "feni",
+  "districtBn": "ফেনী",
+  "districtEn": "Feni",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "feni-daganbhuiyan",
+  "upazilaBn": "দাগনভূঞা",
+  "upazilaEn": "Daganbhuiyan",
+  "districtId": "feni",
+  "districtBn": "ফেনী",
+  "districtEn": "Feni",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-khagrachhari-sadar",
+  "upazilaBn": "খাগড়াছড়ি সদর",
+  "upazilaEn": "Khagrachhari Sadar",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-dighinala",
+  "upazilaBn": "দিঘীনালা",
+  "upazilaEn": "Dighinala",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-panchari",
+  "upazilaBn": "পানছড়ি",
+  "upazilaEn": "Panchari",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-laxmichhari",
+  "upazilaBn": "লক্ষীছড়ি",
+  "upazilaEn": "Laxmichhari",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-mohalchari",
+  "upazilaBn": "মহালছড়ি",
+  "upazilaEn": "Mohalchari",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-manikchari",
+  "upazilaBn": "মানিকছড়ি",
+  "upazilaEn": "Manikchari",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-ramgarh",
+  "upazilaBn": "রামগড়",
+  "upazilaEn": "Ramgarh",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-matiranga",
+  "upazilaBn": "মাটিরাঙ্গা",
+  "upazilaEn": "Matiranga",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khagrachhari-guimara",
+  "upazilaBn": "গুইমারা",
+  "upazilaEn": "Guimara",
+  "districtId": "khagrachhari",
+  "districtBn": "খাগড়াছড়ি",
+  "districtEn": "Khagrachhari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lakshmipur-lakshmipur-sadar",
+  "upazilaBn": "লক্ষ্মীপুর সদর",
+  "upazilaEn": "Lakshmipur Sadar",
+  "districtId": "lakshmipur",
+  "districtBn": "লক্ষ্মীপুর",
+  "districtEn": "Lakshmipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lakshmipur-kamalnagar",
+  "upazilaBn": "কমলনগর",
+  "upazilaEn": "Kamalnagar",
+  "districtId": "lakshmipur",
+  "districtBn": "লক্ষ্মীপুর",
+  "districtEn": "Lakshmipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lakshmipur-raipur",
+  "upazilaBn": "রায়পুর",
+  "upazilaEn": "Raipur",
+  "districtId": "lakshmipur",
+  "districtBn": "লক্ষ্মীপুর",
+  "districtEn": "Lakshmipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lakshmipur-ramgati",
+  "upazilaBn": "রামগতি",
+  "upazilaEn": "Ramgati",
+  "districtId": "lakshmipur",
+  "districtBn": "লক্ষ্মীপুর",
+  "districtEn": "Lakshmipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lakshmipur-ramganj",
+  "upazilaBn": "রামগঞ্জ",
+  "upazilaEn": "Ramganj",
+  "districtId": "lakshmipur",
+  "districtBn": "লক্ষ্মীপুর",
+  "districtEn": "Lakshmipur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-noakhali-sadar",
+  "upazilaBn": "নোয়াখালী সদর",
+  "upazilaEn": "Noakhali Sadar",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-companiganj",
+  "upazilaBn": "কোম্পানীগঞ্জ",
+  "upazilaEn": "Companiganj",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-begumganj",
+  "upazilaBn": "বেগমগঞ্জ",
+  "upazilaEn": "Begumganj",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-hatia",
+  "upazilaBn": "হাতিয়া",
+  "upazilaEn": "Hatia",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-subarnachar",
+  "upazilaBn": "সুবর্ণচর",
+  "upazilaEn": "Subarnachar",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-kabirhat",
+  "upazilaBn": "কবিরহাট",
+  "upazilaEn": "Kabirhat",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-senbug",
+  "upazilaBn": "সেনবাগ",
+  "upazilaEn": "Senbug",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-chatkhil",
+  "upazilaBn": "চাটখিল",
+  "upazilaEn": "Chatkhil",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "noakhali-sonaimori",
+  "upazilaBn": "সোনাইমুড়ী",
+  "upazilaEn": "Sonaimori",
+  "districtId": "noakhali",
+  "districtBn": "নোয়াখালী",
+  "districtEn": "Noakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-rangamati-sadar",
+  "upazilaBn": "রাঙ্গামাটি সদর",
+  "upazilaEn": "Rangamati Sadar",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-kaptai",
+  "upazilaBn": "কাপ্তাই",
+  "upazilaEn": "Kaptai",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-kawkhali",
+  "upazilaBn": "কাউখালী",
+  "upazilaEn": "Kawkhali",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-baghaichari",
+  "upazilaBn": "বাঘাইছড়ি",
+  "upazilaEn": "Baghaichari",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-barkal",
+  "upazilaBn": "বরকল",
+  "upazilaEn": "Barkal",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-langadu",
+  "upazilaBn": "লংগদু",
+  "upazilaEn": "Langadu",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-rajasthali",
+  "upazilaBn": "রাজস্থলী",
+  "upazilaEn": "Rajasthali",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-belaichari",
+  "upazilaBn": "বিলাইছড়ি",
+  "upazilaEn": "Belaichari",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-juraichari",
+  "upazilaBn": "জুরাছড়ি",
+  "upazilaEn": "Juraichari",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangamati-naniarchar",
+  "upazilaBn": "নানিয়ারচর",
+  "upazilaEn": "Naniarchar",
+  "districtId": "rangamati",
+  "districtBn": "রাঙ্গামাটি",
+  "districtEn": "Rangamati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-kahaloo",
+  "upazilaBn": "কাহালু",
+  "upazilaEn": "Kahaloo",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-bogra-sadar",
+  "upazilaBn": "বগুড়া সদর",
+  "upazilaEn": "Bogra Sadar",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-shariakandi",
+  "upazilaBn": "সারিয়াকান্দি",
+  "upazilaEn": "Shariakandi",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-shajahanpur",
+  "upazilaBn": "শাজাহানপুর",
+  "upazilaEn": "Shajahanpur",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-dupchanchia",
+  "upazilaBn": "দুপচাচিঁয়া",
+  "upazilaEn": "Dupchanchia",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-adamdighi",
+  "upazilaBn": "আদমদিঘি",
+  "upazilaEn": "Adamdighi",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-nondigram",
+  "upazilaBn": "নন্দিগ্রাম",
+  "upazilaEn": "Nondigram",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-sonatala",
+  "upazilaBn": "সোনাতলা",
+  "upazilaEn": "Sonatala",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-dhunot",
+  "upazilaBn": "ধুনট",
+  "upazilaEn": "Dhunot",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-gabtali",
+  "upazilaBn": "গাবতলী",
+  "upazilaEn": "Gabtali",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-sherpur",
+  "upazilaBn": "শেরপুর",
+  "upazilaEn": "Sherpur",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bogura-shibganj",
+  "upazilaBn": "শিবগঞ্জ",
+  "upazilaEn": "Shibganj",
+  "districtId": "bogura",
+  "districtBn": "বগুড়া",
+  "districtEn": "Bogura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chapainawabganj-chapainawabganj-sadar",
+  "upazilaBn": "চাঁপাইনবাবগঞ্জ সদর",
+  "upazilaEn": "Chapainawabganj Sadar",
+  "districtId": "chapainawabganj",
+  "districtBn": "চাঁপাইনবাবগঞ্জ",
+  "districtEn": "Chapainawabganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chapainawabganj-gomostapur",
+  "upazilaBn": "গোমস্তাপুর",
+  "upazilaEn": "Gomostapur",
+  "districtId": "chapainawabganj",
+  "districtBn": "চাঁপাইনবাবগঞ্জ",
+  "districtEn": "Chapainawabganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chapainawabganj-nachol",
+  "upazilaBn": "নাচোল",
+  "upazilaEn": "Nachol",
+  "districtId": "chapainawabganj",
+  "districtBn": "চাঁপাইনবাবগঞ্জ",
+  "districtEn": "Chapainawabganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chapainawabganj-bholahat",
+  "upazilaBn": "ভোলাহাট",
+  "upazilaEn": "Bholahat",
+  "districtId": "chapainawabganj",
+  "districtBn": "চাঁপাইনবাবগঞ্জ",
+  "districtEn": "Chapainawabganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chapainawabganj-shibganj",
+  "upazilaBn": "শিবগঞ্জ",
+  "upazilaEn": "Shibganj",
+  "districtId": "chapainawabganj",
+  "districtBn": "চাঁপাইনবাবগঞ্জ",
+  "districtEn": "Chapainawabganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "joypurhat-akkelpur",
+  "upazilaBn": "আক্কেলপুর",
+  "upazilaEn": "Akkelpur",
+  "districtId": "joypurhat",
+  "districtBn": "জয়পুরহাট",
+  "districtEn": "Joypurhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "joypurhat-kalai",
+  "upazilaBn": "কালাই",
+  "upazilaEn": "Kalai",
+  "districtId": "joypurhat",
+  "districtBn": "জয়পুরহাট",
+  "districtEn": "Joypurhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "joypurhat-khetlal",
+  "upazilaBn": "ক্ষেতলাল",
+  "upazilaEn": "Khetlal",
+  "districtId": "joypurhat",
+  "districtBn": "জয়পুরহাট",
+  "districtEn": "Joypurhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "joypurhat-panchbibi",
+  "upazilaBn": "পাঁচবিবি",
+  "upazilaEn": "Panchbibi",
+  "districtId": "joypurhat",
+  "districtBn": "জয়পুরহাট",
+  "districtEn": "Joypurhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "joypurhat-joypurhat-sadar",
+  "upazilaBn": "জয়পুরহাট সদর",
+  "upazilaEn": "Joypurhat Sadar",
+  "districtId": "joypurhat",
+  "districtBn": "জয়পুরহাট",
+  "districtEn": "Joypurhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-mohadevpur",
+  "upazilaBn": "মহাদেবপুর",
+  "upazilaEn": "Mohadevpur",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-badalgachi",
+  "upazilaBn": "বদলগাছী",
+  "upazilaEn": "Badalgachi",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-patnitala",
+  "upazilaBn": "পত্নিতলা",
+  "upazilaEn": "Patnitala",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-dhamoirhat",
+  "upazilaBn": "ধামইরহাট",
+  "upazilaEn": "Dhamoirhat",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-niamatpur",
+  "upazilaBn": "নিয়ামতপুর",
+  "upazilaEn": "Niamatpur",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-manda",
+  "upazilaBn": "মান্দা",
+  "upazilaEn": "Manda",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-atrai",
+  "upazilaBn": "আত্রাই",
+  "upazilaEn": "Atrai",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-raninagar",
+  "upazilaBn": "রাণীনগর",
+  "upazilaEn": "Raninagar",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-naogaon-sadar",
+  "upazilaBn": "নওগাঁ সদর",
+  "upazilaEn": "Naogaon Sadar",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-porsha",
+  "upazilaBn": "পোরশা",
+  "upazilaEn": "Porsha",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "naogaon-sapahar",
+  "upazilaBn": "সাপাহার",
+  "upazilaEn": "Sapahar",
+  "districtId": "naogaon",
+  "districtBn": "নওগাঁ",
+  "districtEn": "Naogaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "natore-natore-sadar",
+  "upazilaBn": "নাটোর সদর",
+  "upazilaEn": "Natore Sadar",
+  "districtId": "natore",
+  "districtBn": "নাটোর",
+  "districtEn": "Natore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "natore-singra",
+  "upazilaBn": "সিংড়া",
+  "upazilaEn": "Singra",
+  "districtId": "natore",
+  "districtBn": "নাটোর",
+  "districtEn": "Natore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "natore-baraigram",
+  "upazilaBn": "বড়াইগ্রাম",
+  "upazilaEn": "Baraigram",
+  "districtId": "natore",
+  "districtBn": "নাটোর",
+  "districtEn": "Natore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "natore-bagatipara",
+  "upazilaBn": "বাগাতিপাড়া",
+  "upazilaEn": "Bagatipara",
+  "districtId": "natore",
+  "districtBn": "নাটোর",
+  "districtEn": "Natore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "natore-lalpur",
+  "upazilaBn": "লালপুর",
+  "upazilaEn": "Lalpur",
+  "districtId": "natore",
+  "districtBn": "নাটোর",
+  "districtEn": "Natore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "natore-gurudaspur",
+  "upazilaBn": "গুরুদাসপুর",
+  "upazilaEn": "Gurudaspur",
+  "districtId": "natore",
+  "districtBn": "নাটোর",
+  "districtEn": "Natore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "natore-naldanga",
+  "upazilaBn": "নলডাঙ্গা",
+  "upazilaEn": "Naldanga",
+  "districtId": "natore",
+  "districtBn": "নাটোর",
+  "districtEn": "Natore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-sujanagar",
+  "upazilaBn": "সুজানগর",
+  "upazilaEn": "Sujanagar",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-ishurdi",
+  "upazilaBn": "ঈশ্বরদী",
+  "upazilaEn": "Ishurdi",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-bhangura",
+  "upazilaBn": "ভাঙ্গুড়া",
+  "upazilaEn": "Bhangura",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-pabna-sadar",
+  "upazilaBn": "পাবনা সদর",
+  "upazilaEn": "Pabna Sadar",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-bera",
+  "upazilaBn": "বেড়া",
+  "upazilaEn": "Bera",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-atghoria",
+  "upazilaBn": "আটঘরিয়া",
+  "upazilaEn": "Atghoria",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-chatmohar",
+  "upazilaBn": "চাটমোহর",
+  "upazilaEn": "Chatmohar",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-santhia",
+  "upazilaBn": "সাঁথিয়া",
+  "upazilaEn": "Santhia",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pabna-faridpur",
+  "upazilaBn": "ফরিদপুর",
+  "upazilaEn": "Faridpur",
+  "districtId": "pabna",
+  "districtBn": "পাবনা",
+  "districtEn": "Pabna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-paba",
+  "upazilaBn": "পবা",
+  "upazilaEn": "Paba",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-durgapur",
+  "upazilaBn": "দুর্গাপুর",
+  "upazilaEn": "Durgapur",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-mohonpur",
+  "upazilaBn": "মোহনপুর",
+  "upazilaEn": "Mohonpur",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-charghat",
+  "upazilaBn": "চারঘাট",
+  "upazilaEn": "Charghat",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-puthia",
+  "upazilaBn": "পুঠিয়া",
+  "upazilaEn": "Puthia",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-bagha",
+  "upazilaBn": "বাঘা",
+  "upazilaEn": "Bagha",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-godagari",
+  "upazilaBn": "গোদাগাড়ী",
+  "upazilaEn": "Godagari",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-tanore",
+  "upazilaBn": "তানোর",
+  "upazilaEn": "Tanore",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rajshahi-bagmara",
+  "upazilaBn": "বাগমারা",
+  "upazilaEn": "Bagmara",
+  "districtId": "rajshahi",
+  "districtBn": "রাজশাহী",
+  "districtEn": "Rajshahi",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-belkuchi",
+  "upazilaBn": "বেলকুচি",
+  "upazilaEn": "Belkuchi",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-chauhali",
+  "upazilaBn": "চৌহালি",
+  "upazilaEn": "Chauhali",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-kamarkhand",
+  "upazilaBn": "কামারখন্দ",
+  "upazilaEn": "Kamarkhand",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-kazipur",
+  "upazilaBn": "কাজীপুর",
+  "upazilaEn": "Kazipur",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-raigonj",
+  "upazilaBn": "রায়গঞ্জ",
+  "upazilaEn": "Raigonj",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-shahjadpur",
+  "upazilaBn": "শাহজাদপুর",
+  "upazilaEn": "Shahjadpur",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-sirajganj-sadar",
+  "upazilaBn": "সিরাজগঞ্জ সদর",
+  "upazilaEn": "Sirajganj Sadar",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-tarash",
+  "upazilaBn": "তাড়াশ",
+  "upazilaEn": "Tarash",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sirajganj-ullapara",
+  "upazilaBn": "উল্লাপাড়া",
+  "upazilaEn": "Ullapara",
+  "districtId": "sirajganj",
+  "districtBn": "সিরাজগঞ্জ",
+  "districtEn": "Sirajganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-fakirhat",
+  "upazilaBn": "ফকিরহাট",
+  "upazilaEn": "Fakirhat",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-bagerhat-sadar",
+  "upazilaBn": "বাগেরহাট সদর",
+  "upazilaEn": "Bagerhat Sadar",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-mollahat",
+  "upazilaBn": "মোল্লাহাট",
+  "upazilaEn": "Mollahat",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-sarankhola",
+  "upazilaBn": "শরণখোলা",
+  "upazilaEn": "Sarankhola",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-rampal",
+  "upazilaBn": "রামপাল",
+  "upazilaEn": "Rampal",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-morrelganj",
+  "upazilaBn": "মোড়েলগঞ্জ",
+  "upazilaEn": "Morrelganj",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-kachua",
+  "upazilaBn": "কচুয়া",
+  "upazilaEn": "Kachua",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-mongla",
+  "upazilaBn": "মোংলা",
+  "upazilaEn": "Mongla",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bagerhat-chitalmari",
+  "upazilaBn": "চিতলমারী",
+  "upazilaEn": "Chitalmari",
+  "districtId": "bagerhat",
+  "districtBn": "বাগেরহাট",
+  "districtEn": "Bagerhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chuadanga-chuadanga-sadar",
+  "upazilaBn": "চুয়াডাঙ্গা সদর",
+  "upazilaEn": "Chuadanga Sadar",
+  "districtId": "chuadanga",
+  "districtBn": "চুয়াডাঙ্গা",
+  "districtEn": "Chuadanga",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chuadanga-alamdanga",
+  "upazilaBn": "আলমডাঙ্গা",
+  "upazilaEn": "Alamdanga",
+  "districtId": "chuadanga",
+  "districtBn": "চুয়াডাঙ্গা",
+  "districtEn": "Chuadanga",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chuadanga-damurhuda",
+  "upazilaBn": "দামুড়হুদা",
+  "upazilaEn": "Damurhuda",
+  "districtId": "chuadanga",
+  "districtBn": "চুয়াডাঙ্গা",
+  "districtEn": "Chuadanga",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "chuadanga-jibannagar",
+  "upazilaBn": "জীবননগর",
+  "upazilaEn": "Jibannagar",
+  "districtId": "chuadanga",
+  "districtBn": "চুয়াডাঙ্গা",
+  "districtEn": "Chuadanga",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jashore-manirampur",
+  "upazilaBn": "মণিরামপুর",
+  "upazilaEn": "Manirampur",
+  "districtId": "jashore",
+  "districtBn": "যশোর",
+  "districtEn": "Jashore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jashore-abhaynagar",
+  "upazilaBn": "অভয়নগর",
+  "upazilaEn": "Abhaynagar",
+  "districtId": "jashore",
+  "districtBn": "যশোর",
+  "districtEn": "Jashore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jashore-bagherpara",
+  "upazilaBn": "বাঘারপাড়া",
+  "upazilaEn": "Bagherpara",
+  "districtId": "jashore",
+  "districtBn": "যশোর",
+  "districtEn": "Jashore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jashore-chougachha",
+  "upazilaBn": "চৌগাছা",
+  "upazilaEn": "Chougachha",
+  "districtId": "jashore",
+  "districtBn": "যশোর",
+  "districtEn": "Jashore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jashore-jhikargacha",
+  "upazilaBn": "ঝিকরগাছা",
+  "upazilaEn": "Jhikargacha",
+  "districtId": "jashore",
+  "districtBn": "যশোর",
+  "districtEn": "Jashore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jashore-keshabpur",
+  "upazilaBn": "কেশবপুর",
+  "upazilaEn": "Keshabpur",
+  "districtId": "jashore",
+  "districtBn": "যশোর",
+  "districtEn": "Jashore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jashore-jessore-sadar",
+  "upazilaBn": "যশোর সদর",
+  "upazilaEn": "Jessore Sadar",
+  "districtId": "jashore",
+  "districtBn": "যশোর",
+  "districtEn": "Jashore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jashore-sharsha",
+  "upazilaBn": "শার্শা",
+  "upazilaEn": "Sharsha",
+  "districtId": "jashore",
+  "districtBn": "যশোর",
+  "districtEn": "Jashore",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhenaidah-jhenaidah-sadar",
+  "upazilaBn": "ঝিনাইদহ সদর",
+  "upazilaEn": "Jhenaidah Sadar",
+  "districtId": "jhenaidah",
+  "districtBn": "ঝিনাইদহ",
+  "districtEn": "Jhenaidah",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhenaidah-shailkupa",
+  "upazilaBn": "শৈলকুপা",
+  "upazilaEn": "Shailkupa",
+  "districtId": "jhenaidah",
+  "districtBn": "ঝিনাইদহ",
+  "districtEn": "Jhenaidah",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhenaidah-harinakundu",
+  "upazilaBn": "হরিণাকুন্ডু",
+  "upazilaEn": "Harinakundu",
+  "districtId": "jhenaidah",
+  "districtBn": "ঝিনাইদহ",
+  "districtEn": "Jhenaidah",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhenaidah-kaliganj",
+  "upazilaBn": "কালীগঞ্জ",
+  "upazilaEn": "Kaliganj",
+  "districtId": "jhenaidah",
+  "districtBn": "ঝিনাইদহ",
+  "districtEn": "Jhenaidah",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhenaidah-kotchandpur",
+  "upazilaBn": "কোটচাঁদপুর",
+  "upazilaEn": "Kotchandpur",
+  "districtId": "jhenaidah",
+  "districtBn": "ঝিনাইদহ",
+  "districtEn": "Jhenaidah",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhenaidah-moheshpur",
+  "upazilaBn": "মহেশপুর",
+  "upazilaEn": "Moheshpur",
+  "districtId": "jhenaidah",
+  "districtBn": "ঝিনাইদহ",
+  "districtEn": "Jhenaidah",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-paikgasa",
+  "upazilaBn": "পাইকগাছা",
+  "upazilaEn": "Paikgasa",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-fultola",
+  "upazilaBn": "ফুলতলা",
+  "upazilaEn": "Fultola",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-digholia",
+  "upazilaBn": "দিঘলিয়া",
+  "upazilaEn": "Digholia",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-rupsha",
+  "upazilaBn": "রূপসা",
+  "upazilaEn": "Rupsha",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-terokhada",
+  "upazilaBn": "তেরখাদা",
+  "upazilaEn": "Terokhada",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-dumuria",
+  "upazilaBn": "ডুমুরিয়া",
+  "upazilaEn": "Dumuria",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-botiaghata",
+  "upazilaBn": "বটিয়াঘাটা",
+  "upazilaEn": "Botiaghata",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-dakop",
+  "upazilaBn": "দাকোপ",
+  "upazilaEn": "Dakop",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "khulna-koyra",
+  "upazilaBn": "কয়রা",
+  "upazilaEn": "Koyra",
+  "districtId": "khulna",
+  "districtBn": "খুলনা",
+  "districtEn": "Khulna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kushtia-kushtia-sadar",
+  "upazilaBn": "কুষ্টিয়া সদর",
+  "upazilaEn": "Kushtia Sadar",
+  "districtId": "kushtia",
+  "districtBn": "কুষ্টিয়া",
+  "districtEn": "Kushtia",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kushtia-kumarkhali",
+  "upazilaBn": "কুমারখালী",
+  "upazilaEn": "Kumarkhali",
+  "districtId": "kushtia",
+  "districtBn": "কুষ্টিয়া",
+  "districtEn": "Kushtia",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kushtia-khoksa",
+  "upazilaBn": "খোকসা",
+  "upazilaEn": "Khoksa",
+  "districtId": "kushtia",
+  "districtBn": "কুষ্টিয়া",
+  "districtEn": "Kushtia",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kushtia-mirpur",
+  "upazilaBn": "মিরপুর",
+  "upazilaEn": "Mirpur",
+  "districtId": "kushtia",
+  "districtBn": "কুষ্টিয়া",
+  "districtEn": "Kushtia",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kushtia-daulatpur",
+  "upazilaBn": "দৌলতপুর",
+  "upazilaEn": "Daulatpur",
+  "districtId": "kushtia",
+  "districtBn": "কুষ্টিয়া",
+  "districtEn": "Kushtia",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kushtia-bheramara",
+  "upazilaBn": "ভেড়ামারা",
+  "upazilaEn": "Bheramara",
+  "districtId": "kushtia",
+  "districtBn": "কুষ্টিয়া",
+  "districtEn": "Kushtia",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "magura-shalikha",
+  "upazilaBn": "শালিখা",
+  "upazilaEn": "Shalikha",
+  "districtId": "magura",
+  "districtBn": "মাগুরা",
+  "districtEn": "Magura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "magura-sreepur",
+  "upazilaBn": "শ্রীপুর",
+  "upazilaEn": "Sreepur",
+  "districtId": "magura",
+  "districtBn": "মাগুরা",
+  "districtEn": "Magura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "magura-magura-sadar",
+  "upazilaBn": "মাগুরা সদর",
+  "upazilaEn": "Magura Sadar",
+  "districtId": "magura",
+  "districtBn": "মাগুরা",
+  "districtEn": "Magura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "magura-mohammadpur",
+  "upazilaBn": "মহম্মদপুর",
+  "upazilaEn": "Mohammadpur",
+  "districtId": "magura",
+  "districtBn": "মাগুরা",
+  "districtEn": "Magura",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "meherpur-mujibnagar",
+  "upazilaBn": "মুজিবনগর",
+  "upazilaEn": "Mujibnagar",
+  "districtId": "meherpur",
+  "districtBn": "মেহেরপুর",
+  "districtEn": "Meherpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "meherpur-meherpur-sadar",
+  "upazilaBn": "মেহেরপুর সদর",
+  "upazilaEn": "Meherpur Sadar",
+  "districtId": "meherpur",
+  "districtBn": "মেহেরপুর",
+  "districtEn": "Meherpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "meherpur-gangni",
+  "upazilaBn": "গাংনী",
+  "upazilaEn": "Gangni",
+  "districtId": "meherpur",
+  "districtBn": "মেহেরপুর",
+  "districtEn": "Meherpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narail-narail-sadar",
+  "upazilaBn": "নড়াইল সদর",
+  "upazilaEn": "Narail Sadar",
+  "districtId": "narail",
+  "districtBn": "নড়াইল",
+  "districtEn": "Narail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narail-lohagara",
+  "upazilaBn": "লোহাগড়া",
+  "upazilaEn": "Lohagara",
+  "districtId": "narail",
+  "districtBn": "নড়াইল",
+  "districtEn": "Narail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "narail-kalia",
+  "upazilaBn": "কালিয়া",
+  "upazilaEn": "Kalia",
+  "districtId": "narail",
+  "districtBn": "নড়াইল",
+  "districtEn": "Narail",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "satkhira-assasuni",
+  "upazilaBn": "আশাশুনি",
+  "upazilaEn": "Assasuni",
+  "districtId": "satkhira",
+  "districtBn": "সাতক্ষীরা",
+  "districtEn": "Satkhira",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "satkhira-debhata",
+  "upazilaBn": "দেবহাটা",
+  "upazilaEn": "Debhata",
+  "districtId": "satkhira",
+  "districtBn": "সাতক্ষীরা",
+  "districtEn": "Satkhira",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "satkhira-kalaroa",
+  "upazilaBn": "কলারোয়া",
+  "upazilaEn": "Kalaroa",
+  "districtId": "satkhira",
+  "districtBn": "সাতক্ষীরা",
+  "districtEn": "Satkhira",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "satkhira-satkhira-sadar",
+  "upazilaBn": "সাতক্ষীরা সদর",
+  "upazilaEn": "Satkhira Sadar",
+  "districtId": "satkhira",
+  "districtBn": "সাতক্ষীরা",
+  "districtEn": "Satkhira",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "satkhira-shyamnagar",
+  "upazilaBn": "শ্যামনগর",
+  "upazilaEn": "Shyamnagar",
+  "districtId": "satkhira",
+  "districtBn": "সাতক্ষীরা",
+  "districtEn": "Satkhira",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "satkhira-tala",
+  "upazilaBn": "তালা",
+  "upazilaEn": "Tala",
+  "districtId": "satkhira",
+  "districtBn": "সাতক্ষীরা",
+  "districtEn": "Satkhira",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "satkhira-kaliganj",
+  "upazilaBn": "কালিগঞ্জ",
+  "upazilaEn": "Kaliganj",
+  "districtId": "satkhira",
+  "districtBn": "সাতক্ষীরা",
+  "districtEn": "Satkhira",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barguna-amtali",
+  "upazilaBn": "আমতলী",
+  "upazilaEn": "Amtali",
+  "districtId": "barguna",
+  "districtBn": "বরগুনা",
+  "districtEn": "Barguna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barguna-barguna-sadar",
+  "upazilaBn": "বরগুনা সদর",
+  "upazilaEn": "Barguna Sadar",
+  "districtId": "barguna",
+  "districtBn": "বরগুনা",
+  "districtEn": "Barguna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barguna-betagi",
+  "upazilaBn": "বেতাগী",
+  "upazilaEn": "Betagi",
+  "districtId": "barguna",
+  "districtBn": "বরগুনা",
+  "districtEn": "Barguna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barguna-bamna",
+  "upazilaBn": "বামনা",
+  "upazilaEn": "Bamna",
+  "districtId": "barguna",
+  "districtBn": "বরগুনা",
+  "districtEn": "Barguna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barguna-pathorghata",
+  "upazilaBn": "পাথরঘাটা",
+  "upazilaEn": "Pathorghata",
+  "districtId": "barguna",
+  "districtBn": "বরগুনা",
+  "districtEn": "Barguna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barguna-taltali",
+  "upazilaBn": "তালতলি",
+  "upazilaEn": "Taltali",
+  "districtId": "barguna",
+  "districtBn": "বরগুনা",
+  "districtEn": "Barguna",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-barisal-sadar",
+  "upazilaBn": "বরিশাল সদর",
+  "upazilaEn": "Barisal Sadar",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-bakerganj",
+  "upazilaBn": "বাকেরগঞ্জ",
+  "upazilaEn": "Bakerganj",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-babuganj",
+  "upazilaBn": "বাবুগঞ্জ",
+  "upazilaEn": "Babuganj",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-wazirpur",
+  "upazilaBn": "উজিরপুর",
+  "upazilaEn": "Wazirpur",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-banaripara",
+  "upazilaBn": "বানারীপাড়া",
+  "upazilaEn": "Banaripara",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-gournadi",
+  "upazilaBn": "গৌরনদী",
+  "upazilaEn": "Gournadi",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-agailjhara",
+  "upazilaBn": "আগৈলঝাড়া",
+  "upazilaEn": "Agailjhara",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-mehendiganj",
+  "upazilaBn": "মেহেন্দিগঞ্জ",
+  "upazilaEn": "Mehendiganj",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-muladi",
+  "upazilaBn": "মুলাদী",
+  "upazilaEn": "Muladi",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "barishal-hizla",
+  "upazilaBn": "হিজলা",
+  "upazilaEn": "Hizla",
+  "districtId": "barishal",
+  "districtBn": "বরিশাল",
+  "districtEn": "Barishal",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bhola-bhola-sadar",
+  "upazilaBn": "ভোলা সদর",
+  "upazilaEn": "Bhola Sadar",
+  "districtId": "bhola",
+  "districtBn": "ভোলা",
+  "districtEn": "Bhola",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bhola-borhan-sddin",
+  "upazilaBn": "বোরহান উদ্দিন",
+  "upazilaEn": "Borhan Sddin",
+  "districtId": "bhola",
+  "districtBn": "ভোলা",
+  "districtEn": "Bhola",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bhola-charfesson",
+  "upazilaBn": "চরফ্যাশন",
+  "upazilaEn": "Charfesson",
+  "districtId": "bhola",
+  "districtBn": "ভোলা",
+  "districtEn": "Bhola",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bhola-doulatkhan",
+  "upazilaBn": "দৌলতখান",
+  "upazilaEn": "Doulatkhan",
+  "districtId": "bhola",
+  "districtBn": "ভোলা",
+  "districtEn": "Bhola",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bhola-monpura",
+  "upazilaBn": "মনপুরা",
+  "upazilaEn": "Monpura",
+  "districtId": "bhola",
+  "districtBn": "ভোলা",
+  "districtEn": "Bhola",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bhola-tazumuddin",
+  "upazilaBn": "তজুমদ্দিন",
+  "upazilaEn": "Tazumuddin",
+  "districtId": "bhola",
+  "districtBn": "ভোলা",
+  "districtEn": "Bhola",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "bhola-lalmohan",
+  "upazilaBn": "লালমোহন",
+  "upazilaEn": "Lalmohan",
+  "districtId": "bhola",
+  "districtBn": "ভোলা",
+  "districtEn": "Bhola",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhalokati-jhalakathi-sadar",
+  "upazilaBn": "ঝালকাঠি সদর",
+  "upazilaEn": "Jhalakathi Sadar",
+  "districtId": "jhalokati",
+  "districtBn": "ঝালকাঠি",
+  "districtEn": "Jhalokati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhalokati-kathalia",
+  "upazilaBn": "কাঠালিয়া",
+  "upazilaEn": "Kathalia",
+  "districtId": "jhalokati",
+  "districtBn": "ঝালকাঠি",
+  "districtEn": "Jhalokati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhalokati-nalchity",
+  "upazilaBn": "নলছিটি",
+  "upazilaEn": "Nalchity",
+  "districtId": "jhalokati",
+  "districtBn": "ঝালকাঠি",
+  "districtEn": "Jhalokati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jhalokati-rajapur",
+  "upazilaBn": "রাজাপুর",
+  "upazilaEn": "Rajapur",
+  "districtId": "jhalokati",
+  "districtBn": "ঝালকাঠি",
+  "districtEn": "Jhalokati",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "patuakhali-bauphal",
+  "upazilaBn": "বাউফল",
+  "upazilaEn": "Bauphal",
+  "districtId": "patuakhali",
+  "districtBn": "পটুয়াখালী",
+  "districtEn": "Patuakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "patuakhali-patuakhali-sadar",
+  "upazilaBn": "পটুয়াখালী সদর",
+  "upazilaEn": "Patuakhali Sadar",
+  "districtId": "patuakhali",
+  "districtBn": "পটুয়াখালী",
+  "districtEn": "Patuakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "patuakhali-dumki",
+  "upazilaBn": "দুমকি",
+  "upazilaEn": "Dumki",
+  "districtId": "patuakhali",
+  "districtBn": "পটুয়াখালী",
+  "districtEn": "Patuakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "patuakhali-dashmina",
+  "upazilaBn": "দশমিনা",
+  "upazilaEn": "Dashmina",
+  "districtId": "patuakhali",
+  "districtBn": "পটুয়াখালী",
+  "districtEn": "Patuakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "patuakhali-kalapara",
+  "upazilaBn": "কলাপাড়া",
+  "upazilaEn": "Kalapara",
+  "districtId": "patuakhali",
+  "districtBn": "পটুয়াখালী",
+  "districtEn": "Patuakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "patuakhali-mirzaganj",
+  "upazilaBn": "মির্জাগঞ্জ",
+  "upazilaEn": "Mirzaganj",
+  "districtId": "patuakhali",
+  "districtBn": "পটুয়াখালী",
+  "districtEn": "Patuakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "patuakhali-galachipa",
+  "upazilaBn": "গলাচিপা",
+  "upazilaEn": "Galachipa",
+  "districtId": "patuakhali",
+  "districtBn": "পটুয়াখালী",
+  "districtEn": "Patuakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "patuakhali-rangabali",
+  "upazilaBn": "রাঙ্গাবালী",
+  "upazilaEn": "Rangabali",
+  "districtId": "patuakhali",
+  "districtBn": "পটুয়াখালী",
+  "districtEn": "Patuakhali",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pirojpur-pirojpur-sadar",
+  "upazilaBn": "পিরোজপুর সদর",
+  "upazilaEn": "Pirojpur Sadar",
+  "districtId": "pirojpur",
+  "districtBn": "পিরোজপুর",
+  "districtEn": "Pirojpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pirojpur-nazirpur",
+  "upazilaBn": "নাজিরপুর",
+  "upazilaEn": "Nazirpur",
+  "districtId": "pirojpur",
+  "districtBn": "পিরোজপুর",
+  "districtEn": "Pirojpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pirojpur-kawkhali",
+  "upazilaBn": "কাউখালী",
+  "upazilaEn": "Kawkhali",
+  "districtId": "pirojpur",
+  "districtBn": "পিরোজপুর",
+  "districtEn": "Pirojpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pirojpur-zianagar",
+  "upazilaBn": "জিয়ানগর",
+  "upazilaEn": "Zianagar",
+  "districtId": "pirojpur",
+  "districtBn": "পিরোজপুর",
+  "districtEn": "Pirojpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pirojpur-bhandaria",
+  "upazilaBn": "ভান্ডারিয়া",
+  "upazilaEn": "Bhandaria",
+  "districtId": "pirojpur",
+  "districtBn": "পিরোজপুর",
+  "districtEn": "Pirojpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pirojpur-mathbaria",
+  "upazilaBn": "মঠবাড়ীয়া",
+  "upazilaEn": "Mathbaria",
+  "districtId": "pirojpur",
+  "districtBn": "পিরোজপুর",
+  "districtEn": "Pirojpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "pirojpur-nesarabad",
+  "upazilaBn": "নেছারাবাদ",
+  "upazilaEn": "Nesarabad",
+  "districtId": "pirojpur",
+  "districtBn": "পিরোজপুর",
+  "districtEn": "Pirojpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "habiganj-nabiganj",
+  "upazilaBn": "নবীগঞ্জ",
+  "upazilaEn": "Nabiganj",
+  "districtId": "habiganj",
+  "districtBn": "হবিগঞ্জ",
+  "districtEn": "Habiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "habiganj-bahubal",
+  "upazilaBn": "বাহুবল",
+  "upazilaEn": "Bahubal",
+  "districtId": "habiganj",
+  "districtBn": "হবিগঞ্জ",
+  "districtEn": "Habiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "habiganj-ajmiriganj",
+  "upazilaBn": "আজমিরীগঞ্জ",
+  "upazilaEn": "Ajmiriganj",
+  "districtId": "habiganj",
+  "districtBn": "হবিগঞ্জ",
+  "districtEn": "Habiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "habiganj-baniachong",
+  "upazilaBn": "বানিয়াচং",
+  "upazilaEn": "Baniachong",
+  "districtId": "habiganj",
+  "districtBn": "হবিগঞ্জ",
+  "districtEn": "Habiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "habiganj-lakhai",
+  "upazilaBn": "লাখাই",
+  "upazilaEn": "Lakhai",
+  "districtId": "habiganj",
+  "districtBn": "হবিগঞ্জ",
+  "districtEn": "Habiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "habiganj-chunarughat",
+  "upazilaBn": "চুনারুঘাট",
+  "upazilaEn": "Chunarughat",
+  "districtId": "habiganj",
+  "districtBn": "হবিগঞ্জ",
+  "districtEn": "Habiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "habiganj-habiganj-sadar",
+  "upazilaBn": "হবিগঞ্জ সদর",
+  "upazilaEn": "Habiganj Sadar",
+  "districtId": "habiganj",
+  "districtBn": "হবিগঞ্জ",
+  "districtEn": "Habiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "habiganj-madhabpur",
+  "upazilaBn": "মাধবপুর",
+  "upazilaEn": "Madhabpur",
+  "districtId": "habiganj",
+  "districtBn": "হবিগঞ্জ",
+  "districtEn": "Habiganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "moulvibazar-barlekha",
+  "upazilaBn": "বড়লেখা",
+  "upazilaEn": "Barlekha",
+  "districtId": "moulvibazar",
+  "districtBn": "মৌলভীবাজার",
+  "districtEn": "Moulvibazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "moulvibazar-kamolganj",
+  "upazilaBn": "কমলগঞ্জ",
+  "upazilaEn": "Kamolganj",
+  "districtId": "moulvibazar",
+  "districtBn": "মৌলভীবাজার",
+  "districtEn": "Moulvibazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "moulvibazar-kulaura",
+  "upazilaBn": "কুলাউড়া",
+  "upazilaEn": "Kulaura",
+  "districtId": "moulvibazar",
+  "districtBn": "মৌলভীবাজার",
+  "districtEn": "Moulvibazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "moulvibazar-moulvibazar-sadar",
+  "upazilaBn": "মৌলভীবাজার সদর",
+  "upazilaEn": "Moulvibazar Sadar",
+  "districtId": "moulvibazar",
+  "districtBn": "মৌলভীবাজার",
+  "districtEn": "Moulvibazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "moulvibazar-rajnagar",
+  "upazilaBn": "রাজনগর",
+  "upazilaEn": "Rajnagar",
+  "districtId": "moulvibazar",
+  "districtBn": "মৌলভীবাজার",
+  "districtEn": "Moulvibazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "moulvibazar-sreemangal",
+  "upazilaBn": "শ্রীমঙ্গল",
+  "upazilaEn": "Sreemangal",
+  "districtId": "moulvibazar",
+  "districtBn": "মৌলভীবাজার",
+  "districtEn": "Moulvibazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "moulvibazar-juri",
+  "upazilaBn": "জুড়ী",
+  "upazilaEn": "Juri",
+  "districtId": "moulvibazar",
+  "districtBn": "মৌলভীবাজার",
+  "districtEn": "Moulvibazar",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-sunamganj-sadar",
+  "upazilaBn": "সুনামগঞ্জ সদর",
+  "upazilaEn": "Sunamganj Sadar",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-south-sunamganj",
+  "upazilaBn": "দক্ষিণ সুনামগঞ্জ",
+  "upazilaEn": "South Sunamganj",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-bishwambarpur",
+  "upazilaBn": "বিশ্বম্ভরপুর",
+  "upazilaEn": "Bishwambarpur",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-chhatak",
+  "upazilaBn": "ছাতক",
+  "upazilaEn": "Chhatak",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-jagannathpur",
+  "upazilaBn": "জগন্নাথপুর",
+  "upazilaEn": "Jagannathpur",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-dowarabazar",
+  "upazilaBn": "দোয়ারাবাজার",
+  "upazilaEn": "Dowarabazar",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-tahirpur",
+  "upazilaBn": "তাহিরপুর",
+  "upazilaEn": "Tahirpur",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-dharmapasha",
+  "upazilaBn": "ধর্মপাশা",
+  "upazilaEn": "Dharmapasha",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-jamalganj",
+  "upazilaBn": "জামালগঞ্জ",
+  "upazilaEn": "Jamalganj",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-shalla",
+  "upazilaBn": "শাল্লা",
+  "upazilaEn": "Shalla",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-derai",
+  "upazilaBn": "দিরাই",
+  "upazilaEn": "Derai",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sunamganj-madhyanagar",
+  "upazilaBn": "মধ্যনগর",
+  "upazilaEn": "Madhyanagar",
+  "districtId": "sunamganj",
+  "districtBn": "সুনামগঞ্জ",
+  "districtEn": "Sunamganj",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-balaganj",
+  "upazilaBn": "বালাগঞ্জ",
+  "upazilaEn": "Balaganj",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-beanibazar",
+  "upazilaBn": "বিয়ানীবাজার",
+  "upazilaEn": "Beanibazar",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-bishwanath",
+  "upazilaBn": "বিশ্বনাথ",
+  "upazilaEn": "Bishwanath",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-companiganj",
+  "upazilaBn": "কোম্পানীগঞ্জ",
+  "upazilaEn": "Companiganj",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-fenchuganj",
+  "upazilaBn": "ফেঞ্চুগঞ্জ",
+  "upazilaEn": "Fenchuganj",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-golapganj",
+  "upazilaBn": "গোলাপগঞ্জ",
+  "upazilaEn": "Golapganj",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-gowainghat",
+  "upazilaBn": "গোয়াইনঘাট",
+  "upazilaEn": "Gowainghat",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-jaintiapur",
+  "upazilaBn": "জৈন্তাপুর",
+  "upazilaEn": "Jaintiapur",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-kanaighat",
+  "upazilaBn": "কানাইঘাট",
+  "upazilaEn": "Kanaighat",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-sylhet-sadar",
+  "upazilaBn": "সিলেট সদর",
+  "upazilaEn": "Sylhet Sadar",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-zakiganj",
+  "upazilaBn": "জকিগঞ্জ",
+  "upazilaEn": "Zakiganj",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-dakshinsurma",
+  "upazilaBn": "দক্ষিণ সুরমা",
+  "upazilaEn": "Dakshinsurma",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sylhet-osmaninagar",
+  "upazilaBn": "ওসমানী নগর",
+  "upazilaEn": "Osmaninagar",
+  "districtId": "sylhet",
+  "districtBn": "সিলেট",
+  "districtEn": "Sylhet",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-nawabganj",
+  "upazilaBn": "নবাবগঞ্জ",
+  "upazilaEn": "Nawabganj",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-birganj",
+  "upazilaBn": "বীরগঞ্জ",
+  "upazilaEn": "Birganj",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-ghoraghat",
+  "upazilaBn": "ঘোড়াঘাট",
+  "upazilaEn": "Ghoraghat",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-birampur",
+  "upazilaBn": "বিরামপুর",
+  "upazilaEn": "Birampur",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-parbatipur",
+  "upazilaBn": "পার্বতীপুর",
+  "upazilaEn": "Parbatipur",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-bochaganj",
+  "upazilaBn": "বোচাগঞ্জ",
+  "upazilaEn": "Bochaganj",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-kaharol",
+  "upazilaBn": "কাহারোল",
+  "upazilaEn": "Kaharol",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-fulbari",
+  "upazilaBn": "ফুলবাড়ী",
+  "upazilaEn": "Fulbari",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-dinajpur-sadar",
+  "upazilaBn": "দিনাজপুর সদর",
+  "upazilaEn": "Dinajpur Sadar",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-hakimpur",
+  "upazilaBn": "হাকিমপুর",
+  "upazilaEn": "Hakimpur",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-khansama",
+  "upazilaBn": "খানসামা",
+  "upazilaEn": "Khansama",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-birol",
+  "upazilaBn": "বিরল",
+  "upazilaEn": "Birol",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "dinajpur-chirirbandar",
+  "upazilaBn": "চিরিরবন্দর",
+  "upazilaEn": "Chirirbandar",
+  "districtId": "dinajpur",
+  "districtBn": "দিনাজপুর",
+  "districtEn": "Dinajpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gaibandha-sadullapur",
+  "upazilaBn": "সাদুল্লাপুর",
+  "upazilaEn": "Sadullapur",
+  "districtId": "gaibandha",
+  "districtBn": "গাইবান্ধা",
+  "districtEn": "Gaibandha",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gaibandha-gaibandha-sadar",
+  "upazilaBn": "গাইবান্ধা সদর",
+  "upazilaEn": "Gaibandha Sadar",
+  "districtId": "gaibandha",
+  "districtBn": "গাইবান্ধা",
+  "districtEn": "Gaibandha",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gaibandha-palashbari",
+  "upazilaBn": "পলাশবাড়ী",
+  "upazilaEn": "Palashbari",
+  "districtId": "gaibandha",
+  "districtBn": "গাইবান্ধা",
+  "districtEn": "Gaibandha",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gaibandha-saghata",
+  "upazilaBn": "সাঘাটা",
+  "upazilaEn": "Saghata",
+  "districtId": "gaibandha",
+  "districtBn": "গাইবান্ধা",
+  "districtEn": "Gaibandha",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gaibandha-gobindaganj",
+  "upazilaBn": "গোবিন্দগঞ্জ",
+  "upazilaEn": "Gobindaganj",
+  "districtId": "gaibandha",
+  "districtBn": "গাইবান্ধা",
+  "districtEn": "Gaibandha",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gaibandha-sundarganj",
+  "upazilaBn": "সুন্দরগঞ্জ",
+  "upazilaEn": "Sundarganj",
+  "districtId": "gaibandha",
+  "districtBn": "গাইবান্ধা",
+  "districtEn": "Gaibandha",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "gaibandha-phulchari",
+  "upazilaBn": "ফুলছড়ি",
+  "upazilaEn": "Phulchari",
+  "districtId": "gaibandha",
+  "districtBn": "গাইবান্ধা",
+  "districtEn": "Gaibandha",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-kurigram-sadar",
+  "upazilaBn": "কুড়িগ্রাম সদর",
+  "upazilaEn": "Kurigram Sadar",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-nageshwari",
+  "upazilaBn": "নাগেশ্বরী",
+  "upazilaEn": "Nageshwari",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-bhurungamari",
+  "upazilaBn": "ভুরুঙ্গামারী",
+  "upazilaEn": "Bhurungamari",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-phulbari",
+  "upazilaBn": "ফুলবাড়ী",
+  "upazilaEn": "Phulbari",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-rajarhat",
+  "upazilaBn": "রাজারহাট",
+  "upazilaEn": "Rajarhat",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-ulipur",
+  "upazilaBn": "উলিপুর",
+  "upazilaEn": "Ulipur",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-chilmari",
+  "upazilaBn": "চিলমারী",
+  "upazilaEn": "Chilmari",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-rowmari",
+  "upazilaBn": "রৌমারী",
+  "upazilaEn": "Rowmari",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "kurigram-charrajibpur",
+  "upazilaBn": "চর রাজিবপুর",
+  "upazilaEn": "Charrajibpur",
+  "districtId": "kurigram",
+  "districtBn": "কুড়িগ্রাম",
+  "districtEn": "Kurigram",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lalmonirhat-lalmonirhat-sadar",
+  "upazilaBn": "লালমনিরহাট সদর",
+  "upazilaEn": "Lalmonirhat Sadar",
+  "districtId": "lalmonirhat",
+  "districtBn": "লালমনিরহাট",
+  "districtEn": "Lalmonirhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lalmonirhat-kaliganj",
+  "upazilaBn": "কালীগঞ্জ",
+  "upazilaEn": "Kaliganj",
+  "districtId": "lalmonirhat",
+  "districtBn": "লালমনিরহাট",
+  "districtEn": "Lalmonirhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lalmonirhat-hatibandha",
+  "upazilaBn": "হাতীবান্ধা",
+  "upazilaEn": "Hatibandha",
+  "districtId": "lalmonirhat",
+  "districtBn": "লালমনিরহাট",
+  "districtEn": "Lalmonirhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lalmonirhat-patgram",
+  "upazilaBn": "পাটগ্রাম",
+  "upazilaEn": "Patgram",
+  "districtId": "lalmonirhat",
+  "districtBn": "লালমনিরহাট",
+  "districtEn": "Lalmonirhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "lalmonirhat-aditmari",
+  "upazilaBn": "আদিতমারী",
+  "upazilaEn": "Aditmari",
+  "districtId": "lalmonirhat",
+  "districtBn": "লালমনিরহাট",
+  "districtEn": "Lalmonirhat",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "nilphamari-syedpur",
+  "upazilaBn": "সৈয়দপুর",
+  "upazilaEn": "Syedpur",
+  "districtId": "nilphamari",
+  "districtBn": "নীলফামারী",
+  "districtEn": "Nilphamari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "nilphamari-domar",
+  "upazilaBn": "ডোমার",
+  "upazilaEn": "Domar",
+  "districtId": "nilphamari",
+  "districtBn": "নীলফামারী",
+  "districtEn": "Nilphamari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "nilphamari-dimla",
+  "upazilaBn": "ডিমলা",
+  "upazilaEn": "Dimla",
+  "districtId": "nilphamari",
+  "districtBn": "নীলফামারী",
+  "districtEn": "Nilphamari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "nilphamari-jaldhaka",
+  "upazilaBn": "জলঢাকা",
+  "upazilaEn": "Jaldhaka",
+  "districtId": "nilphamari",
+  "districtBn": "নীলফামারী",
+  "districtEn": "Nilphamari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "nilphamari-kishorganj",
+  "upazilaBn": "কিশোরগঞ্জ",
+  "upazilaEn": "Kishorganj",
+  "districtId": "nilphamari",
+  "districtBn": "নীলফামারী",
+  "districtEn": "Nilphamari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "nilphamari-nilphamari-sadar",
+  "upazilaBn": "নীলফামারী সদর",
+  "upazilaEn": "Nilphamari Sadar",
+  "districtId": "nilphamari",
+  "districtBn": "নীলফামারী",
+  "districtEn": "Nilphamari",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "panchagarh-panchagarh-sadar",
+  "upazilaBn": "পঞ্চগড় সদর",
+  "upazilaEn": "Panchagarh Sadar",
+  "districtId": "panchagarh",
+  "districtBn": "পঞ্চগড়",
+  "districtEn": "Panchagarh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "panchagarh-debiganj",
+  "upazilaBn": "দেবীগঞ্জ",
+  "upazilaEn": "Debiganj",
+  "districtId": "panchagarh",
+  "districtBn": "পঞ্চগড়",
+  "districtEn": "Panchagarh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "panchagarh-boda",
+  "upazilaBn": "বোদা",
+  "upazilaEn": "Boda",
+  "districtId": "panchagarh",
+  "districtBn": "পঞ্চগড়",
+  "districtEn": "Panchagarh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "panchagarh-atwari",
+  "upazilaBn": "আটোয়ারী",
+  "upazilaEn": "Atwari",
+  "districtId": "panchagarh",
+  "districtBn": "পঞ্চগড়",
+  "districtEn": "Panchagarh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "panchagarh-tetulia",
+  "upazilaBn": "তেতুলিয়া",
+  "upazilaEn": "Tetulia",
+  "districtId": "panchagarh",
+  "districtBn": "পঞ্চগড়",
+  "districtEn": "Panchagarh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangpur-rangpur-sadar",
+  "upazilaBn": "রংপুর সদর",
+  "upazilaEn": "Rangpur Sadar",
+  "districtId": "rangpur",
+  "districtBn": "রংপুর",
+  "districtEn": "Rangpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangpur-gangachara",
+  "upazilaBn": "গংগাচড়া",
+  "upazilaEn": "Gangachara",
+  "districtId": "rangpur",
+  "districtBn": "রংপুর",
+  "districtEn": "Rangpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangpur-taragonj",
+  "upazilaBn": "তারাগঞ্জ",
+  "upazilaEn": "Taragonj",
+  "districtId": "rangpur",
+  "districtBn": "রংপুর",
+  "districtEn": "Rangpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangpur-badargonj",
+  "upazilaBn": "বদরগঞ্জ",
+  "upazilaEn": "Badargonj",
+  "districtId": "rangpur",
+  "districtBn": "রংপুর",
+  "districtEn": "Rangpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangpur-mithapukur",
+  "upazilaBn": "মিঠাপুকুর",
+  "upazilaEn": "Mithapukur",
+  "districtId": "rangpur",
+  "districtBn": "রংপুর",
+  "districtEn": "Rangpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangpur-pirgonj",
+  "upazilaBn": "পীরগঞ্জ",
+  "upazilaEn": "Pirgonj",
+  "districtId": "rangpur",
+  "districtBn": "রংপুর",
+  "districtEn": "Rangpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangpur-kaunia",
+  "upazilaBn": "কাউনিয়া",
+  "upazilaEn": "Kaunia",
+  "districtId": "rangpur",
+  "districtBn": "রংপুর",
+  "districtEn": "Rangpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "rangpur-pirgacha",
+  "upazilaBn": "পীরগাছা",
+  "upazilaEn": "Pirgacha",
+  "districtId": "rangpur",
+  "districtBn": "রংপুর",
+  "districtEn": "Rangpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "thakurgaon-thakurgaon-sadar",
+  "upazilaBn": "ঠাকুরগাঁও সদর",
+  "upazilaEn": "Thakurgaon Sadar",
+  "districtId": "thakurgaon",
+  "districtBn": "ঠাকুরগাঁও",
+  "districtEn": "Thakurgaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "thakurgaon-pirganj",
+  "upazilaBn": "পীরগঞ্জ",
+  "upazilaEn": "Pirganj",
+  "districtId": "thakurgaon",
+  "districtBn": "ঠাকুরগাঁও",
+  "districtEn": "Thakurgaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "thakurgaon-ranisankail",
+  "upazilaBn": "রাণীশংকৈল",
+  "upazilaEn": "Ranisankail",
+  "districtId": "thakurgaon",
+  "districtBn": "ঠাকুরগাঁও",
+  "districtEn": "Thakurgaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "thakurgaon-haripur",
+  "upazilaBn": "হরিপুর",
+  "upazilaEn": "Haripur",
+  "districtId": "thakurgaon",
+  "districtBn": "ঠাকুরগাঁও",
+  "districtEn": "Thakurgaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "thakurgaon-baliadangi",
+  "upazilaBn": "বালিয়াডাঙ্গী",
+  "upazilaEn": "Baliadangi",
+  "districtId": "thakurgaon",
+  "districtBn": "ঠাকুরগাঁও",
+  "districtEn": "Thakurgaon",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jamalpur-jamalpur-sadar",
+  "upazilaBn": "জামালপুর সদর",
+  "upazilaEn": "Jamalpur Sadar",
+  "districtId": "jamalpur",
+  "districtBn": "জামালপুর",
+  "districtEn": "Jamalpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jamalpur-melandah",
+  "upazilaBn": "মেলান্দহ",
+  "upazilaEn": "Melandah",
+  "districtId": "jamalpur",
+  "districtBn": "জামালপুর",
+  "districtEn": "Jamalpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jamalpur-islampur",
+  "upazilaBn": "ইসলামপুর",
+  "upazilaEn": "Islampur",
+  "districtId": "jamalpur",
+  "districtBn": "জামালপুর",
+  "districtEn": "Jamalpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jamalpur-dewangonj",
+  "upazilaBn": "দেওয়ানগঞ্জ",
+  "upazilaEn": "Dewangonj",
+  "districtId": "jamalpur",
+  "districtBn": "জামালপুর",
+  "districtEn": "Jamalpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jamalpur-sarishabari",
+  "upazilaBn": "সরিষাবাড়ী",
+  "upazilaEn": "Sarishabari",
+  "districtId": "jamalpur",
+  "districtBn": "জামালপুর",
+  "districtEn": "Jamalpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jamalpur-madarganj",
+  "upazilaBn": "মাদারগঞ্জ",
+  "upazilaEn": "Madarganj",
+  "districtId": "jamalpur",
+  "districtBn": "জামালপুর",
+  "districtEn": "Jamalpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "jamalpur-bokshiganj",
+  "upazilaBn": "বকশীগঞ্জ",
+  "upazilaEn": "Bokshiganj",
+  "districtId": "jamalpur",
+  "districtBn": "জামালপুর",
+  "districtEn": "Jamalpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-fulbaria",
+  "upazilaBn": "ফুলবাড়ীয়া",
+  "upazilaEn": "Fulbaria",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-trishal",
+  "upazilaBn": "ত্রিশাল",
+  "upazilaEn": "Trishal",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-bhaluka",
+  "upazilaBn": "ভালুকা",
+  "upazilaEn": "Bhaluka",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-muktagacha",
+  "upazilaBn": "মুক্তাগাছা",
+  "upazilaEn": "Muktagacha",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-mymensingh-sadar",
+  "upazilaBn": "ময়মনসিংহ সদর",
+  "upazilaEn": "Mymensingh Sadar",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-dhobaura",
+  "upazilaBn": "ধোবাউড়া",
+  "upazilaEn": "Dhobaura",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-phulpur",
+  "upazilaBn": "ফুলপুর",
+  "upazilaEn": "Phulpur",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-haluaghat",
+  "upazilaBn": "হালুয়াঘাট",
+  "upazilaEn": "Haluaghat",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-gouripur",
+  "upazilaBn": "গৌরীপুর",
+  "upazilaEn": "Gouripur",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-gafargaon",
+  "upazilaBn": "গফরগাঁও",
+  "upazilaEn": "Gafargaon",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-iswarganj",
+  "upazilaBn": "ঈশ্বরগঞ্জ",
+  "upazilaEn": "Iswarganj",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-nandail",
+  "upazilaBn": "নান্দাইল",
+  "upazilaEn": "Nandail",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "mymensingh-tarakanda",
+  "upazilaBn": "তারাকান্দা",
+  "upazilaEn": "Tarakanda",
+  "districtId": "mymensingh",
+  "districtBn": "ময়মনসিংহ",
+  "districtEn": "Mymensingh",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-barhatta",
+  "upazilaBn": "বারহাট্টা",
+  "upazilaEn": "Barhatta",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-durgapur",
+  "upazilaBn": "দুর্গাপুর",
+  "upazilaEn": "Durgapur",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-kendua",
+  "upazilaBn": "কেন্দুয়া",
+  "upazilaEn": "Kendua",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-atpara",
+  "upazilaBn": "আটপাড়া",
+  "upazilaEn": "Atpara",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-madan",
+  "upazilaBn": "মদন",
+  "upazilaEn": "Madan",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-khaliajuri",
+  "upazilaBn": "খালিয়াজুরী",
+  "upazilaEn": "Khaliajuri",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-kalmakanda",
+  "upazilaBn": "কলমাকান্দা",
+  "upazilaEn": "Kalmakanda",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-mohongonj",
+  "upazilaBn": "মোহনগঞ্জ",
+  "upazilaEn": "Mohongonj",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-purbadhala",
+  "upazilaBn": "পূর্বধলা",
+  "upazilaEn": "Purbadhala",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "netrokona-netrokona-sadar",
+  "upazilaBn": "নেত্রকোণা সদর",
+  "upazilaEn": "Netrokona Sadar",
+  "districtId": "netrokona",
+  "districtBn": "নেত্রকোণা",
+  "districtEn": "Netrokona",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sherpur-sherpur-sadar",
+  "upazilaBn": "শেরপুর সদর",
+  "upazilaEn": "Sherpur Sadar",
+  "districtId": "sherpur",
+  "districtBn": "শেরপুর",
+  "districtEn": "Sherpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sherpur-nalitabari",
+  "upazilaBn": "নালিতাবাড়ী",
+  "upazilaEn": "Nalitabari",
+  "districtId": "sherpur",
+  "districtBn": "শেরপুর",
+  "districtEn": "Sherpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sherpur-sreebordi",
+  "upazilaBn": "শ্রীবরদী",
+  "upazilaEn": "Sreebordi",
+  "districtId": "sherpur",
+  "districtBn": "শেরপুর",
+  "districtEn": "Sherpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sherpur-nokla",
+  "upazilaBn": "নকলা",
+  "upazilaEn": "Nokla",
+  "districtId": "sherpur",
+  "districtBn": "শেরপুর",
+  "districtEn": "Sherpur",
+  "email": null,
+  "emailSource": null
+ },
+ {
+  "slug": "sherpur-jhenaigati",
+  "upazilaBn": "ঝিনাইগাতী",
+  "upazilaEn": "Jhenaigati",
+  "districtId": "sherpur",
+  "districtBn": "শেরপুর",
+  "districtEn": "Sherpur",
+  "email": null,
+  "emailSource": null
+ }
+]

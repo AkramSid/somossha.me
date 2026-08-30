@@ -1,18 +1,24 @@
 /**
- * Send one upazila invitation.
+ * Send one upazila invitation, and record that it went.
  *
  *   node --experimental-strip-types --import ./scripts/ts-resolve.mjs \
- *     scripts/invite.mjs --slug nabinagar --upazila নবীনগর --district ব্রাহ্মণবাড়িয়া \
- *     --place brahmanbaria --to ops@somossha.me
+ *     scripts/invite.mjs --slug brahmanbaria-nabinagar [--dry] [--to override]
  *
- * The letter is read from the file the generator produced, never rebuilt here,
- * so the body of the mail and the attached PDF are the same document.
+ * Everything except the slug comes out of outreach/upazilas.json, so the
+ * address, the Bangla name and the district link cannot drift from the list the
+ * tracker reports on. A slug with no recorded email refuses to send rather than
+ * falling back to anything: see scripts/outreach.mjs on why no address here is
+ * ever guessed.
  *
- * There is no bulk mode and there should not be one until a verified list
- * exists and someone has decided, explicitly, to send to it. A loop over
- * several hundred government addresses is not a flag you add to a demo script.
+ * The letter body is read from the file the generator produced, never rebuilt,
+ * so the mail and the enclosure are the same document.
+ *
+ * ONE AT A TIME, ON PURPOSE. There is no bulk mode. A loop over several hundred
+ * government addresses is not a flag you add to a send script: it needs a
+ * verified list, a decision to send to it, and a pace that does not burn the
+ * domain that also carries the reply tokens.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { unoInvite } from '../lib/email/outreach.ts'
 import { send } from '../lib/mail.ts'
 
@@ -20,20 +26,36 @@ const arg = (k, d) => {
   const i = process.argv.indexOf(`--${k}`)
   return i > -1 ? process.argv[i + 1] : d
 }
+const slug = arg('slug')
+if (!slug) { console.error('need --slug'); process.exit(1) }
 
-const slug     = arg('slug', 'nabinagar')
-const upazila  = arg('upazila', 'নবীনগর')
-const place    = arg('place', 'brahmanbaria')      // district id, for the deep link
-const to       = arg('to', 'ops@somossha.me')
-const dir      = `${process.env.HOME}/Downloads/Somossha Outreach/out`
+const list = JSON.parse(readFileSync('outreach/upazilas.json', 'utf8'))
+const row = list.find(r => r.slug === slug)
+if (!row) { console.error(`no such upazila: ${slug}`); process.exit(1) }
+
+const to = arg('to', row.email)
+const dry = process.argv.includes('--dry')
+if (!to && !dry) {
+  console.error(`no address recorded for ${slug}. Add it to outreach/upazilas.json with its source.`)
+  process.exit(1)
+}
+
+const dir = `${process.env.HOME}/Downloads/Somossha Outreach/out`
+const letterPath = `${dir}/somossha-letter-${arg('letter', slug)}.txt`
+if (!existsSync(letterPath)) {
+  console.error(`no letter generated for ${slug}. Run make_letter.py first:\n` +
+    `  python3 "${process.env.HOME}/Downloads/Somossha Outreach/make_letter.py" ` +
+    `"${row.upazilaBn}" "${row.districtBn}" ${slug}`)
+  process.exit(1)
+}
 
 const built = unoInvite({
-  letterText: readFileSync(`${dir}/somossha-letter-${slug}.txt`, 'utf8'),
-  upazilaBn: upazila,
-  upazilaEn: arg('upazilaEn', 'Nabinagar'),
-  placeUrl: `https://somossha.me/transparency?level=upazila&in=${place}`,
-  // The same specimen for every upazila: it illustrates the format, and a
-  // different local report per office would make it an accusation instead.
+  letterText: readFileSync(letterPath, 'utf8'),
+  upazilaBn: row.upazilaBn,
+  upazilaEn: row.upazilaEn,
+  placeUrl: `https://somossha.me/transparency?level=upazila&in=${row.districtId}`,
+  // The same specimen everywhere. A different local report per office would
+  // turn an illustration of the format into an accusation aimed at the reader.
   sample: {
     id: 'c861c4',
     subject: 'যথাসময়ে সরকারি সেবা না পাওয়া ও ট্রেড লাইসেন্সের নির্ধারিত ফি-এর বাইরে অতিরিক্ত অর্থ আদায়',
@@ -45,27 +67,32 @@ const built = unoInvite({
   disclosure: arg('disclosure', undefined),
 })
 
-const b64 = p => readFileSync(p).toString('base64')
-
-if (process.argv.includes('--dry')) {
-  console.log('SUBJECT: ' + built.subject); console.log(); console.log(built.text)
+if (dry) {
+  console.log('to      :', to ?? '(none recorded)')
+  console.log('SUBJECT :', built.subject); console.log(); console.log(built.text)
   process.exit(0)
 }
 
 const res = await send({
   identity: 'office',
   to, subject: built.subject, text: built.text, html: built.html,
-  // ONE ATTACHMENT, the specimen. The letter used to ride along as a PDF and a
-  // docx as well, and both are now redundant: the letter is the body of this
-  // message, so attaching it again asked the recipient to open a file to read
-  // something already in front of them. It also cost about 80 KB and two extra
-  // attachments on a cold message to a government address, which is exactly the
-  // shape a spam filter scores against. The enclosure list in the letter names
-  // this one file and nothing else.
-  attachments: [
-    { filename: 'somossha-c861c4.pdf', content: b64('/tmp/somossha-c861c4.pdf') },
-  ],
+  attachments: [{ filename: 'somossha-c861c4.pdf',
+                  content: readFileSync('/tmp/somossha-c861c4.pdf').toString('base64') }],
 })
+
+// Recorded immediately after the API accepts it. A send that happened and was
+// not logged is worse than one that never happened: it cannot be counted, and
+// the office lands on the district-letter list for ignoring a message nobody
+// knows was sent.
+const LOG = 'outreach/tracker.json'
+const log = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : []
+log.push({
+  slug, to, messageId: res?.data?.id ?? null,
+  sentAt: new Date().toISOString(),
+  deliveryState: 'sent', repliedAt: null,
+})
+writeFileSync(LOG, JSON.stringify(log, null, 1))
+
 console.log('to      :', to)
-console.log('subject :', built.subject)
-console.log('id      :', res?.data?.id ?? JSON.stringify(res))
+console.log('id      :', res?.data?.id)
+console.log('logged  :', LOG)
