@@ -8,6 +8,7 @@ import { admin } from '@/lib/db-admin'
 import { attach, filesFrom } from '@/lib/evidence-store'
 import { allow, tooMany } from '@/lib/ratelimit'
 import { FLAG_IDS, flagById } from '@/lib/flags'
+import { send } from '@/lib/mail'
 
 const ID_RE = /^[0-9a-f]{6}$/
 
@@ -245,6 +246,12 @@ export async function flagReport(_prev: FlagResult | null, form: FormData): Prom
   const day = new Date().toISOString().slice(0, 10)
   const flagger = createHmac('sha256', `${pepper}:${day}:flag`).update(ip).digest('hex').slice(0, 32)
 
+  // Read BEFORE the insert, so the alert below can tell "this flag is what
+  // pulled it" apart from "it was already down". apply_flags (migration 0010)
+  // fires synchronously on the insert itself, so by the time it returns the
+  // report row already reflects the trigger's decision.
+  const { data: before } = await db.from('reports').select('state,subject,office_id,district_id').eq('id', id).maybeSingle()
+
   const { error } = await db.from('flags').insert({
     id: randomUUID().replace(/-/g, '').slice(0, 20),
     report_id: id, reason, note: note || null, link: link || null, flagger_hash: flagger,
@@ -255,6 +262,45 @@ export async function flagReport(_prev: FlagResult | null, form: FormData): Prom
       return { ok: false, message: 'আপনি ইতিমধ্যে এই কারণে আপত্তি জানিয়েছেন। You have already flagged this for that reason.' }
     }
     return { ok: false, message: 'আপত্তি যোগ করা যায়নি। Could not record the flag.' }
+  }
+
+  // The circuit breaker just ran. If it took this report down, that is the one
+  // outcome nobody is otherwise watching for: `hidden` has no timer and no
+  // page, only `npm run flags` whenever someone thinks to run it. A pulled
+  // report about a real office deserves a human within minutes, not whenever
+  // that happens next, so this fires an alert instead of waiting to be found.
+  // Never lets a mail failure turn a recorded flag into an error for the flagger.
+  if (before && before.state !== 'hidden') {
+    const { data: after } = await db.from('reports').select('state').eq('id', id).maybeSingle()
+    if (after?.state === 'hidden') {
+      const alertTo = process.env.SOMOSSHA_ALERT_EMAIL || 'ops@somossha.me'
+      // Awaited, not fire-and-forget: a serverless function can be frozen the
+      // instant it returns, and an unawaited send here would race that freeze
+      // and silently never leave the process. try/catch keeps a mail outage
+      // from turning an already-recorded flag into an error for the flagger.
+      try {
+        await send({
+          identity: 'office',
+          to: alertTo,
+          subject: `⚠ Report pulled by flag threshold: ${id}`,
+          text: [
+            `A flag just crossed its threshold and the circuit breaker pulled this report from public view.`,
+            ``,
+            `report:   ${id}  (${before.subject ?? '(unreadable)'})`,
+            `office:   ${before.office_id ?? '?'} · ${before.district_id ?? '?'}`,
+            `reason:   ${reason}${note ? ` — ${note}` : ''}`,
+            ``,
+            `Nothing is deleted. Review it with:`,
+            `  npm run flags -- --report ${id}`,
+            ``,
+            `If the flag is wrong, dismissing it un-hides the report immediately.`,
+          ].join('\n'),
+        })
+      } catch {
+        // best-effort; the flag itself is already recorded and the report is
+        // already hidden regardless of whether this alert lands
+      }
+    }
   }
 
   revalidatePath(`/r/${id}`)
