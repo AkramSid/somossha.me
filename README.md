@@ -69,7 +69,8 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Moderation | publish-then-verify: flags, thresholds, automatic takedown, public `/flagged` |
 | Corroboration | one form, not two: confirm or dispute, write what happened, and attach the receipt, in a single submission. The vote and the attachment succeed or fail independently, so a reader who already voted can still add proof |
 | Security | RLS plus column grants, rate limiting, full header set |
-| Mail | branded bilingual email from two identities, delivery verified |
+| Mail | branded bilingual email from two identities, delivery verified. Two providers (ZeptoMail, Resend), automatic fallback |
+| Admin dashboard | `xtx.somossha.me`. No password: two magic links, one to each of two inboxes, both required within 30 minutes. Read-only — traffic, report volume and outreach numbers, nothing that can hide or edit a report |
 | Office search | type to match Bangla, English or acronym; দুদক and ACC both reach the ACC |
 | Live feed | newest reports on the front page, polled, opened in a glass overlay in place |
 | Share cards | per-language 1200x630 Open Graph images, brand favicon at six sizes |
@@ -340,6 +341,12 @@ Migrations in `supabase/migrations/`, applied in order.
   flag circuit breaker, which restored a hidden report to `documented`
   unconditionally and so erased `replied`, and rebuilds `office_totals` around
   `notices_sent` rather than report count
+- `0020` **traffic**: `visits`, a daily-bucketed unique-visitor count keyed by
+  an HMAC of the address under a pepper that rotates at midnight, no IP stored
+- `0021` **the admin portal**: `admin_challenges` and `admin_sessions` for the
+  two-inbox sign-in (same no-grant, no-policy shape as `reply_tokens`), and
+  `hourly_hits`, a bare per-hour counter with no hash and no visitor identity
+  at all for the dashboard's last-24h traffic figure
 
 Adding a view is not enough on its own: PostgREST caches the schema, and a fresh
 view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.

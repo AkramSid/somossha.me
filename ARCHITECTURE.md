@@ -1,6 +1,6 @@
 # Architecture: somossha.me
 
-*Current as of 2026-08-29.*
+*Current as of 2026-08-30.*
 
 ## Stack
 
@@ -13,7 +13,8 @@
 | Database | Supabase / PostgreSQL, RLS + column-level grants |
 | Storage | Supabase Storage, private bucket, signed URLs |
 | Images | sharp (server-side re-encode) |
-| Mail | Resend, two sender identities |
+| Mail | Resend + ZeptoMail, automatic fallback, two sender identities |
+| Admin | `xtx.somossha.me`, no password, read-only (see below) |
 | Hosting | Vercel, git-driven: a push to `main` builds and releases |
 | AI | Gemini 3.7 / 3.5 Flash, free tier, **offline tooling only** (`scripts/`, never a runtime path) |
 | Documents | anydoc (pure Rust, local, no network, no OCR) |
@@ -38,8 +39,13 @@ app/[lang]/            every route, both languages prerendered
   served/              the positive path: a visit that carried no accusation
   privacy/             what is stored, and what has no column at all
   track/  suggest/
-proxy.ts               bn at the root, en under /en (was middleware.ts, renamed
-                       in Next 16; same runtime, default export)
+app/xtx/               the admin dashboard's own root layout and pages, reached
+                       ONLY on the xtx.somossha.me host (see below)
+proxy.ts               bn at the root, en under /en; ALSO the host router for
+                       xtx.somossha.me, rewriting every path there under /xtx
+                       and 404ing /xtx/* on every other host (was
+                       middleware.ts, renamed in Next 16; same runtime,
+                       default export)
 components/
   BlockGrid.tsx        the cube primitive (paint-order occlusion)
   Logo.tsx             solid-block logotype + isometric mark
@@ -73,6 +79,9 @@ lib/
   i18n.ts              the bilingual dictionary
   ratelimit.ts         privacy-preserving buckets
   db.ts / db-admin.ts  anon client / service-role client
+  mail.ts              send(): tries ZeptoMail, falls back to Resend
+  admin-auth.ts        the xtx.somossha.me sign-in: challenges, sessions
+  model/admin-stats.ts traffic, reports and outreach numbers for the dashboard
 scripts/
   keys.mjs             generate the contact secrets
   qr-verify.mjs        round-trip every QR through an independent decoder
@@ -90,7 +99,7 @@ scripts/
   rotate.sh            rotate the app secrets
 out/ai/                every extraction lands here for a human to check first
 assets/fonts/          Noto Sans, ASCII subset, for the evidence watermark
-supabase/migrations/   0001 → 0019
+supabase/migrations/   0001 → 0021
 ```
 
 ## The three ledgers
@@ -688,6 +697,37 @@ Stored twice, neither readable:
 
 Both secrets absent → contact is not stored and the submission still succeeds.
 
+## Mail: two providers behind one `send()`
+
+`lib/mail.ts` tries ZeptoMail first, falls back to Resend only if ZeptoMail
+turns a send down, and normalises both into one result shape (`{ data: { id,
+provider }, error }`) so every caller behaves identically regardless of which
+provider actually sent a message. Neither provider knows about the other; the
+fallback is entirely in this one function.
+
+**Why two providers rather than one with a bigger plan.** Both free tiers cap
+around 100 sends/day -- Resend on the account plan, ZeptoMail on a
+new-account trial pending Zoho's manual review -- and this project's outreach
+volume (UNO invitations, press pitches, the admin sign-in mail) routinely
+exceeds either alone in a single day. Running both roughly doubles the daily
+ceiling without paying for either.
+
+**This is a real, currently-live operational constraint, not a historical
+note.** Both providers were simultaneously out of quota multiple times this
+session, including for the admin portal's own sign-in mail -- confirmed by
+sending a real diagnostic email through the exact `send()` path production
+uses and reading back Resend's `429 daily_quota_exceeded`. There is no
+scripted way around this; it waits on Resend's daily reset or Zoho finishing
+ZeptoMail's trial review. A third provider (Brevo, 300/day free) was
+discussed and is not wired in -- account creation needs a human, not an
+agent.
+
+**The tracker records which provider actually sent, never which was
+configured.** An earlier version of `scripts/send-batch.mjs` guessed the
+provider from which env var was set; fixed to read `res.data.provider` off
+the real response, because guessing silently mislabels every row once
+ZeptoMail is added and the guess stops being safe.
+
 ## Rate limiting
 
 Buckets are keyed by an HMAC of the client address under a pepper that **rotates
@@ -695,6 +735,12 @@ daily**. The raw address never reaches the database and yesterday's key cannot b
 recomputed. Fails **open**: a broken limiter must not lock out real reporters.
 
 The same construction keys one-vote-per-report and one-signature-per-petition.
+`adminLogin` (5/hour) is the same bucket shape guarding the admin sign-in
+start, protecting the two real inboxes it mails from being bombed rather than
+guarding a secret -- there is nothing to guess in that request. Fixed-window
+buckets live in Postgres (`rl_hit`, migration 0005) and are cleared by
+deleting the row directly when a legitimate operator trips their own limit
+while debugging.
 
 ## Bilingual
 
@@ -802,6 +848,80 @@ they are looking at. `names_person` and `shows_face` trip at 2 because they are
 the operator's legal exposure and a wrong takedown is reversible. `false_claim`
 needs 5, because a low bar there hands anyone with two browsers a delete button.
 A dismissal of a `false_claim` flag is usually that second thing.
+
+## The admin portal: xtx.somossha.me
+
+Built session 21: traffic, report volume and outreach numbers, on a subdomain
+of their own, for the two people running this.
+
+**Deliberately read-only.** It has no path back into `reports` or `flags` --
+no hide, no unhide, no edit. That stays on `npm run flags`, on purpose, for
+the exact reason argued above: a web login that can unpublish an accusation
+against a government office is a credential that can be phished, reused or
+subpoenaed, and "whoever holds the password can take down evidence of
+government misconduct, from anywhere" is not a sentence this project can
+afford to make true. A dashboard that can only READ traffic and outreach
+figures does not carry that exposure, so it gets to exist as a web page where
+the moderation tool deliberately does not.
+
+**No password. Two inboxes, one circuit.** Signing in mails a link to
+`ops@somossha.me` and a separate approval link to `developer@pliho.com`.
+Neither is a decoy: BOTH must be clicked within 30 minutes before either one
+opens the dashboard, and whichever click lands second is the one that mints
+the session, in whatever browser that click happens in. A session lasts 30
+days, so this two-click check happens roughly monthly -- the "2FA once a
+month" the founder asked for, not a once-off gate that a stolen session
+cookie would then outlive indefinitely. Same token discipline as
+`reply_tokens` (0019): 32 random bytes, base64url, only a SHA-256 ever
+touches the database, `admin_challenges` and `admin_sessions` both have RLS
+enabled with **no policy at all** and no grant to anon or authenticated, so
+PostgREST cannot see either table and only the service-role client
+(`lib/admin-auth.ts`) reaches them.
+
+**Neither address is printed on the sign-in pages.** `login`, `verify/waiting`
+and `verify/invalid` are all reachable by anyone, signed in or not -- there is
+no token gate on any of them. An earlier draft named both real addresses in
+the constructed-line diagram and in a caption line, which would have handed
+an unauthenticated visitor exactly the two addresses worth phishing to reach
+this dashboard. Both are labelled "A" and "B" instead, everywhere on those
+three pages.
+
+**Host routing lives in `proxy.ts`, not a second Vercel project.**
+`xtx.somossha.me` and `somossha.me` are the same deployment; on the admin
+host every path is rewritten under `/xtx` (its own root layout, no `[lang]`,
+no i18n), and `/xtx/*` 404s outright on the public host so the admin tree is
+unreachable through the citizen-facing domain even though the files ship in
+the same build. The rewrite was layered onto the EXISTING language-routing
+proxy, not a replacement of it -- a first draft blindly overwrote the file
+and would have taken the whole site's bn/en routing out; caught before it
+was ever committed.
+
+**Hourly traffic is a bare counter, not a finer-grained visit log.** `visits`
+(0020) buckets a hashed visitor by DAY, deliberately with no per-person
+timestamp finer than that: adding one would let the dashboard reconstruct
+when in the day a specific hashed visitor returned, which is more than a
+day-level bucket was ever meant to reveal about any one reader. Hourly is
+answered a different way: `hourly_hits` (0021) is a global counter with no
+hash and no visitor identity **at all**, strictly less identifying than
+`visits` already is. It answers "how much traffic, this hour", never "who".
+
+**A pulled report now pages somebody.** `flagReport()` reads a report's
+state before and after its own insert; if that insert is what tipped the
+circuit breaker, it emails an alert with the report id, the reason, and the
+exact `npm run flags` command to review it. Before this, `hidden` had no
+timer and no page -- only `npm run flags` whenever somebody thought to run
+it, so a coordinated two-IP pull (the threshold on `names_person` is 2,
+deliberately low, see above) could sit invisible indefinitely. Awaited with
+try/catch: a mail outage must not turn an already-recorded flag into an
+error for the flagger, and an unawaited send would race a frozen serverless
+function and might never leave the process.
+
+**Every send is honest about failing.** Two separate bugs shipped and were
+caught live in the same session: the sign-in action redirected to `?sent=1`
+unconditionally, so a failed `admin_challenges` insert (migration not yet
+applied) and, separately, both mail providers being out of daily quota, both
+read as "Sent" with nothing having happened. `startChallenge()` now reports
+failure unless the database write AND both emails actually left.
 
 ## Indexing
 
@@ -2134,12 +2254,31 @@ what gets a signer visited.
 **A report with an open petition offers that petition, never a second one.**
 Twenty and twenty is nothing; forty is a letter an authority has to answer.
 
+**The admin dashboard cannot moderate.** It reads traffic, reports and
+outreach figures and nothing else. Hide/unhide/edit stays on `npm run
+flags`, with no login at all, on purpose -- see "The admin portal" above.
+Adding a moderation action there later is a security-model decision, not a
+feature request.
+
+**No address on a public sign-in page.** `login`, `verify/waiting` and
+`verify/invalid` are reachable without a token by anyone; neither
+`ops@somossha.me` nor `developer@pliho.com` is ever printed on them.
+
 ## Infrastructure
 
 **Apex CNAME, not an A record.** `somossha.me` and `www` are CNAMEs to
 `cname.vercel-dns.com`; Cloudflare flattens at the apex. Both are DNS-only because
 proxying blocks Vercel's cert issuance, re-proxy after the cert exists and move SSL
 to Full (strict) in the same pass.
+
+**`xtx` is the same shape as `www`.** A DNS-only CNAME to `cname.vercel-dns.com`,
+added to the same Cloudflare zone under a narrowly-scoped token
+(`Zone:DNS:Edit`, this zone only), then added as a domain on the somossha-web
+Vercel project by hand -- Vercel issues its own cert once both are in place,
+which took a few minutes and, the first time, briefly read as
+`ERR_CONNECTION_CLOSED` rather than a DNS error: that is what Vercel's edge
+does for a hostname whose DNS resolves to it but that isn't yet registered as
+a domain on any project there.
 
 **Send and receive coexist at different names.** Resend owns MX on
 `send.somossha.me`; Cloudflare Email Routing owns MX at the apex. DMARC aligns
