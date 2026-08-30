@@ -2,6 +2,36 @@ import { SITE } from '@/lib/cite'
 import { strings, type Lang } from '@/lib/i18n'
 
 /**
+ * Serialise for an inline <script> block, not just for JSON.
+ *
+ * THIS IS A SECURITY CONTROL, NOT FORMATTING. `JSON.stringify` escapes what JSON
+ * needs and nothing else, and in particular it does not escape `<`. Inside a
+ * <script> element the HTML parser is still looking for the string `</script`,
+ * so a value containing one closes the block early and everything after it is
+ * parsed as markup. This page's CSP carries `script-src 'unsafe-inline'` for
+ * Next's own bootstrap, so injected markup would run.
+ *
+ * That is not hypothetical here. ReportData below puts a complaint's `subject`
+ * and `narrative` into this element. Both are free text from an anonymous form
+ * with no character restriction, and migration 0011 publishes a new report
+ * immediately, so a stranger chooses those bytes and they reach a public page
+ * without anyone reading them first. The previous version of this file claimed
+ * in a comment that "`</script>` cannot appear in a JSON string". It can.
+ *
+ * `\u003c` and friends are ordinary JSON escapes: a parser reads back exactly
+ * the original string, so the markup a crawler consumes is unchanged. U+2028 and
+ * U+2029 are legal in JSON but are line terminators to a JavaScript parser, which
+ * is the same class of bug for anything that reads this block as a script.
+ */
+const jsonLd = (value: unknown): string =>
+  JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')
+
+/**
  * JSON-LD, so a search engine can tell what this site IS.
  *
  * WHY IT IS WORTH THE BYTES on a site that counts them. A crawler reading the
@@ -91,10 +121,11 @@ export default function StructuredData({ lang }: { lang: Lang }) {
   return (
     <script
       type="application/ld+json"
-      // Rendered by the framework, from a literal object built here. No user
-      // input reaches it, and `</script>` cannot appear in a JSON string, so
-      // there is nothing here to break out of.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }) }}
+      // Escaped for the script context by jsonLd, not by JSON.stringify. Nothing
+      // in this graph is user input today, and it still goes through the same
+      // helper as ReportData: a serialiser that is safe only for some call sites
+      // is one edit away from being unsafe at all of them.
+      dangerouslySetInnerHTML={{ __html: jsonLd({ '@context': 'https://schema.org', '@graph': graph }) }}
     />
   )
 }
@@ -147,7 +178,8 @@ export function ReportData({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // `subject` and `narrative` are attacker-chosen free text. See jsonLd.
+      dangerouslySetInnerHTML={{ __html: jsonLd(data) }}
     />
   )
 }
