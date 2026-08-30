@@ -66,7 +66,7 @@ export default async function PrintView({ params }: { params: Promise<{ id: stri
   if (r.projectRef)   rows.push(['প্রকল্প / দরপত্র সূত্র', r.projectRef])
 
   return (
-    <main className="mx-auto max-w-[820px] bg-white px-10 py-10 text-[13px] leading-relaxed text-black">
+    <main className="doc-page mx-auto max-w-[820px] bg-white px-10 py-10 text-[13px] leading-relaxed text-black">
       <PrintButton />
 
       {/* Brand rules, not black. The header rule ran into the brand page frame at

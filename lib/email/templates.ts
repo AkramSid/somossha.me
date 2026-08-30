@@ -121,6 +121,13 @@ export function officeNotice(a: ReplyArgs): Built {
   const bn = [
     heading('জবাব দেওয়ার সুযোগ'),
     para(`সমস্যা একটি নাগরিক হিসাব, যেখানে সরকারি দপ্তর সম্পর্কে নাগরিকদের অভিযোগ প্রকাশ করা হয়। <strong>${esc(a.officeBn)}</strong> সম্পর্কিত একটি রিপোর্ট যাচাইয়ের পর্যায়ে আছে।`),
+    // SAY THE SCALE OF IT, in the second line, before the facts table. An
+    // office that receives an unexpected letter about itself from a website
+    // reads it as the opening of a campaign, and answers, or refuses to, on
+    // that assumption. It is one person's account of one visit. Saying so is
+    // both true and the thing most likely to get a real reply rather than a
+    // referral to a press officer.
+    para('এটি একজন নাগরিকের একটি অভিযোগ, কোনো সংগঠন, প্রচারাভিযান বা রাজনৈতিক পক্ষের বক্তব্য নয়।'),
     para('সংশ্লিষ্ট দপ্তরকে জবাব দেওয়ার সুযোগ দেওয়া হয়। আপনার জবাব রিপোর্টের পাতাতেই, সম্পূর্ণ ও অসম্পাদিত অবস্থায় প্রকাশ করা হবে।'),
     factsTable([
       { label: 'রিপোর্ট আইডি', value: a.id, strong: true },
@@ -140,6 +147,7 @@ export function officeNotice(a: ReplyArgs): Built {
   const en = [
     heading('Right of reply'),
     para(`Somossha is a citizens' ledger that publishes reports about public offices. A report concerning <strong>${esc(a.officeEn)}</strong> is currently under review.`),
+    para('This concerns one complaint from a single citizen about one office. It is not an organisation, a campaign or a political party speaking.'),
     para('The office concerned is offered the right of reply. Your response is published on the report\u2019s own page, in full and unedited.'),
     factsTable([
       { label: 'Report ID', value: a.id, strong: true },
@@ -172,6 +180,9 @@ export function officeNotice(a: ReplyArgs): Built {
       `জবাবের সময়সীমা / Reply by: ${a.replyByBn} (${a.replyByEn})`,
       '',
       a.summaryBn,
+      '',
+      'এটি একজন নাগরিকের একটি অভিযোগ, কোনো সংগঠন বা প্রচারাভিযান নয়।',
+      'This is one complaint from a single citizen about one office, not an organisation or a campaign.',
       '',
       `জবাব দিন / Reply here: ${a.replyUrl}`,
       `রিপোর্ট / Report: ${url}`,

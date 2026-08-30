@@ -269,7 +269,22 @@ body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
 @media print {
   /* The evidence PDF is produced by the browser's own print engine, so print
      rules are load-bearing here, not an afterthought. See app/r/[id]/print. */
-  @page { size: A4; margin: 15mm; }
+  /* THE DOCUMENT CARRIES ITS OWN MARGIN, and @page is only the fallback.
+     Chrome's print dialog overrides an author @page margin whenever the reader
+     picks one, so at "Margins: None" a 15mm rule here evaporated and the
+     evidence document printed to the very edge of the paper: inside the
+     unprintable band on most office printers, and unreadable next to a
+     staple. A sheet that has to be handed across a government desk cannot
+     depend on a setting in somebody else's print dialog.
+     So `.doc-page` below holds 14mm of its own in print, and this drops to
+     10mm. The two stack to about the 25mm the document used to have when the
+     dialog cooperated, and 14mm survives when it does not.
+     What @page still buys is the continuation pages: padding on a block only
+     applies where the block starts and ends, so page two of a long petition
+     gets its top and bottom margin from here and nowhere else. */
+  @page { size: A4; margin: 10mm; }
+
+  .doc-page { padding: 14mm !important; }
 
   /* The branded margin.
      Fixed rather than a border on the page element, because Chrome repeats a

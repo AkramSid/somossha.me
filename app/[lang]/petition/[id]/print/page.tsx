@@ -44,7 +44,7 @@ export default async function PetitionPrint({ params }: { params: Promise<{ id: 
   const chain = escalationPath(p.officeId)
 
   return (
-    <main className="relative mx-auto max-w-[820px] bg-white px-12 pt-14 pb-14 text-[13px] leading-relaxed text-black">
+    <main className="doc-page relative mx-auto max-w-[820px] bg-white px-12 pt-14 pb-14 text-[13px] leading-relaxed text-black">
       <PrintButton />
       <PrintFrame />
 
