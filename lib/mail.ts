@@ -19,7 +19,7 @@ export const IDENTITIES = {
     contact: 'somossha@somossha.me',
   },
   office: {
-    from:    'সমস্যা Somossha <ops@somossha.me>',
+    from:    'সমস্যা <ops@somossha.me>',
     replyTo: 'ops@somossha.me',
     contact: 'ops@somossha.me',
   },

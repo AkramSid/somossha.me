@@ -55,9 +55,14 @@ if (process.argv.includes('--dry')) {
 const res = await send({
   identity: 'office',
   to, subject: built.subject, text: built.text, html: built.html,
+  // ONE ATTACHMENT, the specimen. The letter used to ride along as a PDF and a
+  // docx as well, and both are now redundant: the letter is the body of this
+  // message, so attaching it again asked the recipient to open a file to read
+  // something already in front of them. It also cost about 80 KB and two extra
+  // attachments on a cold message to a government address, which is exactly the
+  // shape a spam filter scores against. The enclosure list in the letter names
+  // this one file and nothing else.
   attachments: [
-    { filename: `somossha-letter-${slug}.pdf`, content: b64(`${dir}/somossha-letter-${slug}.pdf`) },
-    { filename: `somossha-letter-${slug}.docx`, content: b64(`${dir}/somossha-letter-${slug}.docx`) },
     { filename: 'somossha-c861c4.pdf', content: b64('/tmp/somossha-c861c4.pdf') },
   ],
 })
