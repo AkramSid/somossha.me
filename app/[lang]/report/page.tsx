@@ -8,9 +8,10 @@ import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { submitReport, type SubmitResult } from './actions'
 import { AMOUNT_BASIS, EVIDENCE_KINDS, needsServiceGrid } from '@/lib/model/report-fields'
 import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
-import { GROUPS, categoriesIn, categoryById, lossesFor, type CategoryGroup } from '@/lib/registry/categories'
+import { lossesFor } from '@/lib/registry/categories'
 import CopyId from '@/components/CopyId'
 import FormSteps, { type StepDef } from '@/components/FormSteps'
+import KindPicker from '@/components/KindPicker'
 import Dropdown from '@/components/Dropdown'
 import EvidencePicker from '@/components/EvidencePicker'
 import OfficePicker from '@/components/OfficePicker'
@@ -36,9 +37,6 @@ const STEP_FIELDS: readonly (readonly string[])[] = [
 export default function ReportPage() {
   const [result, action, pending] = useActionState<SubmitResult | null, FormData>(submitReport, null)
   const [cats, setCats] = useState<string[]>([])
-  // Two-step selection: pick a group, then only that group's kinds are shown.
-  // All 41 at once made the form four screens tall before the first real question.
-  const [group, setGroup] = useState<CategoryGroup>('service')
   const [basis, setBasis] = useState('')
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
@@ -191,63 +189,8 @@ export default function ReportPage() {
         <div className="mt-10">
           <div data-step="0" hidden={step !== 0} className="space-y-12">
           <Field label={s.form.qKind} hint={s.form.qKindHint} error={err('categories')}>
-            <div className="max-w-md">
-              <Dropdown
-                value={group}
-                onChange={v => setGroup(v as CategoryGroup)}
-                options={GROUPS.map(g => ({ value: g.id, label: pick(g, lang), keywords: `${g.bn} ${g.en}` }))}
-                className={inputCls}
-                label={s.form.qKindGroup}
-              />
-            </div>
+            <KindPicker lang={lang} cats={cats} setCats={setCats} />
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              {categoriesIn(group).map(c => {
-                const on = cats.includes(c.id)
-                return (
-                  <label
-                    key={c.id}
-                    title={c.hint}
-                    className={`cursor-pointer border px-3.5 py-2 text-sm transition ${
-                      on ? 'border-brand bg-brand text-white' : 'border-line text-ink-soft hover:border-brand'
-                    }`}
-                  >
-                    <input
-                      type="checkbox" value={c.id} checked={on}
-                      onChange={e => setCats(p => e.target.checked ? [...p, c.id] : p.filter(x => x !== c.id))}
-                      className="sr-only"
-                    />
-                    {pick(c, lang)}
-                  </label>
-                )
-              })}
-            </div>
-
-            {/* Picks survive a group change, and stay visible so nothing is lost
-                off-screen when the reporter moves to another group. */}
-            {cats.length > 0 && (
-              <div className="mt-5 border border-line bg-paper-dim px-4 py-3">
-                <p className="mb-2 text-xs tracking-wide text-ink-mute uppercase">{s.form.selected}</p>
-                <ul className="flex flex-wrap gap-2">
-                  {cats.map(id => (
-                    <li key={id}>
-                      <button
-                        type="button"
-                        onClick={() => setCats(p => p.filter(x => x !== id))}
-                        className="flex items-center gap-1.5 bg-brand px-3 py-1.5 text-sm text-white"
-                      >
-                        {pick(categoryById(id), lang) || id}
-                        <span aria-hidden className="text-white/70">&times;</span>
-                        <span className="sr-only">{s.ev.remove}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* The real payload: hidden inputs so the action still receives a plain
-                multi-value field regardless of which group is on screen. */}
             {cats.map(id => <input key={id} type="hidden" name="categories" value={id} />)}
           </Field>
 

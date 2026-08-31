@@ -68,11 +68,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
       {/* `hint` exists in Bangla only. Printing it on the English page would put
           untranslated source copy under an English heading, which is worse than
           leaving the line out. See the house rule in lib/i18n.ts. */}
-      {lang === 'bn' && (
-        <p className="mt-3 max-w-2xl text-ink-soft">
-          <span className="text-ink-mute">{s.cat.hintLead}:</span> {cat.hint}
-        </p>
-      )}
+      {/* Shown in both languages now that every category carries an English
+          hint. It was Bangla-only because the registry had one hint and it was
+          Bangla, so an English reader got no description at all. */}
+      <p className="mt-3 max-w-2xl text-ink-soft">
+        <span className="text-ink-mute">{s.cat.hintLead}:</span> {pick(cat.hint, lang)}
+      </p>
 
       <ul className="mt-5 flex flex-wrap gap-2">
         {cat.losses.map(l => (
