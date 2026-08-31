@@ -153,6 +153,18 @@
      keeping `hidden` and making the header `fixed`, which costs a body offset
      that has to be kept in sync with the bar's height at every breakpoint. */
   html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+
+  /* A fieldset refuses to shrink, and that quietly breaks horizontal scrolling.
+     The UA stylesheet gives every fieldset `min-inline-size: min-content`, and
+     Tailwind's preflight does not reset it. So a fieldset containing anything
+     wide grows past its parent instead of constraining it, which means a child
+     with `overflow-x: auto` is never narrower than its content and therefore
+     never becomes a scroll container. The overflow then hits `overflow-x: clip`
+     above and is simply cut off: on the report form the group tabs ran under
+     the right edge of a phone with nothing to swipe, because there was no
+     scrollable box, only a clipped one. Measured on a 360px viewport: the
+     fieldset held 933px inside a 360px column until this line existed. */
+  fieldset { min-inline-size: 0; }
   body {
     font-family: var(--font-sans);
     overflow-x: clip;

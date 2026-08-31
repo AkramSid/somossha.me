@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toBn } from '@/lib/format'
 import { pick, strings, type Lang } from '@/lib/i18n'
 import { GROUPS, categoriesIn, categoryById, type CategoryGroup, type LossClass } from '@/lib/registry/categories'
@@ -40,6 +40,34 @@ export default function KindPicker({
   const s = strings(lang)
   const [group, setGroup] = useState<CategoryGroup>('service')
   const [full, setFull] = useState(false)
+  const strip = useRef<HTMLDivElement>(null)
+  const [edge, setEdge] = useState({ start: false, end: false })
+
+  /** Which edges still have tabs behind them. Drives the fade, which is the
+   *  only thing telling a phone reader that the strip moves at all. */
+  const measure = useCallback(() => {
+    const el = strip.current
+    if (!el) return
+    setEdge({
+      start: el.scrollLeft > 4,
+      end: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    })
+  }, [])
+
+  useEffect(() => {
+    const el = strip.current
+    if (!el) return
+    measure()
+    // Bring the chosen tab fully into view. Tapping a half-clipped tab at the
+    // right edge otherwise selects it and leaves it half-clipped, which reads
+    // as a tab that did not respond. scrollTo on the strip rather than
+    // scrollIntoView, which would also move the page under the reader.
+    const active = el.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (active) {
+      const left = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2
+      el.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
+    }
+  }, [group, measure])
 
   const lossLabel: Record<LossClass, string> = {
     citizen_money: s.cat.lossMoney,
@@ -54,9 +82,23 @@ export default function KindPicker({
 
   return (
     <div>
-      {/* The strip scrolls sideways inside itself; the page never does. */}
-      <div role="tablist" aria-label={s.form.qKindGroup}
-        className="-mx-4 flex snap-x gap-0 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+      {/* The strip scrolls sideways inside itself; the page never does.
+          This only works because globals.css resets fieldset's UA
+          `min-inline-size: min-content`. Without that line the fieldset around
+          this refuses to shrink, the strip is never narrower than its content,
+          it never becomes a scroll container, and the tabs are simply clipped
+          by the page with nothing to swipe. */}
+      <div
+        ref={strip} onScroll={measure}
+        role="tablist" aria-label={s.form.qKindGroup}
+        className="scrollbar-none -mx-4 flex snap-x gap-0 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        style={edge.start || edge.end ? {
+          // Both spellings: this audience is on phones old enough to predate
+          // unprefixed mask-image.
+          WebkitMaskImage: fade(edge),
+          maskImage: fade(edge),
+        } : undefined}
+      >
         {GROUPS.map(g => {
           const on = g.id === group
           const picked = categoriesIn(g.id).filter(c => cats.includes(c.id)).length
@@ -144,4 +186,9 @@ export default function KindPicker({
       )}
     </div>
   )
+}
+
+/** A soft edge wherever there are more tabs in that direction. */
+function fade({ start, end }: { start: boolean; end: boolean }): string {
+  return `linear-gradient(to right, ${start ? 'transparent' : '#000'} 0, #000 1.5rem, #000 calc(100% - 1.5rem), ${end ? 'transparent' : '#000'} 100%)`
 }
