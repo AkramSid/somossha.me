@@ -2417,5 +2417,1715 @@
   "sentAt": "2026-08-30T16:09:54.682Z",
   "deliveryState": "sent",
   "repliedAt": null
+ },
+ {
+  "slug": "khulna-dakop",
+  "to": "unodacope@mopa.gov.bd",
+  "messageId": "acdd2d05-a764-4d44-a156-8492dd692780",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:09:35.824Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "khulna-koyra",
+  "to": "unokoyra@mopa.gov.bd",
+  "messageId": "3f5354a8-07d3-40e2-9c67-87f90956523d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:09:38.970Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kushtia-kushtia-sadar",
+  "to": "unokushtia@mopa.gov.bd",
+  "messageId": "d71afa45-aa98-4582-a20e-d0e3b5bde752",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:09:41.819Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kushtia-kumarkhali",
+  "to": "unokumarkhali@mopa.gov.bd",
+  "messageId": "16819537-a05d-4209-98b8-1dda7a90fccc",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:09:46.674Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kushtia-khoksa",
+  "to": "unokhoksa@mopa.gov.bd",
+  "messageId": "a3562324-9dba-425b-85c2-91e532ae2ca3",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:09:51.487Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kushtia-mirpur",
+  "to": "unomirpur@mopa.gov.bd",
+  "messageId": "57a2f3e8-c730-4c2b-9943-ae2f9ea3cb83",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:09:58.619Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kushtia-daulatpur",
+  "to": "unodaulatpurkushtia@gmail.com",
+  "messageId": "b16e90b4-1c6d-4909-9e0d-59e0b23f9b87",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:03.684Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kushtia-bheramara",
+  "to": "unobheramara@mopa.gov.bd",
+  "messageId": "b12cef8a-58f9-4293-85d8-d000e1622309",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:07.366Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "magura-shalikha",
+  "to": "unoshalikha@gmail.com",
+  "messageId": "4f7b9ea5-27e1-48fa-a024-88ae337f84d7",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:10.896Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "magura-sreepur",
+  "to": "unosreepurmagura@mopa.gov.bd",
+  "messageId": "c19a96ea-b78a-494d-b860-ac697d6de70e",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:24.471Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "magura-magura-sadar",
+  "to": "unomagura@mopa.gov.bd",
+  "messageId": "c096fa5b-a23b-42b2-ae98-2cc57e293438",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:27.467Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "magura-mohammadpur",
+  "to": "unomohammadpur@gmail.com",
+  "messageId": "d594b4d2-cffb-4a52-81bc-f46009e8803d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:29.822Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "meherpur-mujibnagar",
+  "to": "unomujibnagar@mopa.gov.bd",
+  "messageId": "69cd37ce-8803-465d-86a7-d99360f32a2d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:32.166Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "meherpur-meherpur-sadar",
+  "to": "unomeherpur@mopa.gov.bd",
+  "messageId": "0e3cc6eb-62ef-47f2-89a2-72ea1d23aec9",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:35.554Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "narail-narail-sadar",
+  "to": "unonarail@mopa.gov.bd",
+  "messageId": "712dd255-2ea8-4364-b350-a0d0bdf8ffb3",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:40.242Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "narail-lohagara",
+  "to": "unolohagaranarail@mopa.gov.bd",
+  "messageId": "d5576a72-03f1-4498-aa70-a4e50ebf3c14",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:43.680Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "narail-kalia",
+  "to": "unokalia@mopa.gov.bd",
+  "messageId": "c2f0f927-8cdb-4037-9b7f-2901f03cd7a1",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:47.067Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "satkhira-assasuni",
+  "to": "unoashasuni@mopa.gov.bd",
+  "messageId": "1e32d093-b62a-4deb-a246-8cafaa7b3d82",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:49.818Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "satkhira-debhata",
+  "to": "unodebhata@mopa.gov.bd",
+  "messageId": "b8de8fa9-c78b-4b25-9e61-c4fbf82fbdd5",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:52.899Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "satkhira-kalaroa",
+  "to": "unokalaroa@mopa.gov.bd",
+  "messageId": "b3d66242-485c-431d-854b-fec831cfe319",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:10:56.577Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "satkhira-satkhira-sadar",
+  "to": "unosatkhira@mopa.gov.bd",
+  "messageId": "104b4188-7ba2-4e4a-a59d-4c66d54be0d2",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:11:00.569Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "satkhira-shyamnagar",
+  "to": "unoshyamnagar14@gmail.com",
+  "messageId": "66d32169-8dc4-4111-b5b9-f771f5b54c7e",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:11:04.170Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "satkhira-tala",
+  "to": "unotala@mopa.gov.bd",
+  "messageId": "611b868a-23a2-40a5-b8f6-3a4be7cdd999",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:11:07.439Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "satkhira-kaliganj",
+  "to": "unokaliganj@gmail.com",
+  "messageId": "4a3e4f95-2efb-42bd-9133-879d8efe48e6",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:11:10.287Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barguna-amtali",
+  "to": "unoamtali@mopa.gov.bd",
+  "messageId": "28be699a-c7a0-4b2b-9344-389f0fa855a0",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:11:12.540Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barguna-barguna-sadar",
+  "to": "unobarguna@mopa.gov.bd",
+  "messageId": "c90739af-0ddf-4802-b2c6-b4516dd3ca90",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:04.229Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barguna-betagi",
+  "to": "unobetagi@mopa.gov.bd",
+  "messageId": "9d224e0c-d814-43a5-ab5a-d5b9dbccda0b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:06.167Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barguna-bamna",
+  "to": "unobamna@mopa.gov.bd",
+  "messageId": "8fd29938-27a0-48ac-9d9e-ac7663ced752",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:07.888Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barguna-pathorghata",
+  "to": "unopatharghata@mopa.gov.bd",
+  "messageId": "bce6e7e8-30df-45e6-be3d-d89a0f8fced7",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:11.804Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barguna-taltali",
+  "to": "unotaltoli@mopa.gov.bd",
+  "messageId": "040cd4e6-bdee-415f-84e1-4083787c0e3a",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:13.898Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-barisal-sadar",
+  "to": "unobarishal@mopa.gov.bd",
+  "messageId": "6c0677b9-5ae2-4996-8d1b-b2210a1d953b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:15.983Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-bakerganj",
+  "to": "unobakerganj@mopa.gov.bd",
+  "messageId": "ad8bc712-419e-4376-b976-c3bdaf69b464",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:18.762Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-babuganj",
+  "to": "unobabuganj@mopa.gov.bd",
+  "messageId": "e9cf7dcc-ca65-4e57-9ecc-53ced141a4fc",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:22.021Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-wazirpur",
+  "to": "unowazirpur@mopa.gov.bd",
+  "messageId": "f92f351d-dc9a-48a8-8aa2-38f3bd8e0ce2",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:24.969Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-banaripara",
+  "to": "unobanaripara@mopa.gov.bd",
+  "messageId": "aae3c90f-4c78-410a-a09d-81079a6c4cee",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:28.377Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-gournadi",
+  "to": "unogournadi@mopa.gov.bd",
+  "messageId": "0ba4fd51-9956-429e-a0e5-0990e206526c",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:31.702Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-agailjhara",
+  "to": "unoagailjhara@mopa.gov.bd",
+  "messageId": "6ca0aec5-0baa-42c1-be12-5179e5f5281d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:35.185Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-mehendiganj",
+  "to": "unomehendiganj@mopa.gov.bd",
+  "messageId": "603e955f-da75-482f-8fb9-488838513791",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:38.320Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-muladi",
+  "to": "unomuladi@mopa.gov.bd",
+  "messageId": "3a7b17b5-d14e-4293-aef4-c93398841964",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:40.786Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "barishal-hizla",
+  "to": "unohizla@mopa.gov.bd",
+  "messageId": "8ba3de81-d794-4660-86d3-5859c5887148",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:43.045Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "bhola-borhan-sddin",
+  "to": "unoborhanuddin@mopa.gov.bd",
+  "messageId": "e05641d2-8d39-44bf-b0b9-18a0409569b0",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:45.284Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "bhola-charfesson",
+  "to": "unocharfesson@mopa.gov.bd",
+  "messageId": "6e920df6-530b-4ecf-b1ed-baf1c28c0b56",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:48.828Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "bhola-doulatkhan",
+  "to": "unodaulatkhan@mopa.gov.bd",
+  "messageId": "1bf11dbf-8052-495f-bf1d-acc069a43280",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:51.399Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "bhola-monpura",
+  "to": "unomonpura@mopa.gov.bd",
+  "messageId": "67ae15d7-55a6-4cbf-90f8-7e9084226540",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:54.561Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "bhola-tazumuddin",
+  "to": "unotazumuddin@mopa.gov.bd",
+  "messageId": "c03659aa-fdfc-404f-8696-5f620eb8f682",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:12:57.914Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "bhola-lalmohan",
+  "to": "unolalmohan@mopa.gov.bd",
+  "messageId": "db17d4ca-9e22-4bec-8bf2-ea1ae3a019bb",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:02.731Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jhalokati-jhalakathi-sadar",
+  "to": "unojhalakathi@mopa.gov.bd",
+  "messageId": "ca516b90-473c-4fc9-8755-c1a9396ad3fd",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:06.356Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jhalokati-kathalia",
+  "to": "unokathalia@mopa.gov.bd",
+  "messageId": "221dc720-11f7-442e-8bf4-ca890ad7bae1",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:10.641Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jhalokati-nalchity",
+  "to": "unonalchity@mopa.gov.bd",
+  "messageId": "c981f240-555d-4dcf-aedf-6e645c9d6ac7",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:14.707Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jhalokati-rajapur",
+  "to": "unorajapur@mopa.gov.bd",
+  "messageId": "605b72d7-5918-4750-aba0-a56dee43d734",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:18.375Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "patuakhali-bauphal",
+  "to": "unobawphal@mopa.gov.bd",
+  "messageId": "352834ba-2793-4e81-838a-9bf3654ae438",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:22.224Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "patuakhali-patuakhali-sadar",
+  "to": "unopatuakhali@mopa.gov.bd",
+  "messageId": "1af697cc-c7f4-443a-89dd-7cb1d8496b41",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:26.124Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "patuakhali-dumki",
+  "to": "unodhumki@mopa.gov.bd",
+  "messageId": "570d4f63-eb17-4c42-ac9c-08bdf1f21496",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:29.291Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "patuakhali-dashmina",
+  "to": "unodashmina@mopa.gov.bd",
+  "messageId": "39205462-d8d3-4659-98da-f8d6044ac2fa",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:33.016Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "patuakhali-kalapara",
+  "to": "unokalapara@mopa.gov.bd",
+  "messageId": "9977eb3c-68b7-4611-bf8c-27bb37691eca",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:35.891Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "patuakhali-mirzaganj",
+  "to": "unomirzagonj@gmail.com",
+  "messageId": "d5439201-561f-4b83-a7a9-7304091bf9bc",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:39.176Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "patuakhali-galachipa",
+  "to": "unogalachipa@mopa.gov.bd",
+  "messageId": "2b2ef901-13a9-46ef-9f61-3bcaaf1ba137",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:41.655Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "patuakhali-rangabali",
+  "to": "unorangabali@mopa.gov.bd",
+  "messageId": "5c9c4800-1cb6-4fb0-a43d-95d364dcea16",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:44.196Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "pirojpur-pirojpur-sadar",
+  "to": "unopirojpur@mopa.gov.bd",
+  "messageId": "895a0ba1-ba0e-4c6e-b0fb-92f4513ed20a",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:46.501Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "pirojpur-nazirpur",
+  "to": "unonajirpur@gmail.com",
+  "messageId": "d718bb02-dccf-423d-99ee-904200111cbd",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:52.170Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "pirojpur-kawkhali",
+  "to": "unokawkhali@gmail.com",
+  "messageId": "732a46b4-0412-4784-b9b1-a0b9b55a71c8",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:54.275Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "pirojpur-zianagar",
+  "to": "unozianagar@gmail.com",
+  "messageId": "fcc5db6f-b9b9-4c98-9f3a-18a5a5f27d19",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:56.586Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "pirojpur-bhandaria",
+  "to": "unovandaria@gmail.com",
+  "messageId": "5af983a4-b429-499e-ad24-de0ac290d11b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:13:59.328Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "pirojpur-mathbaria",
+  "to": "unomathbaria@gmail.com",
+  "messageId": "f5b1e638-f621-4831-b3ea-a0ea3510d0d5",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:01.455Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "pirojpur-nesarabad",
+  "to": "unonesarabad@mopa.gov.bd",
+  "messageId": "b98f4fd2-1469-42d4-9044-12488093af00",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:04.513Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "habiganj-nabiganj",
+  "to": "unonabiganj@mopa.gov.bd",
+  "messageId": "fce3a37f-1595-4b4d-9c0d-46c72c0700c2",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:07.839Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "habiganj-bahubal",
+  "to": "unobahubal@mopa.gov.bd",
+  "messageId": "906425ed-eafc-4687-af3f-bd939346f19d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:11.319Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "habiganj-ajmiriganj",
+  "to": "unoajmiriganj@mopa.gov.bd",
+  "messageId": "ebcd6128-49e9-4656-82d6-a50c7199ae89",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:14.680Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "habiganj-baniachong",
+  "to": "unobaniachong@mopa.gov.bd",
+  "messageId": "824df57b-fdf7-466a-a556-6b5cb2c0e827",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:18.409Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "habiganj-lakhai",
+  "to": "unolakhai@mopa.gov.bd",
+  "messageId": "4df624d2-af5d-4d18-ae9f-8584ef33c958",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:23.516Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "habiganj-chunarughat",
+  "to": "unochunarughat@mopa.gov.bd",
+  "messageId": "67e7109b-aaf5-43a1-9642-52b04ada0b4f",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:26.328Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "habiganj-habiganj-sadar",
+  "to": "unohabiganj@mopa.gov.bd",
+  "messageId": "5c43f2dc-2659-42d3-ac5f-3db1a589220b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:29.590Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "habiganj-madhabpur",
+  "to": "unomadhabpur@mopa.gov.bd",
+  "messageId": "fdd15098-02fc-43cf-954c-a71922fe2274",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:33.700Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "moulvibazar-barlekha",
+  "to": "uno.baralekha@mopa.gov.bd",
+  "messageId": "69c4e9a8-d88f-474d-b6cb-24a66005a1f0",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:37.959Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "moulvibazar-kamolganj",
+  "to": "unokamalganj@gmail.com",
+  "messageId": "f480ca61-7f86-4605-b32a-3ce166a6d208",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:42.808Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "moulvibazar-kulaura",
+  "to": "unokulaura@mopa.gov.bd",
+  "messageId": "d051bf95-32fe-4b58-95a5-a243bd1ea158",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:47.887Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "moulvibazar-moulvibazar-sadar",
+  "to": "unomoulvibazar@mopa.gov.bd",
+  "messageId": "b379027a-06a2-4190-b935-7fa04538de1e",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:52.268Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "moulvibazar-rajnagar",
+  "to": "unorajnagar@mopa.gov.bd",
+  "messageId": "53c170a7-9dc9-4f60-b3e9-0e9fe77dc6d3",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:55.435Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "moulvibazar-sreemangal",
+  "to": "unosreemangal@mopa.gov.bd",
+  "messageId": "ce012fbf-40ea-4a89-8449-8ef6536dd073",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:14:57.971Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "moulvibazar-juri",
+  "to": "unojuri@mopa.gov.bd",
+  "messageId": "b28dec5c-af9a-41ba-8fc8-6c6eb8a3c600",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:00.488Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-sunamganj-sadar",
+  "to": "unosunamganjsadar@gmail.com",
+  "messageId": "e693486c-cbf2-4b20-8e2c-68ec69902ec8",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:02.415Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-bishwambarpur",
+  "to": "unobishwamvarpur@mopa.gov.bd",
+  "messageId": "40f70c9e-d750-40ec-a8cd-43d051c82af1",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:05.587Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-chhatak",
+  "to": "unochatak@gmail.com",
+  "messageId": "5e2d9a41-407b-41e4-a86a-e2591e76e372",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:08.881Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-jagannathpur",
+  "to": "unojagannathpur@mopa.gov.bd",
+  "messageId": "f8917863-f3bb-4015-acda-b6c1557aab83",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:11.932Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-dowarabazar",
+  "to": "unodoarabazar@mopa.gov.bd",
+  "messageId": "5b7c6371-98ec-47df-9839-33b734279eab",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:16.323Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-tahirpur",
+  "to": "unotahirpur@mopa.gov.bd",
+  "messageId": "809109f8-0282-48b2-ae7f-50d12ba77e1a",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:19.068Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-dharmapasha",
+  "to": "unodharmapasha@gmail.com",
+  "messageId": "50f0fd7e-af4b-4a5c-9854-2a4b5629630c",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:22.897Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-jamalganj",
+  "to": "unojamalganjsunamganj@gmail.com",
+  "messageId": "ec83e377-c151-424f-a587-f7da80081c6b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:26.499Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-shalla",
+  "to": "unoshalla@mopa.gov.bd",
+  "messageId": "6d9b566e-da69-466c-ac72-57952be51569",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:29.797Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-derai",
+  "to": "unoderai@mopa.gov.bd",
+  "messageId": "b87ac132-344d-49b1-9143-6b2ddc116ae3",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:32.291Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sunamganj-madhyanagar",
+  "to": "unomadhyanagar@gmail.com",
+  "messageId": "36cef695-0ffb-4bf3-bca7-70ce3229e697",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:35.361Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-balaganj",
+  "to": "unobalaganj@mopa.gov.bd",
+  "messageId": "d7e45478-3e1c-4b28-b8c7-225a46485191",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:38.619Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-beanibazar",
+  "to": "unobeanibazar@mopa.gov.bd",
+  "messageId": "f7bf6cc5-caed-40d6-b3ec-f001ea694889",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:42.152Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-bishwanath",
+  "to": "unobishwanath@gmail.com",
+  "messageId": "2cf02bc9-de97-4358-b891-5e829ac8c161",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:46.635Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-companiganj",
+  "to": "unocompaniganjsylhet@gmail.com",
+  "messageId": "7551b6c4-d7f3-4fdd-8de4-378459eab368",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:50.790Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-fenchuganj",
+  "to": "unofenchuganj@mopa.gov.bd",
+  "messageId": "a1fbad45-9e74-4724-930b-a77eaac977c1",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:55.240Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-golapganj",
+  "to": "unogolapganj@mopa.gov.bd",
+  "messageId": "9872ede1-8817-4515-97a6-9e9edfbe6f65",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:15:58.284Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-gowainghat",
+  "to": "unogowainghatsyl@gmail.com",
+  "messageId": "80edecc2-93e4-4aed-a78c-59c1c3f75c5d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:02.069Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-jaintiapur",
+  "to": "unojaintapur@mopa.gov.bd",
+  "messageId": "5d5e80b8-1cb8-4eaf-84a3-4e57967fe443",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:05.844Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-kanaighat",
+  "to": "unokanaighat@mopa.gov.bd",
+  "messageId": "34417cad-d8f7-4dff-b9cc-47786625c906",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:09.206Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-sylhet-sadar",
+  "to": "unosylhet@mopa.gov.bd",
+  "messageId": "73512dd9-fd3f-4fee-9e68-8f2c74b92027",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:12.385Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-zakiganj",
+  "to": "unozakiganj@mopa.gov.bd",
+  "messageId": "6521e054-c5f4-4420-a93f-553d756e4d52",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:15.888Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-dakshinsurma",
+  "to": "unosouthshurma@gmail.com",
+  "messageId": "2ed93d27-92ec-4c4b-91fb-04f53eadcb17",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:20.006Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "sylhet-osmaninagar",
+  "to": "unoosmaninagar@mopa.gov.bd",
+  "messageId": "0f8e22ba-0f4d-41f8-89db-3395407f67e6",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:25.414Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-nawabganj",
+  "to": "unonawabganjdinajpur@mopa.gov.bd",
+  "messageId": "d7573912-b2fc-4492-add8-571e147dd24b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:28.401Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-birganj",
+  "to": "unobirganj@mopa.gov.bd",
+  "messageId": "c5b026ab-4895-4acd-9551-ffcb87b7cd7d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:31.216Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-ghoraghat",
+  "to": "unoghoraghat@mopa.gov.bd",
+  "messageId": "78325440-2769-4990-b4f9-6ab22c09a57c",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:33.959Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-birampur",
+  "to": "unobirampur@gmail.com",
+  "messageId": "9eafd105-a68b-4ab0-9d00-d502ca025f74",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:37.392Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-parbatipur",
+  "to": "unoparbatipur@mopa.gov.bd",
+  "messageId": "6371f86e-4605-439a-bb7d-05da107baa31",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:41.369Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-bochaganj",
+  "to": "unobochaganj@mopa.gov.bd",
+  "messageId": "31a3014c-4ff1-48b9-8f6b-31e3a68a30bf",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:45.215Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-kaharol",
+  "to": "unokaharole@mopa.gov.bd",
+  "messageId": "6cd56534-4290-45c3-a217-f8e2af6c66ba",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:48.345Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-fulbari",
+  "to": "unofulbaridinajpur@mopa.gov.bd",
+  "messageId": "fcbbd19f-800d-4ed0-aa8b-77d89899b23e",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:51.222Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-dinajpur-sadar",
+  "to": "unodinajpur@mopa.gov.bd",
+  "messageId": "c648bef4-5e8b-40d2-946c-420bc144a1e1",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:54.047Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-hakimpur",
+  "to": "unohakimpur@mopa.gov.bd",
+  "messageId": "f4fcac77-b908-4d0e-8084-ff422e80bac8",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:16:57.012Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-khansama",
+  "to": "unokhansama@mopa.gov.bd",
+  "messageId": "79a28207-d556-41cd-a089-93f96e2cddab",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:02.735Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-birol",
+  "to": "unobirol@mopa.gov.bd",
+  "messageId": "a62cd59a-3562-44a4-9f7d-0d68c850c83e",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:05.979Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "dinajpur-chirirbandar",
+  "to": "unochirirbandar@mopa.gov.bd",
+  "messageId": "9307665e-1b31-4753-b63a-2b0ed5513e28",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:08.230Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "gaibandha-sadullapur",
+  "to": "unosadullapur@mopa.gov.bd",
+  "messageId": "a41b56a6-5e02-4ce1-a138-c862b53acd5d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:10.733Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "gaibandha-gaibandha-sadar",
+  "to": "unogaibandha@mopa.gov.bd",
+  "messageId": "9241c447-f6dc-4260-9bd7-c11b9574d8e9",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:15.123Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "gaibandha-palashbari",
+  "to": "unopalashbari@gmail.com",
+  "messageId": "3ceb2d51-2b4e-4ddd-bfae-c7218a157a1a",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:18.053Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "gaibandha-saghata",
+  "to": "unosaghatta@mopa.gov.bd",
+  "messageId": "1b51cf21-4369-4ee5-addb-37ef4fb78ef0",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:21.728Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "gaibandha-gobindaganj",
+  "to": "unogobindaganj@mopa.gov.bd",
+  "messageId": "51afa2b6-4aad-4d1f-9f0c-ec27b6e105a5",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:25.867Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "gaibandha-sundarganj",
+  "to": "unosundarganj@mopa.gov.bd",
+  "messageId": "ba6fffd1-23c3-4341-b3e3-60704e167ff0",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:28.348Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-kurigram-sadar",
+  "to": "unokurigram@mopa.gov.bd",
+  "messageId": "4ae0ca9f-7246-46cc-95bd-6bc9a647ab75",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:31.594Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-nageshwari",
+  "to": "unonageswari@mopa.gov.bd",
+  "messageId": "49ed73e1-e356-4667-9b01-61472b666ac0",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:34.710Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-bhurungamari",
+  "to": "unobhurungamari@mopa.gov.bd",
+  "messageId": "374b5d46-efe7-4cde-80f9-9b25d86975ec",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:38.982Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-phulbari",
+  "to": "unophulbarikurigram@mopa.gov.bd",
+  "messageId": "76af211f-02e0-4a8c-9642-681bc9421a62",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:41.991Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-rajarhat",
+  "to": "unorajarhat@mopa.gov.bd",
+  "messageId": "1cdf08c7-0e72-4b6c-8199-7500b6c825f2",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:45.585Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-ulipur",
+  "to": "unoulipur@mopa.gov.bd",
+  "messageId": "02d9df27-738f-4b56-bf16-34fb3addc870",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:48.509Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-chilmari",
+  "to": "unochilmari@mopa.gov.bd",
+  "messageId": "d8396c43-9896-4170-8e34-977b7f3ee408",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:52.392Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-rowmari",
+  "to": "unorowmari@mopa.gov.bd",
+  "messageId": "ff33d650-a6a1-4488-b30f-baae66f9fe8c",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:55.878Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "kurigram-charrajibpur",
+  "to": "unorajibpur@mopa.gov.bd",
+  "messageId": "bd1b8f45-6c10-4668-9326-34b56ef4ebf0",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:17:59.262Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "lalmonirhat-lalmonirhat-sadar",
+  "to": "unolalmonirhat@mopa.gov.bd",
+  "messageId": "783b9283-15a4-4f2e-ae08-32335f4bc000",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:02.456Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "lalmonirhat-kaliganj",
+  "to": "unokaliganj@mopa.gov.bd",
+  "messageId": "e61cadb2-a02d-4a0e-9891-273272f1ef7b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:06.622Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "lalmonirhat-hatibandha",
+  "to": "unohatibandha@mopa.gov.bd",
+  "messageId": "8b8550ae-7477-413d-a52d-a357ab479958",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:10.236Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "lalmonirhat-patgram",
+  "to": "unopatgram@mopa.gov.bd",
+  "messageId": "f12623d4-fa14-41c8-abcb-8ec125dafa82",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:14.822Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "lalmonirhat-aditmari",
+  "to": "unoaditmari@mopa.gov.bd",
+  "messageId": "f76a21da-3303-4da6-bb24-3b97f085d26c",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:18.614Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "nilphamari-syedpur",
+  "to": "unosyedpur@mopa.gov.bd",
+  "messageId": "05feb198-717b-42dd-aa7d-c2f37085203c",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:21.173Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "nilphamari-domar",
+  "to": "unodomar@mopa.gov.bd",
+  "messageId": "7b0718a7-463f-4403-b149-a619cd0e020b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:24.983Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "nilphamari-dimla",
+  "to": "unodimla@mopa.gov.bd",
+  "messageId": "eee70ad8-41f2-4ad1-b0f6-f501626ce359",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:27.630Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "nilphamari-jaldhaka",
+  "to": "unojaldhaka@mopa.gov.bd",
+  "messageId": "bdf55967-6921-411a-84ad-c430491471be",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:30.487Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "nilphamari-kishorganj",
+  "to": "unokishoreganjnilphamari@mopa.gov.bd",
+  "messageId": "8f3b4003-381b-41a1-8174-01a303af5ac7",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:33.656Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "nilphamari-nilphamari-sadar",
+  "to": "unonilphamari@mopa.gov.bd",
+  "messageId": "208df034-c3c5-4723-8cfd-7b7f8139c3e2",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:35.887Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "panchagarh-panchagarh-sadar",
+  "to": "unopanchagarh@mopa.gov.bd",
+  "messageId": "3fc6bc85-aff5-4124-a02f-ec7514e9a5cc",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:38.283Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "panchagarh-debiganj",
+  "to": "unodebiganj@mopa.gov.bd",
+  "messageId": "fa5d016e-c8c7-401e-8f36-fbe1452e25f9",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:41.373Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "panchagarh-boda",
+  "to": "unoboda@mopa.gov.bd",
+  "messageId": "c55bd467-6e50-4f70-87a1-5741f5f92e97",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:43.493Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "panchagarh-atwari",
+  "to": "uno.atwari@mopa.gov.bd",
+  "messageId": "7cc9802c-e683-4730-b8ba-46dd5c3899b7",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:46.073Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "panchagarh-tetulia",
+  "to": "unotetulia@mopa.gov.bd",
+  "messageId": "bc8cd8cb-b8e7-46a4-ae48-cfc21f2776be",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:48.206Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "rangpur-rangpur-sadar",
+  "to": "unorangpur@mopa.gov.bd",
+  "messageId": "7924fe08-dc67-4a87-a46a-2bff52c1bcd7",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:50.494Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "rangpur-gangachara",
+  "to": "unogangachara@mopa.gov.bd",
+  "messageId": "c48d8867-3a6d-442a-b0c1-b7114c70b74f",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:52.537Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "rangpur-taragonj",
+  "to": "unotaraganj@gmail.com",
+  "messageId": "54453111-2ee1-45fd-b3fd-23ba6e09b3d5",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:54.663Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "rangpur-badargonj",
+  "to": "unobadarganj@mopa.gov.bd",
+  "messageId": "23203410-d47c-411f-abc3-9833daaad79f",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:56.800Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "rangpur-mithapukur",
+  "to": "unomithapukur@gmail.com",
+  "messageId": "af3ae9d4-1c03-4e05-8f55-ce91f6b2253b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:18:58.668Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "rangpur-pirgonj",
+  "to": "unopirganjrangpur@mopa.gov.bd",
+  "messageId": "1e8abac6-8f53-4ae1-a604-5caba8e50a4f",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:03.040Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "rangpur-kaunia",
+  "to": "unokaunia@mopa.gov.bd",
+  "messageId": "8a0e8c87-637a-47cc-b05e-a35284286ebe",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:04.912Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "rangpur-pirgacha",
+  "to": "unopirgacha@mopa.gov.bd",
+  "messageId": "c18da6cc-92c6-4599-a32b-0f6039246d1c",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:07.442Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "thakurgaon-thakurgaon-sadar",
+  "to": "unothakurgaon@mopa.gov.bd",
+  "messageId": "3c21514d-53c3-4774-ab1d-1d9708d9eab0",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:12.540Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "thakurgaon-pirganj",
+  "to": "unopirganjthakurgaon@mopa.gov.bd",
+  "messageId": "1624999f-7c2a-4954-ad82-6014e14c126a",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:15.302Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "thakurgaon-ranisankail",
+  "to": "unoranisankail@mopa.gov.bd",
+  "messageId": "9d066008-f55a-494b-af24-af7a891e94a4",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:17.101Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "thakurgaon-haripur",
+  "to": "unoharipur@mopa.gov.bd",
+  "messageId": "a9d0712c-26c6-4db2-aa24-4ed2044c815a",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:18.921Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "thakurgaon-baliadangi",
+  "to": "unobaliadangi@mopa.gov.bd",
+  "messageId": "4e7667a6-2d0f-48c5-aa29-788acad5f6e6",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:20.952Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jamalpur-jamalpur-sadar",
+  "to": "unojamalpur@mopa.gov.bd",
+  "messageId": "ece2fc83-b79c-49dd-b0cb-b9809658d725",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:23.176Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jamalpur-melandah",
+  "to": "unomelandah@gmail.com",
+  "messageId": "15256fba-c7e4-4371-b176-078627728c40",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:25.846Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jamalpur-islampur",
+  "to": "unoislampur@gmail.com",
+  "messageId": "c24a93b4-9cc4-4abc-9641-1286c44fea6b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:29.356Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jamalpur-dewangonj",
+  "to": "unodewanganj@mopa.gov.bd",
+  "messageId": "6cffab67-3ccf-4b67-88e6-819b34bec14d",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:31.948Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jamalpur-sarishabari",
+  "to": "unosarishabari@mopa.gov.bd",
+  "messageId": "61b88791-eeb1-481f-848d-0ef370b9d801",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:35.244Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jamalpur-madarganj",
+  "to": "unomadarganj@mopa.gov.bd",
+  "messageId": "c31e424c-91ac-462f-80a2-66345dff0ff2",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:39.368Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "jamalpur-bokshiganj",
+  "to": "unobakshiganj@mopa.gov.bd",
+  "messageId": "98b6a709-1637-420e-b427-d9e065cc4dc7",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:42.279Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-fulbaria",
+  "to": "unofulbaria@mopa.gov.bd",
+  "messageId": "4426deb0-d4b2-4992-af9d-d708efb0e9dc",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:45.208Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-trishal",
+  "to": "unotrishal@mopa.gov.bd",
+  "messageId": "38ba067b-a664-4008-886f-08491d3075ab",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:48.111Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-bhaluka",
+  "to": "unobhaluka@mopa.gov.bd",
+  "messageId": "ad6fad1b-0cfb-47b1-bb3a-f109d102b7c9",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:51.049Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-muktagacha",
+  "to": "unomuktagacha@mopa.gov.bd",
+  "messageId": "0cc546cb-2c69-470a-9538-394f9dc532e4",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:54.139Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-mymensingh-sadar",
+  "to": "unomymensingh@mopa.gov.bd",
+  "messageId": "dce7759e-dfe9-4932-b3ac-83a0a5568d9a",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:19:57.722Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-dhobaura",
+  "to": "unodhobaura@mopa.gov.bd",
+  "messageId": "e93a2901-e35e-4998-8a7c-6803b706da5c",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:01.777Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-phulpur",
+  "to": "unophulpur@mopa.gov.bd",
+  "messageId": "9b9a63eb-0ff9-490e-be5a-533605c6ccb6",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:05.413Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-haluaghat",
+  "to": "unohaluaghat@mopa.gov.bd",
+  "messageId": "09c1d89b-9591-4598-af91-da3909a5e9df",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:09.072Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-gouripur",
+  "to": "unogouripur@mopa.gov.bd",
+  "messageId": "87faeee9-9b9e-4060-97fb-0772ecfcbeb1",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:12.749Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-gafargaon",
+  "to": "unogaffargaon@mopa.gov.bd",
+  "messageId": "c067d900-2db9-4135-b262-d3fc5363d4df",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:16.081Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-iswarganj",
+  "to": "unoiswarganj@mopa.gov.bd",
+  "messageId": "7c5ffc6a-3d04-4d03-b2bb-656875229415",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:20.241Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-nandail",
+  "to": "unonandail@mopa.gov.bd",
+  "messageId": "93cfcaec-a0b0-429c-b9e8-15e3f9cf616b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:23.546Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "mymensingh-tarakanda",
+  "to": "unotarakanda@mopa.gov.bd",
+  "messageId": "f986c09f-283d-485a-a229-063dfa810f6f",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:26.993Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-barhatta",
+  "to": "unobarhatta@mopa.gov.bd",
+  "messageId": "019968c5-99f7-40b2-b462-e8051a088ec1",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:30.363Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-durgapur",
+  "to": "unodurgapur@yahoo.com",
+  "messageId": "33313f9e-898e-4ca2-8f7d-311a84e30036",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:33.904Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-kendua",
+  "to": "unokendua@yahoo.com",
+  "messageId": "3a61b396-c3e5-43a0-a000-d8c7b026a90b",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:37.391Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-atpara",
+  "to": "unoatpara@yahoo.com",
+  "messageId": "991583b3-93ea-4e56-bbe1-42f8998cf6ac",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:41.057Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-madan",
+  "to": "unomadan@mopa.gov.bd",
+  "messageId": "d457481a-2a06-4a87-89c9-4c79fc2c1bac",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:46.023Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-khaliajuri",
+  "to": "unokhaliajuri@yahoo.com",
+  "messageId": "820b8c11-1a8b-48fb-ad98-be77094bd730",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:48.926Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-kalmakanda",
+  "to": "unokalmakanda@mopa.gov.bd",
+  "messageId": "0ac0ab17-6e5d-4a30-a0e8-8ea5e5dac063",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:51.183Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-mohongonj",
+  "to": "unomohonganj@yahoo.com",
+  "messageId": "08afee02-b5fd-431d-b490-3757998f9eda",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:53.700Z",
+  "deliveryState": "sent",
+  "repliedAt": null
+ },
+ {
+  "slug": "netrokona-purbadhala",
+  "to": "unopurbadhala@mopa.gov.bd",
+  "messageId": "d519b064-d15b-412a-afbb-d409e3c47424",
+  "provider": "resend",
+  "sentAt": "2026-08-31T02:20:56.348Z",
+  "deliveryState": "sent",
+  "repliedAt": null
  }
 ]
