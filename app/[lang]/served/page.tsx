@@ -3,8 +3,9 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { startTransition, useActionState, useRef, useState } from 'react'
+import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
-import { ABUSE_KINDS, COST_HINTS, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
+import { ABUSE_KINDS, COST_HINTS, MIN_FOR_RATE, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
 import FormSteps, { type StepDef } from '@/components/FormSteps'
 import OfficePicker from '@/components/OfficePicker'
 import WherePicker from '@/components/WherePicker'
@@ -125,11 +126,14 @@ export default function ServedPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-5 py-14 sm:px-6">
+    <main className="shell py-14">
       <h1 className="text-3xl">{s.served.title}</h1>
-      <p className="mt-3 text-lg leading-relaxed text-ink-soft">{s.served.lead}</p>
+      <p className="mt-3 max-w-3xl text-lg leading-relaxed text-ink-soft">{s.served.lead}</p>
 
-      <div className="mt-8 border border-line bg-paper-dim p-5 sm:p-6">
+      {/* The reason to fill this in stays ABOVE the form on every width. The
+          reference panels beside it are for a reader who wants them; this one
+          is the argument for answering at all, and it is not optional reading. */}
+      <div className="mt-8 max-w-3xl border border-line bg-paper-dim p-5 sm:p-6">
         <h2 className="mb-2 text-sm font-semibold tracking-wide text-ink-mute uppercase">
           {s.served.whyTitle}
         </h2>
@@ -137,7 +141,12 @@ export default function ServedPage() {
         <p className="mb-0 text-sm font-medium text-ink">{s.served.notAccusation}</p>
       </div>
 
-      <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-10">
+      {/* The form holds a readable measure; the page uses the full shell. On a
+          phone the aside falls below the form, which is the right order: the
+          task first, the reference material after it. */}
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+      <div>
+      <form ref={formRef} onSubmit={onSubmit} noValidate>
         <input type="hidden" name="lang" value={lang} />
 
         <FormSteps steps={steps} current={step} furthest={furthest} onGo={go} lang={lang} />
@@ -264,6 +273,32 @@ export default function ServedPage() {
           </div>
         </div>
       </form>
+      </div>
+
+      <aside className="max-w-2xl space-y-6">
+        <section className="border border-line bg-paper-dim p-5">
+          <h2 className="text-lg">{s.served.rateTitle}</h2>
+          <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">
+            {s.served.rateNote(fmt(lang).num(MIN_FOR_RATE))}
+          </p>
+        </section>
+
+        <section className="border border-line bg-paper-dim p-5">
+          <h2 className="text-lg">{s.served.keptTitle}</h2>
+          <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.served.keptNote}</p>
+        </section>
+
+        <section className="border border-line bg-paper-dim p-5">
+          <h2 className="text-lg">{s.served.pairTitle}</h2>
+          <p className="mt-2 mb-4 text-sm leading-relaxed text-ink-soft">{s.served.pairNote}</p>
+          <p className="mb-0 text-sm">
+            <Link href={path(lang, '/transparency')} className="text-brand underline">{s.nav.grid}</Link>
+            {' · '}
+            <Link href={path(lang, '/offices')} className="text-brand underline">{s.nav.offices}</Link>
+          </p>
+        </section>
+      </aside>
+      </div>
     </main>
   )
 }

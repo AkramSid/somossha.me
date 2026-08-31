@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { useActionState } from 'react'
 import { trackReport, type TrackResult } from './actions'
 import { isLang, path, strings, type Lang } from '@/lib/i18n'
+import { STATES } from '@/lib/model/report-fields'
 
 export default function TrackPage() {
   const [result, action, pending] = useActionState<TrackResult | null, FormData>(trackReport, null)
@@ -14,12 +15,29 @@ export default function TrackPage() {
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
 
-  return (
-    <main className="mx-auto max-w-2xl px-5 py-12">
-      <h1 className="text-3xl">{s.track.title}</h1>
-      <p className="mt-3 text-ink-soft">{s.track.lead}</p>
+  // The legend reads the same STATES map the lookup answers from, so a state
+  // this page explains cannot drift from a state the database can return.
+  const legend: { label: string; note: string }[] = [
+    { label: pickState('DOCUMENTED'), note: s.track.stateDocumented },
+    { label: pickState('CORROBORATED'), note: s.track.stateCorroborated },
+    { label: pickState('REPLIED'), note: s.track.stateReplied },
+    { label: pickState('HIDDEN'), note: s.track.stateHidden },
+    { label: pickState('UNVERIFIED'), note: s.track.stateHeld },
+  ]
+  function pickState(k: keyof typeof STATES): string {
+    return lang === 'bn' ? STATES[k].bn : STATES[k].en
+  }
 
-      <form action={action} className="mt-8 space-y-5">
+  return (
+    <main className="shell py-12">
+      <h1 className="text-3xl">{s.track.title}</h1>
+      <p className="mt-3 max-w-3xl text-ink-soft">{s.track.lead}</p>
+
+      {/* The form keeps a narrow measure; the page does not. A single input in
+          a 1500px column reads as a page that failed to load. */}
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div>
+      <form action={action} className="space-y-5">
         <label className="block">
           <span className="mb-1 block text-sm font-medium">{s.track.idLabel}</span>
           <input
@@ -77,6 +95,39 @@ export default function TrackPage() {
           )}
         </section>
       )}
+      </div>
+
+      <aside className="max-w-2xl space-y-6">
+        <section className="border border-line bg-paper-dim p-5">
+          <h2 className="text-lg">{s.track.statesTitle}</h2>
+          <dl className="mt-3 space-y-3">
+            {legend.map(l => (
+              <div key={l.label}>
+                <dt className="text-sm font-semibold">{l.label}</dt>
+                <dd className="mt-0.5 mb-0 text-sm leading-relaxed text-ink-soft">{l.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="border border-line bg-paper-dim p-5">
+          <h2 className="text-lg">{s.track.lostTitle}</h2>
+          <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.track.lostNote}</p>
+        </section>
+
+        <section className="border border-line bg-paper-dim p-5">
+          <h2 className="text-lg">{s.track.publicTitle}</h2>
+          <p className="mt-2 mb-4 text-sm leading-relaxed text-ink-soft">{s.track.publicNote}</p>
+          <p className="mb-0 text-sm">
+            <Link href={path(lang, '/')} className="text-brand underline">{s.nav.ledger}</Link>
+            {' · '}
+            <Link href={path(lang, '/transparency')} className="text-brand underline">{s.nav.grid}</Link>
+            {' · '}
+            <Link href={path(lang, '/report')} className="text-brand underline">{s.nav.report}</Link>
+          </p>
+        </section>
+      </aside>
+      </div>
     </main>
   )
 }
