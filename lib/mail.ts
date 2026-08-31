@@ -83,13 +83,18 @@ type SendResult =
   | { data: null; error: { message: string; name: string } }
 
 /**
- * ZeptoMail (Zoho's transactional API) and Resend, both capped at 100
- * sends/day right now: Resend's free tier by design, ZeptoMail because the
- * account is still pending Zoho's manual review (their compliance form, not
- * something that clears itself). Neither ceiling moves on its own, so `send`
- * tries ZeptoMail first and falls back to Resend the moment ZeptoMail turns
- * one down, giving ~200/day combined instead of ~100 from either alone.
- * Revisit this once ZeptoMail's review completes and its cap lifts for real.
+ * ZeptoMail (Zoho's transactional API) tried first, Resend as fallback. The two
+ * ceilings are NOT the same kind of limit, which matters when a batch stalls:
+ *
+ *   Resend    ~200/day, resets at 00:00 UTC. Measured, not documented.
+ *   ZeptoMail ~100 for the whole trial, and does NOT reset. Once spent it
+ *             returns 403 SM_133 "Trial mail sending limit exceeded" on every
+ *             call, with a misleading SMI_115 "per day limit exhausted"
+ *             alongside it. Only Zoho's manual KYC review lifts this.
+ *
+ * So treat ZeptoMail as spent, not as sleeping: waiting for tomorrow buys back
+ * Resend's 200 and nothing else. Fixing throughput means completing Zoho's
+ * review or paying for a tier, not retrying.
  *
  * Both paths are normalised to the same { data: { id, provider } | null,
  * error } shape, so every caller's `res?.data?.id` / `res?.error` check keeps
