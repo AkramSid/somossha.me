@@ -93,7 +93,7 @@ export default function LiveCount({
 
   return (
     <span
-      className={`inline-flex items-center gap-2 border border-line bg-paper px-3 py-1.5 transition-opacity duration-300 ${
+      className={`rounded-surface inline-flex items-center gap-2 border border-line bg-paper px-3 py-1.5 transition-opacity duration-300 ${
         ready ? 'opacity-100' : 'opacity-0'
       } ${className}`}
       title={ready ? `${n} viewing now` : undefined}

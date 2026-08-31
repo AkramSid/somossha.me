@@ -42,7 +42,7 @@ export default function TrackPage() {
           <span className="mb-1 block text-sm font-medium">{s.track.idLabel}</span>
           <input
             name="id" required placeholder="a1b2c3" maxLength={6} autoComplete="off" spellCheck={false}
-            className="w-full max-w-56 border border-line px-3 py-2.5 font-mono tracking-widest outline-none focus:border-brand"
+            className="rounded-surface w-full max-w-56 border border-line px-3 py-2.5 font-mono tracking-widest outline-none focus:border-brand"
           />
         </label>
         <label className="block">
@@ -50,23 +50,23 @@ export default function TrackPage() {
           <span className="mb-2 block text-sm text-ink-mute">{s.track.emailHint}</span>
           <input
             type="email" name="email" placeholder="you@example.com"
-            className="w-full max-w-md border border-line px-3 py-2.5 outline-none focus:border-brand"
+            className="rounded-surface w-full max-w-md border border-line px-3 py-2.5 outline-none focus:border-brand"
           />
         </label>
         <button
           type="submit" disabled={pending}
-          className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+          className="rounded-surface bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
         >
           {pending ? s.track.searching : s.track.search}
         </button>
       </form>
 
       {result && !result.ok && (
-        <p className="mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm">{result.message}</p>
+        <p className="rounded-surface mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm">{result.message}</p>
       )}
 
       {result?.ok && (
-        <section className="mt-8 border border-line bg-paper-dim p-6">
+        <section className="rounded-surface mt-8 border border-line bg-paper-dim p-6">
           <p className="mb-1 text-sm text-ink-mute">{s.track.id}</p>
           {/* No copy control here, unlike the confirmation screen. There the
               number is being shown for the first and only time and has to be
@@ -87,7 +87,7 @@ export default function TrackPage() {
 
           {result.published ? (
             <Link href={path(lang, `/r/${result.id}`)}
-                  className="mt-6 inline-block bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
+                  className="rounded-surface mt-6 inline-block bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
               {s.track.viewPublished}
             </Link>
           ) : (
@@ -98,7 +98,7 @@ export default function TrackPage() {
       </div>
 
       <aside className="max-w-2xl space-y-6">
-        <section className="border border-line bg-paper-dim p-5">
+        <section className="rounded-surface border border-line bg-paper-dim p-5">
           <h2 className="text-lg">{s.track.statesTitle}</h2>
           <dl className="mt-3 space-y-3">
             {legend.map(l => (
@@ -110,12 +110,12 @@ export default function TrackPage() {
           </dl>
         </section>
 
-        <section className="border border-line bg-paper-dim p-5">
+        <section className="rounded-surface border border-line bg-paper-dim p-5">
           <h2 className="text-lg">{s.track.lostTitle}</h2>
           <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.track.lostNote}</p>
         </section>
 
-        <section className="border border-line bg-paper-dim p-5">
+        <section className="rounded-surface border border-line bg-paper-dim p-5">
           <h2 className="text-lg">{s.track.publicTitle}</h2>
           <p className="mt-2 mb-4 text-sm leading-relaxed text-ink-soft">{s.track.publicNote}</p>
           <p className="mb-0 text-sm">

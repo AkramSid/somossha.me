@@ -111,7 +111,7 @@ export default async function PetitionPage({
       </div>
 
       {invited && (
-        <div className="mt-6 border border-brand bg-brand-tint p-5">
+        <div className="rounded-surface mt-6 border border-brand bg-brand-tint p-5">
           <p className="mb-1 font-semibold text-brand">{s.petition.invited}</p>
           <p className="mb-0 text-sm text-ink-soft">{s.petition.invitedNote}</p>
           {/* The complaint this came out of, offered at the top rather than left
@@ -134,15 +134,15 @@ export default async function PetitionPage({
       </section>
 
       {chain.length > 0 && (
-        <section className="mt-8 border border-brand/30 bg-brand-tint p-5">
+        <section className="rounded-surface mt-8 border border-brand/30 bg-brand-tint p-5">
           <h2 className="text-lg">{s.petition.stepByStep}</h2>
           <p className="mt-1 mb-3 text-sm text-ink-soft">{s.petition.stepNote}</p>
           <ol className="flex flex-wrap items-center gap-2 text-sm">
-            <li className="max-w-full truncate border border-line bg-paper px-3 py-1 text-ink-mute">{pick(office, lang)}</li>
+            <li className="rounded-surface max-w-full truncate border border-line bg-paper px-3 py-1 text-ink-mute">{pick(office, lang)}</li>
             {chain.map((o, i) => (
               <li key={o.id} className="flex items-center gap-2">
                 <span className="shrink-0 text-brand">›</span>
-                <span className={`max-w-full truncate border px-3 py-1 ${i === p.rung ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
+                <span className={`rounded-surface max-w-full truncate border px-3 py-1 ${i === p.rung ? 'border-brand bg-brand text-white' : 'border-line bg-paper text-ink-soft'}`}>
                   {pick(o, lang)}
                 </span>
               </li>
@@ -164,7 +164,7 @@ export default async function PetitionPage({
       {t.ready && (
         <div className="mt-6">
           <Link href={path(lang, `/petition/${p.id}/print`)}
-                className="inline-block bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+                className="rounded-surface inline-block bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
             {s.petition.makePdf}
           </Link>
         </div>
@@ -175,7 +175,7 @@ export default async function PetitionPage({
           <h2 className="text-xl">{s.petition.whatSignersSaid}</h2>
           <ul className="mt-4 space-y-3">
             {sigs.filter(x => x.note).map(sg => (
-              <li key={sg.id} className="border border-line p-4">
+              <li key={sg.id} className="rounded-surface border border-line p-4">
                 <p className="mb-1 text-sm text-ink-soft">{sg.note}</p>
                 <p className="mb-0 text-xs text-ink-mute">
                   {f.date(sg.createdAt.slice(0, 10))}

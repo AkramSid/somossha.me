@@ -141,7 +141,7 @@ export default function MobileReportMenu() {
         ref={btnRef}
         type="button"
         onClick={() => setOpen(v => !v)}
-        className="flex items-center gap-1.5 bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brand-deep sm:px-4 sm:py-2"
+        className="rounded-surface flex items-center gap-1.5 bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brand-deep sm:px-4 sm:py-2"
         aria-expanded={open}
         aria-haspopup="true"
       >
@@ -182,7 +182,7 @@ export default function MobileReportMenu() {
           />
           <div
             ref={panelRef}
-            className="fixed z-50 w-[calc(100vw-2rem)] max-w-sm origin-top-right border border-line bg-paper shadow-xl sm:hidden"
+            className="rounded-surface fixed z-50 w-[calc(100vw-2rem)] max-w-sm origin-top-right border border-line bg-paper shadow-xl sm:hidden"
             style={{
               top: at.top, right: at.right,
               // Capped so a long list cannot run off the bottom of a short
@@ -206,7 +206,7 @@ export default function MobileReportMenu() {
                       key={item.href}
                       href={p(item.href)}
                       onClick={() => setOpen(false)}
-                      className={`group flex gap-1.5 border border-line bg-paper-dim p-3 transition hover:border-brand hover:bg-brand-tint ${
+                      className={`rounded-surface group flex gap-1.5 border border-line bg-paper-dim p-3 transition hover:border-brand hover:bg-brand-tint ${
                         wide
                           ? 'col-span-2 flex-row items-center gap-3 text-left'
                           : 'flex-col items-center text-center'
@@ -228,7 +228,7 @@ export default function MobileReportMenu() {
               <Link
                 href={p('/report')}
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep"
+                className="rounded-surface flex items-center justify-center gap-2 bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep"
               >
                 <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                   <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />

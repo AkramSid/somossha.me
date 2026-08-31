@@ -58,10 +58,10 @@ export default function PrintButton() {
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
   return (
-    <div className="no-print mb-6 flex items-center gap-3 border border-line bg-paper-dim px-4 py-3">
+    <div className="rounded-surface no-print mb-6 flex items-center gap-3 border border-line bg-paper-dim px-4 py-3">
       <button
         onClick={printAsReport}
-        className="bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep"
+        className="rounded-surface bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep"
       >
         {s.print.button}
       </button>

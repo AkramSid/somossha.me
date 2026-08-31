@@ -76,24 +76,24 @@ export default function SharePetition({
   ]
 
   return (
-    <section className="border border-brand/30 bg-brand-tint p-5">
+    <section className="rounded-surface border border-brand/30 bg-brand-tint p-5">
       <h2 className="text-lg">{s.shareTitle}</h2>
       <p className="mt-1 mb-4 text-sm text-ink-soft">{s.shareNote}</p>
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={copy}
-                className="bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
+                className="rounded-surface bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
           {copied ? s.shareCopied : s.shareCopy}
         </button>
         {canShare && (
           <button type="button" onClick={native}
-                  className="border border-brand bg-paper px-4 py-2.5 text-sm font-medium text-brand transition hover:bg-brand hover:text-white">
+                  className="rounded-surface border border-brand bg-paper px-4 py-2.5 text-sm font-medium text-brand transition hover:bg-brand hover:text-white">
             {s.shareMore}
           </button>
         )}
         {links.map(l => (
           <a key={l.id} href={l.href} target="_blank" rel="noreferrer"
-             className="border border-line bg-paper px-4 py-2.5 text-sm text-ink-soft transition hover:border-brand hover:text-brand">
+             className="rounded-surface border border-line bg-paper px-4 py-2.5 text-sm text-ink-soft transition hover:border-brand hover:text-brand">
             {l.label}
           </a>
         ))}

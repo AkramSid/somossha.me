@@ -177,7 +177,7 @@ export default function TransparencyGrid({
 
   return (
     <div>
-      <div className="flex flex-wrap items-end gap-3 border border-line bg-paper-dim p-4">
+      <div className="rounded-surface flex flex-wrap items-end gap-3 border border-line bg-paper-dim p-4">
         <Field label={t.levelLabel}>
           <Dropdown value={level} onChange={onLevel} options={levelOpts}
                     label={t.levelLabel} className={FIELD} />
@@ -255,7 +255,7 @@ function Summary({
   const t = strings(lang).grid
   const f = fmt(lang)
   return (
-    <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border border-line border-t-0 bg-paper px-4 py-3 text-sm">
+    <div className="rounded-surface mt-4 flex flex-wrap gap-x-8 gap-y-2 border border-line border-t-0 bg-paper px-4 py-3 text-sm">
       <span className="text-ink-soft">{t.placesShown} <strong className="tnum">{f.num(shown)}</strong></span>
       <span className="text-ink-soft">{t.placesScored} <strong className="tnum">{f.num(scored)}</strong></span>
       <span className="text-ink-soft">
@@ -278,7 +278,7 @@ function Grid({ units, lang }: { units: PlaceUnit[]; lang: Lang }) {
 
   if (!units.length) {
     return (
-      <div className="mt-6 flex h-40 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
+      <div className="rounded-surface mt-6 flex h-40 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
         {t.noPlaces}
       </div>
     )
@@ -287,7 +287,7 @@ function Grid({ units, lang }: { units: PlaceUnit[]; lang: Lang }) {
   return (
     // The table scrolls inside its own box. The page body must never scroll
     // sideways, which is the rule globals.css sets with overflow-x: clip.
-    <div className="mt-6 overflow-x-auto border border-line">
+    <div className="rounded-surface mt-6 overflow-x-auto border border-line">
       {/* `min-w-max` so the columns never squeeze below their content and the
           box scrolls instead; `w-full` so that at eight divisions on a desktop
           the table fills the border it is drawn inside rather than stopping
@@ -415,7 +415,7 @@ function Legend({ lang }: { lang: Lang }) {
         {t.high}
       </span>
       <span className="flex items-center gap-2">
-        <span className="h-3.5 w-7 border border-line" style={{ background: HATCH }} aria-hidden="true" />
+        <span className="rounded-surface h-3.5 w-7 border border-line" style={{ background: HATCH }} aria-hidden="true" />
         {t.unmeasuredLegend(f.num(MIN_REPORTS))}
       </span>
     </div>
@@ -446,14 +446,14 @@ function ScoreBars({ units, lang }: { units: PlaceUnit[]; lang: Lang }) {
 
   if (!ordered.length) {
     return (
-      <div className="mt-5 flex h-32 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
+      <div className="rounded-surface mt-5 flex h-32 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
         {t.noPlaces}
       </div>
     )
   }
 
   return (
-    <div className="mt-5 border border-line">
+    <div className="rounded-surface mt-5 border border-line">
       <div className="flex items-baseline justify-between border-b border-line px-4 py-2 text-xs tracking-wide text-ink-mute uppercase">
         <span>{t.place}</span>
         <span>{t.score}</span>

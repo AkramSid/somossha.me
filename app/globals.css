@@ -4,6 +4,16 @@
   --font-sans: var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
+  /* ONE radius, everywhere a surface has an edge.
+     This reverses the earlier rule that every surface was square. That rule
+     existed for a real reason -- a rounded card with a soft shadow is product
+     tile grammar, and this site publishes filed complaints -- and the reason
+     still holds against SHADOWS, which is why none were added back. What
+     changed is only the corner. Because it is one token rather than a scale,
+     a card, a chip, a button and an input cannot drift apart, and the whole
+     decision is reversible by editing this line. */
+  --radius-surface: 0.625rem;
+
   /* Brand. Orange is the accusation-neutral signal colour: it reads as
      "flagged", not as a political party. Bangladesh's party palettes are green,
      red and blue, staying out of all three is deliberate. */
@@ -207,6 +217,7 @@
    whenever anything behind it moves.
    ------------------------------------------------------------------------ */
 .glass {
+  border-radius: var(--radius-surface);
   background: color-mix(in srgb, var(--color-paper) 72%, transparent);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   backdrop-filter: blur(28px) saturate(180%);
@@ -226,6 +237,7 @@
    there is nothing to re-sample; the fill is opaque enough that the swap at the
    end of the animation is invisible. See components/ReportPeek.tsx. */
 .glass-still {
+  border-radius: var(--radius-surface);
   background: color-mix(in srgb, var(--color-paper) 96%, transparent);
   border: 1px solid color-mix(in srgb, #ffffff 65%, transparent);
   box-shadow:
@@ -240,6 +252,7 @@
    is a faint warm tint instead of plain translucency: on a white ground the
    blur has nothing to pick up, and without the tint there is no panel at all. */
 .glass-soft {
+  border-radius: var(--radius-surface);
   background:
     linear-gradient(
       160deg,
@@ -272,6 +285,10 @@
  * menu's full-screen scrim) has to portal out of it. See components/Portal.tsx.
  */
 .glass-bar {
+  /* NO radius here, deliberately, unlike every other surface. This one is
+     full-bleed and stuck to the top of the viewport; a rounded corner on it
+     would show the page through the gap at each end. A radius belongs to a
+     surface that has edges on the page, not to one that runs off it. */
   /* Thin enough to read the page through. The tint carries the legibility on
      its own once the blur is this wide: 26px of blur turns whatever passes
      underneath into colour rather than shapes, and the saturation lift keeps
@@ -389,6 +406,13 @@ body[data-copy-guard='on'] img { -webkit-user-drag: none; user-drag: none; }
      black toner, which is unreadable, unaffordable and would not go through a
      photocopier. The tokens are reset here rather than in the print pages
      because every one of them is used by something on those sheets. */
+  /* PAPER IS ALSO ALWAYS SQUARE. The radius is a screen affordance; the sheet
+     that comes out of this route is an আবেদনপত্র handed across a counter, and a
+     rounded box on a submitted document reads as a printed web page rather than
+     as a form. Overridden here rather than removed from the token, because on
+     screen the same surfaces should keep their corner. */
+  :root { --radius-surface: 0; }
+
   :root, :root[data-theme='dark'], :root:not([data-theme='light']) {
     color-scheme: light;
     --color-brand-tint: #fff1ec;

@@ -71,7 +71,7 @@ export default function EvidencePicker({ name = 'evidence' }: { name?: string })
       {files.length > 0 && (
         <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {files.map((f, i) => (
-            <li key={`${f.name}-${i}`} className="relative overflow-hidden border border-line">
+            <li key={`${f.name}-${i}`} className="rounded-surface relative overflow-hidden border border-line">
               {f.type.startsWith('image/') ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={URL.createObjectURL(f)} alt="" className="h-24 w-full object-cover" />

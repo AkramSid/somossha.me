@@ -77,7 +77,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
 
       <ul className="mt-5 flex flex-wrap gap-2">
         {cat.losses.map(l => (
-          <li key={l} className="border border-line px-2.5 py-1 text-xs text-ink-mute">
+          <li key={l} className="rounded-surface border border-line px-2.5 py-1 text-xs text-ink-mute">
             {lossLabel[l]}
           </li>
         ))}
@@ -92,7 +92,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
       <section className="mt-16">
         <h2 className="text-2xl">{s.cat.listTitle}</h2>
         {reports.length === 0 ? (
-          <p className="mt-6 border border-dashed border-line px-6 py-10 text-center text-sm text-ink-mute">
+          <p className="rounded-surface mt-6 border border-dashed border-line px-6 py-10 text-center text-sm text-ink-mute">
             {s.cat.empty} {s.cat.emptyCta}
           </p>
         ) : (
@@ -125,12 +125,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
       </section>
 
       <div className="mt-10 flex flex-wrap gap-3">
-        <Link href={p('/report')} className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+        <Link href={p('/report')} className="rounded-surface bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
           {s.cat.file}
         </Link>
         {/* The directory is in the footer of every page now, so this is an
             anchor on the page you are already on. */}
-        <Link href="#kinds" className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
+        <Link href="#kinds" className="rounded-surface border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
           {s.cat.allKinds}
         </Link>
       </div>
@@ -155,7 +155,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ lang:
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-line bg-paper-dim p-5">
+    <div className="rounded-surface border border-line bg-paper-dim p-5">
       <p className="mb-1 text-xs tracking-wide text-ink-mute uppercase">{label}</p>
       <p className="tnum mb-0 text-2xl font-extrabold text-brand">{value}</p>
     </div>

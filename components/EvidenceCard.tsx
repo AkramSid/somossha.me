@@ -60,7 +60,7 @@ export default function EvidenceCard({
   }
 
   return (
-    <figure className="group overflow-hidden border border-line bg-paper transition hover:border-brand/40 hover:shadow-[0_14px_36px_-16px_rgba(17,17,17,0.22)]">
+    <figure className="rounded-surface group overflow-hidden border border-line bg-paper transition hover:border-brand/40 hover:shadow-[0_14px_36px_-16px_rgba(17,17,17,0.22)]">
       {shot.kind === 'image' && shot.url ? (
         <button
           type="button"
@@ -97,7 +97,7 @@ export default function EvidenceCard({
 
       <figcaption className="border-t border-line px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 border border-line bg-paper-dim px-2 py-0.5 text-[11px] font-medium text-ink-mute">
+          <span className="rounded-surface inline-flex items-center gap-1.5 border border-line bg-paper-dim px-2 py-0.5 text-[11px] font-medium text-ink-mute">
             <svg viewBox="0 0 20 20" fill="currentColor" className="h-3 w-3" aria-hidden="true">
               <path fillRule="evenodd" d="M10 1.5l7 3v5c0 4.2-2.8 7.6-7 9-4.2-1.4-7-4.8-7-9v-5l7-3zm3.2 5.7a.75.75 0 10-1.15-.96l-3.1 3.7-1.25-1.25a.75.75 0 10-1.06 1.06l1.83 1.83a.75.75 0 001.14-.08l3.6-4.3z" clipRule="evenodd" />
             </svg>

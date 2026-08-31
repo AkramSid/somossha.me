@@ -110,7 +110,7 @@ export function PetitionProgress({
   const pct = Math.min(100, Math.round((t.signatures / Math.max(1, t.threshold)) * 100))
 
   return (
-    <section className="border border-line bg-paper-dim p-6">
+    <section className="rounded-surface border border-line bg-paper-dim p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p className="tnum mb-0 text-2xl font-extrabold text-brand">
           {f.num(t.signatures)}{' '}
@@ -119,7 +119,7 @@ export function PetitionProgress({
           </span>
         </p>
         {t.ready
-          ? <span className="bg-brand px-3 py-1 text-xs font-medium text-white">{s.petition.ready}</span>
+          ? <span className="rounded-surface bg-brand px-3 py-1 text-xs font-medium text-white">{s.petition.ready}</span>
           : <span className="text-sm text-ink-mute">
               {s.petition.needMore} {f.num(Math.max(0, t.threshold - t.signatures))} {s.petition.needMoreSuffix}
             </span>}

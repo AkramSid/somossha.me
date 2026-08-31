@@ -43,7 +43,7 @@ const RAMP = ['#ff3d00', '#ff6a3d', '#ff9270', '#ffb69f', '#ffdccd']
 
 function Empty({ label }: { label: string }) {
   return (
-    <div className="flex h-56 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
+    <div className="rounded-surface flex h-56 items-center justify-center border border-dashed border-line text-sm text-ink-mute">
       {label}
     </div>
   )
@@ -328,7 +328,7 @@ export function SegmentBar({
   }))
 
   return (
-    <div className="border border-line bg-paper-dim p-5 sm:p-6">
+    <div className="rounded-surface border border-line bg-paper-dim p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="mb-1.5 text-xs tracking-[0.12em] text-ink-mute uppercase">{head?.label}</p>

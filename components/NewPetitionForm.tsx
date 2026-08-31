@@ -71,7 +71,7 @@ export default function NewPetitionForm({
         <h1 className="text-3xl">{s.petition.startedTitle}</h1>
         <p className="mt-4 text-ink-soft">{s.petition.startedNote}</p>
         <Link href={path(lang, `/petition/${res.id}`)}
-              className="mt-6 inline-block bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+              className="rounded-surface mt-6 inline-block bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
           {s.petition.viewPetition}
         </Link>
       </main>
@@ -83,7 +83,7 @@ export default function NewPetitionForm({
       <h1 className="text-3xl">{s.petition.newTitle}</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">{s.petition.lead}</p>
 
-      <div className="mt-5 border border-brand/30 bg-brand-tint px-5 py-4">
+      <div className="rounded-surface mt-5 border border-brand/30 bg-brand-tint px-5 py-4">
         <p className="mb-0 text-sm leading-relaxed text-ink-soft">
           <strong className="text-brand">{s.petition.behalfTitle}</strong> {s.petition.behalfNote}
         </p>
@@ -97,11 +97,11 @@ export default function NewPetitionForm({
           <ReportPicker reports={reports} value={reportId} onChange={importFrom} lang={lang} />
 
           {source && (
-            <div className="mt-4 border border-line bg-paper-dim p-5">
+            <div className="rounded-surface mt-4 border border-line bg-paper-dim p-5">
               <p className="mb-3 text-sm font-medium text-ink">{s.petition.imported}</p>
               <ul className="mb-3 flex flex-wrap gap-2">
                 {source.categories.map(c => (
-                  <li key={c} className="border border-line bg-paper px-3 py-1 text-xs text-ink-soft">
+                  <li key={c} className="rounded-surface border border-line bg-paper px-3 py-1 text-xs text-ink-soft">
                     {pick(categoryById(c), lang) || c}
                   </li>
                 ))}
@@ -118,7 +118,7 @@ export default function NewPetitionForm({
 
         <Field label={s.petition.aboutOffice}>
           <OfficePicker lang={lang} value={officeId} onChange={setOfficeId} />
-          <div className="mt-3 border border-brand/30 bg-brand-tint px-4 py-3 text-sm">
+          <div className="rounded-surface mt-3 border border-brand/30 bg-brand-tint px-4 py-3 text-sm">
             {to
               ? <>{s.petition.willGoTo} <strong className="text-brand">{pick(to, lang)}</strong>{s.petition.willGoToSuffix}</>
               : <>{s.petition.noHigher}</>}
@@ -194,11 +194,11 @@ export default function NewPetitionForm({
         </Field>
 
         {res && !res.ok && (
-          <p className="border border-brand bg-brand-tint px-4 py-3 text-sm">{res.message}</p>
+          <p className="rounded-surface border border-brand bg-brand-tint px-4 py-3 text-sm">{res.message}</p>
         )}
 
         <button type="submit" disabled={pending || !to || !valid}
-                className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50">
+                className="rounded-surface bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50">
           {pending ? s.petition.starting : s.petition.start}
         </button>
       </form>

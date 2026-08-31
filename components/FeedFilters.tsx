@@ -109,7 +109,7 @@ export default function FeedFilters({
             value={filters.q}
             onChange={e => set({ q: e.target.value })}
             placeholder={s.home.filterSearchHint}
-            className="w-full border border-line bg-paper py-2 pr-3 pl-9 text-sm text-ink outline-none transition placeholder:text-ink-mute focus:border-brand"
+            className="rounded-surface w-full border border-line bg-paper py-2 pr-3 pl-9 text-sm text-ink outline-none transition placeholder:text-ink-mute focus:border-brand"
           />
         </label>
 
@@ -154,7 +154,7 @@ export default function FeedFilters({
           <button
             type="button"
             onClick={() => onChange(EMPTY_FILTERS)}
-            className="shrink-0 border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+            className="rounded-surface shrink-0 border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:border-brand hover:text-brand"
           >
             {s.home.filterClear}
           </button>
@@ -185,7 +185,7 @@ function Select({
         options={options}
         searchPlaceholder={s.grid.search}
         noMatchLabel={s.grid.noMatch}
-        className={`w-full border bg-paper px-3 py-2 text-sm outline-none transition focus:border-brand ${
+        className={`rounded-surface w-full border bg-paper px-3 py-2 text-sm outline-none transition focus:border-brand ${
           value ? 'border-brand bg-brand-tint font-medium text-brand' : 'border-line text-ink-soft'
         }`}
       />

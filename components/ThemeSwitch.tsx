@@ -81,7 +81,7 @@ export default function ThemeSwitch({ lang }: { lang: Lang }) {
     <div
       role="radiogroup"
       aria-label={s.label}
-      className="inline-flex shrink-0 items-center border border-line"
+      className="rounded-surface inline-flex shrink-0 items-center border border-line"
     >
       {options.map(([value, label, icon]) => {
         const on = choice === value

@@ -237,7 +237,7 @@ export default function ReportPeek({
                   {[pick(office, lang), pick(district, lang)].filter(Boolean).join(' · ')}
                 </span>
                 {row.hasEvidence && (
-                  <span className="border border-brand/30 bg-brand-tint/80 px-2 py-0.5 font-medium text-brand">
+                  <span className="rounded-surface border border-brand/30 bg-brand-tint/80 px-2 py-0.5 font-medium text-brand">
                     {s.rv.evidence}
                   </span>
                 )}
@@ -255,7 +255,7 @@ export default function ReportPeek({
               type="button"
               onClick={onClose}
               aria-label={s.home.peekClose}
-              className="shrink-0 border border-white/70 bg-paper/60 p-2 text-ink-soft shadow-sm transition hover:bg-paper hover:text-brand"
+              className="rounded-surface shrink-0 border border-white/70 bg-paper/60 p-2 text-ink-soft shadow-sm transition hover:bg-paper hover:text-brand"
             >
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-4 w-4">
                 <path d="M5 5l10 10M15 5L5 15" />
@@ -272,7 +272,7 @@ export default function ReportPeek({
                 takes the brand edge, and a hairline does the dividing that two
                 borders were doing before. */}
             {(chips || figures.length > 0 || showShots) && (
-              <div className="mb-6 overflow-hidden border border-brand/25 bg-brand-tint/45">
+              <div className="rounded-surface mb-6 overflow-hidden border border-brand/25 bg-brand-tint/45">
                 <div className={`grid ${showShots ? 'sm:grid-cols-2' : ''}`}>
                   {(chips || figures.length > 0) && (
                     <div className="p-4 sm:p-5">
@@ -282,7 +282,7 @@ export default function ReportPeek({
                           <CostChip id={row.serviceCost} lang={lang} size="xs" />
                           <AbuseChip id={row.abuse} lang={lang} size="xs" />
                           {row.categories.map(c => (
-                            <span key={c} className="border border-brand/20 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
+                            <span key={c} className="rounded-surface border border-brand/20 bg-paper/70 px-2.5 py-1 text-[11px] text-ink-soft">
                               {pick(categoryById(c), lang) || c}
                             </span>
                           ))}
@@ -332,7 +332,7 @@ export default function ReportPeek({
                         // looked like while the signed URL was in flight.
                         <div
                           aria-hidden="true"
-                          className="min-h-40 flex-1 animate-pulse border border-brand/15 bg-ink/6"
+                          className="rounded-surface min-h-40 flex-1 animate-pulse border border-brand/15 bg-ink/6"
                         />
                       ) : (
                         <>
@@ -374,7 +374,7 @@ export default function ReportPeek({
                                     href={d.url ?? '#'}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center gap-2 border border-brand/20 bg-paper/70 px-2.5 py-2 text-xs font-medium text-brand transition hover:border-brand/60"
+                                    className="rounded-surface flex items-center gap-2 border border-brand/20 bg-paper/70 px-2.5 py-2 text-xs font-medium text-brand transition hover:border-brand/60"
                                   >
                                     <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
                                       <path d="M4 3a2 2 0 012-2h5.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V17a2 2 0 01-2 2H6a2 2 0 01-2-2V3z" />
@@ -410,7 +410,7 @@ export default function ReportPeek({
           <footer className="relative shrink-0 border-t border-white/60 bg-paper/40 px-6 py-3.5 sm:px-8">
             <Link
               href={path(lang, `/r/${row.id}`)}
-              className="flex items-center justify-center gap-2 bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
+              className="rounded-surface flex items-center justify-center gap-2 bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-deep"
             >
               {s.home.peekFull}
               <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
@@ -495,7 +495,7 @@ function Tile({
       type="button"
       onClick={onOpen}
       aria-label={label}
-      className={`group relative block w-full overflow-hidden border border-brand/20 bg-ink/6 transition hover:border-brand/60 ${
+      className={`rounded-surface group relative block w-full overflow-hidden border border-brand/20 bg-ink/6 transition hover:border-brand/60 ${
         single ? 'h-full min-h-40' : pair ? 'aspect-4/3' : 'aspect-square'
       } ${loaded ? '' : 'animate-pulse'}`}
     >

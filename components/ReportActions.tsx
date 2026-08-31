@@ -36,7 +36,7 @@ export function Respond({ reportId }: { reportId: string }) {
   return (
     // No encType: React provides multipart automatically for a function action,
     // and setting it makes React warn and override it anyway.
-    <form action={action} className="border border-line p-5 sm:p-6">
+    <form action={action} className="rounded-surface border border-line p-5 sm:p-6">
       <h3 className="text-lg">{s.act.happenedTitle}</h3>
       <p className="mt-1 mb-4 text-sm text-ink-mute">{s.act.happenedNote}</p>
       <input type="hidden" name="reportId" value={reportId} />
@@ -44,7 +44,7 @@ export function Respond({ reportId }: { reportId: string }) {
       <textarea
         name="note" rows={3} maxLength={1000}
         placeholder={s.act.notePlaceholder}
-        className="w-full border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+        className="rounded-surface w-full border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
       />
 
       <div className="mt-5 border-t border-line pt-4">
@@ -53,7 +53,7 @@ export function Respond({ reportId }: { reportId: string }) {
         <EvidencePicker />
         <input
           name="caption" maxLength={300} placeholder={s.act.captionPlaceholder}
-          className="mt-3 w-full border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+          className="rounded-surface mt-3 w-full border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
         />
       </div>
 
@@ -64,13 +64,13 @@ export function Respond({ reportId }: { reportId: string }) {
       <div className="mt-5 flex flex-wrap gap-3">
         <button
           type="submit" name="kind" value="confirm" disabled={pending}
-          className="bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+          className="rounded-surface bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
         >
           {pending ? s.act.sending : s.act.confirm}
         </button>
         <button
           type="submit" name="kind" value="dispute" disabled={pending}
-          className="border border-line px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand disabled:opacity-50"
+          className="rounded-surface border border-line px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand disabled:opacity-50"
         >
           {s.act.dispute}
         </button>

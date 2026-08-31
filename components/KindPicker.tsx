@@ -128,7 +128,7 @@ export default function KindPicker({
           return (
             <label
               key={c.id}
-              className={`block cursor-pointer border px-4 py-3.5 transition ${
+              className={`rounded-surface block cursor-pointer border px-4 py-3.5 transition ${
                 on ? 'border-brand bg-brand-tint' : 'border-line hover:border-brand'
               }`}
             >
@@ -146,7 +146,7 @@ export default function KindPicker({
               <span className="mt-1 block text-sm text-ink-soft">{pick(c.hint, lang)}</span>
               <span className="mt-2.5 flex flex-wrap gap-1.5">
                 {c.losses.map(l => (
-                  <span key={l} className="border border-line px-2 py-0.5 text-xs text-ink-mute">
+                  <span key={l} className="rounded-surface border border-line px-2 py-0.5 text-xs text-ink-mute">
                     {lossLabel[l]}
                   </span>
                 ))}
@@ -159,14 +159,14 @@ export default function KindPicker({
       {all.length > 4 && (
         <button
           type="button" onClick={() => setFull(v => !v)}
-          className="mt-2 w-full border border-line px-4 py-3 text-xs tracking-[0.12em] text-ink-mute uppercase transition hover:border-brand hover:text-ink"
+          className="rounded-surface mt-2 w-full border border-line px-4 py-3 text-xs tracking-[0.12em] text-ink-mute uppercase transition hover:border-brand hover:text-ink"
         >
           {full ? s.form.showFewer : s.form.showAllKinds(num(all.length))}
         </button>
       )}
 
       {cats.length > 0 && (
-        <div className="mt-5 border border-line bg-paper-dim px-4 py-3">
+        <div className="rounded-surface mt-5 border border-line bg-paper-dim px-4 py-3">
           <p className="mb-2 text-xs tracking-wide text-ink-mute uppercase">{s.form.selected}</p>
           <ul className="flex flex-wrap gap-2">
             {cats.map(id => (
@@ -174,7 +174,7 @@ export default function KindPicker({
                 <button
                   type="button"
                   onClick={() => setCats(p => p.filter(x => x !== id))}
-                  className="flex items-center gap-1.5 bg-brand px-3 py-1.5 text-sm text-white"
+                  className="rounded-surface flex items-center gap-1.5 bg-brand px-3 py-1.5 text-sm text-white"
                 >
                   {pick(categoryById(id), lang) || id}
                   <span aria-hidden className="text-white/70">&times;</span>

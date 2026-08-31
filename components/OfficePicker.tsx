@@ -158,7 +158,7 @@ export default function OfficePicker({
         aria-controls={open ? listId : undefined}
         onClick={() => (open ? close() : open_())}
         onKeyDown={onKeyDown}
-        className={`relative w-full cursor-pointer border border-line bg-paper py-2.5 pr-9 pl-3 text-left text-ink outline-none transition focus:border-brand ${className}`}
+        className={`rounded-surface relative w-full cursor-pointer border border-line bg-paper py-2.5 pr-9 pl-3 text-left text-ink outline-none transition focus:border-brand ${className}`}
       >
         <span className={`block truncate ${label ? '' : 'text-ink-mute'}`}>
           {label || s.form.officeSearch}
@@ -170,7 +170,7 @@ export default function OfficePicker({
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 z-30 flex max-h-72 w-full flex-col border border-line border-t-0 bg-paper shadow-lg">
+        <div className="rounded-surface absolute top-full left-0 z-30 flex max-h-72 w-full flex-col border border-line border-t-0 bg-paper shadow-lg">
           <div className="relative shrink-0 border-b border-line">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
                  strokeLinecap="round" aria-hidden="true"

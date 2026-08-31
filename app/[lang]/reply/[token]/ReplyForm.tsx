@@ -38,12 +38,12 @@ export default function ReplyForm({ token, lang }: { token: string; lang: Lang }
       {/* The failure line is the only place a used or racing token surfaces, so
           it is not hidden behind a toast that a slow connection can outlive. */}
       {result && !result.ok && (
-        <p className="mb-0 border border-line px-3 py-2 text-sm text-ink-soft">{result.message}</p>
+        <p className="rounded-surface mb-0 border border-line px-3 py-2 text-sm text-ink-soft">{result.message}</p>
       )}
 
       <button
         type="submit" disabled={pending}
-        className="bg-brand px-5 py-2.5 text-paper disabled:opacity-60"
+        className="rounded-surface bg-brand px-5 py-2.5 text-paper disabled:opacity-60"
       >
         {pending ? s.reply.sending : s.reply.send}
       </button>

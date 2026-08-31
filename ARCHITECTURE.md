@@ -427,8 +427,9 @@ arrival and softened otherwise, on the argument that four columns of bordered
 rectangles read as a grid of tiles and the edge makes them read as filed
 complaints. What it actually did was style a public record as a product card:
 one coloured side, one asymmetric radius, and a shape that belongs to a
-marketing site. The card is now a hairline on four sides with square corners,
-which is what a filed document looks like. "New" lost the escalation the solid
+marketing site. The card is now a hairline on four sides, one radius shared with
+every other surface (see "One radius" below), which is what a filed document
+looks like. "New" lost the escalation the solid
 edge gave it and is carried by the tint and the brand-tinted border alone.
 
 The photographs were there because a card that says "Evidence" and shows none is
@@ -1446,25 +1447,43 @@ otherwise leave a report pictureless for the life of the tab.
 which costs an intersection-observer tick on a panel that is already on screen.
 It carries `priority` and `fetchPriority="high"`; the rest stay lazy.
 
-## Square corners, and the one exception
+## One radius, and the two exceptions
 
-Every surface on the site has a hard corner: cards, panels, chips, badges,
-buttons, inputs, tiles, the peek, the lightbox, the dropdowns, the meters. 173
-`rounded-*` classes came out across 34 files.
+Every surface on the site carries the same corner, `--radius-surface`, currently
+`0.625rem`: cards, panels, chips, badges, buttons, inputs, tiles, the peek, the
+lightbox, the dropdowns, the meters, and the four glass surfaces. 187 class lists
+across 44 files, plus the radius on `.glass`, `.glass-still` and `.glass-soft`.
 
-This is not a taste preference, it is the same argument as the spine. A rounded
-surface with a soft shadow is the visual grammar of a product tile, and this site
-publishes filed complaints against government offices. It should read like a
-document, and the previous state was not even consistently rounded: a chip was a
-pill in the feed and a pill again in the peek while the card holding both had a
-different radius on one side.
+**This reverses the earlier rule that every surface was square,** and the
+history is worth keeping, because half of the old argument survived the reversal.
+That argument was that a rounded surface WITH A SOFT SHADOW is the visual grammar
+of a product tile, and a site publishing filed complaints against government
+offices should read like a document. The shadow half of that still holds and no
+shadows came back with the corner. What changed is only the corner itself, on the
+judgement that a hard edge was reading as unfinished rather than as formal,
+particularly on the glass controls, where a square edge under a lit top hairline
+looked like a rendering fault rather than a decision.
 
-**What stays round is what is a circle rather than a corner:** the radio rings
-and their dots on `/report` and `/served`, where a square control reads as a
-checkbox and changes what it promises; the live-count ping and its dot; the
-outcome dot inside `ResultChip`; and `.glass-bloom`, a 48px-blurred colour blob
-with no visible edge at all. `.doc-frame` keeps a 1.5mm radius on the printed
-PDF's border, which is print-only and was left alone.
+It is ONE token rather than a scale, deliberately. The state this replaced twice
+over was inconsistency, not roundness: before the square sweep a chip was a pill
+in the feed and a pill again in the peek while the card holding both had a
+different radius on one side. A single token means a card, a chip, a button and
+an input cannot drift apart again, and the whole decision reverses by editing one
+line in `@theme`.
+
+**The two exceptions are both about edges that are not on the page.**
+`.glass-bar`, the sticky header, stays square: it is full-bleed and stuck to the
+top of the viewport, so a rounded corner would show the page through the gap at
+each end. And the whole token is reset to `0` inside `@media print`, because the
+sheet that comes out of `/r/[id]/print` is an আবেদনপত্র handed across a counter,
+where a rounded box reads as a printed web page rather than as a form.
+
+**What is round because it is a circle rather than a corner** is untouched by any
+of this: the radio rings and their dots on `/report` and `/served`, where a square
+control reads as a checkbox and changes what it promises; the live-count ping and
+its dot; the outcome dot inside `ResultChip`; and `.glass-bloom`, a 48px-blurred
+colour blob with no visible edge at all. `.doc-frame` keeps its own 1.5mm radius
+on the printed PDF's border.
 
 A mechanical sweep over class strings is worth one warning: the pass that removed
 these also collapsed the leading indentation of every line it rewrote, because
@@ -2169,10 +2188,12 @@ believed. The field and code path exist; import BBS 2022 when available.
 a hierarchy; one column stores whichever was chosen. Recombining them into one
 list would reassert a nesting that does not exist in Bangladeshi administration.
 
-**Surfaces are square.** A hard corner everywhere except things that are
-genuinely circles. A rounded card with a soft shadow is product-tile grammar and
-this site publishes filed complaints; it should read as a document. Reversing it
-means putting a radius back on 34 files, so it is a decision, not a default.
+**One radius, from one token.** `--radius-surface` in `@theme`, on every surface
+that has an edge on the page. The earlier rule here was that surfaces were
+square; that was reversed deliberately, and the half of its argument that still
+holds is the one about shadows, which stayed out. The header is square because it
+is full-bleed, and print resets the token to 0. Changing the corner is one line;
+mixing two radii is the thing not to do.
 
 **The feed card carries no photograph.** The front page is an index, not a
 gallery, and thumbnails on cards cost a batch signing call on every 30 second

@@ -151,7 +151,7 @@ export default async function RootLayout({
               <MobileReportMenu />
               <Link
                 href={p('/report')}
-                className="hidden bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep sm:inline-block"
+                className="rounded-surface hidden bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep sm:inline-block"
               >
                 {s.nav.report}
               </Link>
