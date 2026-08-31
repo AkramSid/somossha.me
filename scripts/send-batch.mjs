@@ -165,7 +165,10 @@ if (DRY) {
 }
 
 const limit = Number(arg('limit', ready.length))
-const attachment = readFileSync('/tmp/somossha-c861c4.pdf').toString('base64')
+// In the repo, not /tmp. The letter has to be byte-identical to the one the
+// offices already contacted received, and a path under /tmp empties on reboot:
+// the run then dies here before sending, which reads as a quota problem.
+const attachment = readFileSync('outreach/letter-c861c4.pdf').toString('base64')
 let ok = 0, failed = 0
 
 for (const { row, built } of ready.slice(0, limit)) {

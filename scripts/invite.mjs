@@ -77,7 +77,7 @@ const res = await send({
   identity: 'office',
   to, subject: built.subject, text: built.text, html: built.html,
   attachments: [{ filename: 'somossha-c861c4.pdf',
-                  content: readFileSync('/tmp/somossha-c861c4.pdf').toString('base64') }],
+                  content: readFileSync('outreach/letter-c861c4.pdf').toString('base64') }],
 })
 
 // Recorded immediately after the API accepts it. A send that happened and was
