@@ -696,14 +696,14 @@ const bn = {
   },
   privacy: {
     title: 'গোপনীয়তা',
-    updated: 'সর্বশেষ হালনাগাদ: ২৭ আগস্ট ২০২৬',
+    updated: 'সর্বশেষ হালনাগাদ: ৩১ আগস্ট ২০২৬',
     lead: 'এই সাইটটি এমনভাবে বানানো, যাতে আপনার পরিচয় আমাদের কাছেও না থাকে। নিচে ঠিক কী রাখা হয় আর কী রাখা হয় না, তা লেখা আছে। যা লেখা নেই, তা রাখা হয় না।',
     sections: [
       { h: 'যা আমরা রাখি না', p: 'আপনার আইপি ঠিকানা, ব্রাউজারের পরিচয়, সেশন আইডি, নাম বা ফোন নম্বর, কোনোটির জন্যই ডেটাবেসে কলাম নেই। এগুলো "খালি রাখা" হয় না, এগুলোর অস্তিত্বই নেই। যে কলাম নেই, তা আদালতের নির্দেশেও দেওয়া যায় না, ভবিষ্যতের কোনো রক্ষণাবেক্ষণকারীও ভুল করে ব্যবহার করতে পারেন না।' },
       { h: 'ইমেইল, যদি দেন', p: 'ইমেইল দেওয়া ঐচ্ছিক। দিলে তা দুইভাবে রাখা হয়: একটি একমুখী হ্যাশ, যা দিয়ে আপনি পরে নিজের অভিযোগ দাবি করতে পারেন কিন্তু কোনো তালিকা তৈরি করা যায় না; আর একটি সিলমোহর করা রূপ, যার চাবি ডেটাবেসের বাইরে থাকে। ডেটাবেস চুরি হলেও কারও ঠিকানা পড়া যায় না।' },
       { h: 'ছবি ও নথি', p: 'প্রতিটি ছবি নতুন করে এনকোড করা হয়, তাতে ক্যামেরার তথ্য ও জিপিএস অবস্থান মুছে যায়। এটি নিরাপত্তার শর্ত, পরিচ্ছন্নতার নয়: একটি ফোনের ছবিতে থাকা স্থানাঙ্ক আপনাকে চিহ্নিত করতে যথেষ্ট। পিডিএফ থেকে লেখকের নাম মোছা যায় না, তাই পিডিএফ যাচাইয়ের আগে প্রকাশিত হয় না।' },
       { h: 'অপব্যবহার ঠেকানো', p: 'বারবার জমা দেওয়া ঠেকাতে ঠিকানার একটি সাংকেতিক রূপ ব্যবহার করা হয়, যার চাবি প্রতিদিন বদলায়। কাঁচা ঠিকানা কোথাও লেখা হয় না, এবং আগের দিনের চাবি মুছে যাওয়ায় পুরনো হিসাব থেকে কাউকে খুঁজে বের করা যায় না।' },
-      { h: 'কুকি ও ট্র্যাকিং', p: 'কোনো বিজ্ঞাপন নেই, কোনো তৃতীয় পক্ষের ট্র্যাকার নেই, কোনো অ্যানালিটিক্স স্ক্রিপ্ট নেই। ভাষার পছন্দ ঠিকানাতেই থাকে, কুকিতে নয়।' },
+      { h: 'কুকি ও ট্র্যাকিং', p: 'কোনো বিজ্ঞাপন নেই, কোনো তৃতীয় পক্ষের ট্র্যাকার নেই। কোন পাতা কতবার দেখা হয়েছে, শুধু তা গোনা হয় একটি কুকিবিহীন স্ক্রিপ্ট দিয়ে। স্ক্রিপ্টটি সাইটের নিজের ঠিকানা থেকেই আসে এবং যে প্রতিষ্ঠান সাইটটি হোস্ট করে তারাই এটি চালায়, তাই আপনার আসা-যাওয়া দেখতে নতুন কোনো পক্ষ যুক্ত হয় না। আপনার যন্ত্রে কিছু বসানো হয় না। আপনার আইপি ঠিকানা জমা রাখা হয় না; উপরে বর্ণিত অপব্যবহার ঠেকানোর পদ্ধতির মতোই তা থেকে প্রতিদিন বদলে যাওয়া একটি সাংকেতিক রূপ তৈরি হয়, ফলে একদিনের পাঠককে পরের দিন আর চেনা যায় না। ভাষার পছন্দ ঠিকানাতেই থাকে, কুকিতে নয়।' },
       { h: 'তথ্য কোথায় থাকে', p: 'তথ্য বাংলাদেশের বাইরে, ইউরোপে রাখা হয়। এটি ইচ্ছাকৃত: ঢাকা থেকে আইনি প্রক্রিয়ায় সেখানে পৌঁছানো কঠিন।' },
       { h: 'নাম প্রকাশ নয়', p: 'প্রকাশিত কোনো অভিযোগে ব্যক্তির নাম থাকে না, শুধু পদ ও দপ্তর। কোনো অভিযোগে নাম বা মানুষের মুখ থাকলে আপত্তি জানানো যায়, এবং যথেষ্ট আপত্তি জমা হলে অভিযোগটি নিজে থেকেই সরে যায়।' },
       { h: 'আপনার নিয়ন্ত্রণ', p: 'ইমেইল না দিলে অভিযোগটি আপনার সঙ্গে যুক্ত করার কোনো উপায়ই থাকে না। ইমেইল দিলে অভিযোগ নম্বর দিয়ে নিজের অভিযোগ খুঁজে পাওয়া যায়। মুছে ফেলতে চাইলে নিচের ঠিকানায় লিখুন, অভিযোগ নম্বরসহ।' },
@@ -1431,14 +1431,14 @@ const en: typeof bn = {
   },
   privacy: {
     title: 'Privacy',
-    updated: 'Last updated: 27 August 2026',
+    updated: 'Last updated: 31 August 2026',
     lead: 'This site is built so that we do not know who you are either. Below is exactly what is kept and what is not. Anything not listed here is not kept.',
     sections: [
       { h: 'What we never store', p: 'There is no column in the database for your IP address, your browser fingerprint, a session id, a name or a phone number. These are not left blank, they do not exist. A column that does not exist cannot be handed over under legal process and cannot be quietly repurposed by a future maintainer.' },
       { h: 'Your email, if you give one', p: 'Email is optional. If you provide one it is kept in two one-way forms: a hash that lets you claim your own report later but cannot be turned back into a list of addresses, and a sealed form whose key is held outside the database. A stolen copy of the database reveals nobody.' },
       { h: 'Photographs and documents', p: 'Every image is decoded and re-encoded, which strips camera metadata and GPS coordinates. That is a safety requirement, not housekeeping: the coordinates in a phone photograph are enough to identify the person who took it. Author metadata cannot be stripped from a PDF, so PDFs are not published until a human has looked at them.' },
       { h: 'Abuse prevention', p: 'To stop flooding, the connecting address is turned into a digest under a key that rotates every day. The raw address is never written down, and because yesterday\u2019s key is gone, an old record cannot be traced back to anyone.' },
-      { h: 'Cookies and tracking', p: 'No advertising, no third-party trackers, no analytics scripts. Your language choice lives in the address bar, not in a cookie.' },
+      { h: 'Cookies and tracking', p: 'No advertising, no third-party trackers. Page views are counted, and nothing else, by a cookieless script served from this site’s own domain and run by the company that already hosts it, so no new party is introduced to watch your visit. Nothing is set on your device. Your IP address is not stored; as with the abuse prevention described above, it is used only to derive a digest that rotates daily, so a reader cannot be recognised from one day to the next. Your language choice lives in the address bar, not in a cookie.' },
       { h: 'Where the data sits', p: 'Data is stored in Europe, outside Bangladesh. That is deliberate: it is materially harder to reach through legal process from Dhaka.' },
       { h: 'No names are published', p: 'Published reports name a role and an office, never a person. Anyone can flag a report that names an individual or shows a face, and enough flags pull it out of public view automatically.' },
       { h: 'What you control', p: 'If you give no email there is no way to connect a report to you at all. If you do, your report number lets you find it again. To have something removed, write to the address below with the report number.' },

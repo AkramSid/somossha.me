@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Analytics } from '@vercel/analytics/next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Noto_Sans_Bengali } from 'next/font/google'
@@ -162,6 +163,11 @@ export default async function RootLayout({
 
         <SiteFooter lang={lang} />
 
+        {/* Page counts only. Served first-party from /_vercel/insights, which is
+            why the CSP needs no host added and why the privacy page can still
+            say no third party sees a visit. If this component ever gains an
+            option that identifies a reader, the privacy page is wrong. */}
+        <Analytics />
       </body>
     </html>
   )
