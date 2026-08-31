@@ -69,7 +69,8 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Moderation | publish-then-verify: flags, thresholds, automatic takedown, public `/flagged` |
 | Corroboration | one form, not two: confirm or dispute, write what happened, and attach the receipt, in a single submission. The vote and the attachment succeed or fail independently, so a reader who already voted can still add proof |
 | Security | RLS plus column grants, rate limiting, full header set |
-| Mail | branded bilingual email from two identities, delivery verified. Two providers (ZeptoMail, Resend), automatic fallback |
+| Mail | branded bilingual email from two identities, delivery verified. Two providers (ZeptoMail, Resend), automatic fallback. The two ceilings are different in kind: Resend is ~200/day and resets at 00:00 UTC, ZeptoMail's ~100 is a **trial total that never resets** until Zoho's KYC review clears, and it reports itself as a per-day limit while it is permanently spent |
+| Analytics | page counts only, `@vercel/analytics`, served first-party from `/_vercel/insights` so the CSP needs no extra host. Disclosed on `/privacy` in both languages, in the same commit that added it |
 | Admin dashboard | `xtx.somossha.me`. No password: two magic links, one to each of two inboxes, both required within 30 minutes. Read-only — traffic, report volume and outreach numbers, nothing that can hide or edit a report |
 | Office search | type to match Bangla, English or acronym; দুদক and ACC both reach the ACC |
 | Live feed | newest reports on the front page, polled, opened in a glass overlay in place |
@@ -119,6 +120,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Asking | not a contact link. The label is a question, `somossha@somossha.me` is the answer, and it is both a mailto and a copy: tapping a mailto is right on a phone with mail set up and wrong on a shared desktop |
 | House QR | rounded modules that fuse into strokes, sculpted finder rings in brand, **pure black cores**. The deepest contrast sits at the three points a scanner fixes on first, and the ring can carry the brand because the 1:1:3:1:1 run only needs both to binarise dark. Every module centre is proven identical to the plain code's |
 | Pulled archive | `npm run flags -- --pulled` groups every hidden report by kind, which is what cross-matching reads along. Nothing is ever deleted: no migration contains a delete against `reports` |
+| Office outreach | `scripts/send-batch.mjs` writes one invitation per upazila office, one recipient per message, never a bcc list. Idempotent against `outreach/tracker.json`, so re-running skips anyone already written to — re-sending an unsolicited letter to a government office is the worst failure this script can have. An address whose local part does not fuzzy-match its upazila is refused rather than guessed. **480 of 488 offices contacted**, 10 of those bounced, so real reach is 470 |
 
 **Not built yet**
 
@@ -220,6 +222,13 @@ names a person. No address, founder or employee on the `Organization`: every
 optional field there would link an anonymously operated ledger to a person, and
 none is needed to be understood.
 
+The `Dataset` carries a `license` of CC BY 4.0, which Search Console flags as
+missing without it. The licence is scoped in a comment to **this compilation**,
+the ledger as an assembled set of dated rows, and not to copyright in any
+individual submission, which no citizen was ever asked to reassign. Attribution
+is load-bearing rather than decorative here: a figure lifted with no link back
+becomes an unsourced claim about a named public office.
+
 ### Metadata streams, which looks exactly like a bug
 
 Next 16 appends metadata to `<body>` for clients that run JavaScript and only
@@ -304,6 +313,9 @@ Node 20+.
 | `npm run notice -- --report <id> --withdraw` | retract a notice. Revokes any outstanding link and clears `reply_requested_at`, so the complaint stops saying a reply was requested and the office goes back to unmeasured instead of scored zero. Refuses once an answer exists: deleting a reply an office actually sent is suppression, not a retraction |
 | `npm run flags [-- --all] [-- --report <id>] [-- --uphold <flagId>] [-- --dismiss <flagId>]` | the flag review console. Reads the queue, prints each report's counts against the asymmetric thresholds, and records a decision. A dismissal that takes a reason back under its threshold un-hides the report immediately |
 | `npm run flags -- --pulled [-- --kind <categoryId>]` | the archive: every report currently hidden, grouped by kind. Per report it prints which reason tripped it and when, what is still held with it, and the exact `--dismiss` commands that bring it back. Grouped by kind because five reports about one office all pulled on `false_claim` inside a week is the signature of an office organising its own takedowns, and it is invisible unless they can be read side by side |
+| `node --env-file=.env.local --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/send-batch.mjs [--dry] [--limit N]` | the office invitation campaign. One recipient per message, never a bcc list, and idempotent against `outreach/tracker.json`. A message id is the proof of sending: the SDK resolves rather than throws on a rejected send, so a run without this check once recorded 105 offices as contacted after the quota was exhausted. Stops cleanly on a provider 429 without writing a tracker entry, so the office is retried next run |
+| `node … scripts/invite.mjs --to <email> --slug <slug>` | the same letter to one office, for a hand-corrected address |
+| `node … scripts/press-send.mjs [file…]` | the press and institutional pitches. Named files override the default set, because the edit that narrows the list to one recipient is also the edit that can re-send the other two |
 | `bash scripts/rotate.sh` | rotate the app secrets. It exists because these rotate, which is the reason the deploy does not keep a Vercel token in GitHub |
 | `node scripts/en-scan.mjs` | fetch the live English pages, flag rendered Bangla |
 | `node --import scripts/ts-resolve.mjs --experimental-strip-types scripts/evidence-check.mjs [id]` | prove the watermark on the LIVE runtime: downloads the newest stored evidence image and compares its mark against a local Noto Sans reference (see `ARCHITECTURE.md`) |

@@ -705,22 +705,48 @@ provider }, error }`) so every caller behaves identically regardless of which
 provider actually sent a message. Neither provider knows about the other; the
 fallback is entirely in this one function.
 
-**Why two providers rather than one with a bigger plan.** Both free tiers cap
-around 100 sends/day -- Resend on the account plan, ZeptoMail on a
-new-account trial pending Zoho's manual review -- and this project's outreach
-volume (UNO invitations, press pitches, the admin sign-in mail) routinely
-exceeds either alone in a single day. Running both roughly doubles the daily
-ceiling without paying for either.
+**Why two providers rather than one with a bigger plan.** Outreach volume
+(office invitations, press pitches, the admin sign-in mail) exceeds either
+provider's free ceiling in a single day, so both are wired up and `send()`
+walks them in order.
 
-**This is a real, currently-live operational constraint, not a historical
-note.** Both providers were simultaneously out of quota multiple times this
-session, including for the admin portal's own sign-in mail -- confirmed by
-sending a real diagnostic email through the exact `send()` path production
-uses and reading back Resend's `429 daily_quota_exceeded`. There is no
-scripted way around this; it waits on Resend's daily reset or Zoho finishing
-ZeptoMail's trial review. A third provider (Brevo, 300/day free) was
-discussed and is not wired in -- account creation needs a human, not an
-agent.
+**The two ceilings are not the same kind of limit, and the difference decides
+what to do when a batch stalls.** Measured 2026-08-31, correcting an earlier
+note in this file that called both "~100/day":
+
+| Provider | Ceiling | Resets? |
+|---|---|---|
+| Resend | ~200/day | Yes, at 00:00 UTC |
+| ZeptoMail | ~100 for the **whole trial** | **No.** Only Zoho's manual KYC review lifts it |
+
+ZeptoMail's exhausted response is actively misleading: it returns `403` with
+`SM_133 "Trial mail sending limit exceeded"` **and** `SMI_115 "Per day limit
+exhausted"` together, so it reads as a daily cap that comes back tomorrow. It
+does not. The proof it is the trial total rather than the daily counter: on
+2026-08-31 the tracker recorded **zero** ZeptoMail sends, and ZeptoMail still
+answered "per day limit exhausted" on the first call of that day. Treat
+ZeptoMail as spent, not sleeping -- waiting for tomorrow buys back Resend's 200
+and nothing else.
+
+Two consequences worth knowing before debugging a stalled batch. First,
+`send()` **discards ZeptoMail's error** when it falls back (`lib/mail.ts:159`),
+so a run prints only Resend's 429 and ZeptoMail's real reason is invisible
+without probing the API directly. Second, the Resend account holds **both
+`somossha.me` and `pliho.com`**, so the ~200/day is shared: traffic on the
+other domain silently eats this project's ceiling. That shared tenancy is also
+a firewall problem in its own right, recorded under Decisions.
+
+A third provider (Brevo, 300/day free) was discussed and is not wired in --
+account creation needs a human, not an agent.
+
+**Zoho declined the KYC review on 2026-08-31.** The submitted answer described
+"one-time outreach emails inviting individual Upazila Nirbahi Officers", and
+ZeptoMail is transactional-only; on that point Zoho is right, cold invitations
+to 488 offices are not transactional. The resubmission withdraws the outreach
+use case and describes only the four genuinely transactional flows (submission
+receipt, right-of-reply notice, admin sign-in, moderation alert). This is an
+architectural constraint, not paperwork: **ZeptoMail must never be the provider
+that carries the outreach campaign**, even after the review clears.
 
 **The tracker records which provider actually sent, never which was
 configured.** An earlier version of `scripts/send-batch.mjs` guessed the
@@ -2304,3 +2330,76 @@ is real-name, and a public repo under it links this domain to that identity
 through the account graph. A private repo keeps the backup without publishing the
 link. Making it public is the thing not to do casually: it is the same exposure
 class as the shared Cloudflare nameservers described in `SESSION_CONTEXT.md`.
+
+**Analytics is coupled to the privacy page, in the same commit.** `@vercel/analytics`
+mounts in `app/[lang]/layout.tsx`. Before it was added, `/privacy` promised "no
+analytics scripts" in both languages, so that section was rewritten in the same
+commit rather than a later one. The privacy page is written as a *description of
+the build*, and its own docstring requires that any statement which stops being
+true changes alongside the code that broke it. A privacy claim that lags the code
+by even one deploy is a contradiction anyone can find in devtools, on a site whose
+readers have concrete reason to distrust promises.
+
+The wording keeps "no third-party trackers", and that stays true on a technicality
+worth recording: in production the beacon is served **first-party** from
+`/_vercel/insights/script.js` by the company already hosting the site, so no new
+party observes a visit and the CSP needs no additional host. Only the dev build
+loads `va.vercel-scripts.com/v1/script.debug.js`, which the CSP blocks — expect a
+console error locally and no failure in production. The IP sentence is deliberately
+tied to the existing abuse-prevention section, because Vercel derives a
+daily-rotating visitor digest, which is the same construction the rate limiter
+already describes.
+
+Note there are now **two** view counters: this one and the pre-existing
+first-party `POST /hit` beacon at `app/[lang]/layout.tsx:119`. Whether `/hit` still
+earns its request is open.
+
+**Open tracking stays off, deliberately.** Resend reports `open_tracking: false`
+on `somossha.me`, so the outreach campaign has no open data and the zeros mean
+nothing. Turning it on means embedding a pixel that reports when a government
+office reads its mail, on a site whose pitch is that citizens need no account,
+name or phone number. Instrumenting the recipients cuts against the product.
+Delivery state is measured instead, which needs no pixel.
+
+**Delivery is verified from the provider, never inferred from the tracker.** A
+tracker row means the API accepted the message, not that it arrived. Sweeping all
+190 Resend sends for `last_event` found **10 bounced** — so reach is 470 of 488,
+not 480. The tracker records all ten as `sent`, which means the idempotency guard
+will skip them forever and nothing in the current setup will ever surface them
+again. The 290 sent via ZeptoMail cannot be checked at all: the token is a
+send-only key and the trial is closed, so if ~5% bounced there too, another ~15
+offices are silently missing.
+
+**Replies are not observable from the codebase.** There is no `app/api` directory
+and no inbound webhook; nothing populates `repliedAt`, and it is null on all 480
+rows. Replies arrive at `ops@somossha.me` through Cloudflare Email Routing into a
+Gmail inbox, so reply state is a human check, not a query. Any future reply rate
+that claims to be measured needs an inbound path built first.
+
+**The Dataset carries a licence, scoped to the compilation.** Search Console flags
+a `Dataset` with no `license`. It is CC BY 4.0, and the comment scopes it to *this
+compilation* — the ledger as an assembled set of dated rows — not to copyright in
+any individual submission, which no citizen was asked to reassign. You can license
+a compilation you built without owning the contributions in it. Attribution is
+load-bearing rather than decorative: a figure lifted with no link back becomes an
+unsourced claim about a named public office.
+
+**The outreach letter lives in the repo, not `/tmp`.** `outreach/letter-c861c4.pdf`.
+Both send scripts previously read it from `/tmp`, which empties on reboot, and the
+resulting failure is quiet and misleading — the script throws before the first
+send, which looks exactly like the provider quota that has been blocking this
+campaign. The file is committed rather than regenerated because it must stay
+byte-identical to what the 480 already-contacted offices received; it was
+hand-printed from the report print route, not produced by a script, so there is no
+generator to re-run. Verified by sha256 before the move.
+
+**The Resend account is shared with `pliho.com`, and this is a firewall
+violation.** `GET /domains` returns both `somossha.me` and `pliho.com` verified
+under one account, one API key, one billing record. Separately,
+`lib/admin-auth.ts:29` hardcodes `ADMIN_FACTOR_EMAIL = 'developer@pliho.com'` and
+line 67 prints that address into the body of an outgoing email, so every admin
+sign-in mails a `pliho.com` address through this project's provider. Both
+providers log recipient addresses. Per the project's firewall rule, a shared
+account or email address between Somossha and a real-name-registered project
+de-anonymises the operator — this is the same exposure class as the shared
+Cloudflare nameservers, and it is currently live. Unresolved.
