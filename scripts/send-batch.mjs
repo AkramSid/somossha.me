@@ -84,13 +84,30 @@ function within1(a, b) {
 }
 
 /**
+ * A district written as its consonant initials, which no skeleton can derive.
+ *
+ * Netrokona Sadar registered unontksadar@. Dropping the vowels from Netrokona
+ * gives ntrkn, and ntk is an abbreviation of it, not a spelling of it: the two
+ * skeletons are two edits and two characters apart, so within1 rejects them
+ * and is right to. Widening that tolerance to reach this one address would
+ * also start admitting genuinely different upazilas, which is the mis-scrape
+ * this guard exists to block. An abbreviation is therefore listed, not
+ * inferred.
+ *
+ * Keyed on districtId. Add a row when an office turns out to have shortened
+ * its own district name and the guard blocks an address you have verified.
+ */
+const DISTRICT_ABBR = { netrokona: 'ntk' }
+
+/**
  * The names an address for this office might reasonably be built from.
  *
  * Two patterns the skeleton alone cannot see. A Sadar upazila's address is
  * usually the DISTRICT plus "sadar", often reversed or abbreviated:
- * unosadarlakshmipur@, unosadarchapai@, unontksadar@ for Netrokona Sadar. And
- * compass points get written in either language, so Dakshin Surma's office
- * registered unosouthshurma@.
+ * unosadarlakshmipur@, unosadarchapai@, unontksadar@ for Netrokona Sadar, the
+ * last of which is reached through DISTRICT_ABBR above. And compass points get
+ * written in either language, so Dakshin Surma's office registered
+ * unosouthshurma@.
  */
 function nameForms(row) {
   const dir = s => s
@@ -98,7 +115,9 @@ function nameForms(row) {
     .replace(/purba|purbo/g, 'east').replace(/paschim|pashchim/g, 'west')
   const out = [row.upazilaEn, dir(row.upazilaEn.toLowerCase())]
   if (/sadar$/i.test(row.upazilaEn)) {
-    out.push(row.districtEn, `${row.districtEn}sadar`, `sadar${row.districtEn}`)
+    for (const d of [row.districtEn, DISTRICT_ABBR[row.districtId]].filter(Boolean)) {
+      out.push(d, `${d}sadar`, `sadar${d}`)
+    }
   }
   return out.map(skeleton).filter(Boolean)
 }
