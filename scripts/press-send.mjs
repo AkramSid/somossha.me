@@ -8,7 +8,11 @@ import { readFileSync } from 'node:fs'
 import { send } from '../lib/mail.ts'
 
 const DIR = `${process.env.HOME}/Downloads/Somossha Outreach`
-const files = ['pitch-tbs-tanzia.txt', 'pitch-dailystar-farhan.txt', 'pitch-a2i-nahid.txt']
+// Named files override the default set. Sending one pitch must not require
+// editing this list, because the edit that selects one is also the edit that
+// can re-send the other two to people who have already had it.
+const ALL = ['pitch-tbs-tanzia.txt', 'pitch-dailystar-farhan.txt', 'pitch-a2i-nahid.txt']
+const files = process.argv.slice(2).length ? process.argv.slice(2) : ALL
 const brief = readFileSync(`${DIR}/press-brief-somossha.docx`).toString('base64')
 
 for (const f of files) {
