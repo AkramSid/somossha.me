@@ -57,12 +57,15 @@ gets terminated and the transactional path — sign-in links, receipts, right of
 reply — goes with it. Outreach rides Resend. That is now written into
 `ARCHITECTURE.md` so it does not get relitigated.
 
-### 2. Five Sherpur offices are unsent, and the only thing they need is the clock.
+### 2. Six offices are unsent, and the only thing they need is the clock.
 
 ```
 sherpur-sherpur-sadar   sherpur-nalitabari   sherpur-sreebordi
-sherpur-nokla           sherpur-jhenaigati
+sherpur-nokla           sherpur-jhenaigati   netrokona-netrokona-sadar
 ```
+
+Netrokona Sadar joins the queue because the guard bug in item 4 is fixed. It
+was never a mail problem, only a blocked address.
 
 Resend's quota resets at **00:00 UTC**, which is 8:00 PM EDT. After that:
 
@@ -74,7 +77,7 @@ node --env-file=.env.local --experimental-strip-types \
 
 The script is idempotent against `outreach/tracker.json`, so the 480 already
 contacted are skipped automatically. `--limit 10` is deliberate headroom over
-the 5 that will actually go: it costs nothing, and it means a miscount does not
+the 6 that will actually go: it costs nothing, and it means a miscount does not
 silently truncate the run.
 
 ### 3. Ten offices bounced, and the tracker will skip them forever unless you act.
@@ -103,16 +106,22 @@ Resend's API first**, not from the tracker, because the tracker does not know.
 | ---- | ------- | ------- |
 | `gopalganj-kashiani` | `unokasiani.mopa.gov.bd@gmail.com` | Genuinely broken. Two addresses collapsed into one on the government's own portal; delivers to neither office. Correctly blocked. |
 | `gaibandha-phulchari` | `uno.phulgai5@gmail.com` | Correctly blocked — the local part is not this upazila's name. |
-| `netrokona-netrokona-sadar` | `unontksadar@yahoo.com` | **Our bug.** |
+| `netrokona-netrokona-sadar` | `unontksadar@yahoo.com` | Was our bug. **Fixed in `4764b51`**, and the office is now in the send queue. |
 
-The third one is worth fixing. `scripts/send-batch.mjs`'s `nameForms()` has a
-docstring that explicitly names `unontksadar@` as the Netrokona Sadar case it
-handles — and then does not handle it. The skeleton comparison produces `ntksdr`
-from the address against `ntrknsdr` from the name, three edits apart and well
-past the `within1` tolerance. The gap is that `ntk` is an *abbreviation* of
-Netrokona, and a consonant skeleton has no concept of abbreviation. The fix
-belongs in `nameForms()` as an explicit alias rather than as a loosening of
-`within1`, which would start letting real mis-scrapes through.
+The third one was worth fixing, and is done. `scripts/send-batch.mjs`'s
+`nameForms()` had a docstring that explicitly named `unontksadar@` as the
+Netrokona Sadar case it handled, and then did not handle it. The skeleton
+comparison produces `ntksdr` from the address against `ntrknsdr` from the name:
+two edits and two characters apart, so `within1`'s length check rejected the
+pair before it counted anything. (Last session's handoff said three edits. It
+is two, and the distinction matters, because two is exactly the tolerance
+somebody would be tempted to widen `within1` to.)
+
+The gap is that `ntk` is an *abbreviation* of Netrokona, and a consonant
+skeleton has no concept of abbreviation. The fix is `DISTRICT_ABBR`, an
+explicit table keyed on `districtId`, rather than a looser `within1`, which
+would start letting real mis-scrapes through. Verified across all 509 rows with
+the tracker bypassed: blocked drops from 3 to 2 and no other row moves.
 
 ### 5. Two OpSec firewall violations, both live, neither fixed.
 
@@ -363,6 +372,5 @@ disagree with the tag sequence. Both are real; they count different things.
 5. **Split the Resend account.** Somossha needs its own; the shared tenancy is a
    firewall violation and a quota tax at the same time.
 6. **Announce the privacy change** on the homepage, as the privacy page promises.
-7. **Fix the `unontksadar` guard bug** in `nameForms()` — an alias, not a looser
-   tolerance — which recovers Netrokona Sadar.
+7. ~~Fix the `unontksadar` guard bug.~~ Done, `4764b51`.
 8. **Wire `officeNotice`.** Right of reply is a content rule, not a feature.
