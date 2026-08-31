@@ -112,6 +112,12 @@ export default function StructuredData({ lang }: { lang: Lang }) {
       isAccessibleForFree: true,
       inLanguage: ['bn-BD', 'en'],
       spatialCoverage: { '@type': 'Place', name: 'Bangladesh' },
+      // Covers THIS COMPILATION — the ledger as an assembled, dated set of rows
+      // — and not the copyright in any individual submission, which the site
+      // never asked a citizen to reassign. Attribution is the point rather than
+      // a formality: a figure lifted from here without a link back becomes an
+      // unsourced claim about a named public office, which helps nobody.
+      license: 'https://creativecommons.org/licenses/by/4.0/',
       // No `distribution`: the CSV routes are keyed and unpublished, and
       // advertising a download that answers 404 is a broken promise to a
       // crawler as much as to a person.
