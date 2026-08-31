@@ -239,7 +239,7 @@ export default function Dropdown({
         // min-w-max so a narrow field (the feed filters are 11rem) does not
         // truncate its own options; capped at the viewport so it cannot.
         <div
-          className={`rounded-surface absolute left-0 z-30 flex w-full max-w-[calc(100vw-2.5rem)] min-w-max flex-col border border-line bg-paper shadow-lg ${
+          className={`absolute left-0 z-30 flex w-full max-w-[calc(100vw-2.5rem)] min-w-max flex-col border border-line bg-paper shadow-lg ${
             drop === 'up' ? 'bottom-full border-b-0' : 'top-full border-t-0'
           }`}
           style={{ maxHeight: room }}

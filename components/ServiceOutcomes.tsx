@@ -49,11 +49,11 @@ export default function ServiceOutcomes({
       <section className="mt-24">
         <h2>{s.svc.title}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-mute">{s.svc.lead}</p>
-        <div className="rounded-surface mt-8 flex flex-col items-center gap-3 border border-dashed border-line px-6 py-12 text-center">
+        <div className="mt-8 flex flex-col items-center gap-3 border border-dashed border-line px-6 py-12 text-center">
           <p className="mb-0 text-sm text-ink-mute">{s.svc.empty}</p>
           <Link
             href={path(lang, '/served')}
-            className="rounded-surface bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep"
+            className="bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep"
           >
             {s.svc.addYours}
           </Link>
@@ -119,7 +119,7 @@ export default function ServiceOutcomes({
       {/* The question ghush.site raises and cannot settle. Shown only once
           enough people have actually refused for the share to mean anything. */}
       {rateIsShowable(r.refusingWorks) && (
-        <div className="rounded-surface mt-4 border border-brand/30 bg-brand-tint p-5 sm:p-6">
+        <div className="mt-4 border border-brand/30 bg-brand-tint p-5 sm:p-6">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <p className="tnum mb-0 text-3xl font-extrabold text-brand">
               {f.num(Math.round(r.refusingWorks.pct ?? 0))}%
@@ -135,7 +135,7 @@ export default function ServiceOutcomes({
       {/* The grid. Two axes that used to be one conflated field. */}
       <h3 className="mt-10 text-base">{s.svc.gridTitle}</h3>
       <p className="mt-1.5 mb-4 max-w-3xl text-sm leading-relaxed text-ink-mute">{s.svc.gridNote}</p>
-      <div className="rounded-surface overflow-x-auto border border-line">
+      <div className="overflow-x-auto border border-line">
         <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-line bg-paper-dim">
@@ -216,7 +216,7 @@ export default function ServiceOutcomes({
       </div>
 
       {/* Not decoration. See the header comment. */}
-      <div className="rounded-surface mt-6 border border-line bg-paper-dim p-5">
+      <div className="mt-6 border border-line bg-paper-dim p-5">
         <p className="mb-2 text-sm leading-relaxed text-ink-soft">{s.svc.denominatorNote}</p>
         <p className="mb-0 text-xs text-ink-mute">
           {s.svc.fromWhere(f.num(totals.fromReports), f.num(totals.fromLogs))}
@@ -226,7 +226,7 @@ export default function ServiceOutcomes({
       <div className="mt-5">
         <Link
           href={path(lang, '/served')}
-          className="rounded-surface inline-flex items-center gap-2 border border-line px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+          className="inline-flex items-center gap-2 border border-line px-4 py-2.5 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand"
         >
           {s.svc.addYours}
         </Link>
@@ -242,7 +242,7 @@ function Stat({
   const f = fmt(lang)
   const show = rateIsShowable(rate)
   return (
-    <div className={`rounded-surface border p-5 ${good ? 'border-line bg-paper' : 'border-brand/25 bg-brand-tint/50'}`}>
+    <div className={`border p-5 ${good ? 'border-line bg-paper' : 'border-brand/25 bg-brand-tint/50'}`}>
       <p className="mb-0 text-xs tracking-wide text-ink-mute uppercase">{label}</p>
       {show ? (
         <>
@@ -274,7 +274,7 @@ function Marginal({
   const f = fmt(lang)
   const max = Math.max(1, ...rows.map(r => r.n))
   return (
-    <div className="rounded-surface border border-line bg-paper p-5">
+    <div className="border border-line bg-paper p-5">
       <h4 className="mb-4 text-[11px] leading-none font-semibold tracking-[0.08em] text-ink-mute uppercase">
         {title}
       </h4>

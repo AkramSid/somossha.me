@@ -129,7 +129,7 @@ export default function LiveFeed({
           {/* The ping runs only while nothing is layered over it. A looping
               animation behind a backdrop-filter forces the blurred panel to
               re-sample every frame, which reads as the overlay vibrating. */}
-          <span className="rounded-surface inline-flex items-center gap-1.5 border border-brand/30 bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand">
+          <span className="inline-flex items-center gap-1.5 border border-brand/30 bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand">
             <span className="relative flex h-1.5 w-1.5">
               {!peek && (
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-70" />
@@ -172,23 +172,23 @@ export default function LiveFeed({
       )}
 
       {rows.length === 0 ? (
-        <div className="rounded-surface mt-8 flex flex-col items-center gap-3 border border-dashed border-line px-6 py-12 text-center">
+        <div className="mt-8 flex flex-col items-center gap-3 border border-dashed border-line px-6 py-12 text-center">
           <p className="mb-0 text-sm text-ink-mute">{s.home.liveEmpty}</p>
           <Link
             href={path(lang, '/report')}
-            className="rounded-surface bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep"
+            className="bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep"
           >
             {s.home.ctaReport}
           </Link>
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-surface mt-6 flex flex-col items-center gap-3 border border-dashed border-line px-6 py-12 text-center">
+        <div className="mt-6 flex flex-col items-center gap-3 border border-dashed border-line px-6 py-12 text-center">
           <p className="mb-0 text-sm text-ink-mute">{s.home.filterNone}</p>
           {hasAnyFilter(filters) && (
             <button
               type="button"
               onClick={() => setFilters(EMPTY_FILTERS)}
-              className="rounded-surface border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+              className="border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-brand hover:text-brand"
             >
               {s.home.filterClear}
             </button>
@@ -267,7 +267,7 @@ function Cards({ rows, fresh, lang, onOpen }: ListProps) {
                  edge down one side was styling it as a product tile. A new
                  arrival is marked by the tint and a brand-tinted border, which
                  is where "new" now lives. */
-              className={`rounded-surface group relative flex h-full w-full flex-col overflow-hidden border p-5 text-left transition ${
+              className={`group relative flex h-full w-full flex-col overflow-hidden border p-5 text-left transition ${
                 isNew
                   ? 'border-brand/40 bg-brand-tint'
                   : 'border-line bg-paper hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_12px_30px_-12px_rgba(17,17,17,0.18)]'
@@ -281,7 +281,7 @@ function Cards({ rows, fresh, lang, onOpen }: ListProps) {
                   {[office, district].filter(Boolean).join(' · ')}
                 </span>
                 {r.hasEvidence && (
-                  <span className="rounded-surface border border-brand/30 bg-brand-tint px-2 py-0.5 font-medium text-brand">
+                  <span className="border border-brand/30 bg-brand-tint px-2 py-0.5 font-medium text-brand">
                     {s.rv.evidence}
                   </span>
                 )}
@@ -296,7 +296,7 @@ function Cards({ rows, fresh, lang, onOpen }: ListProps) {
               {r.categories.length > 0 && (
                 <ul className="mt-3 flex flex-wrap gap-1.5">
                   {r.categories.slice(0, 3).map(c => (
-                    <li key={c} className="rounded-surface border border-line bg-paper-dim px-2 py-0.5 text-[11px] text-ink-mute">
+                    <li key={c} className="border border-line bg-paper-dim px-2 py-0.5 text-[11px] text-ink-mute">
                       {pick(categoryById(c), lang) || c}
                     </li>
                   ))}
@@ -370,7 +370,7 @@ function Table({ rows, fresh, lang, onOpen }: ListProps) {
   const s = strings(lang)
   const f = fmt(lang)
   return (
-    <div className="rounded-surface mt-8 overflow-x-auto border border-line">
+    <div className="mt-8 overflow-x-auto border border-line">
       <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-line bg-paper-dim">
@@ -402,7 +402,7 @@ function Table({ rows, fresh, lang, onOpen }: ListProps) {
                   <span className="flex items-start gap-2">
                     <span className="font-medium text-ink">{r.subject}</span>
                     {r.hasEvidence && (
-                      <span className="rounded-surface mt-0.5 shrink-0 border border-brand/30 bg-brand-tint px-1.5 py-0.5 text-[10px] font-medium text-brand">
+                      <span className="mt-0.5 shrink-0 border border-brand/30 bg-brand-tint px-1.5 py-0.5 text-[10px] font-medium text-brand">
                         {s.rv.evidence}
                       </span>
                     )}

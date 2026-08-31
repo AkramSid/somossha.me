@@ -217,7 +217,7 @@ export default async function ReportView({ params, searchParams }: {
       {/* ---- header ------------------------------------------------------ */}
       <header className="mx-auto max-w-3xl lg:mx-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <span className="rounded-surface shrink-0 border border-brand bg-brand-tint px-3 py-1 text-xs font-semibold text-brand">
+          <span className="shrink-0 border border-brand bg-brand-tint px-3 py-1 text-xs font-semibold text-brand">
             {pick(state, lang)}
           </span>
           <span className="text-xs text-ink-mute">
@@ -232,7 +232,7 @@ export default async function ReportView({ params, searchParams }: {
           <CostChip id={r.serviceCost} lang={lang} />
           <AbuseChip id={r.abuse} lang={lang} />
           {r.categories.map(c => (
-            <li key={c} className="rounded-surface border border-line bg-paper px-3 py-1 text-sm text-ink-soft">
+            <li key={c} className="border border-line bg-paper px-3 py-1 text-sm text-ink-soft">
               {pick(categoryById(c), lang) || c}
             </li>
           ))}
@@ -284,7 +284,7 @@ export default async function ReportView({ params, searchParams }: {
                 <div className="mb-1 flex items-center gap-2">
                   <p className="mb-0 text-[11px] tracking-wide text-ink-mute uppercase">{x.label}</p>
                   {x.estimate && (
-                    <span className="rounded-surface border border-line px-1.5 py-0.5 text-[10px] text-ink-mute">
+                    <span className="border border-line px-1.5 py-0.5 text-[10px] text-ink-mute">
                       {s.home.estimate}
                     </span>
                   )}
@@ -307,7 +307,7 @@ export default async function ReportView({ params, searchParams }: {
       {/* ---- charter gap --------------------------------------------------
           Promise against reality, from the board on the office wall. */}
       {over != null && over > 0 && (
-        <section className="rounded-surface mt-5 border border-brand/30 bg-brand-tint p-5 sm:p-6">
+        <section className="mt-5 border border-brand/30 bg-brand-tint p-5 sm:p-6">
           <h2 className="mb-3 text-[11px] font-semibold tracking-[0.08em] text-brand uppercase">
             {s.gap.title}
           </h2>
@@ -340,7 +340,7 @@ export default async function ReportView({ params, searchParams }: {
           </section>
 
           {justReplied && r.replyBody && (
-            <section className="rounded-surface mt-12 border border-brand bg-brand-tint p-5 sm:p-6">
+            <section className="mt-12 border border-brand bg-brand-tint p-5 sm:p-6">
               <h2 className="mt-0 text-xl">{s.reply.thanks}</h2>
               <p className="mt-2 mb-0 text-sm text-ink-soft">{s.reply.received}</p>
             </section>
@@ -357,7 +357,7 @@ export default async function ReportView({ params, searchParams }: {
               block of text on the site written by the accused party, and it gets
               no markdown, no links and no HTML. */}
           {r.replyBody && (
-            <section className="rounded-surface mt-12 border border-brand/30 bg-brand-tint p-5 sm:p-6">
+            <section className="mt-12 border border-brand/30 bg-brand-tint p-5 sm:p-6">
               <h2 className="mt-0">{s.reply.heading}</h2>
               <p className="mt-1.5 mb-4 text-sm text-ink-mute">
                 {r.replyDesignation}
@@ -374,7 +374,7 @@ export default async function ReportView({ params, searchParams }: {
               it rather than leaving a silence the reader has to interpret as
               either "no notice was sent" or "they ignored it". */}
           {!r.replyBody && r.replyRequestedAt && (
-            <section className="rounded-surface mt-12 border border-line p-5 sm:p-6">
+            <section className="mt-12 border border-line p-5 sm:p-6">
               <h2 className="mt-0 text-base">{s.reply.heading}</h2>
               <p className="mt-1.5 mb-0 text-sm text-ink-mute">
                 {s.reply.awaiting} {s.reply.requestedOn} {f.date(r.replyRequestedAt.slice(0, 10))}
@@ -411,7 +411,7 @@ export default async function ReportView({ params, searchParams }: {
           {/* The ladder. A report that names a remedy is worth more than one
               that only records a grievance. */}
           {escalationPath(r.officeId).length > 0 && (
-            <section className="rounded-surface no-print mt-12 border border-brand/30 bg-brand-tint p-5 sm:p-6">
+            <section className="no-print mt-12 border border-brand/30 bg-brand-tint p-5 sm:p-6">
               <h3 className="mb-4 text-base">{s.rv.escalateTitle}</h3>
               {/* THE ARROW TRAILS ITS CHIP, it does not lead the next one.
                   A wrapping chain that puts the separator before each step
@@ -425,7 +425,7 @@ export default async function ReportView({ params, searchParams }: {
                   <li key={o.id} className="flex min-w-0 items-center gap-2">
                     {/* i === 0 is the office complained about, i === 1 is the
                         first place to take it, which is the one to press. */}
-                    <span className={`rounded-surface max-w-full truncate border px-3 py-1 ${
+                    <span className={`max-w-full truncate border px-3 py-1 ${
                       i === 0 ? 'border-line bg-paper text-ink-mute'
                       : i === 1 ? 'border-brand bg-brand text-white'
                       : 'border-line bg-paper text-ink-soft'}`}>
@@ -442,7 +442,7 @@ export default async function ReportView({ params, searchParams }: {
           )}
 
           {/* If the ranking cannot be explained on the page it should not be used. */}
-          <section className="rounded-surface mt-12 border border-line bg-paper-dim p-5 sm:p-6">
+          <section className="mt-12 border border-line bg-paper-dim p-5 sm:p-6">
             <h3 className="text-base">{s.rv.rankTitle}</h3>
             <ul className="mt-4 space-y-2 text-sm">
               {parts.map(part => (
@@ -464,7 +464,7 @@ export default async function ReportView({ params, searchParams }: {
           </section>
 
           {r.reviewNote && (
-            <section className="rounded-surface mt-8 border border-brand/30 bg-brand-tint p-5 sm:p-6">
+            <section className="mt-8 border border-brand/30 bg-brand-tint p-5 sm:p-6">
               <h3 className="text-base">{s.rv.reviewNote}</h3>
               <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{r.reviewNote}</p>
             </section>

@@ -94,13 +94,13 @@ export default function ReportPicker({
       <input type="hidden" name="reportId" value={value} />
 
       {chosen ? (
-        <div className="rounded-surface flex flex-wrap items-center gap-x-3 gap-y-2 border border-brand bg-brand-tint px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border border-brand bg-brand-tint px-4 py-3">
           <span className="font-mono text-sm font-semibold text-brand">{chosen.id}</span>
           <span className="min-w-0 flex-1 text-sm text-ink">{chosen.subject}</span>
           <button
             type="button"
             onClick={() => { onChange(''); setQ(''); setOpen(true) }}
-            className="rounded-surface shrink-0 border border-brand/40 bg-paper px-3 py-1 text-xs font-medium text-brand transition hover:bg-brand hover:text-white"
+            className="shrink-0 border border-brand/40 bg-paper px-3 py-1 text-xs font-medium text-brand transition hover:bg-brand hover:text-white"
           >
             {s.petition.changeReport}
           </button>
@@ -128,7 +128,7 @@ export default function ReportPicker({
               role="combobox"
               aria-expanded={open}
               aria-controls={listId}
-              className="rounded-surface w-full border border-line bg-paper py-2.5 pr-3 pl-9 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand"
+              className="w-full border border-line bg-paper py-2.5 pr-3 pl-9 text-ink outline-none transition placeholder:text-ink-mute focus:border-brand"
             />
           </label>
 
@@ -136,7 +136,7 @@ export default function ReportPicker({
             <ul
               id={listId}
               role="listbox"
-              className="rounded-surface absolute z-20 mt-1.5 max-h-72 w-full overflow-y-auto border border-line bg-paper py-1 shadow-lg"
+              className="absolute z-20 mt-1.5 max-h-72 w-full overflow-y-auto border border-line bg-paper py-1 shadow-lg"
             >
               <li>
                 <button

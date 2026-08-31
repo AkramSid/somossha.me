@@ -50,7 +50,7 @@ export default async function Transparency({
       <h1 className="text-3xl">{s.grid.title}</h1>
       <p className="mt-3 max-w-3xl text-ink-soft">{s.grid.lead}</p>
 
-      <div className="rounded-surface mt-6 grid gap-3 border border-line bg-paper-dim p-5 sm:grid-cols-2">
+      <div className="mt-6 grid gap-3 border border-line bg-paper-dim p-5 sm:grid-cols-2">
         <div>
           <h2 className="text-lg">{s.offices.howTitle}</h2>
           <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.grid.method}</p>

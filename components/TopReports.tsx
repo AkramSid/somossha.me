@@ -121,7 +121,7 @@ export default function TopReports({
           <button
             type="button"
             onClick={() => { setDivision(''); setDistrict(''); setUpazila('') }}
-            className="rounded-surface border border-line bg-paper px-3 py-2.5 text-sm text-ink-soft transition hover:border-brand hover:text-brand"
+            className="border border-line bg-paper px-3 py-2.5 text-sm text-ink-soft transition hover:border-brand hover:text-brand"
           >
             {s.home.filterClear}
           </button>
@@ -129,7 +129,7 @@ export default function TopReports({
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-surface flex h-32 items-center justify-center border border-dashed border-line px-4 text-center text-sm text-ink-mute">
+        <div className="flex h-32 items-center justify-center border border-dashed border-line px-4 text-center text-sm text-ink-mute">
           {place ? s.home.noneHere(place[lang]) : s.home.noReports}
         </div>
       ) : (
@@ -173,7 +173,7 @@ export default function TopReports({
                         happened to them, which is the strongest signal here and
                         was reading as the weakest. */}
                     {r.confirms > 0 && (
-                      <span className="rounded-surface tnum border border-brand/30 bg-brand-tint px-2 py-0.5 font-medium text-brand">
+                      <span className="tnum border border-brand/30 bg-brand-tint px-2 py-0.5 font-medium text-brand">
                         {s.home.confirmedBy(f.num(r.confirms))}
                       </span>
                     )}

@@ -431,7 +431,7 @@ function IconButton({
       aria-label={label}
       aria-expanded={expanded}
       disabled={disabled}
-      className="rounded-surface inline-flex h-7 w-7 items-center justify-center border border-transparent text-ink-mute transition hover:border-line hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:opacity-50"
+      className="inline-flex h-7 w-7 items-center justify-center border border-transparent text-ink-mute transition hover:border-line hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:opacity-50"
     >
       {children}
     </button>

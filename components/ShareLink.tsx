@@ -73,7 +73,7 @@ export default function ShareLink({
       onClick={go}
       title={copied ? s.shareCopied : s.share}
       aria-label={copied ? s.shareCopied : s.share}
-      className={`rounded-surface inline-flex h-8 w-8 shrink-0 items-center justify-center border border-transparent text-ink-mute transition hover:border-line hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none ${className}`}
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center border border-transparent text-ink-mute transition hover:border-line hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none ${className}`}
     >
       {copied ? <Tick /> : canShare ? <Share /> : <LinkIcon />}
     </button>

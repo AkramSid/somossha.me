@@ -40,7 +40,7 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
       <h1 className="text-3xl">{s.petition.title}</h1>
       <p className="mt-3 max-w-3xl text-ink-soft">{s.petition.lead}</p>
       <Link href={p('/petition/new')}
-            className="rounded-surface mt-6 inline-block bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+            className="mt-6 inline-block bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
         {s.petition.startNew}
       </Link>
 
@@ -54,7 +54,7 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
       {/* The same shape as the transparency index: the method sits above the
           instrument, in the reader's language, rather than in a help page
           nobody opens. */}
-      <div className="rounded-surface mt-6 grid gap-6 border border-line bg-paper-dim p-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-6 border border-line bg-paper-dim p-5 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <h2 className="text-lg">{s.petition.howTitle}</h2>
           <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.petition.howNote}</p>
@@ -70,7 +70,7 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
       </div>
 
       {list.length === 0 ? (
-        <p className="rounded-surface mt-12 border border-dashed border-line px-6 py-12 text-center text-sm text-ink-mute">{s.petition.none}</p>
+        <p className="mt-12 border border-dashed border-line px-6 py-12 text-center text-sm text-ink-mute">{s.petition.none}</p>
       ) : (
         <ul className="mt-10 grid gap-4 lg:grid-cols-2">
           {list.map(pt => {
@@ -85,7 +85,7 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
               // `relative`, with the share control positioned over the card
               // rather than inside the Link. Nesting a button inside an anchor
               // is invalid HTML and browsers resolve it by dropping one of them.
-              <li key={pt.id} className="rounded-surface relative border border-line p-5 transition hover:border-brand">
+              <li key={pt.id} className="relative border border-line p-5 transition hover:border-brand">
                 <ShareLink
                   url={path(lang, `/petition/${pt.id}`)}
                   title={pt.title}
@@ -122,7 +122,7 @@ export default async function Petitions({ params }: { params: Promise<{ lang: st
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-surface border border-line bg-paper-dim px-4 py-3">
+    <div className="border border-line bg-paper-dim px-4 py-3">
       <p className="mb-1 text-xs tracking-wide text-ink-mute uppercase">{label}</p>
       <p className="mb-0 text-2xl font-bold">{value}</p>
     </div>

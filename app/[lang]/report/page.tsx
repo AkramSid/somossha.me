@@ -238,7 +238,7 @@ export default function ReportPage() {
 
           <div data-step="3" hidden={step !== 3} className="space-y-12">
   {losses.size === 0 && !serviceGrid ? (
-    <p className="rounded-surface border border-dashed border-line px-4 py-6 text-center text-sm text-ink-mute">{s.form.pickKindFirst}</p>
+    <p className="border border-dashed border-line px-4 py-6 text-center text-sm text-ink-mute">{s.form.pickKindFirst}</p>
   ) : null}
 
           {losses.has('citizen_money') && (
@@ -351,7 +351,7 @@ export default function ReportPage() {
           <Field label={s.form.qEvidence} error={err('evidenceKinds')}>
             <div className="flex flex-wrap gap-2">
               {EVIDENCE_KINDS.map(e => (
-                <label key={e.id} className="rounded-surface cursor-pointer border border-line px-3 py-1.5 text-sm text-ink-soft transition has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
+                <label key={e.id} className="cursor-pointer border border-line px-3 py-1.5 text-sm text-ink-soft transition has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white">
                   <input type="checkbox" name="evidenceKinds" value={e.id} className="sr-only" />
                   {pick(e, lang)}
                 </label>
@@ -376,11 +376,11 @@ export default function ReportPage() {
         </div>
 
         {stepError && (
-          <p className="rounded-surface mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{stepError}</p>
+          <p className="mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{stepError}</p>
         )}
 
         {result && !result.ok && Object.keys(result.errors).length > 0 && (
-          <p className="rounded-surface mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
+          <p className="mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
         )}
 
         {/* Back on the left, forward on the right, and the submit button exists
@@ -391,7 +391,7 @@ export default function ReportPage() {
             <button
               type="button"
               onClick={() => go(step - 1)}
-              className="rounded-surface border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+              className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand"
             >
               {s.form.back}
             </button>
@@ -401,14 +401,14 @@ export default function ReportPage() {
               <button
                 type="button"
                 onClick={next}
-                className="rounded-surface bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep"
+                className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep"
               >
                 {s.form.next}
               </button>
             ) : (
               <button
                 type="submit" disabled={pending}
-                className="rounded-surface bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
+                className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-50"
               >
                 {pending ? s.form.submitting : s.form.submit}
               </button>
@@ -450,7 +450,7 @@ function Choice({
   return (
     <label className="group relative block cursor-pointer">
       <input type="radio" name={name} value={value} className="peer sr-only" />
-      <div className="rounded-surface border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
+      <div className="border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
@@ -492,7 +492,7 @@ function Success({
           once, it is the only way back to the complaint, and asking someone to
           drag-select six characters of tracking-widest monospace on a phone is
           how a number gets written down wrong. */}
-      <div className="rounded-surface mt-8 border border-line bg-paper-dim p-6">
+      <div className="mt-8 border border-line bg-paper-dim p-6">
         <p className="mb-1 text-sm text-ink-mute">{s.form.yourId}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p className="tnum mb-0 font-mono text-4xl font-extrabold tracking-widest text-brand">{id}</p>
@@ -501,7 +501,7 @@ function Success({
             lang={lang}
             label={s.rv.copyId}
             mono={false}
-            className="rounded-surface border border-line bg-paper px-4 py-2.5 text-sm font-medium text-ink-soft hover:border-brand"
+            className="border border-line bg-paper px-4 py-2.5 text-sm font-medium text-ink-soft hover:border-brand"
           />
         </div>
       </div>
@@ -521,10 +521,10 @@ function Success({
       )}
       <p className="text-ink-soft">{s.form.notPublished}</p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href={path(lang, `/track?id=${id}`)} className="rounded-surface bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
+        <Link href={path(lang, `/track?id=${id}`)} className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
           {s.form.viewReport}
         </Link>
-        <Link href={path(lang, '/')} className="rounded-surface border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
+        <Link href={path(lang, '/')} className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand">
           {s.form.backHome}
         </Link>
       </div>

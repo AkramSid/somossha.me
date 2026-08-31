@@ -79,7 +79,7 @@ export default async function Reply({ params }: { params: Promise<{ lang: string
       <h1 className="text-3xl">{s.reply.title}</h1>
       <p className="mt-3 text-ink-soft">{s.reply.lead}</p>
 
-      <section className="rounded-surface mt-8 border border-line p-4">
+      <section className="mt-8 border border-line p-4">
         <h2 className="text-sm font-semibold">{s.reply.complaint}</h2>
         <p className="mt-2 mb-3 text-lg leading-snug">{target.subject}</p>
         <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">

@@ -133,7 +133,7 @@ export default function ServedPage() {
       {/* The reason to fill this in stays ABOVE the form on every width. The
           reference panels beside it are for a reader who wants them; this one
           is the argument for answering at all, and it is not optional reading. */}
-      <div className="rounded-surface mt-8 max-w-3xl border border-line bg-paper-dim p-5 sm:p-6">
+      <div className="mt-8 max-w-3xl border border-line bg-paper-dim p-5 sm:p-6">
         <h2 className="mb-2 text-sm font-semibold tracking-wide text-ink-mute uppercase">
           {s.served.whyTitle}
         </h2>
@@ -235,10 +235,10 @@ export default function ServedPage() {
         </div>
 
         {stepError && (
-          <p className="rounded-surface mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{stepError}</p>
+          <p className="mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{stepError}</p>
         )}
         {result && !result.ok && (
-          <p className="rounded-surface mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
+          <p className="mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
         )}
 
         {/* Back left, forward right, and the submit exists only on the last
@@ -248,7 +248,7 @@ export default function ServedPage() {
             <button
               type="button"
               onClick={() => go(step - 1)}
-              className="rounded-surface border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand"
+              className="border border-line px-5 py-3 font-medium text-ink-soft transition hover:border-brand hover:text-brand"
             >
               {s.form.back}
             </button>
@@ -258,14 +258,14 @@ export default function ServedPage() {
               <button
                 type="button"
                 onClick={next}
-                className="rounded-surface bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep"
+                className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep"
               >
                 {s.form.next}
               </button>
             ) : (
               <button
                 type="submit" disabled={pending}
-                className="rounded-surface bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-60"
+                className="bg-brand px-6 py-3 font-medium text-white transition hover:bg-brand-deep disabled:opacity-60"
               >
                 {pending ? s.served.sending : s.served.submit}
               </button>
@@ -276,19 +276,19 @@ export default function ServedPage() {
       </div>
 
       <aside className="max-w-2xl space-y-6">
-        <section className="rounded-surface border border-line bg-paper-dim p-5">
+        <section className="border border-line bg-paper-dim p-5">
           <h2 className="text-lg">{s.served.rateTitle}</h2>
           <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">
             {s.served.rateNote(fmt(lang).num(MIN_FOR_RATE))}
           </p>
         </section>
 
-        <section className="rounded-surface border border-line bg-paper-dim p-5">
+        <section className="border border-line bg-paper-dim p-5">
           <h2 className="text-lg">{s.served.keptTitle}</h2>
           <p className="mt-2 mb-0 text-sm leading-relaxed text-ink-soft">{s.served.keptNote}</p>
         </section>
 
-        <section className="rounded-surface border border-line bg-paper-dim p-5">
+        <section className="border border-line bg-paper-dim p-5">
           <h2 className="text-lg">{s.served.pairTitle}</h2>
           <p className="mt-2 mb-4 text-sm leading-relaxed text-ink-soft">{s.served.pairNote}</p>
           <p className="mb-0 text-sm">
@@ -315,10 +315,10 @@ function Done({ lang }: { lang: Lang }) {
       <h1 className="text-3xl">{s.served.doneTitle}</h1>
       <p className="mt-4 text-ink-soft">{s.served.doneNote}</p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href={path(lang, '/served')} className="rounded-surface border border-line px-5 py-2.5 text-sm transition hover:border-brand hover:text-brand">
+        <Link href={path(lang, '/served')} className="border border-line px-5 py-2.5 text-sm transition hover:border-brand hover:text-brand">
           {s.served.another}
         </Link>
-        <Link href={path(lang, '/')} className="rounded-surface bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
+        <Link href={path(lang, '/')} className="bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
           {s.served.toLedger}
         </Link>
       </div>
@@ -359,7 +359,7 @@ function Choice({
   return (
     <label className="group relative block cursor-pointer">
       <input type="radio" name={name} value={value} className="peer sr-only" />
-      <div className="rounded-surface border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
+      <div className="border border-line bg-paper px-4 py-3 transition peer-checked:border-brand peer-checked:bg-brand-tint peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 hover:border-brand/50">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-line-firm/30">
             <span className="h-2 w-2 rounded-full bg-transparent transition group-has-[:checked]:bg-brand" />
