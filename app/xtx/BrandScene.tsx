@@ -15,14 +15,18 @@ import { Mark } from '@/components/Logo'
  * would hand an attacker exactly the two addresses worth phishing to reach
  * this dashboard.
  */
-export function BrandDiagram({ lit }: { lit?: 'login' | 'factor' | 'both' }) {
+export function BrandDiagram({ lit, className }: { lit?: 'login' | 'factor' | 'both'; className?: string }) {
   const leftLit = lit === 'login' || lit === 'both'
   const rightLit = lit === 'factor' || lit === 'both'
   const on = 'var(--color-brand)'
   const off = 'var(--color-line)'
 
   return (
-    <svg viewBox="0 0 1000 360" width="100%" height="auto" role="presentation" aria-hidden="true">
+    /* The caller can cap the height against the viewport. preserveAspectRatio
+       is the default, so a clamped height scales the drawing down and centres
+       it rather than cropping anything off. */
+    <svg viewBox="0 0 1000 360" width="100%" height="auto" className={className}
+         role="presentation" aria-hidden="true">
       <rect x="24" y="24" width="952" height="312" fill="none" stroke={off} strokeWidth="1.5" />
       {[[24, 24], [976, 24], [24, 336], [976, 336]].map(([x, y]) => (
         <rect key={`${x}-${y}`} x={x - 5} y={y - 5} width="10" height="10" fill="none" stroke={off} strokeWidth="1.5" />

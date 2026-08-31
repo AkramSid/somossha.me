@@ -34,9 +34,22 @@ const COOKIE = 'xtx_session'
 
 const adminUrl = (): string => process.env.NEXT_PUBLIC_ADMIN_URL || 'https://xtx.somossha.me'
 
-/** Starts a sign-in: mails both halves at once. Either may be clicked first. */
-export async function startChallenge(): Promise<{ ok: boolean }> {
-  if (!admin) return { ok: false }
+/**
+ * Starts a sign-in: mails both halves at once. Either may be clicked first.
+ *
+ * The failure REASON comes back, because the three ways this can fail need
+ * three different things done about them and the page used to name all three
+ * at once. A sign-in that said "the database is unreachable, or the providers
+ * are out of quota" was, in fact, neither: the database was fine and one
+ * provider had capacity, but ZEPTOMAIL_TOKEN was never set in production, so
+ * the only path left was the one Resend had already capped for the day. That
+ * took a shell session to work out from a message that had already listed the
+ * wrong two causes.
+ */
+export type ChallengeFail = 'no-db' | 'db-write' | 'mail'
+
+export async function startChallenge(): Promise<{ ok: boolean; reason?: ChallengeFail }> {
+  if (!admin) return { ok: false, reason: 'no-db' }
 
   const loginToken = newToken()
   const factorToken = newToken()
@@ -47,7 +60,7 @@ export async function startChallenge(): Promise<{ ok: boolean }> {
     factor_hash: hash(factorToken),
     expires_at: expiresAt,
   })
-  if (error) return { ok: false }
+  if (error) return { ok: false, reason: 'db-write' }
 
   const base = adminUrl()
   const loginUrl = `${base}/verify/login?t=${loginToken}`
@@ -91,7 +104,7 @@ export async function startChallenge(): Promise<{ ok: boolean }> {
   // pre-migration insert failure was, just one layer further out.
   const loginOk = loginRes.status === 'fulfilled' && !loginRes.value.error
   const factorOk = factorRes.status === 'fulfilled' && !factorRes.value.error
-  if (!loginOk || !factorOk) return { ok: false }
+  if (!loginOk || !factorOk) return { ok: false, reason: 'mail' }
 
   return { ok: true }
 }
