@@ -2344,7 +2344,7 @@ The wording keeps "no third-party trackers", and that stays true on a technicali
 worth recording: in production the beacon is served **first-party** from
 `/_vercel/insights/script.js` by the company already hosting the site, so no new
 party observes a visit and the CSP needs no additional host. Only the dev build
-loads `va.vercel-scripts.com/v1/script.debug.js`, which the CSP blocks — expect a
+loads `va.vercel-scripts.com/v1/script.debug.js`, which the CSP blocks, expect a
 console error locally and no failure in production. The IP sentence is deliberately
 tied to the existing abuse-prevention section, because Vercel derives a
 daily-rotating visitor digest, which is the same construction the rate limiter
@@ -2363,7 +2363,7 @@ Delivery state is measured instead, which needs no pixel.
 
 **Delivery is verified from the provider, never inferred from the tracker.** A
 tracker row means the API accepted the message, not that it arrived. Sweeping all
-190 Resend sends for `last_event` found **10 bounced** — so reach is 470 of 488,
+190 Resend sends for `last_event` found **10 bounced**, so reach is 470 of 488,
 not 480. The tracker records all ten as `sent`, which means the idempotency guard
 will skip them forever and nothing in the current setup will ever surface them
 again. The 290 sent via ZeptoMail cannot be checked at all: the token is a
@@ -2378,7 +2378,7 @@ that claims to be measured needs an inbound path built first.
 
 **The Dataset carries a licence, scoped to the compilation.** Search Console flags
 a `Dataset` with no `license`. It is CC BY 4.0, and the comment scopes it to *this
-compilation* — the ledger as an assembled set of dated rows — not to copyright in
+compilation*, the ledger as an assembled set of dated rows, not to copyright in
 any individual submission, which no citizen was asked to reassign. You can license
 a compilation you built without owning the contributions in it. Attribution is
 load-bearing rather than decorative: a figure lifted with no link back becomes an
@@ -2386,7 +2386,7 @@ unsourced claim about a named public office.
 
 **The outreach letter lives in the repo, not `/tmp`.** `outreach/letter-c861c4.pdf`.
 Both send scripts previously read it from `/tmp`, which empties on reboot, and the
-resulting failure is quiet and misleading — the script throws before the first
+resulting failure is quiet and misleading, the script throws before the first
 send, which looks exactly like the provider quota that has been blocking this
 campaign. The file is committed rather than regenerated because it must stay
 byte-identical to what the 480 already-contacted offices received; it was
@@ -2401,7 +2401,7 @@ line 67 prints that address into the body of an outgoing email, so every admin
 sign-in mails a `pliho.com` address through this project's provider. Both
 providers log recipient addresses. Per the project's firewall rule, a shared
 account or email address between Somossha and a real-name-registered project
-de-anonymises the operator — this is the same exposure class as the shared
+de-anonymises the operator, this is the same exposure class as the shared
 Cloudflare nameservers, and it is currently live. Unresolved.
 
 ## The admin dashboard is one payload and no round trips
@@ -2426,7 +2426,7 @@ into the bundle. A `Fact` carries the name it will be drawn with.
 
 **No `useMemo` in `ui/Analytics.tsx`.** The React Compiler memoizes the
 component and refuses to compile past manual memoization it cannot prove it
-preserves — which is every hook there, because they all read `filters[dim]`
+preserves, which is every hook there, because they all read `filters[dim]`
 through a computed key. Hand-written dependency arrays would cost the compiler's
 optimisation of the whole file to re-derive what it already does.
 
@@ -2445,7 +2445,7 @@ panels count axes that already exist.
 things done to different row shapes, so they share it rather than drifting: a
 three-state sort header, facet groups that are exclusive or stacking depending
 on what the column means, an expandable detail row, and a window that grows on
-request rather than paging — the count above always reports the whole match, so
+request rather than paging, the count above always reports the whole match, so
 a filter never hides a row behind a page number nobody clicked to. Each page
 declares its own columns in a client component, because `render` and `sort` are
 closures and a closure cannot cross the server/client boundary as a prop.
@@ -2455,7 +2455,7 @@ closures and a closure cannot cross the server/client boundary as a prop.
 Resend returns `created_at` as a Postgres `timestamptz`
 (`2026-08-31T02:20:56.449000+00`), not ISO 8601: two-digit offset, six-digit
 fraction. V8 refuses it, so `new Date(x).toISOString()` throws `RangeError`
-rather than returning something merely wrong — and one throw inside one table
+rather than returning something merely wrong, and one throw inside one table
 cell took down the entire `/mail` render for every signed-in request.
 
 Fixed in two places on purpose. `lib/model/admin-mail.ts` normalises at the
@@ -2470,7 +2470,7 @@ shape whatever happens to be feeding it.
 `apply_flags` pulls a report when one reason reaches its threshold in **distinct**
 `flagger_hash` values, and `names_person` and `shows_face` trip at 2. The hash is
 derived in the server action from the client address under a daily-rotating
-pepper — but migration 0010 granted `insert (..., flagger_hash)` to anon, and the
+pepper, but migration 0010 granted `insert (..., flagger_hash)` to anon, and the
 policy checked the report's state and nothing about who was flagging.
 
 The anon key ships in every page's JavaScript. Two POSTs to `/rest/v1/flags` with
@@ -2483,7 +2483,7 @@ in the threat model. `corroborations.voter_hash` and
 IP address the database never receives. So migration 0022 moves the write instead:
 anon loses `insert` on all three tables and the three server actions insert under
 the service role, which means the identity column is only ever set by the code
-that derived it. Reading stays public — flags are meant to be visible.
+that derived it. Reading stays public, flags are meant to be visible.
 
 Dropping those policies also removed conditions they were quietly enforcing:
 *only a visible report may be flagged or corroborated*, *only an open petition may
@@ -2499,7 +2499,7 @@ nothing counts: RLS constrains the *shape* of a row, never how many arrive. 0022
 adds a before-insert trigger calling `rl_hit` at 20/minute and 300/hour.
 
 It is a ceiling on the table rather than a per-client limit, because the database
-cannot identify a client — no address ever reaches it, on purpose. The numbers are
+cannot identify a client, no address ever reaches it, on purpose. The numbers are
 deliberately loose: a legitimate surge hitting this ceiling is a worse outcome
 than a flood getting through, so it wants watching rather than tightening.
 
@@ -2507,7 +2507,7 @@ than a flood getting through, so it wants watching rather than tightening.
 
 `lib/email/awareness.ts` renders the awareness drafts as correspondence:
 letterhead, dateline, salutation, close-set justified paragraphs, signature.
-The shape is the argument — the message goes to people who did not ask for it,
+The shape is the argument, the message goes to people who did not ask for it,
 and a reader decides whether they are holding a letter or a circular before
 reading a sentence.
 
@@ -2527,8 +2527,8 @@ consumes each match once and never sees its own output.
 
 **Paragraphs flow, they are not pre-wrapped.** The drafts are hard-wrapped at 72
 columns, which is right for a text file and wrong for a screen. A block whose
-lines are all short is left alone, because there the breaks are the meaning — a
-salutation, a signature — not an artefact of the wrap.
+lines are all short is left alone, because there the breaks are the meaning, a
+salutation, a signature, not an artefact of the wrap.
 
 ## The site can hear back
 
@@ -2545,7 +2545,7 @@ became the primary sender it covered **581 of 3,197 campaign letters**. The
 dashboard reported the 581 as though it were the campaign.
 
 That was honest about the API and wrong about the provider. ZeptoMail cannot be
-*asked* — opaque ids, a send-only token — but it can *tell*: it pushes hard and
+*asked*, opaque ids, a send-only token, but it can *tell*: it pushes hard and
 soft bounces, deliveries and feedback-loop reports to a webhook, keyed on the
 same `request_id` that `scripts/baira-send.mjs` already records. The join
 existed; the receiver did not.
@@ -2571,7 +2571,7 @@ written from the documentation stores rows with empty columns and no error.
 **The endpoint answers 200 to an unauthenticated caller and writes nothing.**
 ZeptoMail refuses to save a webhook whose endpoint does not return 200, and its
 verification probe may not carry the header it is about to configure, so a 401
-made the webhook unsaveable — which would have cost every future delivery event.
+made the webhook unsaveable, which would have cost every future delivery event.
 The security boundary is the write, not the status code. Verified against
 production: a forged unauthenticated event returns 200 and inserts nothing.
 
@@ -2598,7 +2598,7 @@ the site. That is precisely what the first deployment did: Gmail received
 everything, `/xtx/replies` stayed empty, and nothing anywhere reported an error.
 
 **The worker reports whether its own forward succeeded**, because the forward
-sits in its own try/catch so that a failure cannot stop anything else — which
+sits in its own try/catch so that a failure cannot stop anything else, which
 makes a broken forward silent by construction. Within an hour of that column
 existing it caught Gmail refusing outright with `421 4.7.28 unusual rate of
 unsolicited mail`. A message had reached the site and never reached the mailbox,
@@ -2625,7 +2625,7 @@ false positive means a letter from a government office is recorded but never
 reaches the person who must answer it. A false negative means one report lands
 in an inbox. Those costs are nowhere near equal, so anything not positively
 identified as machine mail is a reply and gets forwarded. Only signals a machine
-sets about itself are used — `Auto-Submitted`, `multipart/report`, RFC 7489's
+sets about itself are used, `Auto-Submitted`, `multipart/report`, RFC 7489's
 mandated subject, `application/tlsrpt`, `MAILER-DAEMON`. `Precedence: bulk` is
 deliberately not one of them, because ordinary organisational mail sets it.
 
@@ -2654,10 +2654,116 @@ runs its own uploaded copy of `workers/inbound-email.js`. The two drifted apart
 within a day and the gap was invisible: the site had the classifier while
 Cloudflare was still forwarding every report. `scripts/deploy-worker.mjs` closes
 that, refuses to upload a source missing its own guts, and fails loudly when the
-upload returns without an email handler — because Cloudflare accepts a
+upload returns without an email handler, because Cloudflare accepts a
 handler-less worker happily and it then receives no mail at all.
 
 Bindings are resent on every deploy, because a script upload **replaces** the
 binding set rather than merging into it. Omitting them would strip `INBOUND_KEY`
 and leave a worker that receives mail, cannot authenticate to the site, and
-reports nothing — a failure that looks exactly like no mail arriving.
+reports nothing, a failure that looks exactly like no mail arriving.
+
+## Outreach is a registry, not a list of addresses
+
+Reach is a **state per target**, and the state is the part worth keeping. The
+upazila campaign learned that expensively: fourteen offices hard bounced, and
+because `send-batch.mjs` keys idempotency on a slug being present in the
+tracker, every one of them became invisible to every future run. The send log
+recorded the wrong thing, so a failure looked exactly like a success.
+
+`outreach/targets.json` records who to tell, why they fit, what draft exists,
+and what happened. `scripts/targets.mjs` reports on it and sends nothing.
+
+**Nothing in it is invented.** A target with no verified address carries
+`contact: null` and a `needs` line naming what to find. A plausible guess that
+bounces costs deliverability and teaches nothing, and an address that exists
+only in a search summary is a guess with a citation attached. Three
+civil-society contacts were taken from each organisation's own contact page and
+the verification date recorded beside them.
+
+**Organisational contacts only.** A named individual's personal address stays in
+its vault draft and is referenced rather than copied, the same boundary the
+BAIRA address list sits behind.
+
+## The outreach letter, and why the paper matters
+
+A pitch is read by an editor who receives a great many, decides in seconds, and
+is deciding about a project they have never heard of. The paper has to do what
+the words cannot: look like it came from somewhere that exists.
+
+The first nine drafts went out as plain text carrying their own hard line
+breaks, so a paragraph written at 72 columns arrived as a ragged column broken
+mid-clause. That is not a formatting nicety. `lib/email/pitch.ts` renders the
+paper: 620px letter, letterhead, rule, flowing paragraphs, signature.
+
+**Paragraphs are reflowed, not preserved.** A blank line starts a paragraph; a
+single newline inside one is only where the author's editor wrapped. A block
+whose every line is short is a signature and keeps its breaks.
+
+**The voice is the project's, never a person's.** `we`, not `I`. No personal
+name, no family, closing `Sincerely,` then `somossha.me Associates` and nothing
+after it. One draft opened "My brother and I built somossha.me" and signed with
+a real name, addressed to a ministry programme. The operator's identity is not
+part of the claim and putting it in that letter was a risk taken for nothing.
+
+**No attachment.** `lib/mail.ts` already argued this for transactional mail: an
+attachment from an unknown sender is the strongest spam signal a cold message
+can carry, and a pitch in a spam folder is worth less than one nobody opens.
+
+**No em dashes**, house style, and it matters more here than usual: an em dash
+invites the long qualifying aside, which is the sentence an editor stops
+reading.
+
+## Nothing custom goes out unreviewed
+
+`scripts/press-send.mjs` **previews by default** and sends only on `--send`.
+The safe thing is what happens when you run the command; the irreversible thing
+costs a flag. The previous shape sent the moment it ran, so the command to see
+what a pitch looked like was the command that mailed a national newspaper.
+
+**A preview is the real message.** Same renderer, same subject, same code path,
+with only the envelope changed and the true recipient printed above it.
+Reviewing plain text and shipping a designed letter is reviewing one thing and
+sending another.
+
+It also remembers what it sent, which it did not before: a re-run pitched the
+same journalist twice. A preview never writes to the tracker, so previewing
+cannot make a pitch look spent.
+
+## Campaign mail cannot reach the transactional account
+
+Resend's acceptable-use policy prohibits cold outreach to a scraped list, and
+Resend carries this site's sign-in and right-of-reply mail. A campaign reaching
+it does not fail politely: it risks the account, and losing the account takes
+admin access with it.
+
+Nothing prevented that except remembering a flag, and that had already failed
+once: a campaign pinned to nothing spilled 200 cold letters onto Resend through
+the fallback, silently, because a fallback that works looks exactly like a first
+choice that works.
+
+`SendOpts.kind` decides which accounts may carry a message. `campaign` refuses
+Resend outright, including an explicit `provider: 'resend'`, which is a
+contradiction rather than an instruction. Every outreach sender is tagged. The
+fence was verified on real traffic: nine pitches went out and Resend recorded
+zero sends in the same hour.
+
+## Backups, because there were none
+
+Supabase reports `"backups": []` with point-in-time recovery disabled on this
+plan. **The database had no restore point at all**, and three directories
+existed in exactly one place: `~/.somossha`, the project wiki, and the outreach
+vault holding the BAIRA list and send tracker.
+
+`scripts/backup.sh` dumps the database, archives those three, and writes one
+AES-256 archive with the passphrase in the login Keychain. It carries
+service-role keys and 2,711 personal addresses, so it is unreadable the moment
+it leaves the machine.
+
+**The primary destination is a plain directory, not iCloud, and that is not a
+preference.** `~/Library/Mobile Documents` is TCC-protected and launchd does not
+run with the Terminal's privileges, so the nightly job failed there with EPERM
+while a manual run succeeded. A backup that only works when run by hand is the
+backup you do not have. The iCloud copy is attempted and never fatal.
+
+`--verify` decrypts the newest archive and checks it unpacks, because a backup
+nobody can restore is not a backup.

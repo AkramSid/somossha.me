@@ -1,0 +1,72 @@
+# TODO
+
+Ordered by what it costs to leave undone, not by effort.
+
+`CHANGELOG.md` says what happened. This says what has not. When something here
+is finished, delete the line and put it in the changelog.
+
+---
+
+## Waiting on the operator
+
+Neither is work. Both are decisions only he can make.
+
+- [ ] **Whether to run more cold outreach at all.** The BAIRA campaign reached
+      2,711 agencies and the press round reached nine outlets. Resend's AUP
+      prohibits cold outreach to a scraped list, which is why `SendOpts.kind`
+      now fences campaign mail off from the account that carries sign-in. The
+      fence removes the risk; it does not answer the question.
+- [ ] **Offsite backups.** The nightly job writes to `~/somossha-backups`, on
+      the same disk as the data, which survives an accident and not a dead
+      laptop. `~/Library/Mobile Documents` is TCC-protected so launchd cannot
+      write there. Either grant the agent Full Disk Access or point `OFFSITE` at
+      R2. R2 is the better answer, since Cloudflare is already in the stack.
+
+---
+
+## Next session
+
+- [ ] **Draft the three civil-society letters.** TIB, BLAST and ASK. Contacts
+      are verified and in `outreach/targets.json`; each blocks on a draft only.
+      These are worth more than the nine newsrooms combined, because they reach
+      people who already have something to file rather than readers who might.
+      House style is in `CLAUDE.md`. Preview to ops@ first, always.
+- [ ] **Watch for replies to the nine pitches.** `xtx.somossha.me/replies`. The
+      heartbeat mails ops@ when one goes unanswered. Newsroom desks mostly do
+      not reply; a2i and the named Daily Star journalist are the likeliest.
+- [ ] **Decide what a first visitor lands on.** 167 visitor-days have produced
+      **one report**. Nine press links now point at a ledger with a single
+      entry. Marketing amplifies whatever the site already does, and right now
+      that is close to nothing. This is the highest-value open problem and it is
+      not a marketing problem.
+
+---
+
+## Known gaps, none urgent
+
+- [ ] **Campaign attribution.** Every letter links to bare `https://somossha.me`
+      with no marker, so there is no way to tell whether any traffic came from
+      the 3,197 letters or the nine pitches. A `?src=` parameter recorded in
+      `visits` would fix it for future sends. It cannot be applied backwards.
+- [ ] **DMARC reports are recorded but nothing reads them.** They no longer
+      reach the mailbox, which was the point, but nobody looks at what they say
+      about the domain's authentication.
+- [ ] **ZeptoMail's `producer-signature` is not verified.** Deliberately: its
+      encoding is not documented well enough to implement without guessing. The
+      route stores every header on every event, so the first real callback has
+      already supplied what is needed to write it properly.
+- [ ] **`traffic_daily` grants `DELETE`/`UPDATE`/`TRUNCATE` to anon.** Not
+      exploitable, it is a non-updatable view and Postgres refuses at `55000`
+      before RLS is consulted. Tidy when convenient.
+- [ ] **`review_note` and `reviewed_at` on `reports` are anon-readable.** Both
+      null today. Never write anything into a review note that should not be
+      public, or revoke the column grant.
+- [ ] **Nonce-based CSP.** `script-src` still carries `'unsafe-inline'`, the
+      standard Next.js tradeoff and the only remaining header weakness.
+- [ ] **The 14 hard-bounced upazila offices.** Invisible to every future run,
+      because `send-batch.mjs` keys idempotency on the slug being present in the
+      tracker. Requeueing means finding new addresses first with
+      `scripts/find-uno.mjs`, then editing the tracker.
+- [ ] **Bangla letters close `বিনীত,`** rather than a literal "Sincerely,".
+      Deliberate, since an English word would read as a seam in an otherwise
+      Bangla letter. Change it if he disagrees.

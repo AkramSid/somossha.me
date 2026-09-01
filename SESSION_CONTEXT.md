@@ -1,195 +1,216 @@
 # Session handoff: 2026-09-01 (session 24)
 
-Twenty commits, all pushed, deploy `READY`. Four migrations (`0023`–`0026`), one
-new subsystem (the site can now hear back), one campaign finished, and one
-security fix that was not code at all.
+Twenty-nine commits, all pushed, deploy `READY`. Four migrations (`0023`–`0026`),
+two new subsystems, one campaign finished, one press round sent, and the first
+backups this project has ever had.
 
-Session 23's handoff is archived at `docs/handoffs/SESSION_CONTEXT_23.md`.
+Session 23's handoff is at `docs/handoffs/SESSION_CONTEXT_23.md`.
 
-**`CHANGELOG.md` is the running record of what each session bought**, newest
-first. Add this session's entry there before writing the next handoff.
-
-The project's standing notes now live in **`~/second-brain/somossha/`** — a
-separate root from `~/second-brain/wiki/`, which is a different project's brain.
-Read `index.md` there first. `docs/AUTOPILOT.md` covers the running systems.
+**Read `TODO.md` first.** It is what is not done, ordered by cost of leaving it.
+`CHANGELOG.md` is what each session bought. `docs/AUTOPILOT.md` is the mail
+pipeline and backups. The project's standing notes are in
+**`~/second-brain/somossha/`**, a separate root from `~/second-brain/wiki/`,
+which belongs to a different project and shares nothing with this one.
 
 ---
 
-## 1. Both outreach campaigns are finished
+## 1. The one number that matters
 
-**BAIRA: 2,711 of 2,711.** Verified against the live directory rather than
-assumed: 2,486 member agencies publish 2,712 addresses, 29 publish none. Three
-live addresses were never written to, and all three belong to agencies already
-reached at a different address that BAIRA has since changed. Every member agency
-publishing an address has been written to once, and only once.
+**167 visitor-days have produced one report.** Everything below is machinery for
+a ledger that is still nearly empty. Nine press links now point at a site with a
+single entry.
 
-The whole remainder went over ZeptoMail. **Resend was never touched**, so the
-AUP question in §5 was not decided by default.
+This is the highest-value open problem and it is not a marketing problem. It was
+raised twice and set aside twice, deliberately; it is in `TODO.md` under next
+session.
 
-**Upazila offices: 486 of 488**, unchanged. Two are correctly uncontacted.
+## 2. What got done
 
-### The tracker could have mailed all 2,711 a second time
+### Outreach finished, and a press round sent
 
-It holds personal addresses so it cannot live in the repository, and it sat on
-one machine. If the file went missing — fresh clone, renamed folder, restored
-backup — `existsSync` returned false, every address read as unsent, and the next
-run would have sent 2,711 duplicate unsolicited letters with no error and no
-prompt.
+- **BAIRA: 2,711 of 2,711.** Verified against the live directory: 2,486 member
+  agencies publish 2,712 addresses, 29 publish none. Three live addresses were
+  never written to and all three belong to agencies already reached at an
+  address BAIRA has since changed.
+- **Nine press and institutional pitches sent**, previewed and approved first:
+  Prothom Alo, The Daily Star, bdnews24, Dhaka Tribune, Jugantor, Kaler Kantho,
+  New Age, TBS, a2i. All through ZeptoMail, nine message ids, no duplicates.
+  **Resend recorded zero sends in the same hour**, which is the campaign fence
+  working on real traffic.
+- Eleven pitches had been drafted in an earlier session and **never sent**.
+  `press-send.mjs` only wired up three of them.
 
-`outreach/baira-summary.json` is committed, counts only, and records how many
-went out. The repository is now a witness the local file must agree with: if the
-summary knows about sends the tracker cannot account for, the run refuses and
-exits non-zero. Tested both ways. There is deliberately no `--force`, and a
-second copy lives at `~/.somossha/baira-tracker.backup.json`.
+### The site can hear back
 
-## 2. The site can hear back
+Migrations `0023`–`0026`. Reasoning is in `ARCHITECTURE.md` under **The site can
+hear back**; the parts worth not relitigating:
 
-Migrations `0023`–`0026`. Full reasoning is in `ARCHITECTURE.md` under **The
-site can hear back**; the parts you would otherwise relitigate:
-
-- **`/api/mail-events`** takes delivery events from both providers. Resend is
-  verified with a full Svix implementation including the replay window;
-  ZeptoMail authenticates with a header secret because its `producer-signature`
-  encoding is not documented well enough to implement without guessing, and a
-  MAC check that passes whatever it computes is worse than none.
+- `/api/mail-events` takes delivery events from both providers. Resend verified
+  with a full Svix implementation including the replay window. **ZeptoMail's
+  signature is deliberately not implemented**: its encoding is not documented
+  well enough to write without guessing, and a MAC check that passes whatever it
+  computes is worse than none. It uses a header secret, and the route stores
+  every header so a real callback supplies what is needed to do it properly.
 - **ZeptoMail's real payload is not its documented one.** `event_name` is an
   array, `event_data` is nested inside `event_message` and is itself an array,
-  `details` is an array per recipient. Written from a live body.
+  `details` is an array per recipient. A parser written from the docs stores
+  empty columns and no error.
 - **That endpoint answers 200 unauthenticated and writes nothing**, because
-  ZeptoMail refuses to save a webhook whose endpoint does not return 200 and its
-  Verify probe may not carry the header being configured. Re-verified this
-  session: a forged unauthenticated event returns 200 and inserts zero rows.
-- **`/api/inbound`** stores replies. The Cloudflare worker forwards to the
-  mailbox *and* posts here; forwarding is additional, never replaced.
-- **Read the raw message before forwarding.** `forward()` consumes the stream.
-  The first deployment got this backwards and mail reached Gmail while silently
-  never reaching the site, with no error anywhere.
-- **`/api/heartbeat`** runs daily from GitHub Actions and mails ops@ only when a
+  ZeptoMail refuses to save a webhook whose endpoint does not return 200.
+  Verified: a forged unauthenticated event returns 200 and inserts zero rows.
+- `/api/inbound` stores replies. The Cloudflare worker forwards to the mailbox
+  **and** posts here. Forwarding is additional, never replaced.
+- `/api/heartbeat` runs daily from GitHub Actions and mails ops@ only when a
   count crosses zero. It never acts.
+- `/xtx/replies` is the queue. Machine mail is recorded and filtered out of it.
 
-### Machine mail is routed away, not filtered out
+### Backups, which did not exist
 
-Two of the first three messages were DMARC reports, and Gmail had already begun
-refusing the forward with `421 4.7.28 unusual rate of unsolicited mail`. The
-worker now forwards only `reply`; everything is still recorded.
+Supabase reports `"backups": []` with PITR disabled. **The database had no
+restore point at all.** `scripts/backup.sh` runs nightly at 03:10 under launchd,
+AES-256, passphrase in the login Keychain, fourteen kept, `--verify` proves the
+newest decrypts and unpacks.
 
-**The classifier errs toward forwarding on purpose.** A false positive loses a
-letter from a government office; a false negative puts one report in an inbox.
-14 cases tested, including an encoded Bangla subject, a reply whose subject
-contains the word "report", `Precedence: bulk`, and an address containing
-"postmaster". All pass.
+### Security
 
-## 3. Three service-role write paths verified against production
+- Migration `0022`'s three service-role write paths **exercised against
+  production** for the first time, on disposable rows rather than on the one real
+  report every letter points at.
+- A Cloudflare token exposed in conversation was replaced with one carrying a
+  single permission group; its R2 credentials died with it, because an R2 token's
+  Access Key ID *is* the token id.
+- Full audit, run rather than asserted. See §6.
 
-The highest-risk unverified item from session 23. All three exercised through
-the real site and cleaned up afterwards: flag, corroboration, petition
-signature. Rows written under the service role with server-derived hashes; anon
-refused on all three tables with `42501`.
+## 3. Three failures that were silent by construction
 
-Done on **disposable** rows, never on the real report or the real petition — a
-test flag would have shown a public objection on the one report every letter in
-the campaign points at, and a fake signature on a civic petition headed to a
-government office is worse than that.
+The theme of the session, and why each fix is shaped the way it is.
 
-## 4. Nine forms no longer fail silently
+1. **A worker that forwarded mail and never told the site.** `message.raw` is
+   consumed once and `forward()` consumes it, so reading afterwards threw and the
+   catch swallowed it. Gmail got everything, the site got nothing, no error
+   anywhere. Now: read before forward, and the worker reports its own forward
+   outcome, which caught Gmail refusing with `421 4.7.28` within the hour.
+2. **Nine forms that rendered an idle button when a submission failed.** A
+   transport failure rejects inside `useActionState` and the state never
+   advances. It ate a real corroboration and a real signature during testing.
+3. **A tracker whose absence would have mailed 2,711 people twice.** Missing
+   file, everyone reads as unsent, no error. The committed summary is now a
+   witness the local file must agree with, and there is deliberately no
+   `--force`.
 
-A server action that fails in transport rejects inside `useActionState`, the
-state never advances, and the form renders exactly what it did before: nothing.
-The button appears inert. That ate a real corroboration and a real signature
-during testing.
+## 4. Standing rules set this session
 
-Both 503s came from **deployment skew** — the open page belonged to a build that
-had been replaced. Vercel's Skew Protection is the platform answer and needs a
-paid plan, so `lib/action-guard.ts` is the half that works from here.
+These are in `CLAUDE.md` and in memory. They are not preferences to re-derive.
+
+- **No personal name in anything this project publishes.** Not in outreach, not
+  in the product. The only exception is correspondence with the specific
+  government officials already being dealt with by name. The forwarding address
+  now lives in `~/.somossha/forward_to` and `deploy-worker.mjs` refuses to run
+  without it, so it cannot drift back into a tracked file.
+- **Every custom email is previewed to `ops@somossha.me` and sent only on
+  confirmation.** Enforced: `press-send.mjs` previews by default, `--send` is
+  the flag. A preview is the real message through the same renderer.
+- **Outreach house style**: `we` not `I`; sign `Sincerely,` then
+  `somossha.me Associates` and nothing after it; no em dash; no attachment; no
+  hard-wrapped plain text; "free of cost" not "a free"; the name two-tone,
+  `somossha` in ink and `.me` in `#ff3d00`. Bangla letters close `বিনীত,`.
 
 ## 5. Waiting on you
 
-**Whether to run cold outreach at all.** A judgement, not a blocker. What is no
-longer at stake is the sign-in account: `SendOpts.kind` means `campaign` mail
-refuses Resend outright, including an explicit `provider: 'resend'`, so
-forgetting a flag cannot put transactional mail at risk. All four outreach
-senders are tagged; transactional mail still falls back normally.
+Neither is work. Both are in `TODO.md`.
 
-**Offsite backups.** The nightly job writes to `~/somossha-backups`, which is on
-the same disk as the data: that survives an accident, not a dead laptop.
-`~/Library/Mobile Documents` is TCC-protected and launchd cannot write there, so
-the iCloud copy only happens on manual runs. Either give the agent Full Disk
-Access or point `OFFSITE` at R2.
+- **Whether to run more cold outreach at all.** The fence removes the risk to
+  the sign-in account; it does not answer the question.
+- **Offsite backups.** The nightly job writes to the same disk as the data.
+  Either grant the launchd agent Full Disk Access or point `OFFSITE` at R2. R2 is
+  better, since Cloudflare is already in the stack.
 
-## 6. Closed this session
-
-- `SOMOSSHA_EXPORT_KEY` and `ZEPTOMAIL_TOKEN` set in Vercel as `sensitive`.
-  Exports open; production mail has a fallback again instead of Resend alone.
-- The Cloudflare Workers build that failed on every push is **disconnected**. It
-  served nothing and could never succeed: ~10.4 MB against a 3 MB free ceiling.
-  Do not reconnect it; see `docs/AUTOPILOT.md`.
-- A Cloudflare token exposed in conversation was replaced with one carrying a
-  single permission group and the old one deleted. Its R2 S3 credentials died
-  with it, because an R2 token's Access Key ID *is* the token id.
-- **Backups exist.** Supabase reported `"backups": []` with PITR disabled, so
-  the database had no restore point at all. `scripts/backup.sh` runs nightly at
-  03:10 under launchd, AES-256 with the passphrase in the login Keychain,
-  fourteen kept, and `--verify` proves the newest one decrypts and unpacks.
-- **The four duplicate letters are gone**, proven identical first: the `.docx`
-  pair member by member inside the zip, the `.pdf` pair after stripping creation
-  dates and file IDs. Removed only once a verified backup existed.
-- The two lint warnings carried since session 23 are fixed; eslint is silent.
-
-## 7. Security review, this session
-
-Run against production, not asserted:
+## 6. Security review, run against production
 
 ```
-RLS                     on for all 16 tables
-anon grants             column-level; contact_hash / contact_sealed NOT selectable
-identity hashes         flagger_hash / voter_hash / signer_hash absent from anon SELECT
-admin tables            admin_sessions, admin_challenges, reply_tokens, rate_limits,
-                        visits, hourly_hits -> all 42501 to anon
-forged report state     42501 (state is not in the anon column grant)
-forged webhook event    200, zero rows written
-/xtx/* on public host   404
-xtx host unauthenticated 307 to login
-/data/<set> without key 404
-secrets in git history  none
-npm audit               0 vulnerabilities
-verify suite            i18n parity, key guard, QR round-trip all pass
+RLS                      on for all 16 tables
+anon grants              column-level; contact_hash / contact_sealed NOT selectable
+identity hashes          flagger_hash / voter_hash / signer_hash absent from anon SELECT
+admin tables             admin_sessions, admin_challenges, reply_tokens,
+                         rate_limits, visits, hourly_hits -> all 42501
+forged report state      42501 (state is not in the anon column grant)
+forged webhook event     200 returned, zero rows written
+/xtx/* on public host    404
+xtx unauthenticated      307 to login
+/data/<set> without key  404
+secrets in git history   none
+npm audit                0 vulnerabilities
+verify suite             i18n parity, key guard, QR round-trip all pass
+eslint                   silent across the repository
 ```
 
-`traffic_daily` carries `DELETE`/`UPDATE`/`TRUNCATE` grants to anon, which look
-alarming and are not: it is a non-updatable view and Postgres refuses the write
-at `55000` before RLS is consulted. Tidy when convenient, not urgent.
+`traffic_daily` grants `DELETE`/`UPDATE`/`TRUNCATE` to anon. Not exploitable: it
+is a non-updatable view and Postgres refuses at `55000` before RLS is consulted.
 
-**The one thing worth remembering:** `review_note` and `reviewed_at` on
-`reports` ARE readable by anon. Both are null today. Never write anything into a
-review note that should not be public.
+**Worth remembering:** `review_note` and `reviewed_at` on `reports` **are**
+anon-readable. Both null today. Never write anything into a review note that
+should not be public.
 
-## 8. Fiddly things that cost real time
+**The repo is private.** I described it as public several times this session
+while arguing against committing secrets; the argument was right and the fact
+was wrong.
+
+## 7. Gotchas that cost real time
 
 **`proxy.ts` rewrites every extensionless path to `/bn/...`.** This has now
 broken three separate things: `/hit`, `/data/<set>`, and it would have killed
-every webhook silently. Any new non-page route needs an explicit passthrough,
-and a provider reads 404 as a dead endpoint and eventually disables the webhook.
+every webhook silently. Any new non-page route needs an explicit passthrough. A
+provider reads 404 as a dead endpoint and eventually disables the webhook.
+
+**`git push` does not deploy the Cloudflare worker.** Vercel and Cloudflare are
+separate deploys and drifted apart within a day. Use
+`node scripts/deploy-worker.mjs`. Bindings are resent every time, because an
+upload **replaces** the binding set rather than merging: omitting them strips
+`INBOUND_KEY` and leaves a worker that receives mail and reports nothing.
+
+**Do not paste the worker into the Cloudflare dashboard editor.** Tried once: a
+select-all swept prose in with the code and the upload was rejected with a
+SyntaxError.
 
 **A Vercel deployment only sees env vars that existed when it was built.**
-Adding one needs a redeploy before it takes effect.
+Adding one needs a redeploy.
 
-**`git push` does not deploy the Cloudflare worker.** Use
-`node scripts/deploy-worker.mjs`. Bindings are resent every time because an
-upload replaces the binding set rather than merging.
+**launchd does not have the Terminal's TCC privileges.** The backup failed with
+EPERM writing to iCloud Drive while a manual run succeeded. Same family as the
+`~/Downloads` trap.
 
-**Resend allows 10 requests a second**, and the admin mail pager alone could
-breach it. Requests are now spaced, not merely retried, and concurrent callers
+**Resend allows 10 requests a second**, and the admin mail pager alone breached
+it. Requests are now spaced rather than merely retried, and concurrent callers
 coalesce: four concurrent `loadMail` calls went from 28 requests to 7.
 
-**Every credential is in `~/.somossha/`, mode 600.** Never in the repository,
-the wiki, or a commit message. The ambient `supabase` and `vercel` CLI auth in
-this shell belongs to a different project.
+**A Cloudflare token cannot delete itself** without User API Tokens Edit. Mint
+the replacement, prove it works, store it, then delete the old one.
+
+**Every credential is in `~/.somossha/`, mode 600.** The ambient `supabase` and
+`vercel` CLI auth in this shell belongs to a different project. `supabase db
+push` is not trustworthy here; apply migrations with psql through the pooler,
+region **eu-central-1**.
+
+## 8. Next steps, in priority order
+
+1. **Decide what a first visitor lands on.** One report, nine live press links.
+   See §1.
+2. **Draft the three civil-society letters.** TIB, BLAST, ASK. Contacts verified
+   and in `outreach/targets.json`; each blocks on a draft only. Worth more than
+   the nine newsrooms combined, because they reach people who already have
+   something to file. House style in `CLAUDE.md`. Preview to ops@ first.
+3. **Watch `xtx.somossha.me/replies`** for answers to the nine. Newsroom desks
+   mostly do not reply; a2i and the named Daily Star journalist are likeliest.
+4. **Campaign attribution.** Every letter links to bare `https://somossha.me`
+   with no marker, so nothing can tell whether traffic came from them. Cannot be
+   applied backwards.
+5. The rest of `TODO.md`.
 
 ## 9. What is still not verified
 
 - **Gmail's spam placement.** `forwarded=true` means Cloudflare accepted the
   handoff, not that Gmail filed it in an inbox.
-- **ZeptoMail's `producer-signature`.** Deliberately unimplemented until a real
-  callback shows its true shape. Every header is stored for that purpose.
+- **ZeptoMail's `producer-signature`.** Deliberately unimplemented.
 - **Delivery of the 2,616 ZeptoMail letters already sent.** The webhook is not
   retroactive; those bounces landed before anything was listening.
+- **Whether any of the nine pitches were read.** Open tracking is off by choice.

@@ -13,7 +13,7 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
-## Session 24 — 2026-09-01
+## Session 24, 2026-09-01
 
 **The site can hear back, both campaigns finished, and nothing was backed up.**
 
@@ -43,7 +43,7 @@ The theme of the session, and the reason each fix is shaped the way it is.
    be consumed once and `forward()` consumes it, so reading afterwards threw and
    the catch swallowed it. Gmail received everything, the site received nothing,
    no error anywhere. Now read before forward, and the worker reports its own
-   forward outcome — which caught Gmail refusing with `421 4.7.28` within the
+   forward outcome, which caught Gmail refusing with `421 4.7.28` within the
    hour.
 2. **Nine forms that rendered an idle button when a submission failed.** A
    transport failure rejects inside `useActionState`, the state never advances,
@@ -79,9 +79,31 @@ negative puts one report in an inbox.
 
 ### Backups, which did not exist
 
-Supabase reported `"backups": []` with PITR disabled — **the database had no
-restore point at all** — and three directories existed in exactly one place.
+Supabase reported `"backups": []` with PITR disabled, **the database had no
+restore point at all**, and three directories existed in exactly one place.
 Nightly encrypted backup now runs via launchd, verified restorable.
+
+### Outreach became a registry, and nine pitches finally went
+
+Eleven press pitches had been drafted in an earlier session, with verified
+recipients, and **not one had ever been sent**. `press-send.mjs` wired up three
+of the eleven and sent the moment it ran, so the command to see what a pitch
+looked like was the command that mailed a national newspaper.
+
+It now previews to ops@ by default and sends only on `--send`, remembers what
+it sent so a re-run cannot pitch the same editor twice, and discovers pitches
+rather than carrying a hardcoded list. `outreach/targets.json` records who to
+tell and what happened; `scripts/targets.mjs` reports and never sends.
+
+The letters were rebuilt: `lib/email/pitch.ts` renders a designed letter
+instead of shipping the draft's own hard line breaks. The voice is the
+project's, not a person's, after one draft turned out to open "My brother and I
+built somossha.me" and sign with a real name, addressed to a ministry
+programme.
+
+Nine went out after three rounds of correction and explicit approval:
+Prothom Alo, The Daily Star, bdnews24, Dhaka Tribune, Jugantor, Kaler Kantho,
+New Age, TBS, a2i.
 
 ### Campaign mail can no longer reach the transactional account
 
@@ -92,7 +114,7 @@ outreach at all remains a judgement; the landmine under the question is gone.
 
 ---
 
-## Session 23 — 2026-08-31
+## Session 23, 2026-08-31
 
 **Anyone could take any report off the ledger with two HTTP requests.**
 
@@ -108,31 +130,31 @@ returning 500 for every request because Resend's dates are not ISO; the BAIRA
 campaign began; outreach assets moved out of `~/Downloads`, which macOS blocks
 this shell from reading.
 
-## Session 22 — 2026-08-30
+## Session 22, 2026-08-30
 
 Admin portal at `xtx.somossha.me`: two-inbox sign-in, host-routed in `proxy.ts`
 so the admin tree 404s on the public host. Traffic counted by an HMAC of the
 address under a pepper that rotates at midnight, storing no IP.
 
-## Session 21 — 2026-08-29
+## Session 21, 2026-08-29
 
 Aggregates cached, every complaint given an identity a search engine can find,
 crawling requested by key file rather than an account. Effort tracking derived
 from transcripts rather than remembered.
 
-## Session 20 — 2026-08-28
+## Session 20, 2026-08-28
 
 Charts wear the brand and every figure can leave with its source on it. Zod
 removed from the browser bundle.
 
-## Session 19 — 2026-08-27
+## Session 19, 2026-08-27
 
 The last free-text location closed: 509 upazilas and thanas as a registry.
 Offline AI tooling on the free tier, over public documents only. Evidence
 watermark proven on the serving runtime rather than in theory.
 
-## Session 18 and earlier — 2026-08-26
+## Session 18 and earlier, 2026-08-26
 
 The ledger itself. Publish-then-verify moderation with a flag circuit breaker,
 evidence and corroboration, petitions with escalation, and Bengali at the root
-with English under `/en` — the product is Bengali, not a translation of one.
+with English under `/en`, the product is Bengali, not a translation of one.
