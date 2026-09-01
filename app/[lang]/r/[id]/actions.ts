@@ -46,8 +46,12 @@ export async function respond(_prev: RespondResult | null, form: FormData): Prom
     return { ok: false, message: 'মন্তব্য ১০ থেকে ১০০০ অক্ষরের মধ্যে হতে হবে। Note must be 10 to 1000 characters.' }
   }
 
-  const { data: report } = await db.from('reports').select('id').eq('id', id).maybeSingle()
-  if (!report) return { ok: false, message: 'এই অভিযোগটি পাওয়া যায়নি। Complaint not found.' }
+  // The state list is the one the dropped RLS policy carried, kept verbatim.
+  // See the note on flagging below: 0022 moved this check out of the database.
+  const { data: report } = await db.from('reports').select('id,state').eq('id', id).maybeSingle()
+  if (!report || !['documented', 'corroborated', 'replied'].includes(String(report.state))) {
+    return { ok: false, message: 'এই অভিযোগটি পাওয়া যায়নি। Complaint not found.' }
+  }
 
   const pepper = process.env.SOMOSSHA_CONTACT_PEPPER ?? ''
   const h = await headers()
@@ -55,7 +59,12 @@ export async function respond(_prev: RespondResult | null, form: FormData): Prom
   const day = new Date().toISOString().slice(0, 10)
   const voter = createHmac('sha256', `${pepper}:${day}:vote`).update(ip).digest('hex').slice(0, 32)
 
-  const { error: voteErr } = await db.from('corroborations').insert({
+  // The identity hash below is what makes this row count once. It is computed
+  // here, from the address, and the service role is what stops a caller
+  // supplying their own -- see migration 0022.
+  if (!admin) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
+
+  const { error: voteErr } = await admin.from('corroborations').insert({
     id: randomUUID().replace(/-/g, '').slice(0, 20),
     report_id: id, kind, note: note || null, voter_hash: voter,
   })
@@ -252,7 +261,21 @@ export async function flagReport(_prev: FlagResult | null, form: FormData): Prom
   // report row already reflects the trigger's decision.
   const { data: before } = await db.from('reports').select('state,subject,office_id,district_id').eq('id', id).maybeSingle()
 
-  const { error } = await db.from('flags').insert({
+  // VISIBLE ONLY, and this check is load-bearing now. It used to live in the
+  // RLS policy "anyone may flag a visible report"; migration 0022 dropped that
+  // policy along with anon's insert grant, because the same grant let a client
+  // forge flagger_hash. The service role bypasses RLS, so a condition that is
+  // no longer in a policy has to be here or it is nowhere.
+  if (!before || before.state === 'unverified') {
+    return { ok: false, message: 'এই অভিযোগটি পাওয়া যায়নি। Complaint not found.' }
+  }
+
+  // The identity hash below is what makes this row count once. It is computed
+  // here, from the address, and the service role is what stops a caller
+  // supplying their own -- see migration 0022.
+  if (!admin) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
+
+  const { error } = await admin.from('flags').insert({
     id: randomUUID().replace(/-/g, '').slice(0, 20),
     report_id: id, reason, note: note || null, link: link || null, flagger_hash: flagger,
   })

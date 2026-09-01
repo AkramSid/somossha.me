@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db } from '@/lib/db-write'
+import { admin } from '@/lib/db-admin'
 import { allow, tooMany } from '@/lib/ratelimit'
 import { DISTRICT_IDS, DIVISION_IDS } from '@/lib/registry/geography'
 import { OFFICE_IDS, nextAuthority } from '@/lib/registry/offices'
@@ -119,7 +120,19 @@ export async function signPetition(_prev: SignResult | null, form: FormData): Pr
   const day = new Date().toISOString().slice(0, 10)
   const signer = createHmac('sha256', `${pepper}:${day}:sign`).update(ip).digest('hex').slice(0, 32)
 
-  const { error } = await db.from('petition_signatures').insert({
+  // The identity hash below is what makes this row count once. It is computed
+  // here, from the address, and the service role is what stops a caller
+  // supplying their own -- see migration 0022.
+  if (!admin) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
+
+  // Was the RLS policy "anyone may sign", dropped in 0022 with anon's insert
+  // grant. The service role bypasses RLS, so this has to be checked here.
+  const { data: petition } = await db.from('petitions').select('id,state').eq('id', id).maybeSingle()
+  if (!petition || !['open', 'ready'].includes(String(petition.state))) {
+    return { ok: false, message: 'আবেদনটি পাওয়া যায়নি।' }
+  }
+
+  const { error } = await admin.from('petition_signatures').insert({
     id: randomUUID().replace(/-/g, '').slice(0, 20),
     petition_id: id, signer_hash: signer,
     note: note || null,
