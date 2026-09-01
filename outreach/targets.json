@@ -1,0 +1,147 @@
+{
+  "note": "Where to spread the word, and what has happened to each. ORGANISATIONAL contacts only: a named individual's personal address stays in the vault beside its draft and is referenced by `draft` with `contact: null`. Nothing here is invented -- an address is either verified or null with a `needs` telling the next session what to find. Status flows untouched -> drafted -> sent -> replied|declined.",
+  "rules": [
+    "Never fabricate a contact. A null with a research note is worth more than a plausible guess that bounces.",
+    "Outreach carries the project's identity, never a personal name. See CLAUDE.md.",
+    "Press first. One story reaches more Bangladeshis than three thousand emails did.",
+    "Campaign mail is `kind: 'campaign'` and cannot touch the transactional account."
+  ],
+  "targets": [
+    {
+      "id": "prothomalo",
+      "channel": "press",
+      "name": "Prothom Alo",
+      "contact": "news@prothomalo.com",
+      "contactNote": "news desk; no verified named journalist",
+      "language": "bn",
+      "why": "Largest Bangla daily. Runs citizen-experience-of-government stories as a staple, which is exactly what the ledger is.",
+      "draft": "pitch-prothomalo.txt",
+      "status": "drafted"
+    },
+    {
+      "id": "dailystar",
+      "channel": "press",
+      "name": "The Daily Star",
+      "contact": null,
+      "contactNote": "personal address of a named journalist, SMTP-verified. Held only in the vault draft's TO: line, which press-send.mjs reads. Deliberately not in this file.",
+      "language": "en",
+      "why": "English paper of record. Reaches policymakers and the diaspora rather than the queue, which is a different and still useful audience.",
+      "draft": "pitch-dailystar-farhan.txt",
+      "status": "drafted",
+      "contactInDraft": true
+    },
+    {
+      "id": "bdnews24",
+      "channel": "press",
+      "name": "bdnews24.com",
+      "contact": "newsroom@bdnews24.com",
+      "contactNote": "newsroom desk; press.release@bdnews24.com as fallback if it bounces",
+      "language": "both",
+      "why": "First mover on digital-first stories, and publishes in both languages.",
+      "draft": "pitch-bdnews24.txt",
+      "status": "drafted"
+    },
+    {
+      "id": "dhakatribune",
+      "channel": "press",
+      "name": "Dhaka Tribune",
+      "contact": "news@dhakatribune.com",
+      "contactNote": "general news desk",
+      "language": "en",
+      "why": "Covers governance and public administration regularly.",
+      "draft": "pitch-dhakatribune.txt",
+      "status": "drafted"
+    },
+    {
+      "id": "jugantor",
+      "channel": "press",
+      "name": "Jugantor",
+      "contact": "jugantor.mail@gmail.com",
+      "contactNote": "news desk",
+      "language": "bn",
+      "why": "Large Bangla circulation outside Dhaka, which is where most upazila offices are.",
+      "draft": "pitch-jugantor.txt",
+      "status": "drafted"
+    },
+    {
+      "id": "kalerkantho",
+      "channel": "press",
+      "name": "Kaler Kantho",
+      "contact": "info@kalerkantho.com",
+      "contactNote": "news desk",
+      "language": "bn",
+      "why": "Bangla daily with strong district coverage.",
+      "draft": "pitch-kalerkantho.txt",
+      "status": "drafted"
+    },
+    {
+      "id": "newage",
+      "channel": "press",
+      "name": "New Age",
+      "contact": "newage.editorial@gmail.com",
+      "contactNote": "editorial desk",
+      "language": "en",
+      "why": "Consistently critical on governance and rights. Small circulation, high signal.",
+      "draft": "pitch-newage.txt",
+      "status": "drafted"
+    },
+    {
+      "id": "tbs",
+      "channel": "press",
+      "name": "The Business Standard",
+      "contact": "contact@tbsnews.net",
+      "contactNote": "general desk; addressed to a named reporter, no personal address found",
+      "language": "en",
+      "why": "Covers the cost of administrative friction as an economic story, which is the framing the ledger's taka figures fit.",
+      "draft": "pitch-tbs-tanzia.txt",
+      "status": "drafted"
+    },
+    {
+      "id": "a2i",
+      "channel": "institution",
+      "name": "a2i (Aspire to Innovate)",
+      "contact": "nahid.alam@a2i.gov.bd",
+      "contactNote": "listed under Citizen Innovation on a2i's own officer directory",
+      "language": "both",
+      "why": "Government's own digital service programme. Runs the national grievance system; the ledger is adjacent rather than opposed, and they are the one institution that could legitimise it.",
+      "draft": "pitch-a2i-nahid.txt",
+      "status": "drafted"
+    },
+    {
+      "id": "tib",
+      "channel": "org",
+      "name": "Transparency International Bangladesh",
+      "contact": null,
+      "contactNote": null,
+      "needs": "a contact for the PACTA programme or the Committees of Concerned Citizens, from ti-bangladesh.org",
+      "language": "both",
+      "why": "The closest thing to a natural ally. Runs PACTApp for citizen reporting of governance deficiencies and local watchdog committees across districts, so their volunteers already document exactly what this ledger records. Highest-value single target.",
+      "draft": null,
+      "status": "untouched"
+    },
+    {
+      "id": "blast",
+      "channel": "org",
+      "name": "Bangladesh Legal Aid and Services Trust",
+      "contact": null,
+      "contactNote": null,
+      "needs": "a contact from blast.org.bd, ideally the legal-awareness programme rather than head office",
+      "language": "bn",
+      "why": "19 unit offices across Bangladesh and courtyard legal-rights meetings. Reaches people who are already dealing with a government office and do not know what they are owed, which is the ledger's exact reader.",
+      "draft": null,
+      "status": "untouched"
+    },
+    {
+      "id": "ask",
+      "channel": "org",
+      "name": "Ain o Salish Kendra",
+      "contact": null,
+      "contactNote": null,
+      "needs": "a contact from askbd.org",
+      "language": "bn",
+      "why": "Legal aid and human rights, with documentation and public interest litigation. The ledger is evidence they could use.",
+      "draft": null,
+      "status": "untouched"
+    }
+  ]
+}
