@@ -30,7 +30,7 @@ const base = JSON.parse(readFileSync(new URL('../outreach/targets.json', import.
 const all = base.targets ?? []
 
 const CHANNEL = { press: 'Press', org: 'Organisations', institution: 'Institutions', group: 'Groups' }
-const STATUS = { untouched: 0, drafted: 1, sent: 2, replied: 3, declined: 4 }
+const STATUS = { untouched: 0, 'needs-draft': 1, drafted: 2, sent: 3, replied: 4, declined: 5 }
 
 /** Ready means a person could send it today: drafted, addressable, unsent.
  *  `contactInDraft` covers the case where the address is a named individual's

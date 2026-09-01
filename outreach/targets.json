@@ -111,37 +111,34 @@
       "id": "tib",
       "channel": "org",
       "name": "Transparency International Bangladesh",
-      "contact": null,
-      "contactNote": null,
-      "needs": "a contact for the PACTA programme or the Committees of Concerned Citizens, from ti-bangladesh.org",
+      "contact": "info@ti-bangladesh.org",
+      "contactNote": "general enquiries, verified on ti-bangladesh.org/en/contact-us 2026-09-01. No programme-specific address is published; PACTA and the Committees of Concerned Citizens all route through this one. Head office: MIDAS Centre, Dhanmondi, Dhaka-1209. Tel (+880-2) 41021267-70.",
       "language": "both",
       "why": "The closest thing to a natural ally. Runs PACTApp for citizen reporting of governance deficiencies and local watchdog committees across districts, so their volunteers already document exactly what this ledger records. Highest-value single target.",
       "draft": null,
-      "status": "untouched"
+      "status": "needs-draft"
     },
     {
       "id": "blast",
       "channel": "org",
       "name": "Bangladesh Legal Aid and Services Trust",
-      "contact": null,
-      "contactNote": null,
-      "needs": "a contact from blast.org.bd, ideally the legal-awareness programme rather than head office",
+      "contact": "mail@blast.org.bd",
+      "contactNote": "general enquiries, verified on blast.org.bd/contact 2026-09-01. Head office: YMCA Development Centre, 1/1 Pioneer Road, Kakrail, Dhaka-1000. Helpline +8801715-220220. NOTE: 22 district offices publish their own addresses on the same page in the form <district>unit@blast.org.bd (barishalunit@, chattagramunit@ confirmed). That is a second wave worth doing AFTER head office answers, never instead of asking them first.",
       "language": "bn",
       "why": "19 unit offices across Bangladesh and courtyard legal-rights meetings. Reaches people who are already dealing with a government office and do not know what they are owed, which is the ledger's exact reader.",
       "draft": null,
-      "status": "untouched"
+      "status": "needs-draft"
     },
     {
       "id": "ask",
       "channel": "org",
       "name": "Ain o Salish Kendra",
-      "contact": null,
-      "contactNote": null,
-      "needs": "a contact from askbd.org",
+      "contact": "info@askbd.org",
+      "contactNote": "general enquiries, verified on askbd.org/ask/contact 2026-09-01, alongside ask@citechco.net. Office: 2/16 Block-B, Lalmatia, Dhaka-1207. A search result also offered ed@askbd.org; it does NOT appear on their own contact page, so it is not used.",
       "language": "bn",
       "why": "Legal aid and human rights, with documentation and public interest litigation. The ledger is evidence they could use.",
       "draft": null,
-      "status": "untouched"
+      "status": "needs-draft"
     }
   ]
 }
