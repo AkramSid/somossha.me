@@ -483,6 +483,8 @@ person running the site.
 
 ## Docs
 
+- `CHANGELOG.md` — what each session changed and why it mattered, newest first
+
 - `ARCHITECTURE.md`: registries, ledgers, ranking, search, QR, i18n, security
 - `SESSION_CONTEXT.md`: the handoff. State, decisions, next steps, what is
   unproven, what is waiting on the operator, and the gotchas that cost time.

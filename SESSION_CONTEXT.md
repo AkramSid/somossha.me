@@ -6,6 +6,9 @@ security fix that was not code at all.
 
 Session 23's handoff is archived at `docs/handoffs/SESSION_CONTEXT_23.md`.
 
+**`CHANGELOG.md` is the running record of what each session bought**, newest
+first. Add this session's entry there before writing the next handoff.
+
 The project's standing notes now live in **`~/second-brain/somossha/`** — a
 separate root from `~/second-brain/wiki/`, which is a different project's brain.
 Read `index.md` there first. `docs/AUTOPILOT.md` covers the running systems.
@@ -101,11 +104,17 @@ paid plan, so `lib/action-guard.ts` is the half that works from here.
 
 ## 5. Waiting on you
 
-**a. The Resend AUP question.** Unchanged and now genuinely unforced: this
-campaign finished entirely on ZeptoMail. It still decides the next one, and
-Resend still carries production sign-in mail.
+**Whether to run cold outreach at all.** A judgement, not a blocker. What is no
+longer at stake is the sign-in account: `SendOpts.kind` means `campaign` mail
+refuses Resend outright, including an explicit `provider: 'resend'`, so
+forgetting a flag cannot put transactional mail at risk. All four outreach
+senders are tagged; transactional mail still falls back normally.
 
-**b. Four near-duplicate files** in `~/second-brain/raw/Somossha Outreach/out/`.
+**Offsite backups.** The nightly job writes to `~/somossha-backups`, which is on
+the same disk as the data: that survives an accident, not a dead laptop.
+`~/Library/Mobile Documents` is TCC-protected and launchd cannot write there, so
+the iCloud copy only happens on manual runs. Either give the agent Full Disk
+Access or point `OFFSITE` at R2.
 
 ## 6. Closed this session
 
@@ -117,6 +126,14 @@ Resend still carries production sign-in mail.
 - A Cloudflare token exposed in conversation was replaced with one carrying a
   single permission group and the old one deleted. Its R2 S3 credentials died
   with it, because an R2 token's Access Key ID *is* the token id.
+- **Backups exist.** Supabase reported `"backups": []` with PITR disabled, so
+  the database had no restore point at all. `scripts/backup.sh` runs nightly at
+  03:10 under launchd, AES-256 with the passphrase in the login Keychain,
+  fourteen kept, and `--verify` proves the newest one decrypts and unpacks.
+- **The four duplicate letters are gone**, proven identical first: the `.docx`
+  pair member by member inside the zip, the `.pdf` pair after stripping creation
+  dates and file IDs. Removed only once a verified backup existed.
+- The two lint warnings carried since session 23 are fixed; eslint is silent.
 
 ## 7. Security review, this session
 

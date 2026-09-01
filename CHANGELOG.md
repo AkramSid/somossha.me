@@ -1,0 +1,138 @@
+# Changelog
+
+What changed, when, and why it mattered. One entry per working session.
+
+**This file is maintained by hand and is the plan's record.** `SESSIONS.md` is
+generated and counts effort; this one says what the effort bought. When a
+session ends, add its entry here before writing the handoff, and keep the
+newest at the top.
+
+An entry earns its place by naming a **decision or a consequence**, not a diff.
+"Fixed the button" belongs in a commit message. "The button could not report
+failure, so a citizen's submission vanished silently" belongs here.
+
+---
+
+## Session 24 — 2026-09-01
+
+**The site can hear back, both campaigns finished, and nothing was backed up.**
+
+### The mail became two-directional
+
+Delivery state had come from listing one provider's own mail, which covered
+**581 of 3,197 campaign letters**. The rest went via ZeptoMail, whose ids are
+opaque and whose token is send-only, and the dashboard reported the 581 as
+though it were the campaign.
+
+- `mail_events` takes pushed delivery events from both providers. Resend
+  verified with a full Svix implementation including the replay window;
+  ZeptoMail's signature deliberately **not** implemented, because its encoding
+  is not documented well enough to write without guessing and a MAC check that
+  passes whatever it computes is worse than none.
+- `mail_inbound` stores replies. Until now, answers from 486 offices and 2,711
+  agencies existed only in one Gmail account. Right of reply is printed on every
+  report page as a promise; a promise whose answers nobody can see is not one.
+- `/xtx/replies` is the queue, human replies first.
+- `/api/heartbeat` runs daily and mails only when a count crosses zero.
+
+### Three failures that were silent by construction
+
+The theme of the session, and the reason each fix is shaped the way it is.
+
+1. **A worker that forwarded mail and never told the site.** `message.raw` can
+   be consumed once and `forward()` consumes it, so reading afterwards threw and
+   the catch swallowed it. Gmail received everything, the site received nothing,
+   no error anywhere. Now read before forward, and the worker reports its own
+   forward outcome — which caught Gmail refusing with `421 4.7.28` within the
+   hour.
+2. **Nine forms that rendered an idle button when a submission failed.** A
+   transport failure rejects inside `useActionState`, the state never advances,
+   and the form looks untouched. It ate a real corroboration and a real
+   signature during testing.
+3. **A tracker whose absence would have mailed 2,711 people twice.** Missing
+   file, everyone reads as unsent, no error. The committed summary is now a
+   witness the local file must agree with.
+
+### Machine mail routed away from the human
+
+Two of the first three inbound messages were DMARC reports, and Gmail had
+already begun refusing the forward. The classifier errs toward forwarding on
+purpose: a false positive loses a letter from a government office, a false
+negative puts one report in an inbox.
+
+### Campaigns
+
+- **BAIRA: 2,711 of 2,711**, verified against the live directory rather than
+  assumed. Every member agency publishing an address written to exactly once.
+- **Upazila: 486 of 488**, unchanged; two publish addresses that reach nobody.
+
+### Security
+
+- Migration `0022`'s three service-role write paths **exercised against
+  production** for the first time, on disposable rows rather than on the one real
+  report every letter points at.
+- A Cloudflare token exposed in conversation replaced with one carrying a single
+  permission group; its R2 credentials died with it.
+- Full audit run: RLS on all 16 tables, reporter contact and every identity hash
+  unreadable by anon, admin tables refused, no secrets in git history, `npm
+  audit` clean.
+
+### Backups, which did not exist
+
+Supabase reported `"backups": []` with PITR disabled — **the database had no
+restore point at all** — and three directories existed in exactly one place.
+Nightly encrypted backup now runs via launchd, verified restorable.
+
+### Campaign mail can no longer reach the transactional account
+
+Resend's AUP prohibits cold outreach and Resend carries sign-in mail. Nothing
+prevented a campaign reaching it except remembering a flag, and that had already
+failed once. `SendOpts.kind` makes it structurally impossible. Whether to run
+outreach at all remains a judgement; the landmine under the question is gone.
+
+---
+
+## Session 23 — 2026-08-31
+
+**Anyone could take any report off the ledger with two HTTP requests.**
+
+`apply_flags` pulls a report when a reason reaches its threshold in distinct
+`flagger_hash` values, and anon held `insert` on that column. On a site whose
+purpose is publishing allegations against government offices, a two-request
+censorship button is the worst failure available. Migration `0022` moved the
+write to the service role; `corroborations` and `petition_signatures` were the
+same shape one step down.
+
+Also: the admin dashboard rebuilt as one interactive payload; `/mail` had been
+returning 500 for every request because Resend's dates are not ISO; the BAIRA
+campaign began; outreach assets moved out of `~/Downloads`, which macOS blocks
+this shell from reading.
+
+## Session 22 — 2026-08-30
+
+Admin portal at `xtx.somossha.me`: two-inbox sign-in, host-routed in `proxy.ts`
+so the admin tree 404s on the public host. Traffic counted by an HMAC of the
+address under a pepper that rotates at midnight, storing no IP.
+
+## Session 21 — 2026-08-29
+
+Aggregates cached, every complaint given an identity a search engine can find,
+crawling requested by key file rather than an account. Effort tracking derived
+from transcripts rather than remembered.
+
+## Session 20 — 2026-08-28
+
+Charts wear the brand and every figure can leave with its source on it. Zod
+removed from the browser bundle.
+
+## Session 19 — 2026-08-27
+
+The last free-text location closed: 509 upazilas and thanas as a registry.
+Offline AI tooling on the free tier, over public documents only. Evidence
+watermark proven on the serving runtime rather than in theory.
+
+## Session 18 and earlier — 2026-08-26
+
+The ledger itself. Publish-then-verify moderation with a flag circuit breaker,
+evidence and corroboration, petitions with escalation, and Bengali at the root
+with English under `/en` — the product is Bengali, not a translation of one.
