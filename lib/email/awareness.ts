@@ -128,33 +128,34 @@ function reflow(block: string): { lines: string[]; stack: boolean } {
 
 export type Letter = { subject: string; text: string; html: string }
 
-/**
- * Builds the letter from a draft file's contents.
- *
- * The draft owns the words. This owns the paper.
- */
-export function awarenessLetter(raw: string, lang: Lang, at?: Date): Letter {
+/** A draft file is a SUBJECT: line and then blocks separated by blank lines. */
+function parseDraft(raw: string): { subject: string; blocks: string[] } {
   const head = raw.match(/^SUBJECT:\s*(.+)\r?\n/)
   if (!head) throw new Error('draft has no SUBJECT: line')
-  const subject = head[1].trim()
-  const blocks = raw.slice(head[0].length).trim().split(/\n\s*\n/)
-  const serif = serifFor(lang)
+  return {
+    subject: head[1].trim(),
+    blocks: raw.slice(head[0].length).trim().split(/\n\s*\n/),
+  }
+}
 
-  const body = blocks.map(b => {
+/** One language's body, in its own serif. Kept separate so a bilingual letter
+ *  does not set English in a Bangla face -- see the SERIF note above. */
+function renderBody(blocks: string[], lang: Lang): { html: string; text: string } {
+  const serif = serifFor(lang)
+  const html = blocks.map(b => {
     const { lines, stack } = reflow(b)
     const inner = stack ? lines.map(esc).join('<br>') : esc(lines.join(' '))
     // 10px between paragraphs, not 18. A letter is set close.
     //
     // JUSTIFIED, so the right edge is a margin rather than a fray. A typed
     // letter squares off on both sides and that is most of why one reads as a
-    // document; ragged-right is screen convention and reads as a web page. The
-    // last line of a paragraph stays flush left on its own, which is what keeps
-    // a two-word closing line from being stretched across the measure.
+    // document; ragged-right is screen convention. The last line of a paragraph
+    // stays flush left on its own, which keeps a two-word closing line from
+    // being stretched across the measure.
     //
     // NO HYPHENATION, deliberately. `hyphens:auto` needs a lang attribute and a
     // dictionary the client may not have, and there is no Bangla hyphenation to
-    // speak of, so it would justify one language well and the other badly. At a
-    // 600px measure with 16px type the word gaps stay tight enough without it.
+    // speak of, so it would justify one language well and the other badly.
     return `<p style="margin:0 0 10px;font:16px/1.5 ${serif};color:${BRAND.ink};text-align:justify;text-justify:inter-word">${linkify(inner)}</p>`
   }).join('\n')
 
@@ -163,14 +164,16 @@ export function awarenessLetter(raw: string, lang: Lang, at?: Date): Letter {
     return stack ? lines.join('\n') : lines.join(' ')
   }).join('\n\n')
 
-  const date = dateline(lang, at)
+  return { html, text }
+}
 
-  // Tables, not divs: Outlook renders through Word and centres nothing else.
-  const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:${BRAND.paper}">
-<tr><td align="center" style="padding:34px 18px 46px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:600px;max-width:100%">
+const dateRow = (date: string, lang: Lang): string =>
+  `<tr><td style="padding:0 0 20px">
+    <div style="font:14px/1.4 ${serifFor(lang)};color:${BRAND.mute}">${date}</div>
+  </td></tr>`
 
-  <tr><td align="center" style="padding:0 0 7px">
+/** Letterhead, once, however many languages follow it. */
+const LETTERHEAD = `  <tr><td align="center" style="padding:0 0 7px">
     <div style="font:400 27px/1.2 ${SERIF_BN};color:${BRAND.orange};letter-spacing:.02em">সমস্যা</div>
   </td></tr>
   <tr><td align="center" style="padding:0 0 18px">
@@ -178,16 +181,66 @@ export function awarenessLetter(raw: string, lang: Lang, at?: Date): Letter {
   </td></tr>
   <tr><td style="padding:0 0 24px">
     <div style="border-bottom:1px solid ${BRAND.line};font-size:0;line-height:0">&nbsp;</div>
-  </td></tr>
+  </td></tr>`
 
-  <tr><td style="padding:0 0 20px">
-    <div style="font:14px/1.4 ${serif};color:${BRAND.mute}">${date}</div>
-  </td></tr>
-
-  <tr><td>${body}</td></tr>
-
+const shell = (inner: string): string =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:${BRAND.paper}">
+<tr><td align="center" style="padding:34px 18px 46px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:600px;max-width:100%">
+${inner}
 </table>
 </td></tr></table>`
 
-  return { subject, text, html }
+/**
+ * Builds the letter from a draft file's contents.
+ *
+ * The draft owns the words. This owns the paper.
+ */
+export function awarenessLetter(raw: string, lang: Lang, at?: Date): Letter {
+  const { subject, blocks } = parseDraft(raw)
+  const { html, text } = renderBody(blocks, lang)
+  const html_ = shell(`${LETTERHEAD}\n${dateRow(dateline(lang, at), lang)}\n  <tr><td>${html}</td></tr>`)
+  return { subject, text, html: html_ }
+}
+
+/**
+ * Both languages in one message, Bangla above, English below.
+ *
+ * ONE LETTER, NOT TWO STAPLED TOGETHER: a single letterhead at the top, then
+ * each language complete with its own dateline, salutation and sign-off, with a
+ * rule between them. A reader takes whichever half they read and the other half
+ * is visibly the same letter rather than a second appeal.
+ *
+ * BANGLA FIRST because these recipients are in Bangladesh. The one who reads
+ * English will scroll; the one who does not should never have to.
+ *
+ * The two halves keep their own serif stacks. That is the whole reason this is
+ * built from renderBody per language rather than by concatenating blocks -- a
+ * shared stack sets the English half in a Bangla face, which is a bug this file
+ * has already shipped once.
+ */
+export function bilingualLetter(bnRaw: string, enRaw: string, at?: Date): Letter {
+  const bn = parseDraft(bnRaw)
+  const en = parseDraft(enRaw)
+  const bnBody = renderBody(bn.blocks, 'bn')
+  const enBody = renderBody(en.blocks, 'en')
+
+  const divider = `<tr><td style="padding:26px 0 24px">
+    <div style="border-bottom:1px solid ${BRAND.line};font-size:0;line-height:0">&nbsp;</div>
+  </td></tr>`
+
+  const html = shell([
+    LETTERHEAD,
+    dateRow(dateline('bn', at), 'bn'),
+    `  <tr><td>${bnBody.html}</td></tr>`,
+    divider,
+    dateRow(dateline('en', at), 'en'),
+    `  <tr><td>${enBody.html}</td></tr>`,
+  ].join('\n'))
+
+  return {
+    subject: `${bn.subject} · ${en.subject}`,
+    text: `${bnBody.text}\n\n\n${'\u2014'.repeat(24)}\n\n\n${enBody.text}`,
+    html,
+  }
 }

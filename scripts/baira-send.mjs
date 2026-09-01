@@ -4,7 +4,10 @@
  *   ... baira-send.mjs --dry              verify everything, send nothing
  *   ... baira-send.mjs                    send, until the providers say no
  *   ... baira-send.mjs --limit 50         send at most 50
- *   ... baira-send.mjs --lang en          the English letter (default: bn)
+ *
+ * ONE MESSAGE, BOTH LANGUAGES, Bangla above and English below under a rule.
+ * Two sends would be two unsolicited letters to the same person; one send lets
+ * the reader take whichever half they read.
  *
  * ONE RECIPIENT PER MESSAGE, NEVER A BCC LIST, for the reason send-batch.mjs
  * gives: a shared envelope would put thousands of business addresses in front
@@ -29,16 +32,16 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { send } from '../lib/mail.ts'
-import { awarenessLetter } from '../lib/email/awareness.ts'
+import { bilingualLetter } from '../lib/email/awareness.ts'
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d }
 const DRY = process.argv.includes('--dry')
-const LANG = arg('lang', 'bn')
 
 const DIR = arg('dir', '/Users/amsiddique/Downloads/Somossha Outreach')
 const LIST = `${DIR}/baira-members.csv`
 const LOG = `${DIR}/baira-tracker.json`
-const DRAFT = `${DIR}/baira-awareness-email-${LANG}.txt`
+const DRAFT_BN = `${DIR}/baira-awareness-email-bn.txt`
+const DRAFT_EN = `${DIR}/baira-awareness-email-en.txt`
 
 /** Minimal RFC-4180 reader: the agency names and addresses carry commas. */
 function parseCsv(text) {
@@ -82,9 +85,11 @@ for (const r of rows) {
   }
 }
 
-const { subject, text, html } = awarenessLetter(readFileSync(DRAFT, 'utf8'), LANG)
+// One message carrying both languages, Bangla above, English below.
+const { subject, text, html } = bilingualLetter(
+  readFileSync(DRAFT_BN, 'utf8'), readFileSync(DRAFT_EN, 'utf8'))
 
-console.log(`lang ${LANG} | subject ${subject}`)
+console.log(`subject ${subject}`)
 console.log(`ready ${ready.length} | already sent ${already.size} | rejected ${problems.length}`)
 if (problems.length) {
   console.log('\nREJECTED as malformed, not sent:')
@@ -116,7 +121,7 @@ for (const r of ready.slice(0, limit)) {
     break
   }
 
-  log.push({ to: r.to, agency: r.agency, rl: r.rl, lang: LANG,
+  log.push({ to: r.to, agency: r.agency, rl: r.rl, lang: 'bn+en',
              messageId: res.data.id, provider: res.data.provider, sentAt: new Date().toISOString() })
   writeFileSync(LOG, JSON.stringify(log, null, 1))   // after every send, not at the end
   ok++
