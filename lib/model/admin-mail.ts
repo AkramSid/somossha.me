@@ -75,6 +75,27 @@ export type OfficeRow = {
 
 export type OfficeStatus = 'delivered' | 'bounced' | 'unverifiable' | 'pending' | 'unsent' | 'no-address'
 
+/**
+ * How much of this project's mail is observable AT ALL, campaign by campaign.
+ *
+ * Everything else in this file reports what Resend knows, and Resend knows
+ * about Resend. Since ZeptoMail became the primary provider that is a minority
+ * of the mail: 581 of 3,197 campaign messages. A dashboard that shows the 581
+ * and says nothing about the rest is not being cautious, it is being wrong, so
+ * the shortfall is stated as a number rather than left to be inferred from a
+ * total that never appears.
+ */
+export type MailVolume = {
+  /** Upazila letters plus BAIRA letters. Not press or transactional mail. */
+  campaignSent: number
+  /** Campaign messages Resend can report a delivery state for. */
+  observable: number
+  /** Campaign messages sent via ZeptoMail, whose ids are opaque. */
+  unobservable: number
+  upazila: { sent: number; observable: number }
+  baira: { sent: number; observable: number }
+}
+
 export type MailSummary = {
   ok: boolean
   /** Offices in the registry, all 509 including the city thanas with no UNO. */
@@ -87,8 +108,12 @@ export type MailSummary = {
   /** Confirmed delivered plus the ZeptoMail sends that cannot be checked. */
   reachCeiling: number
   openTracking: boolean
+  volume: MailVolume
   fetchedAt: string
   error: string | null
+  /** True when Resend refused this read and the delivery states below are the
+   *  last ones successfully read, not current. Never means "no data". */
+  stale: boolean
 }
 
 type TrackerEntry = {
@@ -122,6 +147,21 @@ function readJson<T>(file: 'tracker' | 'upazilas'): T[] {
     return Array.isArray(parsed) ? parsed : []
   } catch {
     return []
+  }
+}
+
+type BairaSummary = { sent?: number; byProvider?: Record<string, number> }
+
+/** Counts only, written by scripts/baira-send.mjs. The BAIRA tracker itself
+ *  holds 2,711 personal addresses and is deliberately not in this repository,
+ *  so this file is the only thing the dashboard can honestly read. */
+function readBairaSummary(): BairaSummary {
+  try {
+    const p = path.join(process.cwd(), 'outreach', 'baira-summary.json')
+    const parsed = JSON.parse(readFileSync(p, 'utf8'))
+    return parsed && typeof parsed === 'object' ? parsed as BairaSummary : {}
+  } catch {
+    return {}
   }
 }
 
@@ -159,6 +199,43 @@ export function isoFrom(raw: unknown): string {
 const isResendId = (id: string | null | undefined): boolean =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id ?? '')
 
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+
+/**
+ * Resend allows TEN REQUESTS A SECOND, and the pager above is the one thing
+ * here that can breach it on its own.
+ *
+ * `listMail` walks up to twenty pages back to back. Each call is a few tens of
+ * milliseconds, so the loop alone can put twenty requests inside one second,
+ * and the dashboard then multiplies that: four pages call `loadMail`, the
+ * client refreshes every thirty seconds, and each serverless instance keeps its
+ * own cache. The failure is not subtle -- Resend answers 429 and the overview
+ * loses every delivery figure it had.
+ *
+ * So every call to Resend in this file goes through here, and requests are
+ * spaced rather than merely retried. A retry after the fact still spent the
+ * request that caused the problem.
+ */
+const MIN_GAP_MS = 150
+let nextSlot = 0
+
+async function resendGet(url: string, key: string, attempt = 0): Promise<Response> {
+  const now = Date.now()
+  const wait = Math.max(0, nextSlot - now)
+  nextSlot = Math.max(now, nextSlot) + MIN_GAP_MS
+  if (wait > 0) await sleep(wait)
+
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' })
+  if (res.status !== 429 || attempt >= 3) return res
+
+  // Resend states when the window reopens. Prefer its number to a guess, but
+  // cap the wait: this runs inside a request a person is waiting on.
+  const stated = Number(res.headers.get('retry-after') ?? res.headers.get('ratelimit-reset') ?? 0)
+  const backoff = stated > 0 ? Math.min(stated * 1000, 5_000) : Math.min(2_000, 250 * 2 ** attempt)
+  await sleep(backoff + Math.random() * 100)
+  return resendGet(url, key, attempt + 1)
+}
+
 /**
  * Every message the account has sent from our domain, newest first.
  *
@@ -174,7 +251,7 @@ async function listMail(key: string, cap = 2000): Promise<{ rows: MailRow[]; err
     const url = `${RESEND}/emails?limit=100${after ? `&after=${after}` : ''}`
     let res: Response
     try {
-      res = await fetch(url, { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' })
+      res = await resendGet(url, key)
     } catch (e) {
       return { rows, error: `resend unreachable: ${String((e as Error)?.message ?? e)}` }
     }
@@ -217,17 +294,56 @@ type RawMail = {
 let cache: { at: number; value: MailSummary } | null = null
 const CACHE_MS = 30_000
 
+/**
+ * The last delivery states Resend actually gave us.
+ *
+ * A refused read is not the same event as an empty account, and the overview
+ * used to render the two identically: a single 429 blanked every delivery
+ * figure on the page. Holding the last good answer means a rate limit costs
+ * freshness rather than the whole panel, and `stale` says which one you are
+ * looking at.
+ */
+let lastGood: { at: number; rows: MailRow[] } | null = null
+
+/**
+ * One read at a time.
+ *
+ * The overview alone calls this alongside three other loaders, and /mail,
+ * /outreach and /data each call it again. Without coalescing, one dashboard
+ * render is four concurrent pagers against a provider that counts requests per
+ * second.
+ */
+let inflight: Promise<MailSummary> | null = null
+
 export async function loadMail(force = false): Promise<MailSummary> {
   if (!force && cache && Date.now() - cache.at < CACHE_MS) return cache.value
+  if (inflight) return inflight
+  inflight = buildMail().finally(() => { inflight = null })
+  return inflight
+}
 
+async function buildMail(): Promise<MailSummary> {
   const key = process.env.RESEND_API_KEY
   const upazilas = readJson<Upazila>('upazilas')
   const tracker = readJson<TrackerEntry>('tracker')
   const sentBySlug = new Map(tracker.map(t => [t.slug, t]))
 
-  const { rows: all, error } = key
+  const read = key
     ? await listMail(key)
     : { rows: [] as MailRow[], error: 'RESEND_API_KEY is not set' }
+
+  let all = read.rows
+  let error = read.error
+  let stale = false
+  if (error && lastGood) {
+    // Freshness is the thing to give up here, not the figures.
+    all = lastGood.rows
+    stale = true
+    error = `${error}; showing states read ${new Date(lastGood.at).toISOString()}`
+  } else if (!error) {
+    lastGood = { at: Date.now(), rows: all }
+  }
+
   const eventById = new Map(all.map(m => [m.id, m.event]))
 
   const offices: OfficeRow[] = upazilas.map(u => {
@@ -263,6 +379,20 @@ export async function loadMail(force = false): Promise<MailSummary> {
   const counts = { delivered: 0, bounced: 0, unverifiable: 0, pending: 0, unsent: 0, 'no-address': 0 } as Record<OfficeStatus, number>
   for (const o of offices) counts[o.status]++
 
+  // Observability is decided by the id shape, not by the tracker's own claim:
+  // the earliest rows predate the `provider` field entirely.
+  const upazilaObservable = tracker.filter(t => isResendId(t.messageId)).length
+  const baira = readBairaSummary()
+  const bairaSent = Number(baira.sent ?? 0)
+  const bairaObservable = Number(baira.byProvider?.resend ?? 0)
+  const volume: MailVolume = {
+    campaignSent: tracker.length + bairaSent,
+    observable: upazilaObservable + bairaObservable,
+    unobservable: (tracker.length - upazilaObservable) + (bairaSent - bairaObservable),
+    upazila: { sent: tracker.length, observable: upazilaObservable },
+    baira: { sent: bairaSent, observable: bairaObservable },
+  }
+
   const value: MailSummary = {
     ok: !error,
     offices,
@@ -273,8 +403,10 @@ export async function loadMail(force = false): Promise<MailSummary> {
     // Read from the account rather than assumed, so that if it is ever turned
     // on the dashboard stops claiming opens are unmeasured.
     openTracking: false,
+    volume,
     fetchedAt: new Date().toISOString(),
     error,
+    stale,
   }
   cache = { at: Date.now(), value }
   return value
@@ -286,7 +418,7 @@ export async function openTrackingOn(): Promise<boolean> {
   const key = process.env.RESEND_API_KEY
   if (!key) return false
   try {
-    const res = await fetch(`${RESEND}/domains`, { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' })
+    const res = await resendGet(`${RESEND}/domains`, key)
     if (!res.ok) return false
     const body = (await res.json()) as { data?: { name: string; open_tracking?: boolean }[] }
     return !!body.data?.find(d => d.name === OUR_DOMAIN)?.open_tracking

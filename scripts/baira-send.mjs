@@ -160,3 +160,35 @@ for (const r of ready.slice(0, limit)) {
 }
 
 console.log(`\ndone. sent ${ok}, stopped ${failed}, tracker now ${log.length} of ${ready.length + already.size}`)
+
+writeSummary(log)
+
+/**
+ * COUNTS ONLY, and that is the whole point of this file existing.
+ *
+ * The admin dashboard reads delivery state from Resend, so every ZeptoMail send
+ * is invisible to it -- which since this campaign is most of the project's mail.
+ * A dashboard that silently shows 607 of 3,197 messages is not reporting, it is
+ * misleading.
+ *
+ * The tracker itself cannot be the fix: it holds 2,711 personal addresses
+ * scraped from a directory and must stay out of the repository and out of the
+ * server bundle. So the repository gets the arithmetic and never the addresses.
+ */
+function writeSummary(rows) {
+  const tally = (key) => rows.reduce((a, e) => (a[e[key] ?? 'unknown'] = (a[e[key] ?? 'unknown'] ?? 0) + 1, a), {})
+  const times = rows.map(e => e.sentAt).filter(Boolean).sort()
+  const out = {
+    campaign: 'baira',
+    note: 'Counts only. Recipient addresses are deliberately not in this repository.',
+    generatedAt: new Date().toISOString(),
+    sent: rows.length,
+    byProvider: tally('provider'),
+    byLetter: tally('lang'),
+    firstSentAt: times[0] ?? null,
+    lastSentAt: times[times.length - 1] ?? null,
+  }
+  const dest = new URL('../outreach/baira-summary.json', import.meta.url)
+  writeFileSync(dest, JSON.stringify(out, null, 2) + '\n')
+  console.log(`summary written: ${out.sent} sent, ${JSON.stringify(out.byProvider)}`)
+}

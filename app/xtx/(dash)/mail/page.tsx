@@ -48,12 +48,24 @@ export default async function MailPage() {
     <>
       <H right={<Link href="/data" className="xtx-sub">export CSV</Link>}>Mail</H>
 
+      {mail.volume.unobservable > 0 && (
+        <p className="xtx-sub">
+          {mail.volume.campaignSent.toLocaleString()} campaign letters have gone out.
+          Only the {mail.volume.observable.toLocaleString()} sent through Resend have a delivery
+          state; the other {mail.volume.unobservable.toLocaleString()} went through ZeptoMail,
+          whose message ids are opaque and whose token is send-only, so nothing on this page can
+          report on them. Everything below counts Resend&rsquo;s {mail.all.length.toLocaleString()} messages
+          and no others.
+        </p>
+      )}
+
       {mail.error && (
         <p className="xtx-card" style={{ borderColor: 'var(--color-brand)' }}>{mail.error}</p>
       )}
 
       <div className="xtx-grid">
-        <Stat label="Messages" value={mail.all.length.toLocaleString()} sub="from somossha.me" />
+        <Stat label="Messages" value={mail.all.length.toLocaleString()} sub="via Resend, all it can see" />
+        <Stat label="No state" value={mail.volume.unobservable.toLocaleString()} sub="sent via ZeptoMail" />
         <Stat label="Last 30 days" value={recent.toLocaleString()} />
         {events.map(e => (
           <Stat key={e.id} label={e.label} value={e.value.toLocaleString()} />
@@ -72,14 +84,14 @@ export default async function MailPage() {
           metrics={[{ id: 'messages', label: 'Messages' }]} metric="messages"
           rows={events} total={mail.all.length}
           empty="The account returned no messages for this domain"
-          note="The provider's last known event per message. Delivered is unmarked because receiving what you were sent is the baseline, not an achievement."
+          note="Resend's last known event per message, over the messages Resend sent. Delivered is unmarked because receiving what you were sent is the baseline, not an achievement."
         />
         <Panel
           title="Recipient domains"
           metrics={[{ id: 'messages', label: 'Messages' }]} metric="messages"
           rows={byDomain}
           empty="Nothing sent yet"
-          note="Where this project's mail actually goes, top ten. Government addresses cluster here, which is the check that a batch went where it was meant to."
+          note="Where this project's Resend mail actually goes, top ten. Government addresses cluster here, which is the check that a batch went where it was meant to. The ZeptoMail sends are absent, so this is not the shape of the whole campaign."
         />
       </div>
 

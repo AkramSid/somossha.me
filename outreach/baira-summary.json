@@ -1,0 +1,16 @@
+{
+  "campaign": "baira",
+  "note": "Counts only. Recipient addresses are deliberately not in this repository.",
+  "generatedAt": "2026-09-01T16:13:36.599Z",
+  "sent": 2711,
+  "byProvider": {
+    "zeptomail": 2511,
+    "resend": 200
+  },
+  "byLetter": {
+    "bn": 280,
+    "bn+en": 2431
+  },
+  "firstSentAt": "2026-09-01T01:46:53.222Z",
+  "lastSentAt": "2026-09-01T15:58:20.313Z"
+}
