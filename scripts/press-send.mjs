@@ -28,7 +28,7 @@ for (const f of files) {
   if (!to) { console.log(`SKIP ${f}: no TO found`); continue }
 
   const res = await send({
-    identity: 'office', to, ...(ccLine ? { cc: ccLine } : {}), subject, text: body,
+    identity: 'office', kind: 'campaign', to, ...(ccLine ? { cc: ccLine } : {}), subject, text: body,
     attachments: [{ filename: 'somossha-press-brief.docx', content: brief }],
   })
   console.log(`${f} -> ${to}`)

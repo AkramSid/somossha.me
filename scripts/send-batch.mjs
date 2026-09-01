@@ -192,7 +192,7 @@ let ok = 0, failed = 0
 for (const { row, built } of ready.slice(0, limit)) {
   try {
     const res = await send({
-      identity: 'office', to: row.email,
+      identity: 'office', kind: 'campaign', to: row.email,
       subject: built.subject, text: built.text, html: built.html,
       attachments: [{ filename: 'somossha-c861c4.pdf', content: attachment }],
     })

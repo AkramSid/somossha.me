@@ -58,6 +58,28 @@ export type SendOpts = {
    */
   attachments?: { filename: string; content: string }[]
   /**
+   * What sort of mail this is, and it decides which accounts may carry it.
+   *
+   *   transactional  a sign-in link, a receipt, a right-of-reply notice. Mail a
+   *                  person asked for, or that answers something they did.
+   *   campaign       unsolicited outreach to a list.
+   *
+   * WHY THE TYPE IS IN THE CODE RATHER THAN IN SOMEBODY'S HEAD. Resend's
+   * acceptable-use policy prohibits cold outreach to a scraped list, and Resend
+   * carries this site's sign-in mail. A campaign that reaches it does not fail
+   * politely; it risks the account, and the account failing takes admin access
+   * and every right-of-reply notice with it.
+   *
+   * That already nearly happened once: a campaign pinned to nothing spilled 200
+   * cold letters onto Resend through the fallback, silently, because a fallback
+   * that works looks exactly like a first choice that works.
+   *
+   * So `campaign` mail refuses Resend outright rather than relying on whoever
+   * runs the script remembering a flag. The default is `transactional`, which
+   * keeps every existing caller behaving exactly as before.
+   */
+  kind?: 'transactional' | 'campaign'
+  /**
    * Pin this message to one provider and DO NOT fall back to the other.
    *
    * The fallback below is right for transactional mail, where the message
@@ -184,6 +206,20 @@ async function sendViaResend(opts: SendOpts): Promise<SendResult> {
  */
 export async function send(opts: SendOpts): Promise<SendResult> {
   if (!zeptoToken && !resend) throw new Error('Neither ZEPTOMAIL_TOKEN nor RESEND_API_KEY is set')
+
+  // CAMPAIGN MAIL NEVER TOUCHES RESEND. Not a preference and not a default that
+  // can be overridden: an explicit `provider: 'resend'` on campaign mail is a
+  // contradiction, and this refuses it rather than quietly obeying. See the
+  // note on SendOpts.kind.
+  if (opts.kind === 'campaign') {
+    if (!zeptoToken) {
+      return { data: null, error: { message: 'campaign mail requires ZEPTOMAIL_TOKEN; Resend may not carry it', name: 'no_provider' } }
+    }
+    if (opts.provider === 'resend') {
+      return { data: null, error: { message: 'refusing to send campaign mail over Resend', name: 'policy' } }
+    }
+    return sendViaZepto(opts)
+  }
 
   if (opts.provider === 'zeptomail') {
     if (!zeptoToken) return { data: null, error: { message: 'ZEPTOMAIL_TOKEN is not set', name: 'no_provider' } }

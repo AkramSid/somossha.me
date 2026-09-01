@@ -189,6 +189,54 @@ A false positive means a letter from a government office is recorded but never
 reaches the person who has to answer it; a false negative means one report in an
 inbox. Those costs are nowhere near equal.
 
+## Backups
+
+Nothing else backs this up. The repository is on GitHub, but Supabase reports
+`"backups": []` with point-in-time recovery disabled on this plan, so **the
+database has no restore point**, and three directories exist in exactly one
+place: `~/.somossha`, `~/second-brain/somossha`, and the outreach vault holding
+the BAIRA list and send tracker.
+
+```bash
+scripts/backup.sh            take one
+scripts/backup.sh --list     what exists
+scripts/backup.sh --verify   prove the newest decrypts and unpacks
+```
+
+Runs nightly at 03:10 via `~/Library/LaunchAgents/me.somossha.backup.plist`,
+logging to `~/.somossha/backup.log`. Fourteen kept.
+
+**Encrypted, because of what is in it**: service-role keys and 2,711 personal
+addresses. AES-256, passphrase in the login Keychain under `somossha-backup`,
+never on the filesystem and never in this repository.
+
+**The primary destination is `~/somossha-backups`, not iCloud, and that is not a
+preference.** `~/Library/Mobile Documents` is TCC-protected and launchd does not
+run with the Terminal's privileges, so the nightly job failed there with EPERM
+while a manual run succeeded. A backup that only works when run by hand is the
+backup you do not have. The iCloud copy is attempted and never fatal, so offsite
+happens on manual runs; for unattended offsite, give the agent Full Disk Access
+or point `OFFSITE` at R2.
+
+**Run `--verify` occasionally.** A backup nobody can restore is not a backup.
+
+## Campaign mail cannot reach the transactional account
+
+Resend's acceptable-use policy prohibits cold outreach to a scraped list, and
+Resend carries this site's sign-in and right-of-reply mail. A campaign reaching
+it does not fail politely: it risks the account, and losing the account takes
+admin access with it.
+
+`SendOpts.kind` decides which accounts may carry a message. `campaign` refuses
+Resend outright, including an explicit `provider: 'resend'`, which is a
+contradiction rather than an instruction. Every outreach sender is tagged:
+`baira-send`, `send-batch`, `press-send`, `invite`. Transactional mail is
+untouched and still falls back normally.
+
+This does not answer whether to run cold outreach at all -- that remains a
+judgement. It removes the landmine underneath the question, so forgetting a flag
+can no longer put the sign-in account at risk.
+
 ## What autopilot still does not mean
 
 The site serves, accepts reports and hides flagged ones by itself. It now also

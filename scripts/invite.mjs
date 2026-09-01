@@ -75,6 +75,7 @@ if (dry) {
 
 const res = await send({
   identity: 'office',
+  kind: 'campaign',
   to, subject: built.subject, text: built.text, html: built.html,
   attachments: [{ filename: 'somossha-c861c4.pdf',
                   content: readFileSync('outreach/letter-c861c4.pdf').toString('base64') }],

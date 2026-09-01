@@ -173,7 +173,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 let ok = 0, failed = 0
 
 for (const r of ready.slice(0, limit)) {
-  const res = await send({ identity: 'citizen', ...pin, to: r.to, subject, text, html })
+  const res = await send({ identity: 'citizen', kind: 'campaign', ...pin, to: r.to, subject, text, html })
 
   // A MESSAGE ID IS THE PROOF. The SDK resolves rather than throws on a
   // rejected send, which is how an earlier campaign recorded 105 offices as
