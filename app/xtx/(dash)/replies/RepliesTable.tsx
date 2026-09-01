@@ -28,14 +28,20 @@ const COLUMNS: Column<InboundRow>[] = [
   },
   { key: 'subject', label: 'Subject', sort: r => r.subject ?? '', render: r => r.subject ?? <span className="xtx-sub">(no subject)</span> },
   {
-    // null renders as a dash, never as a failure: it means an older worker did
-    // not report, which is not the same fact as a forward that failed.
+    key: 'kind', label: 'Kind', sort: r => (r.kind === 'reply' ? 0 : 1),
+    render: r => r.kind === 'reply'
+      ? <Chip kind="plain">reply</Chip>
+      : <Chip kind="unknown">{r.kind}</Chip>,
+  },
+  {
+    // Three renderings, not two. A dash means the forward was never attempted,
+    // which for machine mail is correct and expected rather than a failure.
     key: 'mailbox', label: 'Mailbox', sort: r => (r.forwarded === false ? 0 : r.forwarded === null ? 1 : 2),
     render: r => r.forwarded === false
       ? <Chip kind="bad">not forwarded</Chip>
       : r.forwarded === true
         ? <Chip kind="plain">forwarded</Chip>
-        : <span className="xtx-sub">—</span>,
+        : <span className="xtx-sub" title={r.kind === 'reply' ? 'not reported' : 'machine mail is not forwarded'}>—</span>,
   },
   {
     key: 'status', label: 'Status', sort: r => (r.handledAt ? 1 : 0),
@@ -52,6 +58,13 @@ export function RepliesTable({ rows }: { rows: InboundRow[] }) {
       options: [
         { key: 'waiting', label: 'Waiting', test: r => !r.handledAt },
         { key: 'handled', label: 'Handled', test: r => !!r.handledAt },
+      ],
+    },
+    {
+      label: 'Kind', mode: 'one',
+      options: [
+        { key: 'human', label: 'Replies', test: r => r.kind === 'reply' },
+        { key: 'machine', label: 'Machine', test: r => r.kind !== 'reply' },
       ],
     },
     {

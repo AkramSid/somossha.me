@@ -35,6 +35,10 @@ export const dynamic = 'force-dynamic'
 const MAX_BODY = 100_000
 const MAX_SUBJECT = 500
 
+/** See migration 0026. Anything unrecognised is treated as human mail, which is
+ *  the same direction the worker's classifier errs in and for the same reason. */
+const KINDS = ['reply', 'report', 'bounce', 'auto']
+
 const trim = (v: unknown, max: number): string | null => {
   const s = typeof v === 'string' ? v.trim() : ''
   return s ? s.slice(0, max) : null
@@ -73,6 +77,9 @@ export async function POST(req: Request) {
     // meaning "not reported", which must never render as a failed delivery.
     forwarded: typeof body.forwarded === 'boolean' ? body.forwarded : null,
     forward_error: trim(body.forwardError, 300),
+    // Constrained here as well as in the worker, because this endpoint is
+    // public: an unknown value must not become a fifth kind nothing filters on.
+    kind: KINDS.includes(String(body.kind)) ? String(body.kind) : 'reply',
   })
 
   // Cloudflare redelivers on a non-2xx, and the same reply arriving twice is

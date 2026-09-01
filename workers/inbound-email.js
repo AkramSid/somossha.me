@@ -19,6 +19,10 @@
  * anywhere reported an error. Reading first costs nothing, because a failed
  * read still falls through to the forward below.
  *
+ * IT FORWARDS ONLY HUMAN MAIL. DMARC and TLS reports, delivery notifications
+ * and out-of-office replies are recorded and not forwarded. See classify(),
+ * which errs toward forwarding on purpose.
+ *
  * THEN IT TELLS THE SITE. `/api/inbound` stores the reply so the admin
  * dashboard can show a queue instead of a person remembering to open Gmail.
  * That endpoint is authenticated with a shared secret, so the same value has to
@@ -60,13 +64,22 @@ const worker = {
       console.error('raw read failed:', err && err.message)
     }
 
-    // 2. THE MAILBOX, UNCONDITIONALLY, whatever happened above.
+    // 2. WHAT IS THIS. Decides only whether the mailbox gets a copy; every kind
+    //    is recorded either way. See migration 0026.
+    const kind = classify(message.headers, message.from)
+
+    // 3. THE MAILBOX, for human mail only. Machine reports are recorded and not
+    //    forwarded: they arrive daily, nobody reads them, and they were spending
+    //    a forward budget Gmail had already begun refusing with
+    //    `421 4.7.28 unusual rate of unsolicited mail`. A real reply arriving in
+    //    that window would have been the thing rate-limited.
+    //
     // Three states, and null is not "no": null means nothing tried to forward,
     // which is a different fact from a forward that failed. See migration 0025.
     let forwarded = null
     let forwardError = null
     try {
-      if (env.FORWARD_TO) {
+      if (env.FORWARD_TO && kind === 'reply') {
         await message.forward(env.FORWARD_TO)
         forwarded = true
       }
@@ -76,7 +89,7 @@ const worker = {
       console.error('forward failed:', forwardError)
     }
 
-    // 3. THE SITE, best effort. Never allowed to affect the forward above.
+    // 4. THE SITE, best effort. Never allowed to affect the forward above.
     try {
       if (!env.ENDPOINT || !env.INBOUND_KEY || raw === null) return
 
@@ -93,6 +106,7 @@ const worker = {
         // forward silent unless it is carried out deliberately, like this.
         forwarded,
         forwardError,
+        kind,
       }
 
       const res = await fetch(env.ENDPOINT, {
@@ -124,6 +138,48 @@ async function readRaw(message) {
   let at = 0
   for (const c of chunks) { joined.set(c.subarray(0, Math.min(c.length, total - at)), at); at += c.length }
   return new TextDecoder('utf-8', { fatal: false }).decode(joined)
+}
+
+/**
+ * Machine mail or a person, decided from headers alone.
+ *
+ * DELIBERATELY TIMID, and the asymmetry is the whole design. A false positive
+ * means a letter from a government office is recorded but never reaches the
+ * person who has to answer it. A false negative means one DMARC report lands in
+ * an inbox. Those costs are nowhere near equal, so anything not positively
+ * identified as machine mail is treated as a human reply and forwarded.
+ *
+ * Every signal used here is one a machine sets about itself:
+ *
+ *   Auto-Submitted        RFC 3834. Anything but `no` means generated software
+ *                         side. Out-of-office sets `auto-replied`.
+ *   multipart/report      RFC 6522. DSNs, DMARC and feedback reports carry it,
+ *                         with report-type saying which.
+ *   Report Domain:        RFC 7489's mandated subject for DMARC aggregates.
+ *   application/tlsrpt    RFC 8460 SMTP TLS reports.
+ *   MAILER-DAEMON         the conventional sender for a bounce.
+ *
+ * `Precedence: bulk` is deliberately NOT used. Plenty of ordinary
+ * organisational mail sets it, and a government office replying through a mail
+ * system could too.
+ */
+function classify(headers, from) {
+  const h = k => String(headers.get(k) || '').toLowerCase()
+  const sender = String(from || '').toLowerCase()
+  const contentType = h('content-type')
+  const subject = h('subject').trim()
+
+  if (/^mailer-daemon@|^postmaster@/.test(sender)) return 'bounce'
+  if (contentType.includes('report-type=delivery-status')) return 'bounce'
+
+  if (contentType.includes('application/tlsrpt')) return 'report'
+  if (/^report domain:/.test(subject)) return 'report'
+  if (contentType.includes('multipart/report')) return 'report'
+
+  const auto = h('auto-submitted')
+  if (auto && auto !== 'no') return 'auto'
+
+  return 'reply'
 }
 
 /** `"Md. Rahman" <a@b.com>` -> `Md. Rahman`. Null when the header is bare. */
