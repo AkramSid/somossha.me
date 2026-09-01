@@ -1,0 +1,127 @@
+/**
+ * The awareness letter to BAIRA's member agencies, one message each.
+ *
+ *   ... baira-send.mjs --dry              verify everything, send nothing
+ *   ... baira-send.mjs                    send, until the providers say no
+ *   ... baira-send.mjs --limit 50         send at most 50
+ *   ... baira-send.mjs --lang en          the English letter (default: bn)
+ *
+ * ONE RECIPIENT PER MESSAGE, NEVER A BCC LIST, for the reason send-batch.mjs
+ * gives: a shared envelope would put thousands of business addresses in front
+ * of each other. Here it is worse than there, because these are the personal
+ * mailboxes of named owners rather than office addresses.
+ *
+ * IDEMPOTENT, and this is the only thing standing between an interruption and
+ * sending the same unsolicited letter twice. The tracker keys on the ADDRESS,
+ * not the agency: 259 rows in the source list carry more than one address and
+ * 16 addresses appear against more than one agency, so keying on a row would
+ * write to the same mailbox twice while believing it had not.
+ *
+ * THE LIST AND THE TRACKER STAY OUT OF THE REPOSITORY. This is 2,711 personal
+ * addresses scraped from a public directory; outreach/tracker.json can live in
+ * git because it holds government office addresses that are published as a
+ * matter of public record, and this cannot. Both files are read from and
+ * written to the folder the CSV came from.
+ *
+ * IT STOPS ON A PROVIDER REFUSAL rather than grinding through 2,000 failures.
+ * A quota wall is the expected end of a run this size, not an error: the run
+ * records what it sent, stops, and the next run resumes where it left off.
+ */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { send } from '../lib/mail.ts'
+import { awarenessLetter } from '../lib/email/awareness.ts'
+
+const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d }
+const DRY = process.argv.includes('--dry')
+const LANG = arg('lang', 'bn')
+
+const DIR = arg('dir', '/Users/amsiddique/Downloads/Somossha Outreach')
+const LIST = `${DIR}/baira-members.csv`
+const LOG = `${DIR}/baira-tracker.json`
+const DRAFT = `${DIR}/baira-awareness-email-${LANG}.txt`
+
+/** Minimal RFC-4180 reader: the agency names and addresses carry commas. */
+function parseCsv(text) {
+  const rows = []
+  let row = [], field = '', quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quoted) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++ } else quoted = false }
+      else field += c
+    } else if (c === '"') quoted = true
+    else if (c === ',') { row.push(field); field = '' }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = '' }
+    else if (c !== '\r') field += c
+  }
+  if (field || row.length) { row.push(field); rows.push(row) }
+  const head = rows.shift().map(h => h.trim())
+  return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? '').trim()])))
+}
+
+// Deliberately strict. A malformed address is a bounce, and a bounce on a run
+// this size is a deliverability cost paid for nothing.
+const EMAIL = /^[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z]{2,})+$/
+
+const rows = parseCsv(readFileSync(LIST, 'utf8'))
+const log = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : []
+const already = new Set(log.map(e => e.to.toLowerCase()))
+
+const ready = []
+const seen = new Set()
+const problems = []
+
+for (const r of rows) {
+  for (const raw of (r.emails ?? '').split(/[;,\s]+/)) {
+    const to = raw.trim().toLowerCase().replace(/^mailto:/, '')
+    if (!to) continue
+    if (!EMAIL.test(to)) { problems.push([r.agency_name, to]); continue }
+    if (already.has(to) || seen.has(to)) continue
+    seen.add(to)
+    ready.push({ to, agency: r.agency_name, rl: r.rl_no })
+  }
+}
+
+const { subject, text, html } = awarenessLetter(readFileSync(DRAFT, 'utf8'), LANG)
+
+console.log(`lang ${LANG} | subject ${subject}`)
+console.log(`ready ${ready.length} | already sent ${already.size} | rejected ${problems.length}`)
+if (problems.length) {
+  console.log('\nREJECTED as malformed, not sent:')
+  for (const [a, e] of problems.slice(0, 15)) console.log(`   ${e}   (${a})`)
+  if (problems.length > 15) console.log(`   ... and ${problems.length - 15} more`)
+}
+
+if (DRY) {
+  console.log('\n--dry, nothing sent. First five recipients:')
+  for (const r of ready.slice(0, 5)) console.log(`   ${r.to.padEnd(38)} ${r.agency}`)
+  process.exit(0)
+}
+
+const limit = Number(arg('limit', ready.length))
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+let ok = 0, failed = 0
+
+for (const r of ready.slice(0, limit)) {
+  const res = await send({ identity: 'citizen', to: r.to, subject, text, html })
+
+  // A MESSAGE ID IS THE PROOF. The SDK resolves rather than throws on a
+  // rejected send, which is how an earlier campaign recorded 105 offices as
+  // contacted after the quota was already gone.
+  if (!res?.data?.id) {
+    const why = res?.error?.message ?? 'no message id returned'
+    console.log(`\nSTOPPED at ${r.to}: ${why}`)
+    console.log('Nothing was written for this address, so the next run retries it.')
+    failed++
+    break
+  }
+
+  log.push({ to: r.to, agency: r.agency, rl: r.rl, lang: LANG,
+             messageId: res.data.id, provider: res.data.provider, sentAt: new Date().toISOString() })
+  writeFileSync(LOG, JSON.stringify(log, null, 1))   // after every send, not at the end
+  ok++
+  if (ok % 25 === 0) console.log(`  ${ok} sent`)
+  await sleep(150)
+}
+
+console.log(`\ndone. sent ${ok}, stopped ${failed}, tracker now ${log.length} of ${ready.length + already.size}`)
