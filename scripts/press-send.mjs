@@ -38,10 +38,21 @@
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { send } from '../lib/mail.ts'
+import { renderPitch } from '../lib/email/pitch.ts'
 
 const DIR = `${process.env.HOME}/second-brain/raw/Somossha Outreach`
 const LOG = `${DIR}/press-tracker.json`
 const REVIEW_TO = 'ops@somossha.me'
+
+/** Sits above the real letter in a preview, in the plainest possible styling so
+ *  it can never be mistaken for part of the letter itself. */
+const previewBanner = (to, cc, file) =>
+  `<div style="background:#fffbe6;border-bottom:2px solid #e0c200;padding:14px 18px;font:13px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#4a3f00">
+     <strong>PREVIEW.</strong> Not sent to the recipient.<br>
+     would go to: <strong>${to}</strong>${cc ? ` &nbsp; cc: <strong>${cc}</strong>` : ''}<br>
+     draft: <code>${file}</code><br>
+     to ship: <code>node scripts/press-send.mjs --send ${file}</code>
+   </div>`
 
 const SEND = process.argv.includes('--send')
 const LIST = process.argv.includes('--list')
@@ -87,15 +98,10 @@ console.log(`${files.length} pitch(es)\n`)
 for (const f of files) {
   if (SEND && alreadySent.has(f) && !named.length) { console.log(`skip ${f}: already sent`); continue }
 
-  const raw = readFileSync(`${DIR}/${f}`, 'utf8')
-  const lines = raw.split('\n')
-  const to = lines[0].match(/^TO:\s*([^\s(]+)/)?.[1]
-  // CC is optional and lives on its own line right after TO, so a file with
-  // none just falls through with cc left undefined.
-  const ccLine = lines[1].match(/^CC:\s*([^\s(]+)/)?.[1]
-  const headerLines = ccLine ? 3 : 2
-  const subject = lines[headerLines - 1].replace(/^SUBJECT:\s*/, '')
-  const body = lines.slice(headerLines + 1).join('\n').trimStart()
+  // The draft owns the words, lib/email/pitch.ts owns the paper. Reflowing
+  // happens there, so what is reviewed as text and what is sent as a letter
+  // can never be two different things.
+  const { to, cc: ccLine, subject, text: body, html } = renderPitch(readFileSync(`${DIR}/${f}`, 'utf8'))
 
   if (!to || !/@/.test(to)) { console.log(`SKIP ${f}: no usable TO line`); continue }
 
@@ -122,8 +128,12 @@ for (const f of files) {
     kind: 'campaign',
     to: SEND ? to : REVIEW_TO,
     ...(SEND && ccLine ? { cc: ccLine } : {}),
-    subject: SEND ? subject : `[PREVIEW → ${to}] ${subject}`,
+    subject: SEND ? subject : `[PREVIEW to ${to}] ${subject}`,
     text: SEND ? body : banner + body,
+    // The preview carries the same rendered letter, with the envelope note
+    // above it. Reviewing plain text and shipping a designed letter would be
+    // reviewing one thing and sending another.
+    html: SEND ? html : previewBanner(to, ccLine, f) + html,
     attachments: [{ filename: 'somossha-press-brief.docx', content: brief }],
   })
 

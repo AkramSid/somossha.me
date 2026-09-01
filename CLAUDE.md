@@ -50,6 +50,23 @@ reviewing at all.
 
 This applies to anything new that sends. Build it preview-first.
 
+## Outreach house style
+
+Every letter this project sends to press, ministries or civil society:
+
+- **"we", never "I".** The letters represent somossha.me, not a person.
+- **No personal name and no family.** Sign `Somossha.me Associates`.
+- **No em dash.** It invites the long qualifying aside, which is the sentence
+  an editor stops reading. A comma or a full stop forces the shorter claim.
+- **Never plain hard-wrapped text.** Paragraphs reflow so the recipient's
+  client wraps to their window, not to a 72-column ghost.
+- **The name is two-tone**: `somossha` in ink, `.me` in brand orange.
+- No filler. "One-page brief attached" is not a sentence worth a reader's
+  attention when the attachment is visible.
+
+Drafts in `~/second-brain/raw/Somossha Outreach/` own the words.
+`lib/email/pitch.ts` owns the paper.
+
 ## Two deploy paths
 
 `git push` deploys the site to Vercel. It does **nothing** to Cloudflare, which
