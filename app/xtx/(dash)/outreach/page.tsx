@@ -74,7 +74,7 @@ export default async function OutreachPage() {
 
       {mail.error && (
         <p className="xtx-card" style={{ borderColor: 'var(--color-brand)', marginTop: 10 }}>
-          Resend could not be read ({mail.error}).{' '}
+          Delivery states could not be read just now.{' '}
           {mail.stale
             ? 'The states below are the last ones read, not current.'
             : 'Delivery states below are missing, not zero.'}

@@ -185,6 +185,14 @@ function writeSummary(rows) {
     sent: rows.length,
     byProvider: tally('provider'),
     byLetter: tally('lang'),
+    // A DOMAIN IS NOT AN ADDRESS. "gmail.com: 2,400" says where the campaign
+    // landed without naming one recipient, which is what the dashboard needs to
+    // show the real shape of the mail rather than the Resend-shaped slice of it.
+    byDomain: rows.reduce((a, e) => {
+      const d = String(e.to ?? '').split('@')[1]?.toLowerCase()
+      if (d) a[d] = (a[d] ?? 0) + 1
+      return a
+    }, {}),
     firstSentAt: times[0] ?? null,
     lastSentAt: times[times.length - 1] ?? null,
   }

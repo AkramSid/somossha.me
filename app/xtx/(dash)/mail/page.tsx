@@ -31,15 +31,13 @@ export default async function MailPage() {
     .map(([id, value]) => ({ id, label: id.replace(/_/g, ' '), value }))
     .sort((a, b) => b.value - a.value)
 
-  const recipients = new Map<string, number>()
-  for (const m of mail.all) {
-    const domain = m.to.split('@')[1]?.toLowerCase() ?? 'unknown'
-    recipients.set(domain, (recipients.get(domain) ?? 0) + 1)
-  }
-  const byDomain: Slice[] = [...recipients.entries()]
-    .map(([id, value]) => ({ id, label: id, value }))
-    .sort((a, b) => b.value - a.value)
+  // EVERY LETTER, BOTH PROVIDERS. This used to count mail.all, which is the
+  // Resend slice, so the panel showed 607 of 3,197 and read as the shape of the
+  // campaign. mail.volume.domains folds both send trackers together.
+  const byDomain: Slice[] = mail.volume.domains
     .slice(0, 10)
+    .map(d => ({ id: d.domain, label: d.domain, value: d.messages }))
+  const domainTotal = mail.volume.domains.reduce((n, d) => n + d.messages, 0)
 
   const sends = dailyFrom(mail.all.map(m => m.sentAt), 30)
   const recent = sends.reduce((s, p) => s + p.count, 0)
@@ -60,7 +58,11 @@ export default async function MailPage() {
       )}
 
       {mail.error && (
-        <p className="xtx-card" style={{ borderColor: 'var(--color-brand)' }}>{mail.error}</p>
+        <p className="xtx-card" style={{ borderColor: 'var(--color-brand)' }}>
+          {mail.stale
+            ? 'Delivery states could not be refreshed just now. The ones below are the last read, not current.'
+            : 'Delivery states could not be read just now. They are missing, not zero.'}
+        </p>
       )}
 
       <div className="xtx-grid">
@@ -89,9 +91,9 @@ export default async function MailPage() {
         <Panel
           title="Recipient domains"
           metrics={[{ id: 'messages', label: 'Messages' }]} metric="messages"
-          rows={byDomain}
+          rows={byDomain} total={domainTotal}
           empty="Nothing sent yet"
-          note="Where this project's Resend mail actually goes, top ten. Government addresses cluster here, which is the check that a batch went where it was meant to. The ZeptoMail sends are absent, so this is not the shape of the whole campaign."
+          note="Where every campaign letter went, top ten of both providers together, counted from the send trackers rather than from one provider. Government addresses cluster here, which is the check that a batch went where it was meant to."
         />
       </div>
 

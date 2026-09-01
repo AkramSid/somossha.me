@@ -94,6 +94,17 @@ export type MailVolume = {
   unobservable: number
   upazila: { sent: number; observable: number }
   baira: { sent: number; observable: number }
+  /**
+   * Where every campaign letter went, by recipient domain, both providers
+   * together. Built from the send trackers rather than from Resend, because
+   * the trackers are the record of what was actually sent and Resend only
+   * holds its own fifth of it.
+   *
+   * A domain is not an address: "gmail.com, 2,098" names nobody, which is what
+   * lets the BAIRA half of this be counted at all without its 2,711 personal
+   * addresses entering the repository or the server bundle.
+   */
+  domains: { domain: string; messages: number }[]
 }
 
 export type MailSummary = {
@@ -150,7 +161,11 @@ function readJson<T>(file: 'tracker' | 'upazilas'): T[] {
   }
 }
 
-type BairaSummary = { sent?: number; byProvider?: Record<string, number> }
+type BairaSummary = {
+  sent?: number
+  byProvider?: Record<string, number>
+  byDomain?: Record<string, number>
+}
 
 /** Counts only, written by scripts/baira-send.mjs. The BAIRA tracker itself
  *  holds 2,711 personal addresses and is deliberately not in this repository,
@@ -335,6 +350,9 @@ async function buildMail(): Promise<MailSummary> {
   let all = read.rows
   let error = read.error
   let stale = false
+  // The provider's own words go to the log, not to the screen: the dashboard
+  // says what it means for the figures, which is the part a reader can act on.
+  if (error) console.warn('[admin-mail] provider read failed:', error)
   if (error && lastGood) {
     // Freshness is the thing to give up here, not the figures.
     all = lastGood.rows
@@ -385,12 +403,27 @@ async function buildMail(): Promise<MailSummary> {
   const baira = readBairaSummary()
   const bairaSent = Number(baira.sent ?? 0)
   const bairaObservable = Number(baira.byProvider?.resend ?? 0)
+  // Both campaigns folded into one distribution. The upazila tracker carries
+  // addresses (government offices, published as a matter of public record), so
+  // its domains are derived here; BAIRA's arrive pre-counted for the reason in
+  // the MailVolume docstring.
+  const domainCounts = new Map<string, number>()
+  const addDomain = (domain: string, n: number) => {
+    if (!domain) return
+    domainCounts.set(domain, (domainCounts.get(domain) ?? 0) + n)
+  }
+  for (const t of tracker) addDomain(String(t.to ?? '').split('@')[1]?.toLowerCase() ?? '', 1)
+  for (const [domain, n] of Object.entries(baira.byDomain ?? {})) addDomain(domain.toLowerCase(), Number(n) || 0)
+
   const volume: MailVolume = {
     campaignSent: tracker.length + bairaSent,
     observable: upazilaObservable + bairaObservable,
     unobservable: (tracker.length - upazilaObservable) + (bairaSent - bairaObservable),
     upazila: { sent: tracker.length, observable: upazilaObservable },
     baira: { sent: bairaSent, observable: bairaObservable },
+    domains: [...domainCounts.entries()]
+      .map(([domain, messages]) => ({ domain, messages }))
+      .sort((a, b) => b.messages - a.messages),
   }
 
   const value: MailSummary = {

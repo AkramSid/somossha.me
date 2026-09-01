@@ -40,7 +40,7 @@ export default async function Overview({
       )}
       {mail.error && (
         <p className="xtx-card" style={{ borderColor: 'var(--color-brand)' }}>
-          Resend could not be read ({mail.error}).{' '}
+          Delivery states could not be read just now.{' '}
           {mail.stale
             ? 'The states below are the last ones read, not current.'
             : 'Delivery figures are missing, not zero.'}
