@@ -47,16 +47,52 @@ const esc = (s: string): string =>
 const isStack = (lines: string[]): boolean =>
   lines.length > 1 && lines.every(l => l.length < 46)
 
-const link = (href: string, text: string): string =>
-  `<a href="${href}" style="color:${BRAND.ink};text-decoration:underline">${text}</a>`
+/**
+ * THE NAME IS TWO-TONE, EVERYWHERE IT APPEARS: `somossha` in ink, `.me` in
+ * brand orange. It is the site's own masthead convention, and carrying it into
+ * the mail is what makes a letter from an unknown sender recognisably from the
+ * same place as the page it is asking you to visit.
+ *
+ * NO UNDERLINE. A letter is not a web page, and an underline under every
+ * mention of the name turns six occurrences into six pieces of furniture. The
+ * colour is the affordance; these are the only coloured words in the letter, so
+ * nothing else competes to be read as a link.
+ */
+const nameHtml = (upper = false): string => {
+  const stem = upper ? 'SOMOSSHA' : 'somossha'
+  const tld = upper ? '.ME' : '.me'
+  return `<span style="color:${BRAND.ink}">${stem}</span><span style="color:${BRAND.orange}">${tld}</span>`
+}
+
+const link = (href: string, inner: string): string =>
+  `<a href="${href}" style="text-decoration:none">${inner}</a>`
+
+/**
+ * ONE PASS, ONE REGEX, and that is a correctness requirement rather than a
+ * tidiness one. Chained `.replace` calls re-scan markup the earlier call just
+ * emitted: replacing the bare domain first produces `href="https://somossha.me"`,
+ * which the URL pattern then matches INSIDE the attribute and wraps again,
+ * spilling raw HTML into the letter. A single alternation consumes each match
+ * once and never looks at what the replacer returned.
+ *
+ * Order inside the alternation is load-bearing too: a full URL has to win
+ * before the bare domain can claim its tail.
+ */
+const TOKEN = /(https?:\/\/[^\s<]+)|([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})|(?<![\/@\w])(somossha\.me)\b/gi
+
+const inkSpan = (t: string): string => `<span style="color:${BRAND.ink}">${t}</span>`
 
 function linkify(s: string): string {
-  return s
-    .replace(/(https?:\/\/[^\s<]+)/g, (m) => link(m, m))
-    // Bare domain, so somossha.me reads as a place rather than as a string.
-    .replace(/(?<!\/|@|\w)somossha\.me\b/g, () => link(SITE, 'somossha.me'))
-    .replace(/(?<![">\w])([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi,
-      (m) => link(`mailto:${m}`, m))
+  return s.replace(TOKEN, (_match, url: string, mail: string) => {
+    if (url) {
+      const trimmed = url.replace(/[.,;:)]+$/, '')
+      const tail = url.slice(trimmed.length)
+      const label = /^https?:\/\/somossha\.me\/?$/i.test(trimmed) ? nameHtml() : inkSpan(trimmed)
+      return link(trimmed, label) + tail
+    }
+    if (mail) return link(`mailto:${mail}`, inkSpan(mail))
+    return link(SITE, nameHtml())
+  })
 }
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯'
@@ -123,13 +159,13 @@ export function awarenessLetter(raw: string, lang: Lang, at?: Date): Letter {
 <tr><td align="center" style="padding:34px 18px 46px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:600px;max-width:100%">
 
-  <tr><td align="center" style="padding:0 0 6px">
-    <div style="font:400 27px/1.2 ${SERIF_BN};color:${BRAND.ink};letter-spacing:.02em">সমস্যা</div>
+  <tr><td align="center" style="padding:0 0 7px">
+    <div style="font:400 27px/1.2 ${SERIF_BN};color:${BRAND.orange};letter-spacing:.02em">সমস্যা</div>
   </td></tr>
-  <tr><td align="center" style="padding:0 0 4px">
-    <div style="font:11px/1.4 ${SERIF_EN};color:${BRAND.mute};letter-spacing:.18em;text-transform:uppercase">${link(SITE, 'somossha.me')}</div>
+  <tr><td align="center" style="padding:0 0 18px">
+    <div style="font:11px/1.4 ${SERIF_EN};letter-spacing:.18em">${link(SITE, nameHtml(true))}</div>
   </td></tr>
-  <tr><td style="padding:0 0 26px">
+  <tr><td style="padding:0 0 24px">
     <div style="border-bottom:1px solid ${BRAND.line};font-size:0;line-height:0">&nbsp;</div>
   </td></tr>
 
