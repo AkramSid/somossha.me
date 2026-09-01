@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { loadMail } from '@/lib/model/admin-mail'
-import { H, Stat, Chip, when, NOT_MEASURED } from '../../ui/bits'
-import { Filtered } from '../../ui/Filter'
+import { H, Stat, when, dailyFrom, NOT_MEASURED } from '../../ui/bits'
+import { Panel, type Slice } from '../../ui/Panel'
+import { Chart } from '../../ui/Chart'
+import { MessagesTable } from './MessagesTable'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,11 +15,34 @@ export const dynamic = 'force-dynamic'
  * an unfiltered list would put a second project's recipients on this page --
  * one more consequence of a shared account that a filter patches over and does
  * not fix.
+ *
+ * THE DELIVERY PANEL IS NOT THE OUTREACH ONE. Outreach counts offices, of which
+ * there are exactly 509 and each has one state. This counts messages, of which
+ * an office may have several. Two pages, two denominators, and mixing them is
+ * how "we reached 509" becomes a number nobody can reproduce.
  */
 export default async function MailPage() {
   const mail = await loadMail()
+
   const byEvent = new Map<string, number>()
   for (const m of mail.all) byEvent.set(m.event, (byEvent.get(m.event) ?? 0) + 1)
+
+  const events: Slice[] = [...byEvent.entries()]
+    .map(([id, value]) => ({ id, label: id.replace(/_/g, ' '), value }))
+    .sort((a, b) => b.value - a.value)
+
+  const recipients = new Map<string, number>()
+  for (const m of mail.all) {
+    const domain = m.to.split('@')[1]?.toLowerCase() ?? 'unknown'
+    recipients.set(domain, (recipients.get(domain) ?? 0) + 1)
+  }
+  const byDomain: Slice[] = [...recipients.entries()]
+    .map(([id, value]) => ({ id, label: id, value }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10)
+
+  const sends = dailyFrom(mail.all.map(m => m.sentAt), 30)
+  const recent = sends.reduce((s, p) => s + p.count, 0)
 
   return (
     <>
@@ -29,43 +54,37 @@ export default async function MailPage() {
 
       <div className="xtx-grid">
         <Stat label="Messages" value={mail.all.length.toLocaleString()} sub="from somossha.me" />
-        {[...byEvent.entries()].sort((a, b) => b[1] - a[1]).map(([event, n]) => (
-          <Stat key={event} label={event.replace(/_/g, ' ')} value={n.toLocaleString()} />
+        <Stat label="Last 30 days" value={recent.toLocaleString()} />
+        {events.map(e => (
+          <Stat key={e.id} label={e.label} value={e.value.toLocaleString()} />
         ))}
         <Stat label="Opened" value={NOT_MEASURED} sub="tracking off, by choice" />
       </div>
 
+      <H right={<span className="xtx-sub">last 30 days</span>}>Sent per day</H>
+      {recent > 0
+        ? <Chart points={sends} unit="messages" />
+        : <p className="xtx-sub">Nothing has been sent in the last 30 days.</p>}
+
+      <div className="xtx-panels">
+        <Panel
+          title="Last event"
+          metrics={[{ id: 'messages', label: 'Messages' }]} metric="messages"
+          rows={events} total={mail.all.length}
+          empty="The account returned no messages for this domain"
+          note="The provider's last known event per message. Delivered is unmarked because receiving what you were sent is the baseline, not an achievement."
+        />
+        <Panel
+          title="Recipient domains"
+          metrics={[{ id: 'messages', label: 'Messages' }]} metric="messages"
+          rows={byDomain}
+          empty="Nothing sent yet"
+          note="Where this project's mail actually goes, top ten. Government addresses cluster here, which is the check that a batch went where it was meant to."
+        />
+      </div>
+
       <H right={<span className="xtx-sub">read {when(mail.fetchedAt)}</span>}>Every message</H>
-      <Filtered
-        rows={mail.all}
-        placeholder="recipient or subject"
-        match={(m, q) => m.to.toLowerCase().includes(q) || m.subject.toLowerCase().includes(q)}
-        facets={[{ key: 'bad', label: 'Not delivered', test: m => m.event !== 'delivered' }]}
-        render={rows => (
-          <div className="xtx-scroll">
-            <table>
-              <thead>
-                <tr><th>Sent</th><th>To</th><th>Subject</th><th>State</th><th>Opened</th></tr>
-              </thead>
-              <tbody>
-                {rows.map(m => (
-                  <tr key={m.id}>
-                    <td>{when(m.sentAt)}</td>
-                    <td style={{ wordBreak: 'break-all' }}>{m.to}</td>
-                    <td>{m.subject}</td>
-                    <td>
-                      <Chip kind={m.event === 'delivered' ? 'plain' : m.event === 'bounced' ? 'bad' : 'unknown'}>
-                        {m.event}
-                      </Chip>
-                    </td>
-                    <td className="xtx-sub">{NOT_MEASURED}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      />
+      <MessagesTable rows={mail.all} />
     </>
   )
 }

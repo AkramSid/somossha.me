@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { loadMail, type OfficeRow } from '@/lib/model/admin-mail'
-import { H, Stat, Chip, when, NOT_MEASURED } from '../../ui/bits'
-import { Filtered } from '../../ui/Filter'
+import { H, Stat, when, dailyFrom, NOT_MEASURED } from '../../ui/bits'
+import { Panel, type Slice } from '../../ui/Panel'
+import { Chart } from '../../ui/Chart'
+import { OfficesTable } from './OfficesTable'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,25 +14,55 @@ export const dynamic = 'force-dynamic'
  * conflating them is what let fourteen bounced offices sit inside a campaign
  * that believed it had reached them. Every state here except `unverifiable`
  * comes from Resend rather than from our own tracker.
+ *
+ * THE PANELS ANSWER "WHERE IS THE HOLE". A campaign that is 80% delivered is
+ * not 80% done if the missing fifth is one district, because the ledger for
+ * that district then has no office that was ever told it exists. So the second
+ * panel counts unreached offices by district rather than reporting one national
+ * percentage that hides exactly the thing worth knowing.
  */
 
-const STATUS_TEXT: Record<OfficeRow['status'], string> = {
-  delivered: 'delivered',
-  bounced: 'bounced',
-  unverifiable: 'no readable state',
-  pending: 'in flight',
-  unsent: 'not written to',
-  'no-address': 'no address',
+const STATUS_LABEL: Record<OfficeRow['status'], string> = {
+  delivered: 'Delivered', bounced: 'Bounced', unverifiable: 'Unverifiable',
+  pending: 'In flight', unsent: 'Never written to', 'no-address': 'No address',
 }
 
 export default async function OutreachPage() {
   const mail = await loadMail()
+
+  const byStatus: Slice[] = (Object.entries(mail.counts) as [OfficeRow['status'], number][])
+    .filter(([, n]) => n > 0)
+    .map(([status, n]) => ({ id: status, label: STATUS_LABEL[status], value: n }))
+    .sort((a, b) => b.value - a.value)
+
+  // Districts with at least one office we cannot say we reached.
+  const gaps = new Map<string, { missing: number; total: number }>()
+  for (const o of mail.offices) {
+    const at = gaps.get(o.districtEn) ?? { missing: 0, total: 0 }
+    at.total += 1
+    if (o.status !== 'delivered') at.missing += 1
+    gaps.set(o.districtEn, at)
+  }
+  const unreached: Slice[] = [...gaps.entries()]
+    .filter(([, v]) => v.missing > 0)
+    .map(([district, v]) => ({
+      id: district,
+      label: district,
+      value: v.missing,
+      hint: `${district}: ${v.missing} of ${v.total} offices not confirmed`,
+    }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 12)
+
+  const sends = dailyFrom(mail.offices.map(o => o.sentAt), 30)
+  const sentAtAll = sends.some(p => p.count > 0)
 
   return (
     <>
       <H right={<Link href="/data" className="xtx-sub">export CSV</Link>}>Outreach</H>
 
       <div className="xtx-grid">
+        <Stat label="Offices" value={mail.offices.length.toLocaleString()} sub="the whole registry" />
         <Stat label="Delivered" value={mail.counts.delivered.toLocaleString()} sub="provider confirmed" />
         <Stat label="Bounced" value={mail.counts.bounced.toLocaleString()} sub="accepted, never arrived" />
         <Stat label="Unverifiable" value={mail.counts.unverifiable.toLocaleString()} sub="zeptomail" />
@@ -40,7 +72,35 @@ export default async function OutreachPage() {
         <Stat label="Replied" value={NOT_MEASURED} sub="not observable" />
       </div>
 
-      <p className="xtx-sub" style={{ margin: '10px 0 0', maxWidth: '70ch' }}>
+      {mail.error && (
+        <p className="xtx-card" style={{ borderColor: 'var(--color-brand)', marginTop: 10 }}>
+          Resend could not be read ({mail.error}). Delivery states below are missing, not zero.
+        </p>
+      )}
+
+      <div className="xtx-panels">
+        <Panel
+          title="Delivery"
+          metrics={[{ id: 'offices', label: 'Offices' }]} metric="offices"
+          rows={byStatus} total={mail.offices.length}
+          empty="The office roster could not be read"
+          note={`Reach is ${mail.reachConfirmed.toLocaleString()} confirmed, at most ${mail.reachCeiling.toLocaleString()} if every unverifiable send also landed.`}
+        />
+        <Panel
+          title="Districts not fully reached"
+          metrics={[{ id: 'offices', label: 'Unreached' }]} metric="offices"
+          rows={unreached}
+          empty="Every district has every office confirmed"
+          note="Offices whose delivery is not confirmed, counted by district, worst twelve. A district here has a hole in its ledger's coverage, not necessarily a bad address."
+        />
+      </div>
+
+      <H right={<span className="xtx-sub">last 30 days</span>}>Letters sent</H>
+      {sentAtAll
+        ? <Chart points={sends} unit="letters sent" />
+        : <p className="xtx-sub">Nothing was sent in the last 30 days. The campaign dates are in the table below.</p>}
+
+      <p className="xtx-sub" style={{ margin: '14px 0 0', maxWidth: '70ch' }}>
         <strong>Why two of those are dashes rather than numbers.</strong> Open tracking is off on
         somossha.me{mail.openTracking ? ' — except the account now reports it as ON, so this text is stale' : ''}.
         It works by embedding a pixel that reports when a government officer reads their mail, which
@@ -50,55 +110,8 @@ export default async function OutreachPage() {
         human check rather than a query. A zero in either column would be a claim, not a measurement.
       </p>
 
-      <H right={<span className="xtx-sub">read {when(mail.fetchedAt)}</span>}>
-        Every office
-      </H>
-      <Filtered
-        rows={mail.offices}
-        placeholder="upazila, district, address or slug"
-        match={(o, q) =>
-          o.slug.includes(q) || o.upazilaEn.toLowerCase().includes(q) ||
-          o.districtEn.toLowerCase().includes(q) || (o.email ?? '').toLowerCase().includes(q) ||
-          o.upazilaBn.includes(q)}
-        facets={[
-          { key: 'bounced', label: 'Bounced', test: o => o.status === 'bounced' },
-          { key: 'unsent', label: 'Not written to', test: o => o.status === 'unsent' },
-          { key: 'unverifiable', label: 'Unverifiable', test: o => o.status === 'unverifiable' },
-          { key: 'no-address', label: 'No address', test: o => o.status === 'no-address' },
-        ]}
-        render={rows => (
-          <div className="xtx-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Upazila</th><th>District</th><th>Address</th><th>Status</th>
-                  <th>Sent</th><th>Via</th><th>Opened</th><th>Replied</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(o => (
-                  <tr key={o.slug}>
-                    <td>{o.upazilaEn}<div className="xtx-sub">{o.upazilaBn}</div></td>
-                    <td>{o.districtEn}</td>
-                    <td style={{ wordBreak: 'break-all' }}>
-                      {o.email ?? <span className="xtx-sub">{o.lookupNote ?? 'none found'}</span>}
-                    </td>
-                    <td>
-                      <Chip kind={o.status === 'bounced' ? 'bad' : o.status === 'delivered' ? 'plain' : 'unknown'}>
-                        {STATUS_TEXT[o.status]}
-                      </Chip>
-                    </td>
-                    <td>{when(o.sentAt)}</td>
-                    <td className="xtx-sub">{o.provider ?? '—'}</td>
-                    <td className="xtx-sub">{NOT_MEASURED}</td>
-                    <td className="xtx-sub">{o.repliedAt ? when(o.repliedAt) : NOT_MEASURED}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      />
+      <H right={<span className="xtx-sub">read {when(mail.fetchedAt)}</span>}>Every office</H>
+      <OfficesTable rows={mail.offices} />
     </>
   )
 }

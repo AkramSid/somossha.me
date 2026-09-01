@@ -65,3 +65,23 @@ export function Chip({ kind = 'plain', children }: { kind?: 'plain' | 'bad' | 'u
 
 export const when = (iso: string | null | undefined): string =>
   iso ? new Date(iso).toISOString().slice(0, 16).replace('T', ' ') : NOT_MEASURED
+
+/** Counts dated things into a dense daily series ending today.
+ *
+ *  Lives here rather than beside ui/Chart.tsx because server components call
+ *  it: every export of a "use client" module is a client reference, and calling
+ *  one on the server is a runtime error rather than a function call. */
+export function dailyFrom(dates: (string | null | undefined)[], days: number): DailyPoint[] {
+  const acc = new Map<string, number>()
+  for (const d of dates) {
+    if (!d) continue
+    const key = d.slice(0, 10)
+    acc.set(key, (acc.get(key) ?? 0) + 1)
+  }
+  const out: DailyPoint[] = []
+  for (let i = days - 1; i >= 0; i--) {
+    const key = new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10)
+    out.push({ date: key, count: acc.get(key) ?? 0 })
+  }
+  return out
+}

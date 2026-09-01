@@ -251,11 +251,98 @@ const styles = `
     border-top: 1px solid var(--color-line); margin: 11px 0 0; padding-top: 8px;
   }
 
+
+  /* THE TABLE TOOLBAR: search, facet pills, the match count, a reset. ------- */
+  .xtx-tools {
+    display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 12px;
+  }
+  .xtx-facet { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .xtx-facet .xtx-label { margin-right: 2px; }
+  .xtx-pill {
+    background: var(--color-paper); color: var(--color-ink-mute);
+    border: 1px solid var(--color-line); font-size: 12px; font-weight: 500; padding: 4px 10px;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .xtx-pill:hover { background: var(--color-hatch-a); color: var(--color-ink); }
+  .xtx-pill.is-on { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+  .xtx-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .xtx-ghost .xtx-sub { color: inherit; opacity: .7; }
+
+  /* SORTABLE HEADERS. The caret is a middle dot until the column is the one
+     doing the sorting, so an unsorted table does not draw eight arrows that
+     all look like they mean something. */
+  .xtx-sort {
+    background: transparent; color: var(--color-ink-mute);
+    font: inherit; font-weight: 600; text-transform: inherit; letter-spacing: inherit;
+    padding: 0; display: inline-flex; align-items: center; gap: 5px;
+    transition: color .15s ease;
+  }
+  .xtx-sort:hover { background: transparent; color: var(--color-ink); }
+  .xtx-sort.is-on { color: var(--color-ink); }
+  th.num .xtx-sort { flex-direction: row-reverse; }
+  .xtx-caret { font-size: 9px; color: var(--color-ink-mute); }
+  .xtx-sort.is-on .xtx-caret { color: var(--color-brand); }
+
+  /* EXPANDING A ROW. The caret rotates rather than swapping glyph, which is
+     the one part of this table where the motion carries the meaning. */
+  .xtx-open-h, .xtx-open-c { width: 28px; padding-left: 6px; padding-right: 0; }
+  .xtx-open {
+    background: transparent; color: var(--color-ink-mute); padding: 2px 4px; line-height: 1;
+  }
+  .xtx-open:hover { background: transparent; color: var(--color-brand); }
+  .xtx-open .xtx-caret {
+    display: inline-block; font-size: 15px; transition: transform .2s ease;
+  }
+  .xtx-open .xtx-caret.is-open { transform: rotate(90deg); }
+  tr.is-open { background: var(--color-hatch-a); }
+  tr.xtx-detail > td { background: var(--color-hatch-b); padding: 12px 14px 14px; }
+
+  /* Visually hidden, still announced. */
+  .xtx-sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+
+  /* THE EXPORT CARDS. Plain anchors, so a download needs no JavaScript. */
+  .xtx-sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .xtx-set {
+    display: flex; flex-direction: column; gap: 7px;
+    background: var(--color-paper-dim); border: 1px solid var(--color-line); padding: 14px 15px 15px;
+  }
+  .xtx-set-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .xtx-set p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--color-ink-soft); }
+  .xtx-set .xtx-not { color: var(--color-ink-mute); font-size: 11.5px; }
+  .xtx-dl {
+    align-self: flex-start; margin-top: 3px; background: var(--color-ink); color: var(--color-paper);
+    font-size: 12px; font-weight: 600; padding: 7px 13px;
+    transition: background .15s ease;
+  }
+  .xtx-dl:hover { background: var(--color-brand); }
+
+  /* A detail grid: every column of one row, label left, value right. */
+  .xtx-fields {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1px 18px;
+  }
+  .xtx-field {
+    display: flex; gap: 10px; justify-content: space-between; font-size: 12px;
+    border-bottom: 1px solid var(--color-line); padding: 4px 0;
+  }
+  .xtx-field span:first-child { color: var(--color-ink-mute); }
+  .xtx-field span:last-child { text-align: right; word-break: break-word; }
+
+  /* An operator's queue: the things on a page that want a decision today. */
+  .xtx-queue {
+    background: var(--color-brand-tint); border: 1px solid var(--color-brand);
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .xtx-queue.is-warn { background: var(--color-paper-dim); border-color: var(--color-line); }
+
   /* Nothing above is load-bearing motion: every transition is a nicety over a
      state that is already correct without it. */
   @media (prefers-reduced-motion: reduce) {
     .xtx-seg-b, .xtx-chip-x, .xtx-kpi, .xtx-slot, .xtx-cbar,
-    .xtx-tab, .xtx-metric, .xtx-row-fill { transition: none; }
+    .xtx-tab, .xtx-metric, .xtx-row-fill, .xtx-pill, .xtx-sort,
+    .xtx-open .xtx-caret, .xtx-dl { transition: none; }
   }
 
   /* PHONE. The sidebar becomes a horizontal strip of tabs, which is the one
@@ -280,6 +367,8 @@ const styles = `
     .xtx-seg::-webkit-scrollbar { display: none; }
     .xtx-seg-b { white-space: nowrap; padding: 7px 12px; }
     .xtx-chart-bars { height: 108px; }
+    .xtx-count { margin-left: 0; }
+    .xtx-tools { gap: 8px 10px; }
   }
 `
 
