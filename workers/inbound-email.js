@@ -1,0 +1,144 @@
+/**
+ * Cloudflare Email Worker for ops@somossha.me.
+ *
+ * Mail to ops@ already routes through Cloudflare into a Gmail inbox. This sits
+ * in that path and does two things in a fixed order.
+ *
+ * IT FORWARDS FIRST, ALWAYS, AND BEFORE ANYTHING ELSE CAN FAIL. Delivery to the
+ * real mailbox is the thing that must not depend on somossha.me being up, on a
+ * deploy not being mid-flight, or on this file being correct. If the POST below
+ * throws, the message has already gone where it was going. The reverse order
+ * would mean a bad deploy quietly eating replies from government offices, which
+ * is the exact failure this whole change exists to end.
+ *
+ * THEN IT TELLS THE SITE. `/api/inbound` stores the reply so the admin
+ * dashboard can show a queue instead of a person remembering to open Gmail.
+ * That endpoint is authenticated with a shared secret, so the same value has to
+ * be set here as a Worker secret and in Vercel as SOMOSSHA_WEBHOOK_KEY.
+ *
+ * ---------------------------------------------------------------------------
+ * SETUP, once, in the Cloudflare dashboard
+ * ---------------------------------------------------------------------------
+ *   1. Workers & Pages -> Create -> Worker. Paste this file. Deploy.
+ *   2. That worker -> Settings -> Variables -> add a SECRET:
+ *          INBOUND_KEY   = the value in ~/.somossha/webhook_key
+ *      and a plain variable:
+ *          FORWARD_TO    = the Gmail address ops@ currently lands in
+ *          ENDPOINT      = https://somossha.me/api/inbound
+ *   3. Email -> Email Routing -> Routes -> the ops@somossha.me rule ->
+ *      change its action from "Send to an address" to "Send to a Worker",
+ *      and pick this worker.
+ *   4. The forwarding address must already be verified in Email Routing, which
+ *      it is, because that is what the rule was doing before.
+ *
+ * Nothing here is secret in itself; INBOUND_KEY is, which is why it is a Worker
+ * secret and not a variable, and why it is not in this file.
+ */
+
+/** Enough of a reply to read and to act on. Anything longer is a thread or an
+ *  attachment-heavy forward, and the full message is in the mailbox either way. */
+const MAX_TEXT = 60_000
+const MAX_READ = 512 * 1024
+
+const worker = {
+  async email(message, env) {
+    // 1. THE MAILBOX, FIRST AND UNCONDITIONALLY.
+    let forwarded = false
+    try {
+      if (env.FORWARD_TO) {
+        await message.forward(env.FORWARD_TO)
+        forwarded = true
+      }
+    } catch (err) {
+      console.error('forward failed:', err && err.message)
+    }
+
+    // 2. THE SITE, best effort. Never allowed to affect the forward above.
+    try {
+      if (!env.ENDPOINT || !env.INBOUND_KEY) return
+
+      const raw = await readRaw(message)
+      const payload = {
+        from: message.from,
+        fromName: nameFrom(message.headers.get('from')),
+        to: message.to,
+        subject: message.headers.get('subject') || null,
+        messageId: message.headers.get('message-id') || null,
+        size: message.rawSize ?? null,
+        text: plainTextOf(raw).slice(0, MAX_TEXT),
+      }
+
+      const res = await fetch(env.ENDPOINT, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-inbound-key': env.INBOUND_KEY },
+        body: JSON.stringify(payload),
+      })
+      if (!res.ok) console.error('inbound endpoint said', res.status, forwarded ? '(mail was forwarded)' : '')
+    } catch (err) {
+      console.error('inbound post failed:', err && err.message)
+    }
+  },
+}
+
+export default worker
+
+async function readRaw(message) {
+  const reader = message.raw.getReader()
+  const chunks = []
+  let total = 0
+  while (total < MAX_READ) {
+    const { done, value } = await reader.read()
+    if (done) break
+    chunks.push(value)
+    total += value.length
+  }
+  try { reader.releaseLock() } catch { /* stream already done */ }
+  const joined = new Uint8Array(total)
+  let at = 0
+  for (const c of chunks) { joined.set(c.subarray(0, Math.min(c.length, total - at)), at); at += c.length }
+  return new TextDecoder('utf-8', { fatal: false }).decode(joined)
+}
+
+/** `"Md. Rahman" <a@b.com>` -> `Md. Rahman`. Null when the header is bare. */
+function nameFrom(header) {
+  if (!header) return null
+  const m = header.match(/^\s*"?([^"<]*?)"?\s*</)
+  const name = m && m[1] ? m[1].trim() : ''
+  return name || null
+}
+
+/**
+ * The readable half of a MIME message, without a parser dependency.
+ *
+ * Deliberately approximate. It finds the first text/plain part and undoes
+ * quoted-printable, which covers the overwhelming majority of replies from a
+ * mail client. When it cannot find one it returns the whole message rather than
+ * nothing, because a stored reply that includes headers is still readable and
+ * an empty one is not. The mailbox holds the exact original regardless, so
+ * being approximate here costs nothing that matters.
+ */
+function plainTextOf(raw) {
+  const lower = raw.toLowerCase()
+  let at = lower.indexOf('content-type: text/plain')
+  if (at === -1) {
+    // Not multipart: headers, blank line, body.
+    const split = raw.indexOf('\r\n\r\n')
+    return split === -1 ? raw : raw.slice(split + 4)
+  }
+
+  const headerEnd = raw.indexOf('\r\n\r\n', at)
+  if (headerEnd === -1) return raw
+  const partHeaders = raw.slice(at, headerEnd).toLowerCase()
+  let body = raw.slice(headerEnd + 4)
+
+  // Stop at the next boundary, whatever it is called.
+  const boundary = body.search(/\r\n--[^\r\n]+/)
+  if (boundary !== -1) body = body.slice(0, boundary)
+
+  if (partHeaders.includes('quoted-printable')) {
+    body = body
+      .replace(/=\r\n/g, '')
+      .replace(/=([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+  }
+  return body.trim()
+}

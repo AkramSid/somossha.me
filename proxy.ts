@@ -75,6 +75,15 @@ export default function proxy(req: NextRequest) {
   // /hit bug, found the same way: by asking the live site rather than the code.
   if (pathname === '/data' || pathname.startsWith('/data/')) return NextResponse.next()
 
+  // /api/* is the same trap a third time, and it would have been the most
+  // expensive of the three. These are webhook receivers: Resend, ZeptoMail and
+  // Cloudflare call them, none of them is a page, and none has a language.
+  // Rewritten to /bn/api/... they answer 404 -- and a provider reads 404 as a
+  // dead endpoint, retries for a while and then disables the webhook, so the
+  // failure is not "one beacon lost" as with /hit but every delivery event and
+  // every reply, silently, for as long as nobody checks.
+  if (pathname === '/api' || pathname.startsWith('/api/')) return NextResponse.next()
+
   if (pathname === '/bn' || pathname.startsWith('/bn/')) {
     const url = req.nextUrl.clone()
     url.pathname = pathname.slice(3) || '/'
