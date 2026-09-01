@@ -105,7 +105,12 @@ export type SignResult = { ok: boolean; message: string }
 
 export async function signPetition(_prev: SignResult | null, form: FormData): Promise<SignResult> {
   const id = String(form.get('petitionId') ?? '').trim()
-  if (!/^[0-9a-f]{10}$/.test(id)) return { ok: false, message: 'আবেদনটি পাওয়া যায়নি।' }
+  // A malformed id is a broken or truncated link, not a missing petition, and
+  // saying "not found" for it sends the reader looking for a petition that was
+  // never addressed. Three outcomes, three sentences: see the state check below.
+  if (!/^[0-9a-f]{10}$/.test(id)) {
+    return { ok: false, message: 'লিংকটি ঠিক নয়। আবেদনের ঠিকানাটি আবার দেখুন। That link is not valid, please check the petition address.' }
+  }
   if (!(await allow('evidence'))) return { ok: false, message: tooMany('evidence') }
   if (!db) return { ok: false, message: 'সেবাটি এই মুহূর্তে পাওয়া যাচ্ছে না।' }
 
@@ -127,9 +132,20 @@ export async function signPetition(_prev: SignResult | null, form: FormData): Pr
 
   // Was the RLS policy "anyone may sign", dropped in 0022 with anon's insert
   // grant. The service role bypasses RLS, so this has to be checked here.
+  //
+  // A petition that exists but has moved on is told apart from one that does
+  // not exist. Both used to answer "not found", which is wrong in the case that
+  // actually happens: a signing link shared around keeps circulating after the
+  // petition is submitted, and the people arriving late deserve to know it went
+  // rather than be told it was never there. Nothing is leaked by saying so --
+  // every petition on this site is public, and its state is on its own page.
   const { data: petition } = await db.from('petitions').select('id,state').eq('id', id).maybeSingle()
-  if (!petition || !['open', 'ready'].includes(String(petition.state))) {
-    return { ok: false, message: 'আবেদনটি পাওয়া যায়নি।' }
+  if (!petition) return { ok: false, message: 'আবেদনটি পাওয়া যায়নি। No petition with that number.' }
+  if (!['open', 'ready'].includes(String(petition.state))) {
+    return {
+      ok: false,
+      message: 'এই আবেদনে আর সই নেওয়া হচ্ছে না, এটি ইতিমধ্যে দপ্তরে জমা পড়েছে। This petition is closed for signing; it has already gone to the office.',
+    }
   }
 
   const { error } = await admin.from('petition_signatures').insert({
