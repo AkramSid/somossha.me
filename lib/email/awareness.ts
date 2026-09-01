@@ -144,7 +144,18 @@ export function awarenessLetter(raw: string, lang: Lang, at?: Date): Letter {
     const { lines, stack } = reflow(b)
     const inner = stack ? lines.map(esc).join('<br>') : esc(lines.join(' '))
     // 10px between paragraphs, not 18. A letter is set close.
-    return `<p style="margin:0 0 10px;font:16px/1.5 ${serif};color:${BRAND.ink}">${linkify(inner)}</p>`
+    //
+    // JUSTIFIED, so the right edge is a margin rather than a fray. A typed
+    // letter squares off on both sides and that is most of why one reads as a
+    // document; ragged-right is screen convention and reads as a web page. The
+    // last line of a paragraph stays flush left on its own, which is what keeps
+    // a two-word closing line from being stretched across the measure.
+    //
+    // NO HYPHENATION, deliberately. `hyphens:auto` needs a lang attribute and a
+    // dictionary the client may not have, and there is no Bangla hyphenation to
+    // speak of, so it would justify one language well and the other badly. At a
+    // 600px measure with 16px type the word gaps stay tight enough without it.
+    return `<p style="margin:0 0 10px;font:16px/1.5 ${serif};color:${BRAND.ink};text-align:justify;text-justify:inter-word">${linkify(inner)}</p>`
   }).join('\n')
 
   const text = blocks.map(b => {
