@@ -16,7 +16,8 @@
       "language": "bn",
       "why": "Largest Bangla daily. Runs citizen-experience-of-government stories as a staple, which is exactly what the ledger is.",
       "draft": "pitch-prothomalo.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-01T21:50:40.080Z"
     },
     {
       "id": "dailystar",
@@ -27,8 +28,9 @@
       "language": "en",
       "why": "English paper of record. Reaches policymakers and the diaspora rather than the queue, which is a different and still useful audience.",
       "draft": "pitch-dailystar-farhan.txt",
-      "status": "drafted",
-      "contactInDraft": true
+      "status": "sent",
+      "contactInDraft": true,
+      "sentAt": "2026-09-01T21:50:38.895Z"
     },
     {
       "id": "bdnews24",
@@ -39,7 +41,8 @@
       "language": "both",
       "why": "First mover on digital-first stories, and publishes in both languages.",
       "draft": "pitch-bdnews24.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-01T21:50:38.674Z"
     },
     {
       "id": "dhakatribune",
@@ -50,7 +53,8 @@
       "language": "en",
       "why": "Covers governance and public administration regularly.",
       "draft": "pitch-dhakatribune.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-01T21:50:39.130Z"
     },
     {
       "id": "jugantor",
@@ -61,7 +65,8 @@
       "language": "bn",
       "why": "Large Bangla circulation outside Dhaka, which is where most upazila offices are.",
       "draft": "pitch-jugantor.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-01T21:50:39.409Z"
     },
     {
       "id": "kalerkantho",
@@ -72,7 +77,8 @@
       "language": "bn",
       "why": "Bangla daily with strong district coverage.",
       "draft": "pitch-kalerkantho.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-01T21:50:39.615Z"
     },
     {
       "id": "newage",
@@ -83,7 +89,8 @@
       "language": "en",
       "why": "Consistently critical on governance and rights. Small circulation, high signal.",
       "draft": "pitch-newage.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-01T21:50:39.858Z"
     },
     {
       "id": "tbs",
@@ -94,7 +101,8 @@
       "language": "en",
       "why": "Covers the cost of administrative friction as an economic story, which is the framing the ledger's taka figures fit.",
       "draft": "pitch-tbs-tanzia.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-01T21:50:40.325Z"
     },
     {
       "id": "a2i",
@@ -105,7 +113,8 @@
       "language": "both",
       "why": "Government's own digital service programme. Runs the national grievance system; the ledger is adjacent rather than opposed, and they are the one institution that could legitimise it.",
       "draft": "pitch-a2i-nahid.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-01T21:50:38.086Z"
     },
     {
       "id": "tib",

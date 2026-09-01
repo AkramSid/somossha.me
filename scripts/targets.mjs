@@ -89,4 +89,4 @@ for (const channel of Object.keys(CHANNEL)) {
 
 const counts = all.reduce((a, t) => (a[t.status] = (a[t.status] ?? 0) + 1, a), {})
 console.log(`\n${all.length} targets: ${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ')}`)
-console.log(`${all.filter(isReady).length} could be sent today. 0 have been sent.`)
+console.log(`${all.filter(isReady).length} could be sent today. ${all.filter(t => t.status === "sent").length} have been sent.`)
