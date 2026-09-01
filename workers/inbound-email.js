@@ -61,14 +61,19 @@ const worker = {
     }
 
     // 2. THE MAILBOX, UNCONDITIONALLY, whatever happened above.
-    let forwarded = false
+    // Three states, and null is not "no": null means nothing tried to forward,
+    // which is a different fact from a forward that failed. See migration 0025.
+    let forwarded = null
+    let forwardError = null
     try {
       if (env.FORWARD_TO) {
         await message.forward(env.FORWARD_TO)
         forwarded = true
       }
     } catch (err) {
-      console.error('forward failed:', err && err.message)
+      forwarded = false
+      forwardError = (err && err.message) ? String(err.message).slice(0, 300) : 'forward threw'
+      console.error('forward failed:', forwardError)
     }
 
     // 3. THE SITE, best effort. Never allowed to affect the forward above.
@@ -83,6 +88,11 @@ const worker = {
         messageId: message.headers.get('message-id') || null,
         size: message.rawSize ?? null,
         text: plainTextOf(raw).slice(0, MAX_TEXT),
+        // REPORTED, because the forward is wrapped in its own try/catch so that
+        // a failure cannot stop the rest of this worker -- which makes a broken
+        // forward silent unless it is carried out deliberately, like this.
+        forwarded,
+        forwardError,
       }
 
       const res = await fetch(env.ENDPOINT, {
@@ -90,7 +100,7 @@ const worker = {
         headers: { 'content-type': 'application/json', 'x-inbound-key': env.INBOUND_KEY },
         body: JSON.stringify(payload),
       })
-      if (!res.ok) console.error('inbound endpoint said', res.status, forwarded ? '(mail was forwarded)' : '')
+      if (!res.ok) console.error('inbound endpoint said', res.status, forwarded ? '(mail was forwarded)' : '(mail was NOT forwarded)')
     } catch (err) {
       console.error('inbound post failed:', err && err.message)
     }

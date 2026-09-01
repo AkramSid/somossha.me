@@ -69,6 +69,10 @@ export async function POST(req: Request) {
     subject: trim(body.subject, MAX_SUBJECT),
     body_text: trim(body.text, MAX_BODY),
     size_bytes: Number.isFinite(Number(body.size)) ? Number(body.size) : null,
+    // Deliberately three-valued. `undefined` from an older worker stores null,
+    // meaning "not reported", which must never render as a failed delivery.
+    forwarded: typeof body.forwarded === 'boolean' ? body.forwarded : null,
+    forward_error: trim(body.forwardError, 300),
   })
 
   // Cloudflare redelivers on a non-2xx, and the same reply arriving twice is

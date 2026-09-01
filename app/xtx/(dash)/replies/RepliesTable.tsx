@@ -28,6 +28,16 @@ const COLUMNS: Column<InboundRow>[] = [
   },
   { key: 'subject', label: 'Subject', sort: r => r.subject ?? '', render: r => r.subject ?? <span className="xtx-sub">(no subject)</span> },
   {
+    // null renders as a dash, never as a failure: it means an older worker did
+    // not report, which is not the same fact as a forward that failed.
+    key: 'mailbox', label: 'Mailbox', sort: r => (r.forwarded === false ? 0 : r.forwarded === null ? 1 : 2),
+    render: r => r.forwarded === false
+      ? <Chip kind="bad">not forwarded</Chip>
+      : r.forwarded === true
+        ? <Chip kind="plain">forwarded</Chip>
+        : <span className="xtx-sub">—</span>,
+  },
+  {
     key: 'status', label: 'Status', sort: r => (r.handledAt ? 1 : 0),
     render: r => r.handledAt
       ? <Chip kind="plain">handled</Chip>
@@ -42,6 +52,13 @@ export function RepliesTable({ rows }: { rows: InboundRow[] }) {
       options: [
         { key: 'waiting', label: 'Waiting', test: r => !r.handledAt },
         { key: 'handled', label: 'Handled', test: r => !!r.handledAt },
+      ],
+    },
+    {
+      label: 'Mailbox', mode: 'one',
+      options: [
+        { key: 'nf', label: 'Not forwarded', test: r => r.forwarded === false },
+        { key: 'f', label: 'Forwarded', test: r => r.forwarded === true },
       ],
     },
   ]
@@ -63,6 +80,7 @@ export function RepliesTable({ rows }: { rows: InboundRow[] }) {
           <p className="xtx-sub" style={{ marginTop: 0 }}>
             To {r.to}
             {r.handledAt ? ` · marked handled ${when(r.handledAt)}` : ' · not yet handled'}
+            {r.forwarded === false ? ` · NOT forwarded to the mailbox${r.forwardError ? `: ${r.forwardError}` : ''}` : null}
           </p>
           <pre style={{
             whiteSpace: 'pre-wrap', wordBreak: 'break-word', margin: 0,

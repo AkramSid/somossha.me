@@ -39,6 +39,14 @@ export default async function RepliesPage() {
         </p>
       )}
 
+      {inbox.notForwarded > 0 && (
+        <p className="xtx-card" style={{ borderColor: 'var(--color-brand)' }}>
+          {inbox.notForwarded} repl{inbox.notForwarded === 1 ? 'y' : 'ies'} reached this page but did
+          NOT reach the mailbox. The text is stored below, so nothing is lost, but nobody was
+          emailed about it. Open the row for what the forward said.
+        </p>
+      )}
+
       <div className="xtx-grid">
         <Stat label="Waiting" value={inbox.waiting.toLocaleString()} sub="not yet marked handled" />
         <Stat label="Last 7 days" value={inbox.recent.toLocaleString()} />

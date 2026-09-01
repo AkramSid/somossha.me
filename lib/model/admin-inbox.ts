@@ -27,6 +27,9 @@ export type InboundRow = {
   body: string | null
   receivedAt: string
   handledAt: string | null
+  /** true forwarded, false the forward failed, null not reported. Never "no". */
+  forwarded: boolean | null
+  forwardError: string | null
 }
 
 export type Inbox = {
@@ -36,6 +39,8 @@ export type Inbox = {
   waiting: number
   /** Arrived in the last seven days, answered or not. */
   recent: number
+  /** Reached this table but never reached the mailbox. The urgent number. */
+  notForwarded: number
   error: string | null
 }
 
@@ -44,27 +49,29 @@ const LIMIT = 500
 
 export async function loadInbox(): Promise<Inbox> {
   if (!admin) {
-    return { ok: false, rows: [], waiting: 0, recent: 0, error: 'service role is not configured' }
+    return { ok: false, rows: [], waiting: 0, recent: 0, notForwarded: 0, error: 'service role is not configured' }
   }
 
   const { data, error } = await admin.from('mail_inbound')
-    .select('id,from_address,from_name,to_address,subject,body_text,received_at,handled_at')
+    .select('id,from_address,from_name,to_address,subject,body_text,received_at,handled_at,forwarded,forward_error')
     .order('received_at', { ascending: false })
     .limit(LIMIT)
 
   if (error) {
-    return { ok: false, rows: [], waiting: 0, recent: 0, error: error.message }
+    return { ok: false, rows: [], waiting: 0, recent: 0, notForwarded: 0, error: error.message }
   }
 
-  const rows: InboundRow[] = ((data ?? []) as unknown as Record<string, string | null>[]).map(r => ({
+  const rows: InboundRow[] = ((data ?? []) as unknown as Record<string, string | boolean | null>[]).map(r => ({
     id: String(r.id),
     from: String(r.from_address ?? ''),
-    fromName: r.from_name ?? null,
+    fromName: (r.from_name as string | null) ?? null,
     to: String(r.to_address ?? ''),
-    subject: r.subject ?? null,
-    body: r.body_text ?? null,
+    subject: (r.subject as string | null) ?? null,
+    body: (r.body_text as string | null) ?? null,
     receivedAt: String(r.received_at ?? ''),
-    handledAt: r.handled_at ?? null,
+    handledAt: (r.handled_at as string | null) ?? null,
+    forwarded: typeof r.forwarded === 'boolean' ? r.forwarded : null,
+    forwardError: (r.forward_error as string | null) ?? null,
   }))
 
   const weekAgo = Date.now() - 7 * 24 * 3600 * 1000
@@ -73,6 +80,9 @@ export async function loadInbox(): Promise<Inbox> {
     rows,
     waiting: rows.filter(r => !r.handledAt).length,
     recent: rows.filter(r => Date.parse(r.receivedAt) >= weekAgo).length,
+    // `=== false` and not `!r.forwarded`: null means not reported, which is not
+    // the same fact as a forward that failed.
+    notForwarded: rows.filter(r => r.forwarded === false).length,
     error: null,
   }
 }
