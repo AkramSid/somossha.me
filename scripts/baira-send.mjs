@@ -97,6 +97,41 @@ const rows = parseCsv(readFileSync(LIST, 'utf8'))
 const log = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : []
 const already = new Set(log.map(e => e.to.toLowerCase()))
 
+/**
+ * THE TRACKER IS THE ONLY THING STOPPING A SECOND LETTER, AND IT DOES NOT LIVE
+ * IN THE REPOSITORY.
+ *
+ * It cannot: it holds 2,711 personal addresses. So it sits in the vault folder
+ * on one machine, and the failure that follows from that is quiet and total.
+ * If the file is missing -- a fresh clone, a renamed folder, a restored backup
+ * that skipped it -- `existsSync` is false, `already` is empty, every address
+ * reads as unsent, and the next run mails the entire list a second time. No
+ * error, no prompt, just 2,711 duplicate unsolicited letters and whatever that
+ * does to a sending reputation and to the people receiving them.
+ *
+ * outreach/baira-summary.json IS committed, and it records how many went out.
+ * That makes the repository a witness the local file has to agree with: if the
+ * summary knows about sends the tracker cannot account for, the tracker is the
+ * thing that is wrong, and the run stops rather than guessing.
+ *
+ * --force is deliberately not offered. Recovering a lost tracker means putting
+ * the real one back, and a flag that skips this check would be reached for in
+ * exactly the moment it exists to prevent.
+ */
+const SUMMARY = new URL('../outreach/baira-summary.json', import.meta.url)
+if (existsSync(SUMMARY)) {
+  const claimed = Number(JSON.parse(readFileSync(SUMMARY, 'utf8')).sent ?? 0)
+  if (claimed > log.length) {
+    console.error(`REFUSING TO SEND. outreach/baira-summary.json records ${claimed} letters already sent,`)
+    console.error(`but the tracker at ${LOG} holds only ${log.length}.`)
+    console.error('')
+    console.error('The tracker is the only record of who has already been written to, so a run now')
+    console.error(`would send up to ${claimed - log.length} people a second copy of an unsolicited letter.`)
+    console.error('Restore the tracker from the vault or a backup, then run again.')
+    process.exit(1)
+  }
+}
+
 const ready = []
 const seen = new Set()
 const problems = []
