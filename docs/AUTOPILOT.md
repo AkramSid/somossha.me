@@ -69,6 +69,21 @@ Do not paste the worker into the dashboard editor. It was tried once: a
 select-all swept prose in with the code and Cloudflare rejected the upload with
 a SyntaxError. A file this important should not be deployed by clipboard.
 
+### Do not reconnect Workers Builds
+
+A `somossha-web` Worker was connected to this GitHub repo and tried to deploy
+the whole Next.js app through OpenNext on every push. It failed every time and
+always will: the bundle is ~10.4 MB against a 3 MB free-plan ceiling. It served
+nothing -- no custom domain, no routes, behind Cloudflare Access, zero
+invocations -- while putting a failed check on every commit, which is how a real
+failure gets ignored later.
+
+Disconnected 2026-09-01. **somossha.me is served by Vercel**, and that is a
+separate GitHub integration which must stay. The email worker is a different
+Worker entirely and is deployed by the script above, not by builds.
+
+If a red X ever reappears on commits, this is the first thing to check.
+
 ## Mail routing, as configured
 
 Both addresses route through the `somossha-inbound` worker:
