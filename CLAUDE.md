@@ -30,6 +30,26 @@ holds the forwarding address; the code reads it.
 The ambient `supabase` and `vercel` CLI auth in this shell belongs to another
 project. Read from `~/.somossha/*` instead.
 
+## Nothing custom goes out unreviewed
+
+**Every custom email is previewed to `ops@somossha.me` first and sent only
+after the operator confirms.** Not a convention to remember: the tooling
+defaults to preview and requires an explicit `--send`, so the safe thing is
+what happens when you run the command and the irreversible thing costs a flag.
+
+```bash
+node scripts/press-send.mjs           # preview every unsent pitch to ops@
+node scripts/press-send.mjs --list    # what has gone, and when
+node scripts/press-send.mjs --send    # only after the previews are read
+```
+
+A preview is the real message through the same code path, with only the
+envelope changed and the true recipient printed at the top. Reviewing a
+description of an email and then shipping a different one is worse than not
+reviewing at all.
+
+This applies to anything new that sends. Build it preview-first.
+
 ## Two deploy paths
 
 `git push` deploys the site to Vercel. It does **nothing** to Cloudflare, which

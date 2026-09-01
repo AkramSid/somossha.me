@@ -1,21 +1,92 @@
 /**
- * Send the two press pitches. One-off, hand-verified content, not a batch tool.
+ * The press and institutional pitches. One-off, hand-written content.
  *
- * Reads TO/SUBJECT out of the first two lines of each pitch file so the sent
- * subject and recipient can never drift from what was reviewed as text.
+ *   node scripts/press-send.mjs                    PREVIEW every unsent pitch to ops@
+ *   node scripts/press-send.mjs pitch-newage.txt   preview just that one
+ *   node scripts/press-send.mjs --send             actually send them
+ *   node scripts/press-send.mjs --send pitch-x.txt send one
+ *   node scripts/press-send.mjs --list             what has gone and what has not
+ *
+ * ---------------------------------------------------------------------------
+ * IT PREVIEWS BY DEFAULT AND SENDS ONLY WHEN TOLD
+ * ---------------------------------------------------------------------------
+ * A standing rule from the operator, and the right one: every custom email is
+ * sent to ops@somossha.me first, read there, and shipped only after that.
+ *
+ * So the safe thing is the default and the irreversible thing needs a flag. The
+ * previous shape of this file sent the moment it ran, which means the command
+ * you type to see what a pitch looks like was also the command that mailed a
+ * national newspaper. These are one-shot: an editor who has already ignored one
+ * pitch will not read the corrected one.
+ *
+ * A PREVIEW IS THE REAL MESSAGE, not a description of it. Same renderer, same
+ * subject line, same attachment, same code path -- only the envelope changes,
+ * and the true recipient is printed at the top of the body. Anything else is
+ * reviewing one thing and shipping another.
+ *
+ * ---------------------------------------------------------------------------
+ * IT REMEMBERS WHAT IT SENT
+ * ---------------------------------------------------------------------------
+ * There was no send log at all, so running this twice pitched the same
+ * journalist twice. The tracker lives beside the drafts in the vault rather
+ * than in the repository, for the same reason the BAIRA tracker does: these are
+ * named individuals at named outlets.
+ *
+ * TO and SUBJECT are read out of the first lines of the pitch file, so what is
+ * reviewed as text is exactly what is addressed and sent. A pitch whose TO line
+ * is a placeholder is skipped rather than guessed at.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { send } from '../lib/mail.ts'
 
 const DIR = `${process.env.HOME}/second-brain/raw/Somossha Outreach`
-// Named files override the default set. Sending one pitch must not require
-// editing this list, because the edit that selects one is also the edit that
-// can re-send the other two to people who have already had it.
-const ALL = ['pitch-tbs-tanzia.txt', 'pitch-dailystar-farhan.txt', 'pitch-a2i-nahid.txt']
-const files = process.argv.slice(2).length ? process.argv.slice(2) : ALL
+const LOG = `${DIR}/press-tracker.json`
+const REVIEW_TO = 'ops@somossha.me'
+
+const SEND = process.argv.includes('--send')
+const LIST = process.argv.includes('--list')
+const named = process.argv.slice(2).filter(a => !a.startsWith('--'))
+
+const log = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : []
+const alreadySent = new Set(log.filter(e => e.sent).map(e => e.file))
+
+/** Every pitch in the vault, minus the two that are not pitches: a template
+ *  with no recipient, and a draft its own first line marks SUPERSEDED. */
+const discovered = readdirSync(DIR)
+  .filter(f => f.startsWith('pitch-') && f.endsWith('.txt'))
+  .filter(f => {
+    const first = readFileSync(`${DIR}/${f}`, 'utf8').split('\n')[0]
+    return /^TO:\s*[^\s(\[]+@/.test(first)
+  })
+  .sort()
+
+if (LIST) {
+  console.log('pitch                          state')
+  console.log('-----                          -----')
+  for (const f of discovered) {
+    const row = log.find(e => e.file === f)
+    console.log(`${f.padEnd(30)} ${row?.sent ? 'SENT ' + row.sentAt.slice(0, 10) : 'not sent'}`)
+  }
+  const skipped = readdirSync(DIR).filter(f => f.startsWith('pitch-') && f.endsWith('.txt') && !discovered.includes(f))
+  if (skipped.length) console.log(`\nnot pitches (no usable TO line): ${skipped.join(', ')}`)
+  process.exit(0)
+}
+
+const files = named.length ? named : discovered.filter(f => !alreadySent.has(f))
+
+if (!files.length) {
+  console.log('Nothing to do. Every pitch has been sent; --list to see when.')
+  process.exit(0)
+}
+
 const brief = readFileSync(`${DIR}/press-brief-somossha.docx`).toString('base64')
 
+console.log(SEND ? 'SENDING FOR REAL' : `PREVIEW ONLY -> ${REVIEW_TO}`)
+console.log(`${files.length} pitch(es)\n`)
+
 for (const f of files) {
+  if (SEND && alreadySent.has(f) && !named.length) { console.log(`skip ${f}: already sent`); continue }
+
   const raw = readFileSync(`${DIR}/${f}`, 'utf8')
   const lines = raw.split('\n')
   const to = lines[0].match(/^TO:\s*([^\s(]+)/)?.[1]
@@ -25,12 +96,49 @@ for (const f of files) {
   const headerLines = ccLine ? 3 : 2
   const subject = lines[headerLines - 1].replace(/^SUBJECT:\s*/, '')
   const body = lines.slice(headerLines + 1).join('\n').trimStart()
-  if (!to) { console.log(`SKIP ${f}: no TO found`); continue }
+
+  if (!to || !/@/.test(to)) { console.log(`SKIP ${f}: no usable TO line`); continue }
+
+  if (SEND && alreadySent.has(f)) {
+    console.log(`REFUSING ${f}: already sent ${log.find(e => e.file === f).sentAt}. Delete the row in press-tracker.json to override.`)
+    continue
+  }
+
+  // The preview carries the real envelope as text at the top, so the reviewer
+  // sees exactly who this would go to without it being addressed to them.
+  const banner = [
+    '─────────────────────────────────────────────',
+    `PREVIEW. Not sent to the recipient.`,
+    `would go to: ${to}${ccLine ? `   cc: ${ccLine}` : ''}`,
+    `draft file:  ${f}`,
+    `to ship:     node scripts/press-send.mjs --send ${f}`,
+    '─────────────────────────────────────────────',
+    '',
+    '',
+  ].join('\n')
 
   const res = await send({
-    identity: 'office', kind: 'campaign', to, ...(ccLine ? { cc: ccLine } : {}), subject, text: body,
+    identity: 'office',
+    kind: 'campaign',
+    to: SEND ? to : REVIEW_TO,
+    ...(SEND && ccLine ? { cc: ccLine } : {}),
+    subject: SEND ? subject : `[PREVIEW → ${to}] ${subject}`,
+    text: SEND ? body : banner + body,
     attachments: [{ filename: 'somossha-press-brief.docx', content: brief }],
   })
-  console.log(`${f} -> ${to}`)
-  console.log(`   id: ${res?.data?.id ?? 'FAILED: ' + JSON.stringify(res?.error)}`)
+
+  const ok = !!res?.data?.id
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${f.padEnd(30)} ${SEND ? to : REVIEW_TO}`)
+  if (!ok) { console.log(`     ${JSON.stringify(res?.error)}`); continue }
+
+  // Only a real send is recorded. A preview must never make a pitch look spent.
+  if (SEND) {
+    log.push({ file: f, to, cc: ccLine ?? null, subject, sent: true,
+               messageId: res.data.id, provider: res.data.provider, sentAt: new Date().toISOString() })
+    writeFileSync(LOG, JSON.stringify(log, null, 1))
+  }
 }
+
+console.log(SEND
+  ? `\nSent. ${LOG} updated.`
+  : `\nPreviews are in ${REVIEW_TO}. Read them, then: node scripts/press-send.mjs --send`)
