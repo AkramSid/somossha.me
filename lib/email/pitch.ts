@@ -29,7 +29,8 @@ import { BRAND, SITE } from './shell'
  * individual. This is a public accountability project writing to institutions
  * about government offices; the operator's identity is not part of the claim
  * and putting it in a letter to a ministry programme is a risk taken for
- * nothing. Every letter closes as Somossha.me Associates.
+ * nothing. Every letter closes `Sincerely,` then `somossha.me Associates`,
+ * and nothing after it.
  *
  * NO EM DASHES. House style, and it matters more here than usual: an em dash
  * invites the long qualifying aside, which is exactly the sentence an editor
@@ -38,6 +39,11 @@ import { BRAND, SITE } from './shell'
  * THE NAME IS TWO-TONE. `somossha` in ink, `.me` in brand orange, the site's
  * own masthead convention carried into the mail, so a letter from an unknown
  * sender is recognisably from the same place as the page it points at.
+ *
+ * NO CONTACT FOOTER. The letter closes on the signature and stops. A reply-to
+ * header already carries the address, the letterhead already carries the site,
+ * and repeating both under every letter added two lines of furniture to the
+ * end of the argument. The last thing a reader sees should be the sign-off.
  */
 
 const SERIF = "Georgia,'Times New Roman',Times,serif"
@@ -103,7 +109,7 @@ export type Pitch = {
  *   A paragraph, however the author's editor happened to wrap it.
  *
  *   Sincerely,
- *   Somossha.me Associates
+ *   somossha.me Associates
  *
  * The draft owns the words. This owns the paper.
  */
@@ -164,14 +170,8 @@ export function renderPitch(raw: string): Pitch {
         <div style="border-top:1px solid ${BRAND.line};font-size:0;line-height:0">&nbsp;</div>
       </td></tr>
 
-      <tr><td style="padding:26px 52px 34px">
+      <tr><td style="padding:26px 52px 40px">
       ${htmlBlocks}
-      </td></tr>
-
-      <tr><td style="padding:0 52px 34px">
-        <div style="border-top:1px solid ${BRAND.line};padding-top:14px;font:12px/1.6 ${SANS};color:${BRAND.mute}">
-          ${link('mailto:ops@somossha.me', ink('ops@somossha.me'))} &nbsp;·&nbsp; ${link(SITE, nameHtml())}
-        </div>
       </td></tr>
 
     </table>

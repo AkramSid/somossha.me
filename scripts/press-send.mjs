@@ -90,7 +90,10 @@ if (!files.length) {
   process.exit(0)
 }
 
-const brief = readFileSync(`${DIR}/press-brief-somossha.docx`).toString('base64')
+// NO ATTACHMENT. lib/mail.ts says it plainly: an attachment from an unknown
+// sender is the single strongest spam signal a cold message can carry, and a
+// pitch that lands in a spam folder is worth less than one nobody opens. The
+// letter carries the whole argument and a link.
 
 console.log(SEND ? 'SENDING FOR REAL' : `PREVIEW ONLY -> ${REVIEW_TO}`)
 console.log(`${files.length} pitch(es)\n`)
@@ -134,7 +137,6 @@ for (const f of files) {
     // above it. Reviewing plain text and shipping a designed letter would be
     // reviewing one thing and sending another.
     html: SEND ? html : previewBanner(to, ccLine, f) + html,
-    attachments: [{ filename: 'somossha-press-brief.docx', content: brief }],
   })
 
   const ok = !!res?.data?.id

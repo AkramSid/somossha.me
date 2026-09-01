@@ -61,8 +61,12 @@ Every letter this project sends to press, ministries or civil society:
 - **Never plain hard-wrapped text.** Paragraphs reflow so the recipient's
   client wraps to their window, not to a 72-column ghost.
 - **The name is two-tone**: `somossha` in ink, `.me` in brand orange.
-- No filler. "One-page brief attached" is not a sentence worth a reader's
-  attention when the attachment is visible.
+- **Close with `Sincerely,` then `somossha.me Associates`, and nothing after
+  it.** No contact footer. Bangla letters close `বিনীত,`.
+- **No attachment.** An attachment from an unknown sender is the strongest
+  spam signal a cold message can carry; the letter carries the argument.
+- **"free of cost", never "a free".**
+- No filler lines.
 
 Drafts in `~/second-brain/raw/Somossha Outreach/` own the words.
 `lib/email/pitch.ts` owns the paper.
