@@ -13,6 +13,7 @@ export const SECTIONS = [
   { href: '/reports', label: 'Reports', hint: 'every filed report, and anything pulled' },
   { href: '/outreach', label: 'Outreach', hint: '509 offices, who was reached' },
   { href: '/mail', label: 'Mail', hint: 'every message this project has sent' },
+  { href: '/replies', label: 'Replies', hint: 'what offices and agencies wrote back' },
   { href: '/data', label: 'Exports', hint: 'every dataset as CSV' },
 ] as const
 

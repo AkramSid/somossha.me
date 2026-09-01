@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { admin } from '@/lib/db-admin'
 
 /**
  * What actually happened to every letter this project has sent.
@@ -364,11 +365,37 @@ async function buildMail(): Promise<MailSummary> {
 
   const eventById = new Map(all.map(m => [m.id, m.event]))
 
+  /**
+   * Events the providers PUSHED, from migration 0023's mail_events.
+   *
+   * This is the only path by which a ZeptoMail send ever acquires a delivery
+   * state: its ids are opaque to the API and its token is send-only, so nothing
+   * can be asked, only told. Resend's own list still wins where both exist,
+   * because listing is a complete picture of that account while a webhook is
+   * whatever arrived.
+   *
+   * Ordered oldest first so a later event overwrites an earlier one: a soft
+   * bounce followed by a delivery is a delivery.
+   */
+  const pushed = new Map<string, MailEvent>()
+  if (admin) {
+    const { data: events } = await admin.from('mail_events')
+      .select('message_id,event')
+      .not('message_id', 'is', null)
+      .order('occurred_at', { ascending: true })
+    for (const e of (events ?? []) as unknown as Record<string, string>[]) {
+      pushed.set(String(e.message_id), String(e.event) as MailEvent)
+    }
+  }
+
   const offices: OfficeRow[] = upazilas.map(u => {
     const sent = sentBySlug.get(u.slug)
-    // ZeptoMail ids are opaque, its token is send-only and the trial is closed,
-    // so those sends have no observable state through any path we have.
-    const event = sent && isResendId(sent.messageId) ? eventById.get(sent.messageId!) ?? null : null
+    // Listed first, pushed second. Before 0023 the second half did not exist
+    // and every ZeptoMail send was permanently stateless; now a bounce reaches
+    // this office the moment the provider reports it.
+    const mid = sent?.messageId ?? null
+    const listed = mid && isResendId(mid) ? eventById.get(mid) ?? null : null
+    const event = listed ?? (mid ? pushed.get(mid) ?? null : null)
 
     let status: OfficeStatus
     if (!sent) status = u.email ? 'unsent' : 'no-address'
