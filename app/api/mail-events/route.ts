@@ -152,6 +152,11 @@ function fromZepto(body: Record<string, unknown>): Row[] {
   return rows
 }
 
+/** Some consoles check reachability with a GET before allowing a save. */
+export async function GET() {
+  return new Response('ok', { status: 200 })
+}
+
 export async function POST(req: Request) {
   const rawBody = await req.text()
 
@@ -172,7 +177,20 @@ export async function POST(req: Request) {
   )) {
     provider = 'zeptomail'
   }
-  if (!provider) return new Response('no', { status: 401 })
+  // NOT 401, AND THAT IS A DELIBERATE TRADE. ZeptoMail's console refuses to save
+  // a webhook whose endpoint does not answer 200, and its "Verify" probe may not
+  // carry the Authorization header it is about to be configured with. A 401 here
+  // makes the webhook unsaveable, which costs every future delivery event.
+  //
+  // The security boundary is the WRITE, not the status code: an unproven caller
+  // still stores nothing, so the worst it can do is make this route return the
+  // string below. What that costs is a wrong key failing quietly, so it is
+  // logged loudly and counted by /api/heartbeat, which is where a
+  // misconfiguration should surface rather than in silence.
+  if (!provider) {
+    console.warn('[mail-events] unauthenticated call, nothing stored')
+    return new Response('ok (unauthenticated: nothing stored)', { status: 200 })
+  }
 
   let body: Record<string, unknown>
   try {
