@@ -361,10 +361,41 @@ Migrations in `supabase/migrations/`, applied in order.
   `hourly_hits`, a bare per-hour counter with no hash and no visitor identity
   at all for the dashboard's last-24h traffic figure
 
+- `0022` **an identity a client can choose is not an identity**: anon loses
+  `insert` on `flags`, `corroborations` and `petition_signatures`, because the
+  grant let a caller forge the very hash the takedown counts. The three server
+  actions now insert under the service role, and the conditions those dropped
+  policies were also asserting are carried into the actions verbatim. Plus a
+  before-insert throttle on `reports`, since RLS constrains the shape of a row
+  and never how many arrive
+- `0023` **the site can hear back**: `mail_events` for delivery events pushed by
+  both providers, `mail_inbound` for replies. Both RLS-on with no policy, which
+  is deny-everything for anon, plus explicit revokes against a future blanket
+  grant
+- `0024` the retry-dedupe index gains the recipient, since ZeptoMail reports one
+  entry per affected address and two bounces on one message shared a key
+- `0025` `forwarded` and `forward_error` on `mail_inbound`: whether the mailbox
+  copy actually went. Three-valued, and null is not "no"
+- `0026` `kind` on `mail_inbound`. Decides only whether the mailbox gets a copy;
+  every kind is still recorded
+
 Adding a view is not enough on its own: PostgREST caches the schema, and a fresh
 view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.
 
 ## Deploy
+
+**There are two deploy paths and only one of them is git.** A push to `main`
+deploys the site to Vercel. It does **nothing** to Cloudflare, which runs its
+own uploaded copy of the inbound email worker:
+
+```bash
+node scripts/deploy-worker.mjs --dry   # what would be sent
+node scripts/deploy-worker.mjs         # upload
+```
+
+Those two drifted apart within a day once, and the gap was invisible. Do not
+paste the worker into the Cloudflare dashboard editor; a select-all once swept
+prose in with the code and the upload was rejected with a SyntaxError.
 
 **A push to `main` is a deploy.** The Vercel project is connected to
 `AkramSid/somossha-web` with `main` as its production branch, so every push

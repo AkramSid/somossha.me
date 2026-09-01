@@ -2529,3 +2529,135 @@ consumes each match once and never sees its own output.
 columns, which is right for a text file and wrong for a screen. A block whose
 lines are all short is left alone, because there the breaks are the meaning — a
 salutation, a signature — not an artefact of the wrap.
+
+## The site can hear back
+
+For most of this project's life the mail was one-directional. It sent 3,197
+letters and had no way to learn what happened to any of them beyond what one
+provider volunteered, and no way at all to see what came back. Both halves are
+now closed, and the shape of each fix is worth keeping.
+
+### Delivery state came from one provider, which knew about one provider
+
+`lib/model/admin-mail.ts` learns delivery state by listing Resend's own mail.
+That is complete for Resend and blind to everything else, and once ZeptoMail
+became the primary sender it covered **581 of 3,197 campaign letters**. The
+dashboard reported the 581 as though it were the campaign.
+
+That was honest about the API and wrong about the provider. ZeptoMail cannot be
+*asked* — opaque ids, a send-only token — but it can *tell*: it pushes hard and
+soft bounces, deliveries and feedback-loop reports to a webhook, keyed on the
+same `request_id` that `scripts/baira-send.mjs` already records. The join
+existed; the receiver did not.
+
+`/api/mail-events` takes both providers into one table, because a bounce is a
+bounce and which company noticed is a column rather than a schema.
+
+**Resend is verified with a full Svix implementation**, including the replay
+window, because a signed request captured once is otherwise replayable forever
+and every replay writes a row. **ZeptoMail is not**, and that is deliberate: its
+`producer-signature` encoding is not documented well enough to implement without
+guessing, and a MAC check that passes whatever it happens to compute is worse
+than no check at all. It authenticates with a header secret, and the route
+stores every header it receives so the real scheme can be implemented from a
+real callback rather than from a guess.
+
+**Its documented payload is not its actual payload.** `event_name` is an array,
+`event_message` is an array, `event_data` is nested inside each entry and is
+itself an array, `details` is an array with one entry per affected recipient,
+and `request_id` hangs off `event_message[n]` rather than the root. A parser
+written from the documentation stores rows with empty columns and no error.
+
+**The endpoint answers 200 to an unauthenticated caller and writes nothing.**
+ZeptoMail refuses to save a webhook whose endpoint does not return 200, and its
+verification probe may not carry the header it is about to configure, so a 401
+made the webhook unsaveable — which would have cost every future delivery event.
+The security boundary is the write, not the status code. Verified against
+production: a forged unauthenticated event returns 200 and inserts nothing.
+
+**Neither webhook is retroactive.** The 3,197 letters went out on 1 September
+and their bounces landed before anything was listening.
+
+### Replies existed only in one person's inbox
+
+Right-of-reply is printed on every report page as a promise. Mail to `ops@` and
+`somossha@` routed through Cloudflare into a personal Gmail account and stopped
+there, so the answers from 486 offices and 2,711 agencies were visible to
+exactly one person remembering to look. A promise whose answers are invisible to
+everyone but the mailbox owner is not an accountable one.
+
+A Cloudflare Email Worker now posts each message to `/api/inbound` as well as
+forwarding it. Forwarding is **additional**, never replaced: a correspondence
+path that depends on this site being up is a path that loses letters during a
+deploy.
+
+**Read the raw message before forwarding.** `message.raw` is a stream that can
+be consumed once and `forward()` consumes it, so reading afterwards throws, the
+catch swallows it, and mail reaches the mailbox while silently never reaching
+the site. That is precisely what the first deployment did: Gmail received
+everything, `/xtx/replies` stayed empty, and nothing anywhere reported an error.
+
+**The worker reports whether its own forward succeeded**, because the forward
+sits in its own try/catch so that a failure cannot stop anything else — which
+makes a broken forward silent by construction. Within an hour of that column
+existing it caught Gmail refusing outright with `421 4.7.28 unusual rate of
+unsolicited mail`. A message had reached the site and never reached the mailbox,
+and under the previous design nobody would have known.
+
+`forwarded` is three-valued: true, false with the provider's words, and null
+meaning not reported. Null is never rendered as a failure, the same rule
+`opened` follows.
+
+### Machine mail is routed away from the human, not filtered out
+
+Two of the first three messages to arrive were DMARC aggregate reports. Those
+come daily, from Google and Microsoft and Yahoo, for as long as this project
+sends mail, and they were both burying real correspondence and spending a
+forward budget Gmail had already begun refusing.
+
+The worker classifies from headers and forwards only `reply`. Everything is
+still recorded whatever its kind: this routes, it does not filter, and nothing
+is discarded. `Waiting` on the dashboard counts human replies only, because a
+DMARC report is not something anybody has to answer.
+
+**The classifier is deliberately timid, and the asymmetry is the design.** A
+false positive means a letter from a government office is recorded but never
+reaches the person who must answer it. A false negative means one report lands
+in an inbox. Those costs are nowhere near equal, so anything not positively
+identified as machine mail is a reply and gets forwarded. Only signals a machine
+sets about itself are used — `Auto-Submitted`, `multipart/report`, RFC 7489's
+mandated subject, `application/tlsrpt`, `MAILER-DAEMON`. `Precedence: bulk` is
+deliberately not one of them, because ordinary organisational mail sets it.
+
+### A daily check that only speaks when something needs a person
+
+`/api/heartbeat` reports unanswered replies, reports pulled by the flag
+threshold, bounces in the last day, and the size of the ledger. A count that
+could not be read comes back null and is treated as a failure rather than a
+zero.
+
+**It mails only when a count crosses zero.** A daily "all fine" is an alert
+nobody reads by the second week, which is worse than none because it feels like
+being watched. And it never acts: it does not answer a reply, dismiss a flag or
+re-send to a bounced address, because each of those is a judgement about
+correspondence with a government body.
+
+The questions live in the route rather than the scheduled job, because every one
+of them needs the service-role key or the mail credentials, and putting them in
+a GitHub Action means holding those secrets in a second place and rotating them
+in two. The workflow holds one value and makes one request.
+
+### Two deploy paths, and only one of them is git
+
+`git push` deploys the site to Vercel and does **nothing** to Cloudflare, which
+runs its own uploaded copy of `workers/inbound-email.js`. The two drifted apart
+within a day and the gap was invisible: the site had the classifier while
+Cloudflare was still forwarding every report. `scripts/deploy-worker.mjs` closes
+that, refuses to upload a source missing its own guts, and fails loudly when the
+upload returns without an email handler — because Cloudflare accepts a
+handler-less worker happily and it then receives no mail at all.
+
+Bindings are resent on every deploy, because a script upload **replaces** the
+binding set rather than merging into it. Omitting them would strip `INBOUND_KEY`
+and leave a worker that receives mail, cannot authenticate to the site, and
+reports nothing — a failure that looks exactly like no mail arriving.

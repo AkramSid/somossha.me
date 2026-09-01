@@ -32,7 +32,6 @@ import { ask, pace, MODELS, apiKey, exhausted } from './ai.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = resolve(ROOT, 'out/ai')
-const TOP_N = 3
 
 // ---------------------------------------------------------------------------
 // A mirror of rank() from lib/registry/offices.ts, so a candidate alias can be

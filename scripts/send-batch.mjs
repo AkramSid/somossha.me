@@ -38,7 +38,6 @@ const SAMPLE = {
   reportUrl: 'https://somossha.me/r/c861c4',
 }
 
-const norm = s => s.toLowerCase().replace(/[^a-z]/g, '')
 
 /**
  * Does this address plausibly belong to this upazila?
