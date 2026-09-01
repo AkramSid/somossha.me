@@ -63,8 +63,27 @@ export function Chip({ kind = 'plain', children }: { kind?: 'plain' | 'bad' | 'u
   return <span className={kind === 'plain' ? 'xtx-chip' : `xtx-chip ${kind}`}>{children}</span>
 }
 
-export const when = (iso: string | null | undefined): string =>
-  iso ? new Date(iso).toISOString().slice(0, 16).replace('T', ' ') : NOT_MEASURED
+/**
+ * A timestamp as `YYYY-MM-DD HH:MM`, and never an exception.
+ *
+ * IT CANNOT THROW, and that is the whole point of the guard rather than a
+ * nicety. `new Date(x).toISOString()` throws RangeError on an unparseable
+ * value, and this runs inside a table cell, so one bad string from a third
+ * party used to 500 an entire page: Resend returns a Postgres timestamptz
+ * (`...449000+00`) that V8 will not read, and /mail rendered nothing at all
+ * because of it. The provider format is normalised at the edge now, in
+ * lib/model/admin-mail.ts, but a formatter that a single row can weaponise is
+ * the wrong shape for this dashboard whatever feeds it.
+ *
+ * An unreadable date prints as not-measured, which is honest: we have a value
+ * and cannot say what time it means.
+ */
+export const when = (iso: string | null | undefined): string => {
+  if (!iso) return NOT_MEASURED
+  const ms = Date.parse(iso)
+  if (Number.isNaN(ms)) return NOT_MEASURED
+  return new Date(ms).toISOString().slice(0, 16).replace('T', ' ')
+}
 
 /** Counts dated things into a dense daily series ending today.
  *

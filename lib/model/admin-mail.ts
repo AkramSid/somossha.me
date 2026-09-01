@@ -125,6 +125,35 @@ function readJson<T>(file: 'tracker' | 'upazilas'): T[] {
   }
 }
 
+/**
+ * Resend's `created_at` into a string `new Date()` will actually accept.
+ *
+ * It arrives as `2026-08-31T02:20:56.449000+00`, which is a Postgres timestamptz
+ * and not ISO 8601: the offset is two digits where the standard wants `+00:00`
+ * or `Z`, and the fraction is six. V8 rejects it, so `new Date(...).toISOString()`
+ * throws RangeError rather than returning a wrong answer -- and one throw inside
+ * a table row takes down the whole /mail render. That is exactly what it did.
+ *
+ * NORMALISED HERE, AT THE EDGE, rather than at each of the four places that
+ * format a date. This is the only spot in the codebase that reads a timestamp
+ * out of a third party, so it is the only spot that has to know the provider's
+ * format is not ours. Everything downstream gets a real ISO string.
+ *
+ * Returns '' for anything unparseable, which every consumer already renders as
+ * "not measured". A date this cannot read is not a date worth guessing at.
+ */
+export function isoFrom(raw: unknown): string {
+  if (raw === null || raw === undefined) return ''
+  const text = String(raw).trim().replace(' ', 'T')
+  if (!text) return ''
+  // Microseconds to milliseconds, and a bare-hour offset to an ISO one.
+  const fixed = text
+    .replace(/(\.\d{3})\d+/, '$1')
+    .replace(/([+-]\d{2})$/, '$1:00')
+  const ms = Date.parse(fixed)
+  return Number.isNaN(ms) ? '' : new Date(ms).toISOString()
+}
+
 /** A Resend id is a UUID. The earliest tracker rows predate the `provider`
  *  field, so id shape is the reliable test of who sent a message, not that. */
 const isResendId = (id: string | null | undefined): boolean =>
@@ -162,7 +191,7 @@ async function listMail(key: string, cap = 2000): Promise<{ rows: MailRow[]; err
         id: m.id,
         to: Array.isArray(m.to) ? m.to.join(', ') : String(m.to ?? ''),
         subject: String(m.subject ?? ''),
-        sentAt: String(m.created_at ?? '').replace(' ', 'T'),
+        sentAt: isoFrom(m.created_at),
         event: (m.last_event ?? 'unknown') as MailEvent,
         openedAt: null,
         repliedAt: null,
