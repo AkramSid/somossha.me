@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs'
 import { send } from '../lib/mail.ts'
 
-const DIR = `${process.env.HOME}/Downloads/Somossha Outreach`
+const DIR = `${process.env.HOME}/second-brain/raw/Somossha Outreach`
 // Named files override the default set. Sending one pitch must not require
 // editing this list, because the edit that selects one is also the edit that
 // can re-send the other two to people who have already had it.

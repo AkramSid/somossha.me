@@ -37,7 +37,7 @@ import { bilingualLetter } from '../lib/email/awareness.ts'
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d }
 const DRY = process.argv.includes('--dry')
 
-const DIR = arg('dir', '/Users/amsiddique/Downloads/Somossha Outreach')
+const DIR = arg('dir', `${process.env.HOME}/second-brain/raw/Somossha Outreach`)
 const LIST = `${DIR}/baira-members.csv`
 const LOG = `${DIR}/baira-tracker.json`
 const DRAFT_BN = `${DIR}/baira-awareness-email-bn.txt`

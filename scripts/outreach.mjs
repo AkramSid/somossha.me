@@ -27,7 +27,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 
 const LIST = 'outreach/upazilas.json'
 const LOG  = 'outreach/tracker.json'
-const SHEET = `${process.env.HOME}/Downloads/Somossha Outreach/outreach-tracker.csv`
+const SHEET = `${process.env.HOME}/second-brain/raw/Somossha Outreach/outreach-tracker.csv`
 
 const read = (p, d) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : d)
 const write = (p, v) => writeFileSync(p, JSON.stringify(v, null, 1))

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs'
  * the template, and it makes "did this office get the right letter" a question
  * about file naming rather than about data.
  */
-const TEMPLATE = `${process.env.HOME}/Downloads/Somossha Outreach/UNO_Letter_Bangla.txt`
+const TEMPLATE = `${process.env.HOME}/second-brain/raw/Somossha Outreach/UNO_Letter_Bangla.txt`
 
 export type Place = { upazilaBn: string; districtBn: string }
 

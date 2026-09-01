@@ -40,11 +40,11 @@ if (!to && !dry) {
   process.exit(1)
 }
 
-const dir = `${process.env.HOME}/Downloads/Somossha Outreach/out`
+const dir = `${process.env.HOME}/second-brain/raw/Somossha Outreach/out`
 const letterPath = `${dir}/somossha-letter-${arg('letter', slug)}.txt`
 if (!existsSync(letterPath)) {
   console.error(`no letter generated for ${slug}. Run make_letter.py first:\n` +
-    `  python3 "${process.env.HOME}/Downloads/Somossha Outreach/make_letter.py" ` +
+    `  python3 "${process.env.HOME}/second-brain/raw/Somossha Outreach/make_letter.py" ` +
     `"${row.upazilaBn}" "${row.districtBn}" ${slug}`)
   process.exit(1)
 }
