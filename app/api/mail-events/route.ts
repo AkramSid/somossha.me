@@ -76,40 +76,80 @@ function fromResend(body: Record<string, unknown>): Row[] {
   }]
 }
 
+/** ZeptoMail wraps almost everything in a single-element array. */
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null ? [] : [v])
+const obj = (v: unknown): Record<string, unknown> =>
+  (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
+
 /**
- * ZeptoMail's shape: `{ event_name, event_message: { request_id, email_info },
- * event_data: { details } }`, with `hard bounce` and `soft bounce` as separate
- * event names rather than one event carrying a type.
+ * ZeptoMail's real shape, taken from a live payload rather than the docs.
  *
- * Several of these fields are documented loosely and the nesting is deep, so
- * every read is optional and a miss produces null rather than a throw. The full
- * payload is stored regardless.
+ * The published example and the actual body differ in ways that silently break
+ * a parser written from the former:
+ *
+ *   event_name              is an ARRAY of strings, values `softbounce` /
+ *                           `hardbounce` / `delivered` / `feedbackloop`, with
+ *                           no space in them
+ *   event_message           is an ARRAY
+ *   event_data              is nested INSIDE each event_message entry, and is
+ *                           itself an ARRAY
+ *   details                 is an ARRAY, one entry per affected recipient
+ *   request_id              hangs off event_message[n], not off the root
+ *
+ * ONE ROW PER RECIPIENT, NOT PER CALLBACK. `email_info.to` is a list and
+ * `details` is a list of per-recipient outcomes, so a message to three people
+ * that bounces for two produces two rows. `details[].bounced_recipient` is the
+ * address that actually failed and is trusted over `to[0]`, which on a
+ * multi-recipient send is very often somebody whose copy arrived.
+ *
+ * The event names are mapped onto the vocabulary the dashboard already sorts
+ * and colours -- `bounced`, `delivered`, `complained` -- rather than adding a
+ * second spelling of the same three things.
  */
 function fromZepto(body: Record<string, unknown>): Row[] {
-  const msg = (body.event_message ?? {}) as Record<string, unknown>
-  const info = (msg.email_info ?? {}) as Record<string, unknown>
-  const data = (body.event_data ?? {}) as Record<string, unknown>
-  const details = (data.details ?? {}) as Record<string, unknown>
+  const rawName = String(arr(body.event_name)[0] ?? '').toLowerCase().replace(/[\s_-]/g, '')
+  const event =
+    rawName.includes('bounce') ? 'bounced'
+    : rawName.includes('feedback') ? 'complained'
+    : rawName || 'unknown'
+  const hard = rawName.includes('bounce') ? rawName.includes('hard') : null
 
-  const name = String(body.event_name ?? '').toLowerCase().trim()
-  const event = name.includes('bounce') ? 'bounced' : (name.replace(/\s+/g, '_') || 'unknown')
+  const rows: Row[] = []
 
-  // to: [{ email_address: { address } }]
-  const toList = Array.isArray(info.to) ? info.to : []
-  const first = (toList[0] ?? {}) as Record<string, unknown>
-  const emailAddress = (first.email_address ?? {}) as Record<string, unknown>
+  for (const rawMsg of arr(body.event_message)) {
+    const msg = obj(rawMsg)
+    const info = obj(msg.email_info)
+    const messageId = asText(msg.request_id)
+    const fallbackTo = asText(obj(obj(arr(info.to)[0]).email_address).address)
+    const fallbackTime = info.processed_time ?? body.processed_time
 
-  return [{
-    id: newId(),
-    provider: 'zeptomail',
-    message_id: asText(msg.request_id),
-    address: (asText(emailAddress.address) ?? asText(details.bounced_recipient))?.toLowerCase() ?? null,
-    event,
-    hard: name.includes('bounce') ? name.includes('hard') : null,
-    reason: asText(details.reason) ?? asText(details.diagnostic_message) ?? null,
-    occurred_at: when(details.time ?? body.processed_time),
-    raw: body,
-  }]
+    // Flattened: event_data[] -> details[]
+    const details = arr(msg.event_data).flatMap(d => arr(obj(d).details)).map(obj)
+
+    if (details.length === 0) {
+      // `delivered` may carry no details at all, and an event with no per-recipient
+      // breakdown still belongs in the table.
+      rows.push({
+        id: newId(), provider: 'zeptomail', message_id: messageId,
+        address: fallbackTo?.toLowerCase() ?? null,
+        event, hard, reason: null, occurred_at: when(fallbackTime), raw: body,
+      })
+      continue
+    }
+
+    for (const d of details) {
+      rows.push({
+        id: newId(), provider: 'zeptomail', message_id: messageId,
+        address: (asText(d.bounced_recipient) ?? fallbackTo)?.toLowerCase() ?? null,
+        event, hard,
+        reason: asText(d.reason) ?? asText(d.diagnostic_message) ?? null,
+        occurred_at: when(d.time ?? fallbackTime),
+        raw: body,
+      })
+    }
+  }
+
+  return rows
 }
 
 export async function POST(req: Request) {
@@ -123,7 +163,13 @@ export async function POST(req: Request) {
   let provider: 'resend' | 'zeptomail' | null = null
   if (req.headers.get('svix-signature')) {
     if (verifyResend(rawBody, req.headers, resendSecret)) provider = 'resend'
-  } else if (sharedKey && sameSecret(url.searchParams.get('k') ?? '', sharedKey)) {
+  } else if (sharedKey && (
+    // ZeptoMail's console offers an "Authorization headers" key/value pair, which
+    // is better than a secret in a URL: it stays out of logs and out of any
+    // referrer. The query form is kept because some consoles offer only a URL.
+    sameSecret(req.headers.get('x-webhook-key') ?? '', sharedKey) ||
+    sameSecret(url.searchParams.get('k') ?? '', sharedKey)
+  )) {
     provider = 'zeptomail'
   }
   if (!provider) return new Response('no', { status: 401 })
