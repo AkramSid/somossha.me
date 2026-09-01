@@ -1,0 +1,70 @@
+# The scheduled check. Deliberately almost empty.
+#
+# Everything worth asking about this project needs the service-role key or the
+# mail credentials, and copying either into GitHub means rotating it in two
+# places -- scripts/rotate.sh exists because they do rotate. So the questions
+# live in app/api/heartbeat/route.ts, where those secrets already are, and this
+# file holds exactly one value and does nothing but make a request.
+#
+# WHAT FAILS THIS JOB. A non-200 from the endpoint, which covers the site being
+# down, a broken deploy, an unreachable database and a wrong key. The route also
+# reports `ok: false` when a check could not be read, and that fails the job
+# too: a question that could not be asked is a finding, never a zero.
+#
+# THE JOB FAILING IS NOT THE ALERT. The route mails ops@ itself when it finds
+# something a person has to decide. This job going red is the second signal, for
+# the case where the route could not run at all and therefore could not send
+# anything -- which is exactly when an alert that depends on the site working
+# would be silent.
+#
+# ONCE A DAY. A pulled report deserves a person within minutes and gets one via
+# the alert the flag trigger already sends; this is the backstop that notices a
+# thing nobody was told about. Hourly would spend a lot of Actions minutes to
+# shorten the tail on a queue measured in days.
+name: Heartbeat
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # 06:17 UTC, a little after midday in Dhaka
+  workflow_dispatch:        # so it can be run by hand when something looks wrong
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the site how it is
+        env:
+          KEY: ${{ secrets.SOMOSSHA_WEBHOOK_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "SOMOSSHA_WEBHOOK_KEY is not set on this repository."
+            echo "Without it the endpoint answers 401 and this job can tell you nothing."
+            exit 1
+          fi
+
+          code=$(curl -sS -o body.json -w '%{http_code}' \
+                   -H "x-heartbeat-key: $KEY" \
+                   https://somossha.me/api/heartbeat)
+
+          echo "HTTP $code"
+          cat body.json
+          echo
+
+          if [ "$code" != "200" ]; then
+            echo "::error::heartbeat endpoint answered $code"
+            exit 1
+          fi
+
+          # `ok:false` means a check could not be read, which is a failure and
+          # not an absence. Parsed with node rather than jq so the failure mode
+          # is a clear error and not a silently empty string.
+          node -e '
+            const r = require("./body.json");
+            for (const n of r.notes ?? []) console.log("::warning::" + n);
+            if (!r.ok) { console.log("::error::a check could not be read"); process.exit(1); }
+            console.log(`ok. ${r.needsAttention} item(s) need a person.`);
+          '
