@@ -2403,3 +2403,129 @@ providers log recipient addresses. Per the project's firewall rule, a shared
 account or email address between Somossha and a real-name-registered project
 de-anonymises the operator — this is the same exposure class as the shared
 Cloudflare nameservers, and it is currently live. Unresolved.
+
+## The admin dashboard is one payload and no round trips
+
+`app/xtx` is a sibling of `app/[lang]`, on its own host, with its own root
+layout forced to `data-theme="light"`. Light because this surface is read next
+to the exports it produces and the letters it sends, and both of those are ink
+on paper.
+
+**Every control is client-side over rows the server already sent.** The
+overview's range picker, metric selector and nine breakdown panels all recount
+one array held in memory, so a filter is instant and shows no spinner.
+`lib/model/admin-panels.ts` flattens the report inventory the page already loads
+into one `Fact` per report and adds a single query for `(day, country)` out of
+`visits`. The tell for when this stops being right is the paint, not a metric:
+at tens of thousands of reports it moves behind a query.
+
+**Labels are resolved on the server.** `registry/offices.ts` and
+`registry/upazilas.ts` are the two largest tables in the repo, and a client
+component that imports them to turn `dhaka_sadar` into "Dhaka Sadar" pulls both
+into the bundle. A `Fact` carries the name it will be drawn with.
+
+**No `useMemo` in `ui/Analytics.tsx`.** The React Compiler memoizes the
+component and refuses to compile past manual memoization it cannot prove it
+preserves — which is every hook there, because they all read `filters[dim]`
+through a computed key. Hand-written dependency arrays would cost the compiler's
+optimisation of the whole file to re-derive what it already does.
+
+**Traffic and reports are two streams and the page says so.** Vercel can
+cross-filter country against everything because its whole dashboard reads one
+event stream. Here a reader is deliberately not linkable to a filing, so a
+country filter narrows the visitor chart and nothing else, and the Countries
+panel carries that sentence rather than appearing to do something it cannot.
+
+**Devices, browsers and operating systems are absent, not missing.** This site
+does not read a User-Agent and should not start; migration 0020 explains why
+`visits` holds a daily-rotating hash and a coarse country and nothing else. The
+panels count axes that already exist.
+
+`ui/Table.tsx` is the one table. Reports, Outreach and Mail want the same four
+things done to different row shapes, so they share it rather than drifting: a
+three-state sort header, facet groups that are exclusive or stacking depending
+on what the column means, an expandable detail row, and a window that grows on
+request rather than paging — the count above always reports the whole match, so
+a filter never hides a row behind a page number nobody clicked to. Each page
+declares its own columns in a client component, because `render` and `sort` are
+closures and a closure cannot cross the server/client boundary as a prop.
+
+### Provider timestamps are normalised at the edge
+
+Resend returns `created_at` as a Postgres `timestamptz`
+(`2026-08-31T02:20:56.449000+00`), not ISO 8601: two-digit offset, six-digit
+fraction. V8 refuses it, so `new Date(x).toISOString()` throws `RangeError`
+rather than returning something merely wrong — and one throw inside one table
+cell took down the entire `/mail` render for every signed-in request.
+
+Fixed in two places on purpose. `lib/model/admin-mail.ts` normalises at the
+edge, because it is the only place in the codebase that reads a timestamp out of
+a third party and so the only place that should have to know the provider's
+format is not ours. And `when()` in `ui/bits.tsx` can no longer throw at all: a
+formatter that a single bad row can weaponise into a blank page is the wrong
+shape whatever happens to be feeding it.
+
+## An identity a client can choose is not an identity
+
+`apply_flags` pulls a report when one reason reaches its threshold in **distinct**
+`flagger_hash` values, and `names_person` and `shows_face` trip at 2. The hash is
+derived in the server action from the client address under a daily-rotating
+pepper — but migration 0010 granted `insert (..., flagger_hash)` to anon, and the
+policy checked the report's state and nothing about who was flagging.
+
+The anon key ships in every page's JavaScript. Two POSTs to `/rest/v1/flags` with
+two invented hashes removed any published report from the ledger. On a site that
+exists to publish allegations against government offices, that is the worst thing
+in the threat model. `corroborations.voter_hash` and
+`petition_signatures.signer_hash` were the same shape one step down.
+
+**No RLS policy can fix this**, because none of them can verify an HMAC over an
+IP address the database never receives. So migration 0022 moves the write instead:
+anon loses `insert` on all three tables and the three server actions insert under
+the service role, which means the identity column is only ever set by the code
+that derived it. Reading stays public — flags are meant to be visible.
+
+Dropping those policies also removed conditions they were quietly enforcing:
+*only a visible report may be flagged or corroborated*, *only an open petition may
+be signed*. The service role bypasses RLS, so those live in the actions now,
+carried over verbatim. A fix that traded a censorship bug for a quieter one would
+not have been a fix.
+
+### A rate limit in the application is not on the path that matters
+
+`lib/ratelimit.ts` runs inside the server action. `reports` is anon-insertable by
+design, so a client can skip the action and POST straight to PostgREST where
+nothing counts: RLS constrains the *shape* of a row, never how many arrive. 0022
+adds a before-insert trigger calling `rl_hit` at 20/minute and 300/hour.
+
+It is a ceiling on the table rather than a per-client limit, because the database
+cannot identify a client — no address ever reaches it, on purpose. The numbers are
+deliberately loose: a legitimate surge hitting this ceiling is a worse outcome
+than a flood getting through, so it wants watching rather than tightening.
+
+## An open letter is set as a letter
+
+`lib/email/awareness.ts` renders the awareness drafts as correspondence:
+letterhead, dateline, salutation, close-set justified paragraphs, signature.
+The shape is the argument — the message goes to people who did not ask for it,
+and a reader decides whether they are holding a letter or a circular before
+reading a sentence.
+
+Three things in it are load-bearing and none are obvious:
+
+**The serif stack is per-language.** The Bangla faces carry Latin glyphs of their
+own, so a shared stack led by Noto Serif Bengali sets the *English* letter in
+Kohinoor's sans Latin and never reaches Georgia. The bilingual builder composes
+two `renderBody()` calls rather than concatenating blocks, which makes that
+unrepresentable rather than merely fixed.
+
+**`linkify` is one regex in one pass.** Chained `.replace` calls re-scan markup an
+earlier call emitted: replacing the bare domain first produces
+`href="https://somossha.me"`, which the URL pattern then matches *inside* the
+attribute and wraps again, spilling raw HTML into the body. A single alternation
+consumes each match once and never sees its own output.
+
+**Paragraphs flow, they are not pre-wrapped.** The drafts are hard-wrapped at 72
+columns, which is right for a text file and wrong for a screen. A block whose
+lines are all short is left alone, because there the breaks are the meaning — a
+salutation, a signature — not an artefact of the wrap.
