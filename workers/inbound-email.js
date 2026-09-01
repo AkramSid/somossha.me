@@ -4,12 +4,20 @@
  * Mail to ops@ already routes through Cloudflare into a Gmail inbox. This sits
  * in that path and does two things in a fixed order.
  *
- * IT FORWARDS FIRST, ALWAYS, AND BEFORE ANYTHING ELSE CAN FAIL. Delivery to the
- * real mailbox is the thing that must not depend on somossha.me being up, on a
- * deploy not being mid-flight, or on this file being correct. If the POST below
- * throws, the message has already gone where it was going. The reverse order
- * would mean a bad deploy quietly eating replies from government offices, which
- * is the exact failure this whole change exists to end.
+ * DELIVERY TO THE MAILBOX IS UNCONDITIONAL. It must not depend on somossha.me
+ * being up, on a deploy being mid-flight, or on the rest of this file being
+ * correct, so the forward sits in its own try/catch and runs whatever else has
+ * happened. A bad deploy here must never quietly eat replies from government
+ * offices, which is the exact failure this change exists to end.
+ *
+ * THE RAW MESSAGE IS READ BEFORE THE FORWARD, and that order is load-bearing
+ * rather than stylistic. `message.raw` is a stream that can be consumed once,
+ * and `forward()` consumes it -- so reading afterwards throws, the catch
+ * swallows it, and the reply is forwarded to the mailbox while silently never
+ * reaching the site. That is exactly what happened on the first deployment of
+ * this worker: mail arrived in Gmail, /xtx/replies stayed empty, and nothing
+ * anywhere reported an error. Reading first costs nothing, because a failed
+ * read still falls through to the forward below.
  *
  * THEN IT TELLS THE SITE. `/api/inbound` stores the reply so the admin
  * dashboard can show a queue instead of a person remembering to open Gmail.
@@ -42,7 +50,17 @@ const MAX_READ = 512 * 1024
 
 const worker = {
   async email(message, env) {
-    // 1. THE MAILBOX, FIRST AND UNCONDITIONALLY.
+    // 1. READ THE MESSAGE. Must happen before the forward consumes the stream.
+    //    A failure here is not allowed to stop delivery, so it only costs the
+    //    body: the forward below still runs.
+    let raw = null
+    try {
+      raw = await readRaw(message)
+    } catch (err) {
+      console.error('raw read failed:', err && err.message)
+    }
+
+    // 2. THE MAILBOX, UNCONDITIONALLY, whatever happened above.
     let forwarded = false
     try {
       if (env.FORWARD_TO) {
@@ -53,11 +71,10 @@ const worker = {
       console.error('forward failed:', err && err.message)
     }
 
-    // 2. THE SITE, best effort. Never allowed to affect the forward above.
+    // 3. THE SITE, best effort. Never allowed to affect the forward above.
     try {
-      if (!env.ENDPOINT || !env.INBOUND_KEY) return
+      if (!env.ENDPOINT || !env.INBOUND_KEY || raw === null) return
 
-      const raw = await readRaw(message)
       const payload = {
         from: message.from,
         fromName: nameFrom(message.headers.get('from')),
