@@ -65,6 +65,16 @@ export default function proxy(req: NextRequest) {
   // itself was perfectly healthy.
   if (pathname === '/hit') return NextResponse.next()
 
+  // /data/<set> is the same trap one step later. The comment above says the
+  // extension rule "already covers the /data/*.csv downloads", and it does --
+  // but app/data/[set]/route.ts strips an OPTIONAL .csv, so the extensionless
+  // /data/districts is a supported form of the same URL, and that form has no
+  // dot for the matcher to skip. It was being rewritten to /bn/data/districts,
+  // a route that does not exist, so every public export link without .csv on
+  // the end answered 404 while the route behind it was healthy. Exactly the
+  // /hit bug, found the same way: by asking the live site rather than the code.
+  if (pathname === '/data' || pathname.startsWith('/data/')) return NextResponse.next()
+
   if (pathname === '/bn' || pathname.startsWith('/bn/')) {
     const url = req.nextUrl.clone()
     url.pathname = pathname.slice(3) || '/'
