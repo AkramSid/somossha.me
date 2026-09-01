@@ -2,8 +2,10 @@
  * The awareness letter to BAIRA's member agencies, one message each.
  *
  *   ... baira-send.mjs --dry              verify everything, send nothing
- *   ... baira-send.mjs                    send, until the providers say no
+ *   ... baira-send.mjs                    send over ZeptoMail, until it says no
  *   ... baira-send.mjs --limit 50         send at most 50
+ *   ... baira-send.mjs --provider resend  send over Resend instead
+ *   ... baira-send.mjs --provider any     ZeptoMail, falling back to Resend
  *
  * ONE MESSAGE, BOTH LANGUAGES, Bangla above and English below under a rule.
  * Two sends would be two unsolicited letters to the same person; one send lets
@@ -29,6 +31,23 @@
  * IT STOPS ON A PROVIDER REFUSAL rather than grinding through 2,000 failures.
  * A quota wall is the expected end of a run this size, not an error: the run
  * records what it sent, stops, and the next run resumes where it left off.
+ *
+ * IT IS PINNED TO ONE PROVIDER, ZeptoMail by default, and this is a guard, not
+ * a preference. lib/mail.ts falls back to Resend whenever ZeptoMail turns a
+ * message down, which is correct for a sign-in link and wrong here in a way the
+ * first run demonstrated: ZeptoMail took 80, started refusing, and 200 cold
+ * letters went out over Resend before the daily cap stopped them. Nothing in
+ * the run said so, because a fallback that works looks exactly like a first
+ * choice that works.
+ *
+ * That matters because the two accounts do not carry the same permission.
+ * Resend's AUP prohibits cold outreach to a scraped list, and Resend is the
+ * ONLY mail path configured in production, so a suspension earned by this
+ * campaign takes admin sign-in and right-of-reply mail down with it.
+ *
+ * `--provider any` restores the fallback chain. It is spelled out rather than
+ * defaulted because sending this list over the transactional account should
+ * cost somebody a deliberate keystroke.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { send } from '../lib/mail.ts'
@@ -36,6 +55,14 @@ import { bilingualLetter } from '../lib/email/awareness.ts'
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d }
 const DRY = process.argv.includes('--dry')
+
+// Pinned, not preferred. See the header. 'any' opts back into the fallback.
+const PROVIDER = arg('provider', 'zeptomail')
+if (!['zeptomail', 'resend', 'any'].includes(PROVIDER)) {
+  console.error(`--provider must be zeptomail, resend or any, not ${PROVIDER}`)
+  process.exit(2)
+}
+const pin = PROVIDER === 'any' ? {} : { provider: PROVIDER }
 
 const DIR = arg('dir', `${process.env.HOME}/second-brain/raw/Somossha Outreach`)
 const LIST = `${DIR}/baira-members.csv`
@@ -90,6 +117,9 @@ const { subject, text, html } = bilingualLetter(
   readFileSync(DRAFT_BN, 'utf8'), readFileSync(DRAFT_EN, 'utf8'))
 
 console.log(`subject ${subject}`)
+console.log(PROVIDER === 'any'
+  ? 'provider ZeptoMail, FALLING BACK to Resend -- cold mail may go out over the transactional account'
+  : `provider ${PROVIDER} only, no fallback`)
 console.log(`ready ${ready.length} | already sent ${already.size} | rejected ${problems.length}`)
 if (problems.length) {
   console.log('\nREJECTED as malformed, not sent:')
@@ -108,7 +138,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 let ok = 0, failed = 0
 
 for (const r of ready.slice(0, limit)) {
-  const res = await send({ identity: 'citizen', to: r.to, subject, text, html })
+  const res = await send({ identity: 'citizen', ...pin, to: r.to, subject, text, html })
 
   // A MESSAGE ID IS THE PROOF. The SDK resolves rather than throws on a
   // rejected send, which is how an earlier campaign recorded 105 offices as

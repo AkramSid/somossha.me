@@ -57,6 +57,16 @@ export type SendOpts = {
    * for a document.
    */
   attachments?: { filename: string; content: string }[]
+  /**
+   * Pin this message to one provider and DO NOT fall back to the other.
+   *
+   * The fallback below is right for transactional mail, where the message
+   * matters more than which wire carries it. It is wrong for a bulk campaign:
+   * a provider that starts refusing mid-run silently reroutes thousands of
+   * messages onto the other account, and the two accounts do not carry the
+   * same permission. See the note on `send`.
+   */
+  provider?: 'zeptomail' | 'resend'
 }
 
 /** 'সমস্যা <ops@somossha.me>' -> { address: 'ops@somossha.me', name: 'সমস্যা' } */
@@ -155,8 +165,31 @@ async function sendViaResend(opts: SendOpts): Promise<SendResult> {
   return { data: { id: res.data.id, provider: 'resend' }, error: null }
 }
 
+/**
+ * ZeptoMail first, Resend as fallback, unless `opts.provider` pins one.
+ *
+ * WHY PINNING EXISTS. The fallback is a good default for transactional mail:
+ * a sign-in link should go out by whichever wire will carry it. It is a bad
+ * default for a bulk campaign, and the BAIRA run showed exactly how. ZeptoMail
+ * accepted 80 messages, began refusing, and the next 200 went to Resend without
+ * the run noticing, because a fallback that works is indistinguishable from a
+ * first choice that works. Those 200 were cold outreach on the account that
+ * also carries admin sign-in links and right-of-reply mail, whose acceptable-use
+ * policy does not permit them, and whose suspension would take the site's only
+ * production mail path down with it.
+ *
+ * So a caller that cares WHICH account sends has to be able to say so, and get
+ * an error rather than a silent reroute. `provider` is that. A pinned send that
+ * the named provider refuses fails; it does not try the other one.
+ */
 export async function send(opts: SendOpts): Promise<SendResult> {
   if (!zeptoToken && !resend) throw new Error('Neither ZEPTOMAIL_TOKEN nor RESEND_API_KEY is set')
+
+  if (opts.provider === 'zeptomail') {
+    if (!zeptoToken) return { data: null, error: { message: 'ZEPTOMAIL_TOKEN is not set', name: 'no_provider' } }
+    return sendViaZepto(opts)
+  }
+  if (opts.provider === 'resend') return sendViaResend(opts)
 
   if (zeptoToken) {
     const first = await sendViaZepto(opts)
