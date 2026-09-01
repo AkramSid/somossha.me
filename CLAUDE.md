@@ -19,8 +19,13 @@ direction.
 ## Secrets
 
 Every credential lives in `~/.somossha/`, mode 600. **Never** in this repository,
-in the wiki, or in a commit message. This repo is on GitHub. `Credentials.md` in
+in the wiki, or in a commit message: a credential in git is a credential to
+rotate, and this repo being private does not change that. `Credentials.md` in
 the wiki lists them by path and never by value.
+
+The operator's personal name and personal addresses do not appear in outreach,
+in the product, or in anything this project publishes. `~/.somossha/forward_to`
+holds the forwarding address; the code reads it.
 
 The ambient `supabase` and `vercel` CLI auth in this shell belongs to another
 project. Read from `~/.somossha/*` instead.

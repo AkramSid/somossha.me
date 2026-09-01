@@ -17,8 +17,8 @@
  *
  * THE SECRET IS NOT IN THIS REPOSITORY AND MUST NEVER BE. It is read from
  * ~/.somossha/cf_account_token, alongside every other credential this project
- * uses, for the same reason supabase_db_pass lives there: this repo is on
- * GitHub, and a token committed to it is a token to rotate immediately. The
+ * uses, for the same reason supabase_db_pass lives there: a credential in git is
+ * a credential to rotate, private repo or not. The
  * token needs exactly one permission, Account -> Workers Scripts -> Edit.
  *
  * BINDINGS ARE RESENT EVERY TIME, deliberately. A Workers script upload
@@ -34,9 +34,12 @@ const ACCOUNT = 'b27056328e14593cd990d82a83b2f425'
 const NAME = 'somossha-inbound'
 const TOKEN_FILE = `${HOME}/.somossha/cf_account_token`
 const KEY_FILE = `${HOME}/.somossha/webhook_key`
+// The mailbox replies are forwarded to. Read rather than written, because it is
+// a personal address and this file is version controlled.
+const FORWARD_FILE = `${HOME}/.somossha/forward_to`
 const DRY = process.argv.includes('--dry')
 
-for (const f of [TOKEN_FILE, KEY_FILE]) {
+for (const f of [TOKEN_FILE, KEY_FILE, FORWARD_FILE]) {
   if (!existsSync(f)) {
     console.error(`missing ${f}`)
     console.error('Without it this cannot deploy. See docs/AUTOPILOT.md.')
@@ -46,6 +49,7 @@ for (const f of [TOKEN_FILE, KEY_FILE]) {
 
 const token = readFileSync(TOKEN_FILE, 'utf8').trim()
 const inboundKey = readFileSync(KEY_FILE, 'utf8').trim()
+const forwardTo = readFileSync(FORWARD_FILE, 'utf8').trim()
 const script = readFileSync(new URL('../workers/inbound-email.js', import.meta.url), 'utf8')
 
 // A quick shape check, because the one thing that has actually gone wrong here
@@ -63,7 +67,7 @@ const metadata = {
   observability: { enabled: true },
   bindings: [
     { type: 'secret_text', name: 'INBOUND_KEY', text: inboundKey },
-    { type: 'plain_text', name: 'FORWARD_TO', text: 'akrammsiddiqui@gmail.com' },
+    { type: 'plain_text', name: 'FORWARD_TO', text: forwardTo },
     { type: 'plain_text', name: 'ENDPOINT', text: 'https://somossha.me/api/inbound' },
   ],
 }

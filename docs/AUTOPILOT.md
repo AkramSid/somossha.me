@@ -27,8 +27,9 @@ Verified live: anon reads and writes both get `42501`.
 ## Credentials, and why none of them are in this file
 
 Every secret this project uses lives in `~/.somossha/`, mode 600, never in the
-repository. This file names paths and never values, because this repo is on
-GitHub and a token committed to it is a token to rotate immediately.
+repository. This file names paths and never values: a credential in git is a
+credential to rotate, private repo or not, and the personal forwarding address
+is kept out for the same reason.
 
 | file | what it is |
 |---|---|
@@ -97,7 +98,8 @@ ops@somossha.me      -> worker somossha-inbound
 citizen-facing address, was touched.
 
 The worker reads the raw message, then forwards human mail to
-`akrammsiddiqui@gmail.com`, then posts everything to `/api/inbound`. Reading
+the address in the worker's `FORWARD_TO` binding, then posts everything to
+`/api/inbound`. Reading
 before forwarding is load-bearing: `message.raw` can be consumed once and
 `forward()` consumes it, so reading afterwards throws, the catch swallows it,
 and mail reaches the mailbox while silently never reaching the site. That is
