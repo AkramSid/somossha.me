@@ -1,88 +1,132 @@
-# Autopilot: what runs itself, and the two switches only you can throw
+# Autopilot: what runs itself
 
-Everything in this file is built, deployed and tested. Two connections cannot be
-made from a terminal because they live in consoles the send-only credentials
-here have no access to. Until they are made, the endpoints behind them are live
-and simply never called.
+Everything here is built, deployed and verified against production with real
+mail, not with fixtures.
 
 ---
 
-## Built and running
+## Running
 
 | | |
 |---|---|
-| `/api/inbound` | stores replies. Authenticated, tested against production |
-| `/api/mail-events` | stores delivery events from both providers |
+| `/api/inbound` | stores replies. Authenticated |
+| `/api/mail-events` | delivery events from both providers, one table |
 | `/api/heartbeat` | daily check, mails ops@ only when something needs a person |
-| `/xtx/replies` | the reply queue, unanswered first |
-| Resend webhook | **connected**, signature verified live |
-| GitHub Actions `Heartbeat` | **running**, 06:17 UTC daily, green |
+| `/xtx/replies` | the reply queue, human replies first, machine mail filtered |
+| Resend webhook | connected, Svix signature verified six ways |
+| ZeptoMail webhook | connected, real hard bounce and delivered event parsed |
+| Cloudflare email worker | deployed, both `ops@` and `somossha@` routed through it |
+| GitHub Actions `Heartbeat` | 06:17 UTC daily, green |
 
-Migration `0023` adds `mail_events` and `mail_inbound`. Both have RLS on with no
-policy, which is deny-everything for anon, plus explicit revokes. Verified: anon
-reads and writes both get `42501`.
-
----
-
-## Switch 1: point ops@ at the worker (Cloudflare)
-
-Until this is done the Replies page stays empty, and it says so rather than
-implying nobody wrote back. Mail keeps reaching the Gmail inbox either way.
-
-1. **Workers & Pages → Create → Worker.** Paste `workers/inbound-email.js`,
-   deploy it. Any name; `somossha-inbound` is the obvious one.
-2. **That worker → Settings → Variables.** Add one **secret** and two plain
-   variables:
-
-   | name | kind | value |
-   |---|---|---|
-   | `INBOUND_KEY` | secret | the contents of `~/.somossha/webhook_key` |
-   | `FORWARD_TO` | variable | the Gmail address ops@ already forwards to |
-   | `ENDPOINT` | variable | `https://somossha.me/api/inbound` |
-
-3. **Email → Email Routing → Routes.** Edit the `ops@somossha.me` rule, change
-   its action from *Send to an address* to *Send to a Worker*, pick the worker.
-
-The worker forwards to the mailbox **first and unconditionally**, then posts to
-the site. That order is deliberate: delivery must never depend on somossha.me
-being up or on that file being correct.
-
-To check it: send a mail to ops@ from anywhere, confirm it still arrives in
-Gmail, then look at `https://xtx.somossha.me/replies`.
+Migrations `0023` through `0026`. `mail_events` and `mail_inbound` both have RLS
+on with no policy, which is deny-everything for anon, plus explicit revokes.
+Verified live: anon reads and writes both get `42501`.
 
 ---
 
-## Switch 2: turn on the ZeptoMail webhook
+## Credentials, and why none of them are in this file
 
-This is the one that closes the real blind spot. **2,616 of 3,197 campaign
-letters went via ZeptoMail**, whose ids are opaque and whose token is send-only,
-so nothing can be asked about them. It can only be told, and this is the telling.
+Every secret this project uses lives in `~/.somossha/`, mode 600, never in the
+repository. This file names paths and never values, because this repo is on
+GitHub and a token committed to it is a token to rotate immediately.
 
-1. **ZeptoMail console → your Mail Agent → Webhooks → Add.**
-2. **URL**, with the key on the end exactly as written:
+| file | what it is |
+|---|---|
+| `~/.somossha/cf_account_token` | Cloudflare account token. Deploys the email worker |
+| `~/.somossha/webhook_key` | shared secret for `/api/inbound`, `/api/mail-events`, `/api/heartbeat` |
+| `~/.somossha/export_key` | `SOMOSSHA_EXPORT_KEY`, opens `/data/<set>` |
+| `~/.somossha/resend_webhook_secret` | Svix signing secret for the Resend webhook |
+| `~/.somossha/credentials.env` | Vercel token, Resend and Supabase keys |
+| `~/.somossha/supabase_db_pass` | psql through the pooler, for migrations |
+| `~/.somossha/baira-tracker.backup.json` | second copy of the send log, see the guard in baira-send.mjs |
 
-   ```
-   https://somossha.me/api/mail-events?k=PASTE_FROM_~/.somossha/webhook_key
-   ```
+The same values are set in Vercel as `sensitive`, which is write-only there:
+they can be replaced but never read back.
 
-3. **Events:** hard bounce, soft bounce, and delivered if the plan offers it.
-   Opens and clicks are deliberately left off, see below.
-4. Set the **webhook authentication key** if the console asks for one, and tell
-   me the value. See the note under *signature* below.
+## Deploying the email worker
 
-### Why the key is in the URL
+`git push` deploys the site to Vercel and does **nothing** to Cloudflare, which
+runs its own uploaded copy of `workers/inbound-email.js`. Those two drifted
+apart within a day and the gap was invisible: the site had the classifier while
+Cloudflare was still forwarding every DMARC report.
+
+```bash
+node scripts/deploy-worker.mjs --dry   # what would be sent
+node scripts/deploy-worker.mjs         # upload
+```
+
+It refuses to deploy a file missing `classify`, `export default worker` or the
+conditional forward, and fails loudly if the upload comes back without an email
+handler, because Cloudflare accepts a handler-less worker happily and it then
+receives no mail at all.
+
+**Bindings are resent on every deploy, deliberately.** A script upload REPLACES
+the binding set rather than merging, so omitting them would silently strip
+`INBOUND_KEY` and leave a worker that receives mail, cannot authenticate to the
+site, and reports nothing. That failure looks exactly like no mail arriving.
+
+Do not paste the worker into the dashboard editor. It was tried once: a
+select-all swept prose in with the code and Cloudflare rejected the upload with
+a SyntaxError. A file this important should not be deployed by clipboard.
+
+## Mail routing, as configured
+
+Both addresses route through the `somossha-inbound` worker:
+
+```
+somossha@somossha.me -> worker somossha-inbound
+ops@somossha.me      -> worker somossha-inbound
+```
+
+`ops@` was moved first and proven with real mail before `somossha@`, the
+citizen-facing address, was touched.
+
+The worker reads the raw message, then forwards human mail to
+`akrammsiddiqui@gmail.com`, then posts everything to `/api/inbound`. Reading
+before forwarding is load-bearing: `message.raw` can be consumed once and
+`forward()` consumes it, so reading afterwards throws, the catch swallows it,
+and mail reaches the mailbox while silently never reaching the site. That is
+exactly what the first deployment did.
+
+Every stored reply now carries whether its forward succeeded, so a broken
+forward is visible on `/xtx/replies` instead of being silent by construction.
+
+---
+
+## The ZeptoMail webhook, as configured
+
+URL `https://somossha.me/api/mail-events`, authenticated with an
+`x-webhook-key` header carrying the value in `~/.somossha/webhook_key`, on soft
+bounces, hard bounces, feedback loop and delivered.
+
+A header rather than a secret in the URL: a URL secret ends up in logs and
+referrers. The route still accepts `?k=` for consoles that offer nothing else.
+
+**It answers 200 to an unauthenticated caller and writes nothing.** ZeptoMail
+refuses to save a webhook whose endpoint does not return 200, and its Verify
+probe may not carry the header it is about to configure, so a 401 made the
+webhook unsaveable. The security boundary is the write, not the status code.
+The cost is that a wrong key fails quietly, so it is logged.
+
+### The payload is not what the documentation says
+
+Taken from a live body. `event_name` is an ARRAY, `event_message` is an ARRAY,
+`event_data` is nested inside each entry and is itself an ARRAY, `details` is an
+ARRAY with one entry per affected recipient, and `request_id` hangs off
+`event_message[n]` rather than the root. A parser written from the docs stores
+empty columns.
+
+`details[].bounced_recipient` is trusted over `to[0]`, which on a
+multi-recipient send is often somebody whose copy arrived.
+
+### ZeptoMail's signature is deliberately not implemented
 
 Resend signs with Svix, which is documented, and `lib/webhook-auth.ts`
-implements it fully, including the replay window. ZeptoMail sends a
-`producer-signature` header whose exact encoding is not documented well enough
-to implement without guessing, and a MAC check that passes whatever it happens
-to compute is worse than no check at all.
-
-So that path authenticates with a 32-byte random secret in the URL over TLS,
-which is a legitimate webhook auth and is the only option several providers
-offer. The route stores **every header it receives**, so the first real
-ZeptoMail callback shows the true shape of `producer-signature` and the
-signature check can then be written against reality rather than a guess.
+implements it fully including the replay window. ZeptoMail's
+`producer-signature` encoding is not documented well enough to implement
+without guessing, and a MAC check that passes whatever it happens to compute is
+worse than none. The route records every header it receives, so the first real
+callback supplies what is needed to write it against reality.
 
 ### Neither webhook is retroactive
 
@@ -108,11 +152,33 @@ marker, so that is where to start instead.
 
 ---
 
+## Machine mail is recorded, not forwarded
+
+DMARC and TLS reports, delivery notifications and out-of-office replies are
+classified by the worker and kept out of the mailbox. They still appear on
+`/xtx/replies` under a `Machine` filter, and `Waiting` counts human replies
+only, because a DMARC report is not something anybody has to answer.
+
+This was not tidiness. Gmail began refusing the forward outright:
+
+```
+421 4.7.28 Gmail has detected an unusual rate of unsolicited mail
+```
+
+The forward budget was being spent on reports nobody reads, and a real reply
+arriving in that window would have been the message that got rate-limited.
+
+The classifier errs toward forwarding on purpose, and only uses signals a
+machine sets about itself. `Precedence: bulk` is deliberately not one of them.
+A false positive means a letter from a government office is recorded but never
+reaches the person who has to answer it; a false negative means one report in an
+inbox. Those costs are nowhere near equal.
+
 ## What autopilot still does not mean
 
-The site serves, accepts reports and hides flagged ones by itself. With the two
-switches above it also hears back, records what happened to its mail, and says
-when something needs a person.
+The site serves, accepts reports and hides flagged ones by itself. It now also
+hears back, records what happened to its own mail, keeps machine reports out of
+a human inbox, and says when something needs a person.
 
 It still does not **answer**. Nothing here replies to an office or an agency,
 dismisses a flag, or re-sends to a bounced address, and none of it should: each
