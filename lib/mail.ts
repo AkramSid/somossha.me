@@ -14,7 +14,7 @@ import { Resend } from 'resend'
  */
 export const IDENTITIES = {
   citizen: {
-    from:    'সমস্যা Somossha <somossha@somossha.me>',
+    from:    'সমস্যা <somossha@somossha.me>',
     replyTo: 'somossha@somossha.me',
     contact: 'somossha@somossha.me',
   },
