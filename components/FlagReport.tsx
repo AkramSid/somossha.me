@@ -1,11 +1,15 @@
 'use client'
 
 import { useActionState, useState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { useParams } from 'next/navigation'
 import { flagReport, type FlagCount, type FlagResult } from '@/app/[lang]/r/[id]/actions'
 import { FLAG_REASONS, flagById } from '@/lib/flags'
 import { fmt } from '@/lib/format'
 import { isLang, pick, strings, type Lang } from '@/lib/i18n'
+
+/** See lib/action-guard.ts: a dropped POST must not render as an idle form. */
+const guardedFlagReport = guarded(flagReport, { ok: false as const, message: TRANSPORT_FAILED })
 
 /**
  * Flagging a report: one click to open, one click to pick a reason.
@@ -23,7 +27,7 @@ import { isLang, pick, strings, type Lang } from '@/lib/i18n'
 export default function FlagReport({
   reportId, counts,
 }: { reportId: string; counts: FlagCount[] }) {
-  const [res, action, pending] = useActionState<FlagResult | null, FormData>(flagReport, null)
+  const [res, action, pending] = useActionState<FlagResult | null, FormData>(guardedFlagReport, null)
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState<string>('')
 

@@ -1,13 +1,17 @@
 'use client'
 
 import { useActionState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { submitReply, type ReplyResult } from './actions'
 import { strings, type Lang } from '@/lib/i18n'
 
 const cls = 'w-full border border-line bg-paper px-3 py-2 text-base outline-none focus:border-brand'
 
+/** See lib/action-guard.ts: a dropped POST must not render as an idle form. */
+const guardedSubmitReply = guarded(submitReply, { ok: false as const, message: TRANSPORT_FAILED })
+
 export default function ReplyForm({ token, lang }: { token: string; lang: Lang }) {
-  const [result, action, pending] = useActionState<ReplyResult | null, FormData>(submitReply, null)
+  const [result, action, pending] = useActionState<ReplyResult | null, FormData>(guardedSubmitReply, null)
   const s = strings(lang)
 
   // No success branch. A successful submit redirects to the complaint, because

@@ -3,12 +3,16 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useActionState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { trackReport, type TrackResult } from './actions'
 import { isLang, path, strings, type Lang } from '@/lib/i18n'
 import { STATES } from '@/lib/model/report-fields'
 
+/** See lib/action-guard.ts: a dropped POST must not render as an idle form. */
+const guardedTrackReport = guarded(trackReport, { ok: false as const, message: TRANSPORT_FAILED })
+
 export default function TrackPage() {
-  const [result, action, pending] = useActionState<TrackResult | null, FormData>(trackReport, null)
+  const [result, action, pending] = useActionState<TrackResult | null, FormData>(guardedTrackReport, null)
   // A client component cannot take route params as props, so it reads the
   // segment directly. Same source of truth as the server pages.
   const raw = String(useParams()?.lang ?? 'bn')

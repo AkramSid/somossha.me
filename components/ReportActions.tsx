@@ -2,9 +2,13 @@
 
 import { useParams } from 'next/navigation'
 import { useActionState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 import { respond, type RespondResult } from '@/app/[lang]/r/[id]/actions'
 import EvidencePicker from './EvidencePicker'
+
+/** See lib/action-guard.ts: a dropped POST must not render as an idle form. */
+const guardedRespond = guarded(respond, { ok: false as const, message: TRANSPORT_FAILED })
 
 /**
  * What a reader can do about a published report: say it happened to them too,
@@ -28,7 +32,7 @@ import EvidencePicker from './EvidencePicker'
  * `respond` records whichever of them lands.
  */
 export function Respond({ reportId }: { reportId: string }) {
-  const [res, action, pending] = useActionState<RespondResult | null, FormData>(respond, null)
+  const [res, action, pending] = useActionState<RespondResult | null, FormData>(guardedRespond, null)
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)

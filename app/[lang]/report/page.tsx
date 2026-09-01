@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { startTransition, useActionState, useMemo, useRef, useState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { submitReport, type SubmitResult } from './actions'
@@ -34,8 +35,12 @@ const STEP_FIELDS: readonly (readonly string[])[] = [
   ['contactEmail'],
 ]
 
+/** See lib/action-guard.ts. `form` is not a field name, so a transport
+ *  failure shows its message without jumping the reader to a step. */
+const guardedSubmitReport = guarded(submitReport, { ok: false as const, errors: { form: [TRANSPORT_FAILED] } })
+
 export default function ReportPage() {
-  const [result, action, pending] = useActionState<SubmitResult | null, FormData>(submitReport, null)
+  const [result, action, pending] = useActionState<SubmitResult | null, FormData>(guardedSubmitReport, null)
   const [cats, setCats] = useState<string[]>([])
   const [basis, setBasis] = useState('')
   const raw = String(useParams()?.lang ?? 'bn')
@@ -380,7 +385,11 @@ export default function ReportPage() {
         )}
 
         {result && !result.ok && Object.keys(result.errors).length > 0 && (
-          <p className="mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
+          <p className="mt-8 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">
+            {/* `form` is not a field, so it never moves the reader to a step.
+                It is how lib/action-guard reports a POST that never arrived. */}
+            {result.errors.form?.[0] ?? s.form.fixErrors}
+          </p>
         )}
 
         {/* Back on the left, forward on the right, and the submit button exists

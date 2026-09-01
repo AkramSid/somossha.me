@@ -2,8 +2,12 @@
 
 import { useParams } from 'next/navigation'
 import { useActionState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 import { signPetition, type SignResult } from '@/app/[lang]/petition/actions'
+
+/** See lib/action-guard.ts: a dropped POST must not render as an idle form. */
+const guardedSignPetition = guarded(signPetition, { ok: false as const, message: TRANSPORT_FAILED })
 
 /**
  * Signing carries optional figures, and that is the point of the whole feature.
@@ -12,7 +16,7 @@ import { signPetition, type SignResult } from '@/app/[lang]/petition/actions'
  * answer in writing.
  */
 export default function SignPetition({ petitionId }: { petitionId: string }) {
-  const [res, action, pending] = useActionState<SignResult | null, FormData>(signPetition, null)
+  const [res, action, pending] = useActionState<SignResult | null, FormData>(guardedSignPetition, null)
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)

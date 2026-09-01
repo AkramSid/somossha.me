@@ -2,14 +2,18 @@
 
 import { useParams } from 'next/navigation'
 import { useActionState, useState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { submitSuggestion, type SuggestResult } from './actions'
 import { KIND_LABELS, KIND_LABELS_EN } from '@/lib/suggest-kinds'
 import Dropdown from '@/components/Dropdown'
 import EvidencePicker from '@/components/EvidencePicker'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 
+/** See lib/action-guard.ts: a dropped POST must not render as an idle form. */
+const guardedSubmitSuggestion = guarded(submitSuggestion, { ok: false as const, message: TRANSPORT_FAILED })
+
 export default function Suggest() {
-  const [result, action, pending] = useActionState<SuggestResult | null, FormData>(submitSuggestion, null)
+  const [result, action, pending] = useActionState<SuggestResult | null, FormData>(guardedSubmitSuggestion, null)
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)

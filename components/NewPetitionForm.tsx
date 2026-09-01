@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useActionState, useMemo, useState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { startPetition, type NewResult } from '@/app/[lang]/petition/actions'
 import type { PickerReport } from '@/lib/db'
 import ReportPicker from '@/components/ReportPicker'
@@ -14,6 +15,9 @@ import { nextAuthority, officeById } from '@/lib/registry/offices'
 import OfficePicker from '@/components/OfficePicker'
 import Dropdown from '@/components/Dropdown'
 import WherePicker from '@/components/WherePicker'
+
+/** See lib/action-guard.ts: a dropped POST must not render as an idle form. */
+const guardedStartPetition = guarded(startPetition, { ok: false as const, message: TRANSPORT_FAILED })
 
 /**
  * Starting a petition, optionally from an existing report.
@@ -30,7 +34,7 @@ import WherePicker from '@/components/WherePicker'
 export default function NewPetitionForm({
   lang, reports,
 }: { lang: Lang; reports: PickerReport[] }) {
-  const [res, action, pending] = useActionState<NewResult | null, FormData>(startPetition, null)
+  const [res, action, pending] = useActionState<NewResult | null, FormData>(guardedStartPetition, null)
   const s = strings(lang)
   const f = fmt(lang)
 

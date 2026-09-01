@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { startTransition, useActionState, useRef, useState } from 'react'
+import { guarded, TRANSPORT_FAILED } from '@/lib/action-guard'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
 import { ABUSE_KINDS, COST_HINTS, MIN_FOR_RATE, SERVICE_COSTS, SERVICE_RESULTS, type ServiceCost } from '@/lib/model/service'
@@ -20,6 +21,10 @@ const STEP_FIELDS: readonly (readonly string[])[] = [
   ['visits', 'daysTaken', 'travelHours', 'waitHours', 'otherHours', 'leaveDays', 'officialFee', 'amountPaid', 'charterDays'],
   ['abuse', 'note'],
 ]
+
+/** See lib/action-guard.ts. `form` is not a field name, so a transport
+ *  failure shows its message without jumping the reader to a step. */
+const guardedSubmitServiceLog = guarded(submitServiceLog, { ok: false as const, errors: { form: [TRANSPORT_FAILED] } })
 
 /**
  * The positive path: a visit to a public office that carried no accusation.
@@ -47,7 +52,7 @@ const STEP_FIELDS: readonly (readonly string[])[] = [
  * time step four is reached.
  */
 export default function ServedPage() {
-  const [result, action, pending] = useActionState<LogResult | null, FormData>(submitServiceLog, null)
+  const [result, action, pending] = useActionState<LogResult | null, FormData>(guardedSubmitServiceLog, null)
   const raw = String(useParams()?.lang ?? 'bn')
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
@@ -238,7 +243,9 @@ export default function ServedPage() {
           <p className="mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{stepError}</p>
         )}
         {result && !result.ok && (
-          <p className="mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">{s.form.fixErrors}</p>
+          <p className="mt-8 mb-0 border border-brand bg-brand-tint px-4 py-3 text-sm text-ink">
+            {result.errors.form?.[0] ?? s.form.fixErrors}
+          </p>
         )}
 
         {/* Back left, forward right, and the submit exists only on the last
