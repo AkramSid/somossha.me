@@ -41,7 +41,14 @@ export async function POST(req: Request) {
     // so a bad value costs attribution and never the visit.
     const body = await req.json().catch(() => null)
     const src = typeof body?.src === 'string' ? body.src.slice(0, 24) : ''
-    const step = body?.step === 'report' ? 'report' : 'land'
+
+    // `land` COUNTS EVERY PAGE and `report` is a subset of it, rather than the
+    // two being alternatives. A campaign link that points straight at the form
+    // is the normal case, not the exception, and under an either/or split that
+    // visit would record `report` with no `land` behind it, leaving every ratio
+    // dividing by zero exactly when the campaign is working best. Landing is
+    // the denominator, so it has to mean "arrived at all".
+    const onForm = body?.step === 'report'
 
     await Promise.allSettled([
       admin.rpc('record_visit', {
@@ -53,7 +60,8 @@ export async function POST(req: Request) {
       admin.rpc('record_hourly_hit'),
       // Campaign funnel. Also carries no visitor identity, and is deliberately
       // not joinable to the hash above. See migration 0028.
-      admin.rpc('record_campaign', { p_src: src, p_step: step }),
+      admin.rpc('record_campaign', { p_src: src, p_step: 'land' }),
+      ...(onForm ? [admin.rpc('record_campaign', { p_src: src, p_step: 'report' })] : []),
     ])
   } catch { /* counting is never worth an error a reader can see */ }
   return new Response(null, { status: 204 })

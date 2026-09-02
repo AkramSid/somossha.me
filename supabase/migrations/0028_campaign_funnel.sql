@@ -22,8 +22,11 @@ create table public.campaign_daily (
   -- Where the visitor came from, from `?src=` on the inbound link. Free text
   -- from the URL, so it is validated hard below before it ever reaches a row.
   src   text   not null,
-  -- 'land'   any page opened
-  -- 'report' the report form opened
+  -- 'land'   any page opened, including the form itself
+  -- 'report' the report form opened. A SUBSET of 'land', never an alternative
+  --          to it: campaign links often point straight at the form, and if
+  --          that recorded 'report' alone every ratio would divide by zero
+  --          exactly when the campaign was working.
   -- 'filed'  a report actually written, recorded server-side on insert success
   step  text   not null,
   hits  bigint not null default 0,
