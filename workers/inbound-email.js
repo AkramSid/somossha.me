@@ -158,6 +158,9 @@ async function readRaw(message) {
  *   Report Domain:        RFC 7489's mandated subject for DMARC aggregates.
  *   application/tlsrpt    RFC 8460 SMTP TLS reports.
  *   MAILER-DAEMON         the conventional sender for a bounce.
+ *   our own domain        a message from somossha.me to somossha.me is this
+ *                         project talking to itself, never correspondence.
+ *   a `noreply` local part the sender says outright that nobody is listening.
  *
  * `Precedence: bulk` is deliberately NOT used. Plenty of ordinary
  * organisational mail sets it, and a government office replying through a mail
@@ -169,6 +172,20 @@ function classify(headers, from) {
   const contentType = h('content-type')
   const subject = h('subject').trim()
 
+  // OUR OWN MAIL IS NOT CORRESPONDENCE, and it was the whole queue. Every
+  // preview that press-send.mjs sends to ops@ for review comes back through
+  // this worker as an ordinary message: it sets no machine-mail header, because
+  // a preview IS a real letter, so every rule below called it a human reply. 27
+  // of them were forwarded into a Gmail account already refusing mail with
+  // `421 4.7.28`, and all 27 counted as `waiting` on a dashboard whose whole
+  // job is to say when a person is needed.
+  //
+  // MATCHED ON THE SUBDOMAIN TOO, which is the part a bare-domain test gets
+  // wrong: ZeptoMail returns these from `ops+<uuid>_vt1@bounce-zem.somossha.me`,
+  // so `=== 'somossha.me'` matches none of them. The suffix rule is anchored on
+  // a leading dot so `notsomossha.me` cannot pass.
+  if (/(^|[@.])somossha\.me$/.test(sender.split('@').pop() || '')) return 'self'
+
   if (/^mailer-daemon@|^postmaster@/.test(sender)) return 'bounce'
   if (contentType.includes('report-type=delivery-status')) return 'bounce'
 
@@ -178,6 +195,16 @@ function classify(headers, from) {
 
   const auto = h('auto-submitted')
   if (auto && auto !== 'no') return 'auto'
+
+  // LAST OF THE MACHINE RULES, and the position is the point. A sender that
+  // calls itself noreply is telling us there is nobody at the other end, which
+  // is true of third-party account and billing notifications: the mail
+  // provider's own confirmation arrived this way and was filed as a human
+  // reply. But Google sends DMARC aggregates from `noreply-dmarc-support@`, so
+  // above the report rules this catches them first and files a report as
+  // `auto`. Both are non-forwarded, so nothing misroutes and the label is
+  // simply wrong, which is how it would have gone unnoticed.
+  if (/^(no-?reply|do-?not-?reply|donotreply)([+.-]|@|$)/.test(sender)) return 'auto'
 
   return 'reply'
 }

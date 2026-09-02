@@ -38,10 +38,16 @@ defaults to preview and requires an explicit `--send`, so the safe thing is
 what happens when you run the command and the irreversible thing costs a flag.
 
 ```bash
-node scripts/press-send.mjs           # preview every unsent pitch to ops@
-node scripts/press-send.mjs --list    # what has gone, and when
-node scripts/press-send.mjs --send    # only after the previews are read
+npm run press                # preview every unsent pitch to ops@
+npm run press -- --list      # what has gone, and when
+npm run press -- --send      # only after the previews are read
 ```
+
+Through npm, never `node scripts/press-send.mjs`. Anything reaching `lib/`
+needs the ts-resolve loader the npm script carries, because the modules there
+import each other without file extensions. Run bare it dies on module
+resolution before it previews anything. Same for `send-batch.mjs`,
+`baira-send.mjs`, `invite.mjs` and `evidence-check.mjs`.
 
 A preview is the real message through the same code path, with only the
 envelope changed and the true recipient printed at the top. Reviewing a

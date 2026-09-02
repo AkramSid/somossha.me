@@ -13,6 +13,58 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 25, 2026-09-02
+
+**The reply queue held 30 messages and none of them were from a person.**
+
+### The site was writing to itself and calling it correspondence
+
+Twenty-seven of the thirty were this project's own outreach previews. Every
+custom letter is mailed to `ops@` for review before it ships, `ops@` routes
+through the inbound worker, and a preview sets no machine-mail header, because a
+preview is the real letter through the real code path. The classifier read them
+as human replies, correctly by rules that had never considered our own post.
+
+Both consequences were live rather than theoretical. The previews were forwarded
+into the Gmail account already refusing with `421 4.7.28`, and the heartbeat was
+about to mail "27 repl(y/ies) are unanswered" every morning, linking a dashboard
+holding nothing but our own drafts. An alert that fires on the sender's own mail
+is the alert nobody opens, and the morning a UNO's office writes back is the
+morning that costs something.
+
+`self` is a fifth kind, recorded and never forwarded, on the standing principle
+that `kind` routes and does not filter. The previews stay: one reaching `ops@`
+is the proof the whole review path works end to end.
+
+### Two bugs the fix only found by counting rows
+
+**The heartbeat's "waiting" never filtered on kind at all.** It counted every
+unhandled row while the dashboard counted human replies, so the two disagreed
+about the one number the daily mail exists to report. Both now use the
+predicate the partial index is built on.
+
+**The general rule was sitting above the specific one**, in the worker and in
+the migration both. Google sends DMARC aggregates from `noreply-dmarc-support@`,
+so a generic `noreply` test filed a report as `auto`. Nothing misrouted, since
+neither kind is forwarded, and the label was simply wrong. It was caught only by
+reading how many rows each `UPDATE` actually touched, which is the argument for
+migrating in a transaction and checking the counts instead of the exit code.
+
+### The documented command did not run
+
+`CLAUDE.md` said `node scripts/press-send.mjs`, and so did the banner inside
+every preview email. It dies on module resolution before printing anything,
+because it reaches `lib/email/`, whose modules import each other without file
+extensions and need the `ts-resolve` loader. The instruction the operator reads
+in the review mail was telling them to run a command that fails. Now `npm run
+press`, corrected in all four places, including both preview banners.
+
+The first check for this was wrong in an instructive way: testing each script's
+*direct* imports returned a clean bill for all eight, when the failure was
+transitive through `lib/email/*`. Five scripts break when run bare.
+
+---
+
 ## Session 24, 2026-09-01
 
 **The site can hear back, both campaigns finished, and nothing was backed up.**

@@ -34,6 +34,9 @@ Neither is work. Both are decisions only he can make.
 - [ ] **Watch for replies to the nine pitches.** `xtx.somossha.me/replies`. The
       heartbeat mails ops@ when one goes unanswered. Newsroom desks mostly do
       not reply; a2i and the named Daily Star journalist are the likeliest.
+      The queue is now genuinely empty: as of 2026-09-02 nothing has come back
+      from a person, and the 30 rows in it were our own previews and machine
+      reports. The next thing that appears there will mean something.
 - [ ] **Decide what a first visitor lands on.** 167 visitor-days have produced
       **one report**. Nine press links now point at a ledger with a single
       entry. Marketing amplifies whatever the site already does, and right now

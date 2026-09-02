@@ -49,7 +49,14 @@ export async function GET(req: Request) {
 
   const head = { count: 'exact' as const, head: true }
   const [waiting, pulled, bounced24h, reports] = (await Promise.all([
-    admin.from('mail_inbound').select('*', head).is('handled_at', null),
+    // MATCHES mail_inbound_waiting_idx, and must keep matching it. This counted
+    // every unhandled row regardless of kind, so the daily mail said "27
+    // repl(y/ies) are unanswered" when all 27 were this project's own outreach
+    // previews arriving at ops@. An alert that fires on the sender's own mail is
+    // the alert nobody reads, which is the one thing this heartbeat exists not
+    // to be. Null is included because a pre-0026 row was forwarded as human mail
+    // and never classified, so it is still someone's to answer.
+    admin.from('mail_inbound').select('*', head).is('handled_at', null).or('kind.is.null,kind.eq.reply'),
     admin.from('reports').select('*', head).eq('state', 'hidden'),
     admin.from('mail_events').select('*', head).eq('event', 'bounced').gte('occurred_at', dayAgo),
     admin.from('reports').select('*', head),

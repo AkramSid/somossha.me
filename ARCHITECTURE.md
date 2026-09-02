@@ -2629,12 +2629,64 @@ sets about itself are used, `Auto-Submitted`, `multipart/report`, RFC 7489's
 mandated subject, `application/tlsrpt`, `MAILER-DAEMON`. `Precedence: bulk` is
 deliberately not one of them, because ordinary organisational mail sets it.
 
+### The queue filled back up with this project's own post
+
+A day after the classifier shipped, the reply queue held **30 messages and not
+one of them was from a person**. Twenty-seven were outreach previews. Every
+custom letter is mailed to `ops@` for review before it ships, `ops@` routes
+through this worker, and a preview sets no machine-mail header at all, because a
+preview *is* the real letter through the real code path. That is the entire
+point of it. The classifier read them as human replies, correctly by its own
+rules, and the rules were incomplete.
+
+Both consequences were live. The previews were forwarded into the same Gmail
+account already refusing with `421 4.7.28`, so the forward budget went back to
+being spent on our own outbound copy. And the heartbeat said *"27 repl(y/ies)
+are unanswered"* every morning. An operator who opens that link three days
+running and finds only their own drafts stops opening it, and the morning a
+UNO's office does write back is the morning it goes unread. The alert had become
+the thing it was built not to be.
+
+`self` is a fifth kind, because none of the four fit: nothing auto-generated a
+preview, it is not a report or a bounce, and `reply` is the bug. It says the
+true thing, this project's mail arriving at this project's inbox. Recorded like
+everything else and never forwarded, on the same principle as the rest, that
+`kind` routes and does not filter. A preview reaching `ops@` is the proof the
+review path works end to end, and deleting it to tidy a queue would trade
+evidence for neatness.
+
+**Matched on the subdomain, which is the half a bare-domain test gets wrong.**
+ZeptoMail returns these from `ops+<uuid>_vt1@bounce-zem.somossha.me`, so
+`= 'somossha.me'` matches none of the twenty-seven. The suffix rule is anchored
+on a leading dot, so a lookalike domain ending in `somossha.me` cannot pass.
+
+**The specific rule runs before the general one**, and the first draft of the
+fix had them the wrong way round in both the worker and the migration. Google
+sends DMARC aggregates from `noreply-dmarc-support@`, so a generic `noreply`
+test placed above the report rules claims them and files a report as `auto`.
+Both kinds are non-forwarded, so nothing misrouted and only the label was wrong,
+which is exactly the class of error that survives a review and is caught only by
+counting the rows an `UPDATE` actually touched.
+
+The rows already stored were reclassified with `handled_at` left null
+throughout. Marking them handled would assert that a person read them and
+decided; they leave the queue because they are finally classified correctly, and
+those are different facts. The second is the one that should survive a restore.
+
 ### A daily check that only speaks when something needs a person
 
 `/api/heartbeat` reports unanswered replies, reports pulled by the flag
 threshold, bounces in the last day, and the size of the ledger. A count that
 could not be read comes back null and is treated as a failure rather than a
 zero.
+
+**Its "waiting" predicate has to match `mail_inbound_waiting_idx`, and for a day
+it did not.** The route counted every unhandled row regardless of kind, so the
+dashboard and the daily mail disagreed about what was waiting, which is worse
+than either being wrong alone. Both now read `handled_at is null and (kind is
+null or kind = 'reply')`. Null is included on purpose: a row from before the
+`kind` column was forwarded as human mail under the old unconditional rule and
+is still someone's to answer.
 
 **It mails only when a count crosses zero.** A daily "all fine" is an alert
 nobody reads by the second week, which is worse than none because it feels like

@@ -35,9 +35,16 @@ export const dynamic = 'force-dynamic'
 const MAX_BODY = 100_000
 const MAX_SUBJECT = 500
 
-/** See migration 0026. Anything unrecognised is treated as human mail, which is
- *  the same direction the worker's classifier errs in and for the same reason. */
-const KINDS = ['reply', 'report', 'bounce', 'auto']
+/** See migrations 0026 and 0027. Anything unrecognised is treated as human mail,
+ *  which is the same direction the worker's classifier errs in and for the same
+ *  reason.
+ *
+ *  `self` must stay in this list. The coercion below is a floor, not a filter:
+ *  a kind missing from here does not fall through, it becomes `reply`. So
+ *  omitting `self` would take the worker's "this is our own preview coming
+ *  back" and record it as a letter from a person, which is the precise bug
+ *  0027 exists to end. */
+const KINDS = ['reply', 'report', 'bounce', 'auto', 'self']
 
 const trim = (v: unknown, max: number): string | null => {
   const s = typeof v === 'string' ? v.trim() : ''

@@ -1,11 +1,16 @@
 /**
  * The press and institutional pitches. One-off, hand-written content.
  *
- *   node scripts/press-send.mjs                    PREVIEW every unsent pitch to ops@
- *   node scripts/press-send.mjs pitch-newage.txt   preview just that one
- *   node scripts/press-send.mjs --send             actually send them
- *   node scripts/press-send.mjs --send pitch-x.txt send one
- *   node scripts/press-send.mjs --list             what has gone and what has not
+ *   npm run press                        PREVIEW every unsent pitch to ops@
+ *   npm run press -- pitch-newage.txt    preview just that one
+ *   npm run press -- --send              actually send them
+ *   npm run press -- --send pitch-x.txt  send one
+ *   npm run press -- --list              what has gone and what has not
+ *
+ * Go through npm, not `node scripts/press-send.mjs`. This reaches lib/email/,
+ * whose modules import each other without file extensions, so it needs the
+ * ts-resolve loader the npm script carries. Run bare it dies on a module
+ * resolution error before it previews anything.
  *
  * ---------------------------------------------------------------------------
  * IT PREVIEWS BY DEFAULT AND SENDS ONLY WHEN TOLD
@@ -51,7 +56,7 @@ const previewBanner = (to, cc, file) =>
      <strong>PREVIEW.</strong> Not sent to the recipient.<br>
      would go to: <strong>${to}</strong>${cc ? ` &nbsp; cc: <strong>${cc}</strong>` : ''}<br>
      draft: <code>${file}</code><br>
-     to ship: <code>node scripts/press-send.mjs --send ${file}</code>
+     to ship: <code>npm run press -- --send ${file}</code>
    </div>`
 
 const SEND = process.argv.includes('--send')
@@ -120,7 +125,7 @@ for (const f of files) {
     `PREVIEW. Not sent to the recipient.`,
     `would go to: ${to}${ccLine ? `   cc: ${ccLine}` : ''}`,
     `draft file:  ${f}`,
-    `to ship:     node scripts/press-send.mjs --send ${f}`,
+    `to ship:     npm run press -- --send ${f}`,
     '─────────────────────────────────────────────',
     '',
     '',
@@ -153,4 +158,4 @@ for (const f of files) {
 
 console.log(SEND
   ? `\nSent. ${LOG} updated.`
-  : `\nPreviews are in ${REVIEW_TO}. Read them, then: node scripts/press-send.mjs --send`)
+  : `\nPreviews are in ${REVIEW_TO}. Read them, then: npm run press -- --send`)
