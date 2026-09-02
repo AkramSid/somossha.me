@@ -46,11 +46,32 @@ Neither is work. Both are decisions only he can make.
       The queue is now genuinely empty: as of 2026-09-02 nothing has come back
       from a person, and the 30 rows in it were our own previews and machine
       reports. The next thing that appears there will mean something.
-- [ ] **Decide what a first visitor lands on.** 167 visitor-days have produced
-      **one report**. Nine press links now point at a ledger with a single
-      entry. Marketing amplifies whatever the site already does, and right now
-      that is close to nothing. This is the highest-value open problem and it is
-      not a marketing problem.
+- [ ] **Reach a citizen. No campaign ever has.** Measured 2026-09-02: **57
+      Bangladeshi humans have ever visited**, about one page each. 173 visitors
+      and 357 hits total, but the largest source is the US (79 visitors) and the
+      AU/SG/NZ/IE clusters at 7-8 hits each read as crawlers. Traffic is
+      decaying: 182 → 113 → 47 → 15.
+
+      **This was previously written up here as "not a marketing problem." That
+      was wrong**, and the reasoning was wrong in a specific way worth keeping:
+      it read "one report" as evidence that visitors decline to file. They were
+      never asked. All 3,197 letters went to the party being *watched* — 486
+      upazila offices, 2,711 recruiting agencies — and offices do not file
+      complaints about themselves. The only citizen-facing channel was 11 press
+      pitches, none of which produced coverage.
+
+      Nothing can be concluded about demand from 57 one-page visits. The site
+      is not failing to convert an audience; there is no audience yet.
+- [ ] **Do not blame the form without evidence.** Checked 2026-09-02 and the
+      submission path is sound: `reports.state` defaults to `documented`, the
+      RLS read policy publishes `documented`, so a filed report is public
+      instantly with no review step in between. `/report` serves 200 in 0.42s
+      with every field rendering. The comment at `app/[lang]/report/actions.ts:76`
+      saying reports are "only readable once reviewed" is stale and untrue.
+
+      Open hypothesis, unmeasured: 23 fields across several steps is heavy on a
+      phone. There is no funnel instrumentation, so there is no evidence either
+      way, and adding some is cheap.
 
 ---
 

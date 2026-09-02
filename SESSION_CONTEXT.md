@@ -16,13 +16,18 @@ which belongs to a different project and shares nothing with this one.
 
 ## 1. The one number that matters
 
-**167 visitor-days have produced one report.** Everything below is machinery for
-a ledger that is still nearly empty. Nine press links now point at a site with a
-single entry.
+**57 Bangladeshi humans have ever visited this site**, about one page each.
+Everything below is machinery for a ledger that is still nearly empty.
 
-This is the highest-value open problem and it is not a marketing problem. It was
-raised twice and set aside twice, deliberately; it is in `TODO.md` under next
-session.
+The claim that stood here — "this is not a marketing problem" — was checked on
+2026-09-02 and is **false**. It inferred from "one report" that visitors decline
+to file. They were never asked: all 3,197 letters went to the party being
+watched, 486 upazila offices and 2,711 recruiting agencies, and an office does
+not file a complaint about itself. The 11 press pitches were the only
+citizen-facing channel and none produced coverage.
+
+It is a distribution problem, and the distribution that has been done reached
+everyone except the people the site is for. Details in `TODO.md`.
 
 ## 2. What got done
 
