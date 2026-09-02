@@ -19,9 +19,13 @@
  * anywhere reported an error. Reading first costs nothing, because a failed
  * read still falls through to the forward below.
  *
- * IT FORWARDS ONLY HUMAN MAIL. DMARC and TLS reports, delivery notifications
- * and out-of-office replies are recorded and not forwarded. See classify(),
- * which errs toward forwarding on purpose.
+ * IT FORWARDS ONLY MAIL A PERSON HAS TO READ. DMARC and TLS reports, delivery
+ * notifications and out-of-office replies are recorded and not forwarded. See
+ * classify(), which errs toward forwarding on purpose.
+ *
+ * That is not the same question as whether anyone is waiting on an answer. Our
+ * own outreach previews need reading and need no reply, so they are forwarded
+ * and are not counted as waiting.
  *
  * THEN IT TELLS THE SITE. `/api/inbound` stores the reply so the admin
  * dashboard can show a queue instead of a person remembering to open Gmail.
@@ -68,18 +72,30 @@ const worker = {
     //    is recorded either way. See migration 0026.
     const kind = classify(message.headers, message.from)
 
-    // 3. THE MAILBOX, for human mail only. Machine reports are recorded and not
-    //    forwarded: they arrive daily, nobody reads them, and they were spending
-    //    a forward budget Gmail had already begun refusing with
-    //    `421 4.7.28 unusual rate of unsolicited mail`. A real reply arriving in
-    //    that window would have been the thing rate-limited.
+    // 3. THE MAILBOX, for mail a person has to read. Machine reports are
+    //    recorded and not forwarded: they arrive daily, nobody reads them, and
+    //    they were spending a forward budget Gmail had already begun refusing
+    //    with `421 4.7.28 unusual rate of unsolicited mail`. A real reply
+    //    arriving in that window would have been the thing rate-limited.
+    //
+    // `self` IS FORWARDED, and collapsing that into one rule with `waiting`
+    // broke the review path within the hour. Our own previews are `self`, and
+    // the standing rule is that every custom letter is read at ops@ before it
+    // ships. So a preview is the one piece of our own mail that MUST reach the
+    // mailbox: not forwarding it means the operator cannot review, and the
+    // reviewed-then-sent rule quietly becomes sent-unreviewed.
+    //
+    // Two separate questions, and `kind` answers both differently:
+    //   does a person need to read this   -> reply, self
+    //   is someone waiting on an answer   -> reply only
+    // A preview needs reading and needs no reply. See migration 0027.
     //
     // Three states, and null is not "no": null means nothing tried to forward,
     // which is a different fact from a forward that failed. See migration 0025.
     let forwarded = null
     let forwardError = null
     try {
-      if (env.FORWARD_TO && kind === 'reply') {
+      if (env.FORWARD_TO && (kind === 'reply' || kind === 'self')) {
         await message.forward(env.FORWARD_TO)
         forwarded = true
       }

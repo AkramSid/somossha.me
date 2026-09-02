@@ -25,12 +25,28 @@
 -- bug. `self` says the true thing: this project's mail arriving at this
 -- project's inbox.
 --
---   self   sent by us, to us. Recorded, never forwarded, never waiting.
+--   self   sent by us, to us. Recorded, forwarded, never waiting.
 --
--- Deliberately still recorded. A preview reaching ops@ is the proof the review
--- path works end to end, and losing that proof to tidy a queue would be a bad
--- trade. `kind` has only ever decided routing, not retention, and this keeps it
--- that way. Nothing is deleted here.
+-- FORWARDED BUT NOT WAITING, and the first version of this got that wrong by
+-- treating them as one decision. `self` was made non-forwarding, which stopped
+-- the outreach previews reaching ops@ at all, and those previews are the entire
+-- mechanism by which a custom letter is read before it ships. The standing rule
+-- that every letter is reviewed and then sent had quietly become sent
+-- unreviewed. It lasted about an hour, and it was caught by the operator asking
+-- why no preview had arrived, not by anything here.
+--
+-- So `kind` answers two questions, and they are not the same question:
+--
+--   does a person have to read this   ->  reply, self
+--   is someone waiting on an answer   ->  reply only
+--
+-- A preview has to be read and needs no reply. A DMARC report needs neither.
+-- Only the second question belongs in the waiting index below.
+--
+-- Deliberately still recorded, too. A preview reaching ops@ is the proof the
+-- review path works end to end, and losing that proof to tidy a queue would be a
+-- bad trade. `kind` has only ever decided routing, not retention, and this keeps
+-- it that way. Nothing is deleted here.
 
 -- ---------------------------------------------------------------------------
 -- The 30 rows that are already here

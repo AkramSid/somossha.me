@@ -2650,10 +2650,28 @@ the thing it was built not to be.
 `self` is a fifth kind, because none of the four fit: nothing auto-generated a
 preview, it is not a report or a bounce, and `reply` is the bug. It says the
 true thing, this project's mail arriving at this project's inbox. Recorded like
-everything else and never forwarded, on the same principle as the rest, that
-`kind` routes and does not filter. A preview reaching `ops@` is the proof the
-review path works end to end, and deleting it to tidy a queue would trade
-evidence for neatness.
+everything else, on the same principle as the rest, that `kind` routes and does
+not filter. A preview reaching `ops@` is the proof the review path works end to
+end, and deleting it to tidy a queue would trade evidence for neatness.
+
+**`self` is forwarded and is not waiting, and the first cut of this collapsed
+those into one decision.** Making `self` non-forwarding stopped the previews
+reaching the mailbox, and those previews are the whole mechanism by which a
+custom letter gets read before it ships. The standing rule that every letter is
+reviewed and then sent had silently become sent unreviewed. It lasted about an
+hour, and what caught it was the operator asking where his preview was, not any
+check here.
+
+`kind` answers two questions and they are not the same one:
+
+| | forwarded | waiting |
+|---|---|---|
+| `reply` | yes | yes |
+| `self` | yes | no |
+| `report`, `bounce`, `auto` | no | no |
+
+A preview has to be read and needs no answer. A DMARC report needs neither. Only
+the second column belongs in `mail_inbound_waiting_idx`.
 
 **Matched on the subdomain, which is the half a bare-domain test gets wrong.**
 ZeptoMail returns these from `ops+<uuid>_vt1@bounce-zem.somossha.me`, so

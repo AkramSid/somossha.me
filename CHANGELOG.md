@@ -32,9 +32,33 @@ holding nothing but our own drafts. An alert that fires on the sender's own mail
 is the alert nobody opens, and the morning a UNO's office writes back is the
 morning that costs something.
 
-`self` is a fifth kind, recorded and never forwarded, on the standing principle
+`self` is a fifth kind, recorded like everything else, on the standing principle
 that `kind` routes and does not filter. The previews stay: one reaching `ops@`
 is the proof the whole review path works end to end.
+
+**Then the fix broke the thing it was protecting.** `self` was made
+non-forwarding, which stopped the previews reaching the mailbox, and the
+previews are the entire mechanism by which a custom letter is read before it
+ships. The rule that every letter is reviewed and then sent had quietly become
+sent unreviewed. Three letters to civil society sat in the database, looking
+sent, while the person who had to approve them saw nothing.
+
+It lasted about an hour and was caught by the operator asking where his preview
+was. Nothing in the code noticed, because every check written for it asked
+whether the queue was clean and the queue was perfectly clean.
+
+Forwarding and waiting are two questions:
+
+| | forwarded | waiting |
+|---|---|---|
+| `reply` | yes | yes |
+| `self` | yes | no |
+| `report`, `bounce`, `auto` | no | no |
+
+A preview has to be read and needs no answer. A DMARC report needs neither. The
+lesson is narrower than "test more": a change that removes mail from a queue
+should be checked against who still needs to *see* that mail, and those are
+different people asking different questions.
 
 ### Two bugs the fix only found by counting rows
 
