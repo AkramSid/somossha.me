@@ -171,6 +171,16 @@ export default function ReportPage() {
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
+    // Which campaign brought this reporter here, read at submit rather than
+    // rendered into a hidden input: sessionStorage does not exist on the server,
+    // so a hidden field would either hydrate mismatched or need an effect. It is
+    // counted into a daily total and never written onto the report, because an
+    // attribution marker stored beside a complaint is one more attribute
+    // narrowing down who filed it. See migration 0028.
+    try {
+      const src = sessionStorage.getItem('somossha-src')
+      if (src) data.append('src', src)
+    } catch { /* private mode denies storage; attribution is not worth a throw */ }
     startTransition(() => action(data))
   }
 

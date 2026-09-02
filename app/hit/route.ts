@@ -23,7 +23,7 @@ export const dynamic = 'force-dynamic'
 
 const PEPPER = process.env.SOMOSSHA_CONTACT_PEPPER ?? ''
 
-export async function POST() {
+export async function POST(req: Request) {
   // Fails silently in every direction. A missing pepper, an unreachable
   // database or a malformed header must never surface to a reader, and must
   // never be a reason a page does not work: this endpoint exists for us.
@@ -34,6 +34,15 @@ export async function POST() {
     const ip = fwd.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown'
     const day = new Date().toISOString().slice(0, 10)
     const hash = createHmac('sha256', `${PEPPER}:${day}`).update(ip).digest('hex').slice(0, 32)
+
+    // The body is optional and always suspect: older cached pages still send
+    // none, and anything that does arrive came from the browser. Both fields
+    // are re-validated in record_campaign, which is the boundary that matters,
+    // so a bad value costs attribution and never the visit.
+    const body = await req.json().catch(() => null)
+    const src = typeof body?.src === 'string' ? body.src.slice(0, 24) : ''
+    const step = body?.step === 'report' ? 'report' : 'land'
+
     await Promise.allSettled([
       admin.rpc('record_visit', {
         p_hash: hash,
@@ -42,6 +51,9 @@ export async function POST() {
       // Hourly pageview volume for the admin dashboard. No hash, no visitor
       // identity at all -- see migration 0021.
       admin.rpc('record_hourly_hit'),
+      // Campaign funnel. Also carries no visitor identity, and is deliberately
+      // not joinable to the hash above. See migration 0028.
+      admin.rpc('record_campaign', { p_src: src, p_step: step }),
     ])
   } catch { /* counting is never worth an error a reader can see */ }
   return new Response(null, { status: 204 })

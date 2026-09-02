@@ -208,6 +208,17 @@ export async function submitReport(
   // every list that sorts, and nothing later goes back to look for it.
   await writeSeverity(id, r)
 
+  // The one funnel step worth trusting, because it is counted here on a
+  // confirmed insert rather than from anything the browser claims happened.
+  // Best effort and deliberately unawaited for its result: a counter must never
+  // be why a stored report reports failure.
+  if (admin) {
+    await admin.rpc('record_campaign', {
+      p_src: String(form.get('src') ?? '').slice(0, 24),
+      p_step: 'filed',
+    }).then(() => {}, () => {})
+  }
+
   // Files are processed after the row exists, so a slow or failed upload can
   // never lose a report that the citizen has already written out.
   const files = filesFrom(form)

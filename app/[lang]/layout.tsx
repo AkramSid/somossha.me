@@ -117,15 +117,33 @@ export default async function RootLayout({
             "if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
           }}
         />
-        {/* The visit beacon. One fire-and-forget POST, no body, no response
-            read, every failure swallowed. It is deferred so it never competes
-            with the page's own bytes on a 2G connection, and it is a separate
-            request rather than work done during render because reading headers
-            in a page opts the whole route out of ISR. See app/hit/route.ts. */}
+        {/* The visit beacon. One fire-and-forget POST, no response read, every
+            failure swallowed. It is deferred so it never competes with the
+            page's own bytes on a 2G connection, and it is a separate request
+            rather than work done during render because reading headers in a
+            page opts the whole route out of ISR. See app/hit/route.ts.
+
+            IT NOW CARRIES `src`, held in sessionStorage rather than read from
+            the current URL, because the marker is on the inbound link and the
+            report is filed two or three pages later. Reading location.search
+            here would credit the landing page and then lose the campaign the
+            moment the visitor clicked anything.
+
+            sessionStorage, not localStorage: the attribution should die with
+            the tab. A marker that survives for weeks would still be crediting a
+            campaign to someone who came back later by typing the address, and
+            on a shared phone it would outlive the person it belonged to. */}
         <script
           defer
           dangerouslySetInnerHTML={{ __html:
-            "try{fetch('/hit',{method:'POST',keepalive:true}).catch(function(){})}catch(e){}",
+            "try{var s='';" +
+            "try{var q=new URLSearchParams(location.search).get('src');" +
+            "if(q)sessionStorage.setItem('somossha-src',q);" +
+            "s=sessionStorage.getItem('somossha-src')||''}catch(e){}" +
+            "fetch('/hit',{method:'POST',keepalive:true," +
+            "headers:{'content-type':'application/json'}," +
+            "body:JSON.stringify({src:s,step:/\\/report$/.test(location.pathname)?'report':'land'})" +
+            "}).catch(function(){})}catch(e){}",
           }}
         />
       </head>
