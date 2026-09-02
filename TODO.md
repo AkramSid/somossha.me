@@ -77,10 +77,14 @@ Neither is work. Both are decisions only he can make.
 
 ## Known gaps, none urgent
 
-- [ ] **Campaign attribution.** Every letter links to bare `https://somossha.me`
-      with no marker, so there is no way to tell whether any traffic came from
-      the 3,197 letters or the nine pitches. A `?src=` parameter recorded in
-      `visits` would fix it for future sends. It cannot be applied backwards.
+- [x] **Campaign attribution.** Done 2026-09-02, migration `0028`. `?src=` on an
+      inbound link is held in sessionStorage and counted into `campaign_daily`
+      as three steps: `land`, `report`, `filed`. Read it with `npm run funnel`.
+      Deliberately carries no visitor identity, so the steps are independent
+      counters and never a per-person trail; migration `0028` says why at
+      length. Still cannot be applied backwards, so the 3,197 letters and 11
+      pitches already sent remain untraceable forever.
+      **Every future link must carry `?src=`, or it is invisible to this.**
 - [ ] **DMARC reports are recorded but nothing reads them.** They no longer
       reach the mailbox, which was the point, but nobody looks at what they say
       about the domain's authentication.
