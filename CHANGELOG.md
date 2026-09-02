@@ -13,6 +13,93 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 26, 2026-09-02
+
+**The campaign reached 367 offices, not 486, and the site has never once been
+shown to a citizen.**
+
+### The tracker was recording acceptance and calling it delivery
+
+`outreach/tracker.json` stored what the Resend API accepted, which is a
+different event minutes earlier than delivery and never carries a hard bounce.
+Fourteen letters failed and every one of them still read `sent`. Because
+`send-batch.mjs` keys idempotency on a slug being *present* in the tracker
+rather than on its state, those fourteen offices were skipped by every future
+run and invisible to every count.
+
+Swept twice, read-only first and identical both times: **367 delivered, 14
+bounced, 105 unknowable.** The 105 are ZeptoMail, whose ids are opaque and whose
+token is send-only, and they keep `sent` rather than being upgraded to a guess.
+An absence of evidence must not read as evidence of delivery.
+
+Correcting the record does not requeue anybody. That still needs new addresses
+and a change to what `send-batch` considers already-done, and re-contacting a
+government office is a judgement rather than a cleanup.
+
+### The claim that this was not a marketing problem was false
+
+Both `TODO.md` and `SESSION_CONTEXT.md` said so, twice, deliberately. The
+reasoning was that one report from 167 visitor-days proves visitors decline to
+file. Measured properly, **57 Bangladeshi humans have ever visited, about one
+page each.** Nothing whatever can be concluded about demand from that.
+
+The real error is upstream and it is a targeting one. All 3,197 letters went to
+the party being watched, 486 upazila offices and 2,711 recruiting agencies. An
+office does not file a complaint about itself. The only citizen-facing channel
+was 11 press pitches and none produced coverage, which is precisely why citizen
+traffic is nil.
+
+The submission path was checked before blaming it and is sound: `state` defaults
+to `documented`, the read policy publishes `documented`, so a filed report is
+public instantly with no review step between. The comment claiming reports are
+readable only once reviewed is stale by several migrations.
+
+### A funnel that is forbidden from identifying anyone
+
+Migration `0028`. `?src=` on an inbound link, held in sessionStorage, counted
+into `campaign_daily` as `land`, `report` and `filed`. `filed` is recorded
+server-side on a confirmed insert, so it is the one step the browser cannot
+overstate.
+
+**The obvious implementation was the wrong one.** Joining the existing per-day
+visitor hash to the pages it touched produces a table that says "this visitor
+opened the report form, and minutes later a report was filed", on a site whose
+whole promise to a reporter is that nobody can work out it was them. So there is
+no hash, no session, no path and no timestamp finer than a day. The steps are
+independent counters and cannot be assembled into a trail. The cost is real and
+accepted: a drop-off here is a ratio between two numbers, never a journey.
+
+`src` is a primary key component arriving from a query string, so it is
+validated against a charset in the database rather than trusted, and anything
+failing counts as `direct`. A malformed marker costs attribution, never the
+visit.
+
+Two bugs found by using it rather than by reading it. `land` and `report` were
+alternatives, so a link pointing straight at the form recorded no landing and
+every ratio divided by zero exactly when the campaign was working best; `land`
+now means "arrived at all". And the first design read `?src=` from the current
+URL, which credits the landing page and loses the campaign the moment anyone
+clicks.
+
+It cannot be applied backwards. The 3,197 letters already sent are untraceable
+permanently, and that is the whole argument for the rule now written beside the
+`TODO.md` entry: **a future outreach link without `?src=` is invisible.**
+
+### First campaign aimed at citizens rather than at offices
+
+Students and youth as amplifiers, who mostly have no fee-and-days grievance of
+their own and should be asked to forward rather than to file. Domestic service
+seekers as the filers. Copy in
+`~/second-brain/raw/Somossha Outreach/campaign-citizens.md`, unposted.
+
+The sequence is the substance: replies under people already complaining first,
+for a week, before any broad post. That traffic is motivated, so it answers
+whether a determined person finishes a 23-field form. Posting broadly first
+returns a zero that cannot distinguish a wrong audience from a form nobody can
+finish, and spends the groups to learn it.
+
+---
+
 ## Session 25, 2026-09-02
 
 **The reply queue held 30 messages and none of them were from a person.**
