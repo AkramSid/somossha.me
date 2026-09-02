@@ -20,7 +20,7 @@
     "backfill:severity": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/backfill-severity.mjs",
     "export": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/export.mjs",
     "notice": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/notice.mjs",
-    "press": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/press-send.mjs",
+    "press": "node --env-file-if-exists=.env.local --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/press-send.mjs",
     "flags": "node scripts/flags.mjs"
   },
   "dependencies": {

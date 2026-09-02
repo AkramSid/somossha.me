@@ -26,11 +26,20 @@ Neither is work. Both are decisions only he can make.
 
 ## Next session
 
-- [ ] **Draft the three civil-society letters.** TIB, BLAST and ASK. Contacts
-      are verified and in `outreach/targets.json`; each blocks on a draft only.
-      These are worth more than the nine newsrooms combined, because they reach
-      people who already have something to file rather than readers who might.
-      House style is in `CLAUDE.md`. Preview to ops@ first, always.
+- [ ] **Read the three civil-society previews, then send.** TIB, BLAST and ASK
+      are drafted and previewed to ops@ as of 2026-09-02, status `drafted` in
+      `outreach/targets.json`. `npm run press -- --send` ships all three; name a
+      file to ship one. **They are one-shot**, so read them first.
+      Two judgement calls worth checking while reading. Each letter states
+      plainly that the ledger holds one entry, on the reasoning that they will
+      click and see it anyway and that the ask is their reach, not their
+      admiration. And the TIB letter opens by inviting them to say it duplicates
+      their own citizen-reporting work, which is honest but does hand them an
+      easy no.
+- [ ] **The 22 BLAST district units, but only after head office answers.**
+      Addresses are public in the form `<district>unit@blast.org.bd` and the
+      letter to head office says outright that we have not written to them. That
+      promise is now sent, so breaking it would cost more than the wave gains.
 - [ ] **Watch for replies to the nine pitches.** `xtx.somossha.me/replies`. The
       heartbeat mails ops@ when one goes unanswered. Newsroom desks mostly do
       not reply; a2i and the named Daily Star journalist are the likeliest.

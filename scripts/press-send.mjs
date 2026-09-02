@@ -7,10 +7,13 @@
  *   npm run press -- --send pitch-x.txt  send one
  *   npm run press -- --list              what has gone and what has not
  *
- * Go through npm, not `node scripts/press-send.mjs`. This reaches lib/email/,
- * whose modules import each other without file extensions, so it needs the
- * ts-resolve loader the npm script carries. Run bare it dies on a module
- * resolution error before it previews anything.
+ * Go through npm, not `node scripts/press-send.mjs`. The npm script carries two
+ * things this file cannot do without. The ts-resolve loader, because this
+ * reaches lib/email/, whose modules import each other without file extensions,
+ * so run bare it dies on module resolution before it previews anything. And
+ * `--env-file-if-exists=.env.local`, because a bare node script does not get
+ * the environment Next loads for itself, so without it lib/mail.ts finds
+ * neither provider token and throws after the letters are already rendered.
  *
  * ---------------------------------------------------------------------------
  * IT PREVIEWS BY DEFAULT AND SENDS ONLY WHEN TOLD

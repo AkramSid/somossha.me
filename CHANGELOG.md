@@ -63,6 +63,36 @@ The first check for this was wrong in an instructive way: testing each script's
 *direct* imports returned a clean bill for all eight, when the failure was
 transitive through `lib/email/*`. Five scripts break when run bare.
 
+It was broken twice over, and the second half only showed up when a letter was
+actually put through it: a bare node script does not get the environment Next
+loads for itself, so `lib/mail.ts` found neither provider token and threw after
+the letters had already been rendered. `npm run press` now carries
+`--env-file-if-exists=.env.local` too. `send-batch`, `baira-send`, `invite` and
+`mail-probe` have the same gap and no npm script at all, so they still need the
+environment supplied by hand.
+
+### The three civil-society letters
+
+TIB, BLAST and ASK are drafted and previewed. These are worth more than the nine
+newsrooms combined, because they reach people who already have something to file
+rather than readers who might.
+
+**Each letter says outright that the ledger holds one published entry.** Hiding
+it would not survive the first click, and the actual ask of these three is their
+reach, not their approval. The same paragraph is the argument: 486 offices have
+been written to and almost nothing has come back from citizens, which is the
+reverse of the expected problem and exactly the gap an organisation with
+district-level presence could close.
+
+Each also states that no entry names an individual, only a role and an office.
+For two legal-aid organisations reading a cold letter about published
+accusations, that is the first question, and answering it before it is asked is
+worth more than the space it costs.
+
+The letter to BLAST says we have not written to their 22 district units and will
+not without head office's word. That promise is now sent, which makes the second
+wave conditional rather than merely scheduled.
+
 ---
 
 ## Session 24, 2026-09-01
