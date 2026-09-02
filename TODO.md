@@ -75,10 +75,17 @@ Neither is work. Both are decisions only he can make.
       public, or revoke the column grant.
 - [ ] **Nonce-based CSP.** `script-src` still carries `'unsafe-inline'`, the
       standard Next.js tradeoff and the only remaining header weakness.
-- [ ] **The 14 hard-bounced upazila offices.** Invisible to every future run,
-      because `send-batch.mjs` keys idempotency on the slug being present in the
-      tracker. Requeueing means finding new addresses first with
-      `scripts/find-uno.mjs`, then editing the tracker.
+- [ ] **The 14 hard-bounced upazila offices.** Now carry `deliveryState:
+      "bounced"` in the tracker, so they are findable rather than merely lost.
+      Still skipped by every future run, because `send-batch.mjs` keys
+      idempotency on the slug being *present* (`send-batch.mjs:141`), not on its
+      state. Requeueing means new addresses from `scripts/find-uno.mjs` first,
+      then either dropping those rows or teaching the idempotency check to
+      reconsider a bounce. Re-contacting a government office is his call.
+- [ ] **105 ZeptoMail rows still read `sent`.** Not a claim they arrived, it is
+      the absence of evidence either way: opaque ids, send-only token, trial
+      closed. Left unguessed on purpose. So confirmed delivery across the
+      campaign is 367 of 509 upazilas, not 486.
 - [ ] **Bangla letters close `বিনীত,`** rather than a literal "Sincerely,".
       Deliberate, since an English word would read as a seam in an otherwise
       Bangla letter. Change it if he disagrees.

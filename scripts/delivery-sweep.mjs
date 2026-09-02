@@ -85,7 +85,9 @@ if (errors.length) {
 console.log(`\n${opaque.length} zeptomail rows have no observable delivery state.`)
 
 if (WRITE) {
-  writeFileSync(LOG, JSON.stringify(rows, null, 2) + '\n')
+  // Matches send-batch.mjs, which owns this file. A different indent here
+  // reformats all 486 rows and hides the handful of states that actually moved.
+  writeFileSync(LOG, JSON.stringify(rows, null, 1))
   console.log(`\nwrote last_event into ${LOG} for ${n} rows`)
 } else {
   console.log('\nreport only, tracker untouched. --write records these states.')
