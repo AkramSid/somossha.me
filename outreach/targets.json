@@ -125,7 +125,8 @@
       "language": "both",
       "why": "The closest thing to a natural ally. Runs PACTApp for citizen reporting of governance deficiencies and local watchdog committees across districts, so their volunteers already document exactly what this ledger records. Highest-value single target.",
       "draft": "pitch-tib.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-02T03:12:00Z"
     },
     {
       "id": "blast",
@@ -136,7 +137,8 @@
       "language": "bn",
       "why": "19 unit offices across Bangladesh and courtyard legal-rights meetings. Reaches people who are already dealing with a government office and do not know what they are owed, which is the ledger's exact reader.",
       "draft": "pitch-blast.txt",
-      "status": "drafted"
+      "status": "sent",
+      "sentAt": "2026-09-02T03:12:00Z"
     },
     {
       "id": "ask",
@@ -147,7 +149,8 @@
       "language": "bn",
       "why": "Legal aid and human rights, with documentation and public interest litigation. The ledger is evidence they could use.",
       "draft": "pitch-ask.txt",
-      "status": "drafted"
+      "status": "drafted",
+      "sendNote": "Sent 2026-09-02 to info@askbd.org and HARD BOUNCED, reason bad-mailbox, despite being published on askbd.org/ask/contact. The same page lists ask@citechco.net; that is the only other verified address and it is on a third-party domain, so it needs a decision before use. Do not guess a pattern address."
     }
   ]
 }
