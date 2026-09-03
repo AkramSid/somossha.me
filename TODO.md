@@ -39,30 +39,30 @@ service role, which every published policy and view already excludes. See
 
 These are decisions only he can make. The first one blocks admin sign-in.
 
-- [ ] **Old reply tokens are sitting in `mail_inbound.body_text` in the clear,
-      and they do not expire.** New mail is stripped as of 2026-09-03, in the
-      worker and again at `/api/inbound`. Rows already stored were not touched.
+- [ ] **Deploy the updated inbound worker, before the first right-of-reply
+      notice goes out.** `workers/inbound-email.js` is pasted into the
+      Cloudflare dashboard by hand, so the token strip added 2026-09-03 is not
+      live until someone does that. The `/api/inbound` half ships with the next
+      Vercel deploy and covers the gap in the meantime, which is exactly why the
+      strip is written in both places.
 
-      Sign-in links in there are harmless — they expired 30 minutes after they
-      were sent. **Reply tokens are not**: they are single-use bearer
-      credentials with no expiry, they let the holder post an official reply on
-      a report page in an office's name, and any office that quoted our notice
-      underneath its answer put one in that column. Clean them with the same
-      shape the code now uses:
+      **Measured 2026-09-03: nothing has leaked yet, and the deadline is the
+      first notice, not today.** `reply_tokens` holds 0 rows, so no notice has
+      ever been sent, and 0 of the 53 rows in `mail_inbound` contain a token.
+      The loop is real and it has never closed: an office quoting our notice
+      underneath its answer would store a single-use credential with no expiry
+      in a readable column, and the first notice is what arms it.
+
+      The cleanup SQL below is therefore a no-op today. It is kept because it
+      costs nothing and the alternative is trusting this note to stay true:
 
           update public.mail_inbound
              set body_text = regexp_replace(body_text, '([?&]t=)[A-Za-z0-9_-]{43}', '\1[redacted]', 'g')
            where body_text ~ '[?&]t=[A-Za-z0-9_-]{43}';
 
-      Then check `reply_tokens` for unused rows belonging to reports whose
-      office has already replied by other means, and consider invalidating them.
-      **Deploy the worker before running this**, or the next reply re-adds one.
-
-- [ ] **Deploy the updated inbound worker.** `workers/inbound-email.js` is
-      pasted into the Cloudflare dashboard by hand, so the redaction above is
-      not live until someone does that. The `/api/inbound` half ships with the
-      next Vercel deploy and covers the gap in the meantime, which is exactly
-      why the strip is written in both places.
+      Run it after the deploy, not before. If it ever reports a non-zero row
+      count, a token was exposed and the matching `reply_tokens` row should be
+      deleted rather than redacted.
 
 - [ ] **One Resend account still covers both domains.** The code path is closed
       but the account is not: a single API key and a single billing record hold

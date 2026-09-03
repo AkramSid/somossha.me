@@ -89,7 +89,16 @@ value "exists in exactly one place, the email it was sent in."
 portal.** An office answering a right-of-reply notice normally quotes the
 original underneath its answer, and that original carries the reply token — a
 single-use bearer credential that **never expires** and lets its holder publish
-an official reply in that office's name. Every such reply has been storing one.
+an official reply in that office's name.
+
+**Corrected later the same day, by counting instead of reasoning.** This entry
+first said "every such reply has been storing one", and the commit message still
+does. It has never happened: `reply_tokens` holds 0 rows, so no notice has ever
+been sent, and 0 of the 53 rows in `mail_inbound` carry a token. Every one of
+those 53 is machine mail — DMARC reports, ZeptoMail notifications, this site's
+own heartbeat. Not one office, agency or outlet out of 3,197 letters has
+replied, so the loop existed and never closed. The fix stands; the urgency does
+not, and the deadline for redeploying the worker is the first notice.
 
 Stripped now by shape, `?t=` followed by 43 base64url characters, in
 `workers/inbound-email.js` and again in `app/api/inbound/route.ts`. The

@@ -20,11 +20,13 @@ which belongs to a different project and shares nothing with this one.
 
 Neither is code. Both are in `TODO.md` with the specifics.
 
-1. **Redeploy the inbound email worker.** `workers/inbound-email.js` is pasted
-   into the Cloudflare dashboard by hand, and the token redaction added this
-   session is not live until someone does that.
-2. **Then run the cleanup SQL over `mail_inbound`.** In that order — deploy
-   first, or the next office reply writes a fresh token straight back in.
+1. **Redeploy the inbound email worker**, before the first right-of-reply notice
+   goes out. `workers/inbound-email.js` is pasted into the Cloudflare dashboard
+   by hand, and the token redaction added this session is not live until someone
+   does that.
+2. **Then run the cleanup SQL over `mail_inbound`.** In that order. It is a
+   no-op as measured on 2026-09-03 — 0 rows carry a token — so this is
+   belt-and-braces, not a rescue. See §2.
 
 ## 2. The leak, because it is the thing most likely to be forgotten
 
@@ -37,13 +39,20 @@ session. Those expire in 30 minutes, so in retrospect they are the harmless one.
 **Reply tokens are the real one and this predates the change.** An office
 answering a right-of-reply notice quotes our original underneath its answer, and
 the original carries its reply token — single-use, **no expiry**, and it lets
-whoever holds it publish an official reply in that office's name. Every office
-reply received so far has stored one in a readable column.
+whoever holds it publish an official reply in that office's name.
 
-`mail_inbound` is RLS-locked and not exported, so this was never public. The
-exposure is a dump, a backup, or a read-only leak. Stripped now by shape (`?t=`
-plus 43 base64url characters) in the worker **and** at `app/api/inbound`, twice
-on purpose because the worker's deployed copy can lag the repo.
+**Measured after the fact: it has never fired, and the earlier claim that "every
+office reply so far has stored one" was wrong.** `reply_tokens` holds 0 rows, so
+no notice has ever gone out, and 0 of the 53 rows in `mail_inbound` contain a
+token. The commit that fixed this says otherwise and is already pushed; this
+paragraph is the correction. What changes is only the urgency — the deadline for
+the worker redeploy is **the first right-of-reply notice**, not yesterday. The
+mechanism is unchanged and the fix is still the right one.
+
+`mail_inbound` is RLS-locked and not exported, so this was never public either
+way. Stripped now by shape (`?t=` plus 43 base64url characters) in the worker
+**and** at `app/api/inbound`, twice on purpose because the worker's deployed
+copy can lag the repo.
 
 The lesson is worth more than the fix: *"the raw value exists in exactly one
 place" is a claim about every path that writes, not only the path that mints.*
