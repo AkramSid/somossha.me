@@ -43,9 +43,10 @@ export const LIMITS = {
   // needs one or two attempts.
   reply:      { max: 10,  windowSeconds: 3600 },
   // The admin sign-in start. Cheap to call and each call sends two real
-  // emails, to ops@ and to developer@pliho.com, so this is about protecting
-  // those two inboxes from being bombed, not about guessing anything: there is
-  // nothing here to guess.
+  // emails, now both to ops@, so this is about protecting that inbox from being
+  // bombed rather than about guessing anything: there is nothing here to guess.
+  // One destination, two messages per call, so an unlimited endpoint is a
+  // doubling amplifier pointed at the only mailbox this project has.
   adminLogin: { max: 5,   windowSeconds: 3600 },
 } as const satisfies Record<string, Limit>
 

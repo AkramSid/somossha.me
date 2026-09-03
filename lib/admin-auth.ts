@@ -6,13 +6,42 @@ import { send } from './mail'
 /**
  * Sign-in for xtx.somossha.me. No password, no third-party auth provider.
  *
- * Two links go out on every attempt: one to ops@somossha.me, one to
- * developer@pliho.com. BOTH must be clicked within 30 minutes before either
- * one opens the dashboard -- whichever click lands second is the one that
- * mints the session, in whatever browser that click happens in. A session
- * lasts 30 days, so this pair of clicks happens roughly monthly, which is the
- * "2FA once a month" this was asked for: a single compromised inbox is not
- * enough on its own, on every sign-in, not only sometimes.
+ * Two links go out on every attempt, BOTH to ops@somossha.me. Both must be
+ * clicked within 30 minutes before either one opens the dashboard -- whichever
+ * click lands second is the one that mints the session, in whatever browser
+ * that click happens in. A session lasts 30 days, so this pair of clicks
+ * happens roughly monthly.
+ *
+ * THIS IS NOT A SECOND FACTOR AND THE NAME IS KEPT ONLY BECAUSE THE COLUMNS
+ * ARE. A factor is a second thing an attacker must independently obtain. Two
+ * messages to one mailbox are one thing: whoever reads that inbox has both.
+ * The honest description is a two-click speed bump, and what it actually buys
+ * is narrow -- a single link leaked on its own (a shoulder-surf, a forwarded
+ * message, one intercepted mail) is not a session, and a stolen session cookie
+ * still expires into a fresh pair of clicks. Against anyone holding the
+ * mailbox it buys nothing at all.
+ *
+ * HOW IT GOT HERE, so nobody re-derives it as an improvement. It was
+ * developer@pliho.com, a genuinely separate mailbox, which was a real factor
+ * and also a firewall breach: pliho.com is registered under the operator's real
+ * name, this project is anonymous, and mailing that address from this project's
+ * own Resend account joined a real-name domain to an anonymous one with a live
+ * code path. An anonymity leak is not recoverable; a weaker gate on a read-only
+ * dashboard is. It then briefly pointed at admin@somossha.me, which read like a
+ * second mailbox but forwarded to the same one -- the appearance of a factor
+ * without the substance, plus a hand-made Cloudflare route that would have made
+ * sign-in impossible if anyone forgot it. ops@ is the same security with one
+ * less moving part and one less thing to be wrong about.
+ *
+ * Restoring a real factor needs a mailbox that is genuinely independent AND on
+ * separately-registered anonymous infrastructure. Until that exists, do not
+ * spend a route on the illusion.
+ *
+ * BOTH LINKS PASS THROUGH THE INBOUND WORKER, because mail to ops@ does. See
+ * the redaction in workers/inbound-email.js and app/api/inbound/route.ts: the
+ * worker records what arrives at ops@, so without stripping them these tokens
+ * would be written to `mail_inbound.body_text` in the clear, which is the exact
+ * opposite of the rule three paragraphs down.
  *
  * Same discipline as app/[lang]/reply/[token]/actions.ts: 32 random bytes,
  * base64url, only the SHA-256 ever touches the database, and the raw value
@@ -26,7 +55,13 @@ const newToken = (): string => randomBytes(32).toString('base64url')
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/
 
 export const ADMIN_LOGIN_EMAIL = 'ops@somossha.me'
-export const ADMIN_FACTOR_EMAIL = 'developer@pliho.com'
+/**
+ * The same address, deliberately. Kept as its own constant because the two
+ * halves are separate tokens with separate columns and a future independent
+ * mailbox would change this one and not the other. Do not "fix" the
+ * duplication by collapsing them into one.
+ */
+export const ADMIN_FACTOR_EMAIL = ADMIN_LOGIN_EMAIL
 
 const SESSION_DAYS = 30
 const CHALLENGE_MINUTES = 30
@@ -76,8 +111,9 @@ export async function startChallenge(): Promise<{ ok: boolean; reason?: Challeng
       text: [
         `Sign in: ${loginUrl}`,
         ``,
-        `Expires in ${CHALLENGE_MINUTES} minutes. A second approval from`,
-        `developer@pliho.com is also required before this opens the dashboard.`,
+        `Expires in ${CHALLENGE_MINUTES} minutes. This link is one of two and`,
+        `opens nothing on its own -- the approval message sent alongside it must`,
+        `be clicked as well, in either order.`,
         ``,
         `Didn't request this? Ignore it. Nothing happens without both clicks.`,
       ].join('\n'),
@@ -87,11 +123,13 @@ export async function startChallenge(): Promise<{ ok: boolean; reason?: Challeng
       to: ADMIN_FACTOR_EMAIL,
       subject: 'somossha.me admin sign-in — second approval needed',
       text: [
-        `Someone is signing in to the somossha.me admin dashboard as ${ADMIN_LOGIN_EMAIL}.`,
+        `Someone is signing in to the somossha.me admin dashboard.`,
         ``,
         `Approve: ${factorUrl}`,
         ``,
-        `Expires in ${CHALLENGE_MINUTES} minutes.`,
+        `Expires in ${CHALLENGE_MINUTES} minutes. The sign-in link sent alongside`,
+        `this one must also be clicked, in either order.`,
+        ``,
         `Didn't expect this? Ignore it. Nothing happens without this click.`,
       ].join('\n'),
     }),

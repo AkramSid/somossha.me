@@ -46,10 +46,42 @@
  *      and pick this worker.
  *   4. The forwarding address must already be verified in Email Routing, which
  *      it is, because that is what the rule was doing before.
+ *   5. No other address needs a route. An `admin@somossha.me` second factor was
+ *      briefly added on 2026-09-03 and removed the same day: it forwarded to the
+ *      same mailbox as ops@, so it looked like a second factor without being
+ *      one, and a hand-made route that nobody remembers is a way to lock the
+ *      operator out of the dashboard entirely.
  *
  * Nothing here is secret in itself; INBOUND_KEY is, which is why it is a Worker
  * secret and not a variable, and why it is not in this file.
  */
+
+/**
+ * BEARER TOKENS MUST NOT REACH THE DATABASE, and two kinds of mail carry them
+ * straight through here.
+ *
+ * The admin sign-in mails both of its links to ops@ (lib/admin-auth.ts), and
+ * ops@ is this worker. An office answering a right-of-reply notice usually
+ * quotes the original below its answer, and that original contains the reply
+ * token. Both of those are bearer credentials whose stated rule is that only a
+ * SHA-256 is ever stored and the raw value "exists in exactly one place, the
+ * email it was sent in" -- see migration 0019 and lib/admin-auth.ts. Recording
+ * the body verbatim silently made that false: mail_inbound.body_text held live
+ * sign-in links and live reply tokens in the clear.
+ *
+ * So the value is stripped before anything is sent to the site. The mailbox
+ * copy is untouched and remains the system of record, which is where a person
+ * clicks the link anyway.
+ *
+ * MATCHED ON SHAPE, NOT ON A URL. Every token in this project is 32 random
+ * bytes as base64url, which is exactly 43 characters from that alphabet, and
+ * they all arrive as `?t=<token>`. Matching the query parameter rather than a
+ * hostname means a link that moves domain, or a token quoted without its URL,
+ * is still caught. Redaction is deliberately visible rather than silent: a
+ * reader of /xtx/replies should be able to tell that something was removed.
+ */
+const TOKEN_IN_URL = /([?&]t=)[A-Za-z0-9_-]{43}/g
+const redactTokens = text => String(text).replace(TOKEN_IN_URL, '$1[redacted]')
 
 /** Enough of a reply to read and to act on. Anything longer is a thread or an
  *  attachment-heavy forward, and the full message is in the mailbox either way. */
@@ -116,7 +148,7 @@ const worker = {
         subject: message.headers.get('subject') || null,
         messageId: message.headers.get('message-id') || null,
         size: message.rawSize ?? null,
-        text: plainTextOf(raw).slice(0, MAX_TEXT),
+        text: redactTokens(plainTextOf(raw)).slice(0, MAX_TEXT),
         // REPORTED, because the forward is wrapped in its own try/catch so that
         // a failure cannot stop the rest of this worker -- which makes a broken
         // forward silent unless it is carried out deliberately, like this.

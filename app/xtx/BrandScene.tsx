@@ -11,9 +11,11 @@ import { Mark } from '@/components/Logo'
  * is. `lit` says which half, if any, has already been confirmed.
  *
  * Nodes are labelled A/B, not by address. This page is reachable by anyone,
- * signed in or not -- printing ops@somossha.me and developer@pliho.com here
- * would hand an attacker exactly the two addresses worth phishing to reach
- * this dashboard.
+ * signed in or not -- printing the real address here would hand an attacker
+ * exactly what is worth phishing to reach this dashboard. Both links now go to
+ * ops@, so the diagram's two nodes are two tokens rather than two inboxes.
+ * Keeping them unlabelled is the last thing stopping the page from announcing
+ * that a single mailbox is the whole gate.
  */
 export function BrandDiagram({ lit, className }: { lit?: 'login' | 'factor' | 'both'; className?: string }) {
   const leftLit = lit === 'login' || lit === 'both'

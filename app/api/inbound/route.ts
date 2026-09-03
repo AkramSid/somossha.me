@@ -51,6 +51,25 @@ const trim = (v: unknown, max: number): string | null => {
   return s ? s.slice(0, max) : null
 }
 
+/**
+ * STRIPPED HERE AS WELL AS IN THE WORKER, and the duplication is the point.
+ *
+ * Both halves of the admin sign-in are mailed to ops@, and an office answering
+ * a reply notice quotes the token-bearing original below its answer -- so both
+ * arrive as ordinary inbound mail. The rule for both credentials is that only
+ * the SHA-256 is stored, so writing the raw value into `body_text` breaks the
+ * one property they rest on.
+ *
+ * The worker redacts first. This is not a belt-and-braces flourish: the worker
+ * is pasted into a Cloudflare dashboard by hand and deployed on its own
+ * schedule, so at any moment the deployed copy may be older than this file.
+ * This endpoint is the boundary that actually writes the row, and a boundary
+ * that trusts its only caller to have been updated is a boundary in name only.
+ */
+const TOKEN_IN_URL = /([?&]t=)[A-Za-z0-9_-]{43}/g
+const redactTokens = (v: string | null): string | null =>
+  v === null ? null : v.replace(TOKEN_IN_URL, '$1[redacted]')
+
 export async function POST(req: Request) {
   const key = process.env.SOMOSSHA_WEBHOOK_KEY ?? ''
   if (!key) return new Response('no', { status: 401 })
@@ -77,8 +96,8 @@ export async function POST(req: Request) {
     from_address: from.toLowerCase(),
     from_name: trim(body.fromName, 200),
     to_address: to.toLowerCase(),
-    subject: trim(body.subject, MAX_SUBJECT),
-    body_text: trim(body.text, MAX_BODY),
+    subject: redactTokens(trim(body.subject, MAX_SUBJECT)),
+    body_text: redactTokens(trim(body.text, MAX_BODY)),
     size_bytes: Number.isFinite(Number(body.size)) ? Number(body.size) : null,
     // Deliberately three-valued. `undefined` from an older worker stores null,
     // meaning "not reported", which must never render as a failed delivery.
