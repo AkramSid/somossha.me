@@ -9,58 +9,71 @@ is finished, delete the line and put it in the changelog.
 
 ## The legal gap, before anything drives traffic here
 
-- [ ] **There is no pre-publish review and nothing blocks a name.** Verified
-      2026-09-02. `reports.state` defaults to `documented` (`0010`) and the RLS
-      read policy publishes `documented` (`0011`), so a filed report is public
-      instantly with no human in the loop. Separately, `narrative` is free text
-      40-6000 chars, `officeDetail` 140 and `role` 60, and a grep for any name or
-      PII detection returns **zero hits**. The code comments say "Never a person";
-      they are comments, not checks.
+The gate itself was built 2026-09-03: `lib/model/names.ts` runs at submit and a
+report that looks like it names a person is written `state='unverified'` by the
+service role, which every published policy and view already excludes. See
+`CHANGELOG.md`. What is left is the residual, and it is deliberate.
 
-      Those two compound. No gate *and* no detection means the first name that
-      arrives publishes itself, and under Cyber Security Ordinance 2025 s.25 the
-      exposure lands on the operator personally. The project's own standing rules
-      call pre-publish review "the editorial-diligence defence, not a nicety", so
-      the defence the design assumed is currently not available.
+- [ ] **A bare given name still publishes, and the heuristic is tuned to let it.**
+      The detector needs two pieces of evidence — an honorific beside a word, a
+      `নাম`/`name` declaration, or two lexicon hits adjacent — because a single
+      lexicon hit is worthless in this corpus (সরকার is the government, ইসলাম is
+      a religion, রায় is a verdict, হক is an entitlement). So "রুবেল ৫০০ টাকা
+      নিয়েছে", one unadorned name with nothing around it, goes public.
 
-      **This matters most right now because the next task is to drive citizens
-      here for the first time.** Every previous visitor was an office. The gap
-      has been harmless while nobody files; it stops being harmless the day
-      variant C works. Cheapest honest fix is a holding state for new reports
-      plus a crude Bangla/English name heuristic on `narrative` at submit, which
-      does not need to be clever to be worth having.
+      That is the accepted trade, not an oversight: the alternative is holding
+      everything, which rebuilds the unstaffed queue migration `0010` deleted and
+      guarantees the counter reads zero forever. The backstop is the
+      `names_person` flag breaker, which hides a report at two flags.
 
-      Already done in the meantime: the campaign copy no longer promises that
-      names are never published. See the note in `campaign-citizens.md`.
+      **What would actually change this is data, not tuning.** `npm run
+      eval:names` is 17 hold cases and 20 pass cases, all hand-written by a model
+      that has never seen a Somossha report. Once real narratives exist, re-derive
+      the lists from them and re-run. Do not widen `NAME_WORD` on intuition
+      before then; every entry added without a pass case behind it is a false
+      alarm waiting for an honest reporter.
 
 ---
 
 ## Waiting on the operator
 
-These are decisions only he can make. The first one is overdue.
+These are decisions only he can make. The first one blocks admin sign-in.
 
-- [ ] **`developer@pliho.com` is still hardcoded in the app.** Confirmed still
-      live 2026-09-02: `lib/admin-auth.ts:29` sets
-      `ADMIN_FACTOR_EMAIL = 'developer@pliho.com'`, and admin sign-in mails that
-      address as the second factor **through this project's own Resend account**,
-      which holds both `somossha.me` and `pliho.com`. It is also printed in
-      `lib/admin-auth.ts:80`, referenced in `lib/ratelimit.ts:46`, baked into
-      `supabase/migrations/0021_admin_portal.sql:4`, and named in
-      `app/xtx/BrandScene.tsx:14`.
+- [ ] **Old reply tokens are sitting in `mail_inbound.body_text` in the clear,
+      and they do not expire.** New mail is stripped as of 2026-09-03, in the
+      worker and again at `/api/inbound`. Rows already stored were not touched.
 
-      This is the firewall violation the whole opsec rule exists to prevent: a
-      real-name domain and an anonymous one in one billing relationship, joined
-      by a live code path. It was written up as a known violation in session 22
-      and has survived every session since, which is the reason it is now at the
-      top of this file rather than in the gaps section.
+      Sign-in links in there are harmless — they expired 30 minutes after they
+      were sent. **Reply tokens are not**: they are single-use bearer
+      credentials with no expiry, they let the holder post an official reply on
+      a report page in an office's name, and any office that quoted our notice
+      underneath its answer put one in that column. Clean them with the same
+      shape the code now uses:
 
-      It needs a decision before it can be fixed, which is why it sits here: the
-      second factor has to become an address on a clean domain he controls. A
-      second `somossha.me` address is the obvious move but weakens the factor,
-      since both would then route through the same inbound worker to the same
-      forwarding address. Removing the second factor entirely is the other honest
-      option. Either way the migration comment and `BrandScene.tsx` need the same
-      edit, so this is one decision and about five mechanical changes.
+          update public.mail_inbound
+             set body_text = regexp_replace(body_text, '([?&]t=)[A-Za-z0-9_-]{43}', '\1[redacted]', 'g')
+           where body_text ~ '[?&]t=[A-Za-z0-9_-]{43}';
+
+      Then check `reply_tokens` for unused rows belonging to reports whose
+      office has already replied by other means, and consider invalidating them.
+      **Deploy the worker before running this**, or the next reply re-adds one.
+
+- [ ] **Deploy the updated inbound worker.** `workers/inbound-email.js` is
+      pasted into the Cloudflare dashboard by hand, so the redaction above is
+      not live until someone does that. The `/api/inbound` half ships with the
+      next Vercel deploy and covers the gap in the meantime, which is exactly
+      why the strip is written in both places.
+
+- [ ] **One Resend account still covers both domains.** The code path is closed
+      but the account is not: a single API key and a single billing record hold
+      `somossha.me` and `pliho.com` together, which is the joint the firewall
+      exists to prevent. Nothing in the app references the real-name domain any
+      more, so this is no longer a live leak in a request — it is a leak in a
+      vendor's records, available to anyone who subpoenas or breaches them.
+
+      Fixing it means a second Resend account created fresh, paid separately,
+      under an address that is not tied to the real name — the same standard the
+      Vercel and Supabase accounts already meet.
 
 - [ ] **Whether to run more cold outreach at all.** The BAIRA campaign reached
       2,711 agencies and the press round reached nine outlets. Resend's AUP
@@ -151,9 +164,13 @@ These are decisions only he can make. The first one is overdue.
 - [ ] **`traffic_daily` grants `DELETE`/`UPDATE`/`TRUNCATE` to anon.** Not
       exploitable, it is a non-updatable view and Postgres refuses at `55000`
       before RLS is consulted. Tidy when convenient.
-- [ ] **`review_note` and `reviewed_at` on `reports` are anon-readable.** Both
-      null today. Never write anything into a review note that should not be
-      public, or revoke the column grant.
+- [ ] **`review_note` and `reviewed_at` on `reports` are anon-readable.** No
+      longer null in theory: `npm run held -- --drop` writes the operator's
+      stated reason there. That tool is careful to record only the reason and
+      never the matched text, but the constraint is now load-bearing rather than
+      academic — a note reading "names the UNO of X" republishes what withholding
+      the report was meant to suppress. Keep notes about the *rule*, not the
+      content, or revoke the column grant.
 - [ ] **Nonce-based CSP.** `script-src` still carries `'unsafe-inline'`, the
       standard Next.js tradeoff and the only remaining header weakness.
 - [ ] **The 14 hard-bounced upazila offices need new addresses, not a resend.**

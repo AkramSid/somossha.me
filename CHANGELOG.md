@@ -13,6 +13,113 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 27, 2026-09-03
+
+**The editorial-diligence defence exists in code now, and the app no longer
+mails a real-name domain.**
+
+### A report that looks like it names a person no longer publishes itself
+
+Since migration `0010` a filed report was public the instant it was inserted,
+with no human in the loop and no detection of any kind. Under Cyber Security
+Ordinance 2025 s.25 that exposure sits on the operator personally, not on the
+reporter. It had been harmless only because nobody had ever filed — and the
+next task on the list is to send citizens here for the first time.
+
+`lib/model/names.ts` now runs at submit. If it finds a probable personal name
+the report is written `state='unverified'` and everything else publishes
+instantly. **This needed no migration**, which is the interesting part: the
+holding state predates `0010`, every published policy in `0011` already
+excludes it by name, the flag trigger already refuses to lift it, and `/track`
+already had a `stateHeld` string and a legend row for it. The entire held-report
+surface was already built with nothing capable of producing the state.
+
+The gate writes through the service role, because `state` is deliberately not
+in anon's insert grant. That makes it **fail closed** — the opposite call from
+`writeSeverity()`, which is best-effort. A missing service-role key there costs
+a ranking; here it would cost the operator the legal defence, so a submit that
+cannot reach the admin client is refused rather than published.
+
+**The heuristic is tuned for precision and lets a bare given name through.**
+Every rule demands two pieces of evidence, because one lexicon hit means
+nothing in this corpus — সরকার is the government, ইসলাম is a religion, রায় is a
+verdict, হক is an entitlement. Holding everything was the alternative and it
+rebuilds the unstaffed queue `0010` deleted, which guarantees the counter reads
+zero forever. `npm run eval:names` fixes the trade in place: any miss fails the
+run, false alarms get a budget of three.
+
+`npm run held` is the console — list, read, publish, or drop with a reason. It
+is a script and not a page for the same reason `npm run flags` is, only more
+so: that tool decides whether an accusation *stays* visible, this one decides
+whether one *becomes* visible. There is no `--publish-all`, and it cannot edit
+a citizen's words — a ledger that rewrites complaints before publishing them is
+not a record of what people said.
+
+Wiring the UI turned up **a live false statement to every reporter**: the submit
+confirmation had been promising "no figure enters the public ledger until that
+review is complete" since the day `0010` removed the review. `TODO.md` had
+recorded two *code comments* making that claim being corrected and missed the
+one a citizen actually reads.
+
+### The firewall violation open since session 22 is closed in the code
+
+The admin second factor mailed `developer@pliho.com` — a real-name domain and an
+anonymous one joined by a live code path inside one Resend account. Both links
+now go to `ops@somossha.me`.
+
+**It stopped being a second factor, and admitting that is the change.** The
+first replacement was `admin@somossha.me`, which forwarded to the same mailbox
+as `ops@`. That is the appearance of a second inbox without the fact of one, and
+it cost a hand-made Cloudflare route that would have made sign-in *impossible*
+rather than weaker if anyone forgot to create it. Collapsing to `ops@` removed
+the route and changed the security not at all — which is the tell that the extra
+address had never been buying anything. The claim "a single compromised inbox is
+not enough" is retired rather than reworded. What survives: two distinct
+30-minute tokens, so one link leaked alone is not a session. Against anyone
+holding the mailbox, nothing.
+
+### Moving the sign-in to ops@ surfaced a live credential leak that predated it
+
+Mail to `ops@` is recorded by the inbound worker into `mail_inbound.body_text`.
+So the sign-in link mailed there was written to the database verbatim, breaking
+the rule both token tables rest on: only a SHA-256 is ever stored, and the raw
+value "exists in exactly one place, the email it was sent in."
+
+**The worse case was already running and had nothing to do with the admin
+portal.** An office answering a right-of-reply notice normally quotes the
+original underneath its answer, and that original carries the reply token — a
+single-use bearer credential that **never expires** and lets its holder publish
+an official reply in that office's name. Every such reply has been storing one.
+
+Stripped now by shape, `?t=` followed by 43 base64url characters, in
+`workers/inbound-email.js` and again in `app/api/inbound/route.ts`. The
+duplication is deliberate: the worker is pasted into a Cloudflare dashboard by
+hand, so its deployed copy can be older than the repo, and the endpoint is the
+boundary that actually writes the row.
+
+Existing rows were not rewritten. The SQL is in `TODO.md`, and it matters for
+the reply tokens rather than the sign-in links, which expired in 30 minutes.
+
+**The generalisable lesson**, and it is the third silent failure of this kind
+this project has had: *"the raw value exists in exactly one place" is a claim
+about every path that writes, not only about the path that mints.* Mailing a
+credential to an address the system also ingests closes that loop, and nothing
+reports it.
+
+**Still open, and it is the account rather than the code:** one API key and one
+billing record hold both domains. Not a leak in a request any more, but a leak
+in a vendor's records.
+
+### The bounce record in the handoff was stale
+
+`SESSION_CONTEXT.md` §2 said the 14 hard bounces were "still not re-sendable".
+Commit `33a46f6` landed after that handoff and added `retryable()`, so a bounced
+slug is reconsidered — but only at an address that differs from the one that
+bounced. What is missing is 14 better addresses, not code. `TODO.md` had this
+right; the handoff did not.
+
+---
+
 ## Session 26, 2026-09-02
 
 **The campaign reached 367 offices, not 486, and the site has never once been

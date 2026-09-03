@@ -1,12 +1,12 @@
-# Session handoff: 2026-09-02 (sessions 25 and 26)
+# Session handoff: 2026-09-03 (session 27)
 
-Nine commits across two sessions, all pushed, deploy `READY` on `c0ac7ba`. Two
-migrations (`0027`, `0028`), three civil-society letters sent, the outreach
-record corrected, and the first measurement this project has ever had of whether
-a campaign produces anything.
+One session, no migrations, three new files. The legal gap at the top of
+`TODO.md` is closed, the `pliho.com` firewall breach is out of the code path,
+and a credential leak nobody was looking for turned up on the way.
 
-Session 24's handoff is at `docs/handoffs/SESSION_CONTEXT_24.md` and still holds
-the detail on the mail pipeline, the backups and the two campaigns.
+Session 26's handoff is at `docs/handoffs/SESSION_CONTEXT_26.md` and still holds
+the campaign numbers and the funnel design in full. Session 24's is the one to
+read for the mail pipeline and the backups.
 
 **Read `TODO.md` first.** It is what is not done, ordered by cost of leaving it.
 `CHANGELOG.md` is what each session bought. `docs/AUTOPILOT.md` is the mail
@@ -16,78 +16,119 @@ which belongs to a different project and shares nothing with this one.
 
 ---
 
-## 1. The one number that matters
+## 1. Two things need a human before any of this is real
 
-**57 Bangladeshi humans have ever visited this site**, about one page each.
-Total traffic is 173 visitors and 357 hits over four days, but the largest
-source is the US at 79 visitors and the AU/SG/NZ/IE clusters at 7-8 hits each
-read as crawlers. It is decaying: 182 → 113 → 47 → 15.
+Neither is code. Both are in `TODO.md` with the specifics.
 
-The line that stood here for two sessions, "this is not a marketing problem",
-was checked and is **false**. It inferred from one report that visitors decline
-to file. They were never asked. All 3,197 letters went to the party being
-watched, 486 upazila offices and 2,711 recruiting agencies, and an office does
-not file a complaint about itself. The 11 press pitches were the only
-citizen-facing channel and none produced coverage.
+1. **Redeploy the inbound email worker.** `workers/inbound-email.js` is pasted
+   into the Cloudflare dashboard by hand, and the token redaction added this
+   session is not live until someone does that.
+2. **Then run the cleanup SQL over `mail_inbound`.** In that order — deploy
+   first, or the next office reply writes a fresh token straight back in.
 
-**Nothing can be concluded about demand from 57 one-page visits.** Do not treat
-the empty ledger as evidence either way, and do not redesign the product on the
-strength of it.
+## 2. The leak, because it is the thing most likely to be forgotten
 
-## 2. What is true about the campaign now
+Everything arriving at `ops@somossha.me` is recorded by the worker into
+`mail_inbound.body_text`, verbatim. Two bearer credentials travel that path.
 
-`367 delivered, 14 bounced, 105 unknowable`, against 509 upazilas. Not 486.
+The admin sign-in links do now, because both halves were moved to `ops@` this
+session. Those expire in 30 minutes, so in retrospect they are the harmless one.
 
-The tracker had recorded what the API accepted rather than what was delivered,
-so 14 hard bounces read as `sent`. They are now labelled, which makes them
-findable, and they are **still not re-sendable**: `send-batch.mjs:141` skips any
-slug present in the tracker regardless of state. Requeueing needs addresses from
-`scripts/find-uno.mjs` and a change to that check. It is a decision about
-writing to a government office twice, not a cleanup.
+**Reply tokens are the real one and this predates the change.** An office
+answering a right-of-reply notice quotes our original underneath its answer, and
+the original carries its reply token — single-use, **no expiry**, and it lets
+whoever holds it publish an official reply in that office's name. Every office
+reply received so far has stored one in a readable column.
 
-The 105 are ZeptoMail and keep `sent` rather than a guess. Opaque ids,
-send-only token, trial closed. There is no path to their delivery state from
-here, and an absence of evidence should never be promoted to evidence.
+`mail_inbound` is RLS-locked and not exported, so this was never public. The
+exposure is a dump, a backup, or a read-only leak. Stripped now by shape (`?t=`
+plus 43 base64url characters) in the worker **and** at `app/api/inbound`, twice
+on purpose because the worker's deployed copy can lag the repo.
 
-## 3. The funnel, and the constraint that shaped it
+The lesson is worth more than the fix: *"the raw value exists in exactly one
+place" is a claim about every path that writes, not only the path that mints.*
+Mailing a credential to an address the system also ingests closes that loop and
+nothing reports it. Fourth silent failure of this shape in this project.
 
-Migration `0028`, read with `npm run funnel`. `?src=` on an inbound link, held
-in sessionStorage, counted as `land`, `report` and `filed`. `filed` is written
-server-side on a confirmed insert, so it is the only step a browser cannot lie
-about.
+## 3. A report that names a person no longer publishes itself
 
-**It carries no visitor identity and that is deliberate.** The obvious build
-joins the per-day visitor hash to the pages it touched, which yields a table
-saying "this visitor opened the form, and minutes later a report was filed", on
-a site whose promise is that nobody can work out who filed. There is no hash, no
-session, no path, no timestamp finer than a day. The steps are independent
-counters. A drop-off is a ratio, never a journey. Do not "improve" this by
-adding a join.
+`lib/model/names.ts` runs at submit. A probable personal name lands in
+`state='unverified'`; everything else still publishes instantly. **No migration
+was needed** — the holding state predates `0010`, every published policy already
+excludes it, and `/track` already had the string and the legend row. The whole
+surface existed with nothing able to produce the state.
 
-**Every future outreach link must carry `?src=` or it is invisible.** It cannot
-be applied backwards, which is why the 3,197 letters already sent are
-untraceable permanently.
+The gate **fails closed**: `state` is not in anon's insert grant, so a held
+report must be written by the service role, and a submit that cannot reach that
+client is refused rather than published. Deliberately the opposite call from
+`writeSeverity()`, which is best-effort.
 
-## 4. What is waiting on a decision
+**It is tuned to miss a bare given name, and that is the trade.** Every rule
+needs two pieces of evidence, because one lexicon hit is noise here: সরকার is
+the government, ইসলাম is a religion, রায় is a verdict, হক is an entitlement.
+Holding everything rebuilds the unstaffed queue `0010` deleted. The
+`names_person` flag breaker at two is the second line.
+
+`npm run eval:names` holds this in place: 17 hold cases where any miss fails the
+run, 20 pass cases with a budget of three. Currently 100% and 0%. **The cases
+are hand-written and no real report has ever been seen** — re-derive the lists
+from actual narratives before widening them on intuition.
+
+`npm run held` is the console: list, read, publish, or drop with a reason. No
+`--publish-all`, and it cannot edit a citizen's words.
+
+Wiring the UI turned up a live false statement to every reporter: the submit
+confirmation had promised "no figure enters the public ledger until that review
+is complete" since the day `0010` removed the review.
+
+## 4. The firewall breach is out of the code, the account is not
+
+The admin second factor mailed `developer@pliho.com` since session 22. Both
+links now go to `ops@somossha.me`.
+
+**It is no longer a second factor and the docs say so.** It was briefly
+`admin@somossha.me`, which forwarded to the same mailbox — the appearance of a
+second inbox without the fact of one, bought with a hand-made Cloudflare route
+that would have made sign-in impossible if anyone forgot it. Collapsing to
+`ops@` removed the route and changed the security not at all. What survives:
+two distinct 30-minute tokens, so one leaked link is not a session. Against
+anyone holding the mailbox, nothing.
+
+**Still open:** one Resend account, one API key and one billing record cover
+both `somossha.me` and `pliho.com`. Not a leak in a request any more — a leak in
+a vendor's records. It is the last known joint to the operator's real name.
+
+## 5. What is waiting on a decision
 
 - **The ASK letter.** Still `drafted`. `info@askbd.org` hard bounced; the only
   other verified address is `ask@citechco.net`, on a third-party domain.
   Recommended skipping, never confirmed.
-- **The 14 bounced offices.** See section 2.
+- **The 14 bounced offices.** The retry path exists, 14 replacement addresses do
+  not. `retryable()` reconsiders a bounced slug only at an address that differs
+  from the one that bounced, so re-running the batch unchanged sends nothing.
 - **Which accounts the citizen campaign posts from.** Copy is written and
   unposted at `~/second-brain/raw/Somossha Outreach/campaign-citizens.md`.
   Anonymous operation constrains this and paid acquisition is effectively closed,
   since a payment card de-anonymises the operator.
 
-## 5. If you do one thing next
+## 6. If you do one thing next
 
-Post variant C from the campaign file: two-line replies under people already
-complaining about an office, for a week, before any broad post.
+Post variant C. Two-line replies under people already complaining about an
+office, for a week, before any broad post.
 
-That traffic is motivated, which is exactly what makes it worth spending first.
-It answers the one open question about the product, whether a determined person
-finishes a 23-field form on a phone, and `npm run funnel` will show it. Posting
-broadly first returns a zero that cannot distinguish a wrong audience from a
-form nobody can finish, and burns the groups to learn nothing.
+Use **C2** for the first few days — a new Reddit account dropping a bare link
+reads as spam to the automod and may never appear. C2 has no link, which costs
+the attribution: those arrivals count as `direct`. Switch to C the moment a link
+sticks.
+
+That traffic is motivated, which is what makes it worth spending first. It
+answers the one open question about the product, whether a determined person
+finishes the form on a phone. **The form is ~30 fields across six steps**, only
+about 11 required — read a low ratio against that before reading it as no demand.
+
+**Read `filed/report`, not `filed/land`.** The beacon derives its step from the
+pathname, so a visitor landing on `/report?src=…` is counted at both steps in
+one request. For any variant that links to the form, land→report is 100% by
+construction and carries no information.
 
 Expect it to be slow. 367 offices got a letter and not one replied.

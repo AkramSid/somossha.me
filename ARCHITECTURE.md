@@ -73,6 +73,7 @@ lib/
   model/               report, report-errors, ledger, severity, transparency, patterns, contact
                        service.ts       the 4x5 grid, rates, and the charter gap
                        service-log.ts   the schema for a no-accusation visit
+                       names.ts         does this text name a person; lists and adjacency, no model
   search/              Bangla-aware normalisation, BM25 + fuzzy expansion
   evidence.ts          magic-byte sniff, re-encode, EXIF strip, watermark (+ bundled font)
   qr.ts                QR encoder (verified by npm run verify)
@@ -95,6 +96,9 @@ scripts/
   doc-extract.mjs      anydoc → Gemini → out/ai/, for PUBLIC documents only
   office-audit.mjs     naming problems in the office registry; reports, never edits
   search-eval.mjs      51 real queries, the office each means; no model, no network
+  names-eval.mjs       17 reports that must be held, 20 that must publish; a miss fails
+  held.mjs             the pre-publication hold: list, read, publish, or drop with a reason
+  flags.mjs            uphold or dismiss a flag; the archive of everything pulled
   alias-fix.mjs        proposes aliases, keeps only those the benchmark accepts
   backfill-severity.mjs recompute severity across rows already filed
   rotate.sh            rotate the app secrets
@@ -797,8 +801,9 @@ to a Bangladeshi officer; an English one is less likely to be accepted, not more
 
 ## Moderation: publish-then-verify
 
-Reports publish immediately. There is no reviewer, and a queue nobody staffs does
-not protect anyone; it guarantees the counter reads zero forever.
+Reports publish immediately, with one exception. There is no general reviewer,
+and a queue nobody staffs does not protect anyone; it guarantees the counter
+reads zero forever.
 
 Pre-publish review was not only about quality, though. It was the **editorial
 diligence defence**: liability sits on the operator, and the no-names/no-faces
@@ -807,11 +812,59 @@ rules were enforced there. So the control moved rather than disappearing.
 | Layer | Mechanism |
 |---|---|
 | Pre-publication | magic bytes, forced re-encode, EXIF stripped, rate limits |
+| Names | `lib/model/names.ts` at submit. A probable personal name lands in `unverified` instead of publishing |
 | Truth | corroborate / dispute |
 | Harm | one-click flag with evidence, public |
 | Enforcement | a `FOR EACH ROW` trigger pulls the report when a reason crosses its threshold |
-| Review | `npm run flags`, an operator script. Upholds or dismisses, and the trigger recomputes |
+| Review | `npm run flags` and `npm run held`, operator scripts. Uphold, dismiss, publish, or drop |
 | Retention | `npm run flags -- --pulled`, the archive of everything currently down, grouped by kind |
+
+### The one thing that does not publish immediately is a name
+
+Added 2026-09-03, and it is the narrowest possible reading of "pre-publish
+review" on purpose. A report whose text looks like it names a person is written
+`state='unverified'`; everything else is public the moment it is inserted.
+
+**It needed no migration.** `unverified` predates `0010`, every published
+policy in `0011` already excludes it by listing
+`('documented','corroborated','replied')` explicitly, `apply_flags` already
+says "only lift the hide automatically — a report a human moved to
+`unverified` stays there", and `/track` already had a `stateHeld` string and a
+legend row. The whole held-report surface existed with nothing able to produce
+the state.
+
+**The gate fails closed, which is the opposite call from `writeSeverity()`.**
+`state` is deliberately absent from anon's insert grant, so a held report has
+to be written by the service role. If that client is unavailable the submit is
+*refused* rather than published. Severity is best-effort because losing it
+costs a ranking; losing this costs the operator the s.25 defence.
+
+**Precision over recall, deliberately.** Every rule wants two pieces of
+evidence — an honorific next to a word, a `নাম`/`name` declaration, or two
+lexicon entries adjacent. A lone lexicon hit is noise in this corpus: সরকার is
+the government, ইসলাম is a religion, রায় is a verdict, হক is an entitlement,
+দাস is a servant, আলম is the world. `কর` and `লাল` are excluded outright. The
+consequence is that one unadorned given name publishes, and the `names_person`
+breaker at two flags is the second line rather than the first.
+
+The rules are lists and adjacency only. No model, no network — `key-guard.mjs`
+fails the build if an AI client appears under `lib/`, and this file lives there.
+
+`npm run eval:names` holds the trade in place: 17 hold cases where any single
+miss fails the run, and 20 pass cases built from the collisions above with a
+budget of three. The cases are hand-written and no real report has been seen
+yet, so the lists should be re-derived from actual narratives rather than
+widened on intuition.
+
+`npm run held` lists, reads, publishes, or drops. There is no `--publish-all`
+and it cannot edit a citizen's words. A `--drop` requires a written reason, and
+that reason goes into `review_note`, which anon can read — so it records the
+rule that was applied, never the text that tripped it.
+
+The reporter is told which of the two happened, and the held message states the
+published-content rule without quoting the matched span. Telling someone
+exactly which words tripped a detector turns the confirmation screen into an
+oracle for getting a name past it.
 
 ### The breaker had no off switch until session 18
 
@@ -891,9 +944,9 @@ afford to make true. A dashboard that can only READ traffic and outreach
 figures does not carry that exposure, so it gets to exist as a web page where
 the moderation tool deliberately does not.
 
-**No password. Two inboxes, one circuit.** Signing in mails a link to
-`ops@somossha.me` and a separate approval link to `developer@pliho.com`.
-Neither is a decoy: BOTH must be clicked within 30 minutes before either one
+**No password. Two tokens, one inbox.** Signing in mails a link and a separate
+approval link, both to `ops@somossha.me`. Neither is a decoy: BOTH must be
+clicked within 30 minutes before either one
 opens the dashboard, and whichever click lands second is the one that mints
 the session, in whatever browser that click happens in. A session lasts 30
 days, so this two-click check happens roughly monthly -- the "2FA once a
@@ -2288,8 +2341,11 @@ Adding a moderation action there later is a security-model decision, not a
 feature request.
 
 **No address on a public sign-in page.** `login`, `verify/waiting` and
-`verify/invalid` are reachable without a token by anyone; neither
-`ops@somossha.me` nor `developer@pliho.com` is ever printed on them.
+`verify/invalid` are reachable without a token by anyone, and `ops@somossha.me`
+is never printed on them. Now that both links go to that one address the A/B
+labels matter more rather than less: the diagram's two nodes are two tokens, not
+two inboxes, and labelling them would announce that a single mailbox is the
+entire gate.
 
 ## Infrastructure
 
@@ -2396,14 +2452,54 @@ generator to re-run. Verified by sha256 before the move.
 
 **The Resend account is shared with `pliho.com`, and this is a firewall
 violation.** `GET /domains` returns both `somossha.me` and `pliho.com` verified
-under one account, one API key, one billing record. Separately,
-`lib/admin-auth.ts:29` hardcodes `ADMIN_FACTOR_EMAIL = 'developer@pliho.com'` and
-line 67 prints that address into the body of an outgoing email, so every admin
-sign-in mails a `pliho.com` address through this project's provider. Both
-providers log recipient addresses. Per the project's firewall rule, a shared
-account or email address between Somossha and a real-name-registered project
-de-anonymises the operator, this is the same exposure class as the shared
-Cloudflare nameservers, and it is currently live. Unresolved.
+under one account, one API key, one billing record. Both providers log recipient
+addresses. Per the project's firewall rule, a shared account or email address
+between Somossha and a real-name-registered project de-anonymises the operator,
+and this is the same exposure class as the shared Cloudflare nameservers.
+
+**The code path is closed as of 2026-09-03; the account is not.** The worse half
+of this was that `ADMIN_FACTOR_EMAIL` hardcoded `developer@pliho.com` and printed
+it into the body of an outgoing message, so every admin sign-in mailed a
+real-name domain through this project's own provider. That address is now
+`ops@somossha.me`, so no `pliho.com` recipient is generated by this codebase.
+
+**It is not a second factor any more, and calling it one was the mistake worth
+recording.** The first replacement was `admin@somossha.me`, which forwarded to
+the same mailbox as `ops@` — the appearance of a second inbox without the fact
+of one, plus a hand-made Cloudflare route that would have made sign-in
+impossible if anyone forgot to create it. Collapsing it to `ops@` removed a
+moving part and changed the security not at all, which is the tell that the
+extra address was never buying anything.
+
+What survives is worth stating exactly, because it is not zero: two distinct
+30-minute tokens, so a single link leaked on its own is not a session, and a
+stolen session cookie still expires into a fresh pair of clicks. Against anyone
+holding the mailbox it buys nothing. An anonymity leak is permanent; a weakened
+gate on a **read-only** dashboard that cannot moderate is not. Restoring a real
+factor needs a mailbox that is genuinely independent *and* on separately
+registered anonymous infrastructure — until then, do not spend a route on the
+illusion.
+
+**Moving the sign-in to `ops@` surfaced a live token leak that predated it.**
+Mail to `ops@` is recorded by the inbound worker into `mail_inbound.body_text`,
+so a sign-in link mailed there was written to the database verbatim — breaking
+the rule that only a SHA-256 is ever stored. The same path had been leaking
+something worse and for longer: an office replying to a right-of-reply notice
+usually quotes the original underneath, and that original carries the reply
+token, which is single-use and **never expires**. Both are stripped now by
+shape (`?t=` followed by 43 base64url characters) in `workers/inbound-email.js`
+and again in `app/api/inbound/route.ts`, because the worker is pasted into a
+Cloudflare dashboard by hand and its deployed copy may be older than the repo.
+
+The generalisable part: "the raw value exists in exactly one place" is a claim
+about every path that *writes*, not only about the path that *mints*. Mailing a
+credential to an address the system also ingests closes that loop silently.
+
+**Still unresolved: the account itself.** One Resend account, one API key and
+one billing record still cover both domains, which is why the ~200/day ceiling
+is shared (see *Mail* above) and why `lib/model/admin-mail.ts` can list the
+other project's mail. Splitting that needs a new provider account paid for
+separately, not a code change.
 
 ## The admin dashboard is one payload and no round trips
 
