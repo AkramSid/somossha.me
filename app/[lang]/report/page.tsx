@@ -149,7 +149,7 @@ export default function ReportPage() {
     go(to)
   }
 
-  if (result?.ok) return <Success id={result.id} mailed={result.mailed} evidence={result.evidence} evidenceErrors={result.evidenceErrors} lang={lang} />
+  if (result?.ok) return <Success id={result.id} mailed={result.mailed} evidence={result.evidence} evidenceErrors={result.evidenceErrors} held={result.held} lang={lang} />
 
   const err = (k: string) => (result && !result.ok ? result.errors[k]?.[0] : undefined)
 
@@ -500,8 +500,8 @@ function Num({ name, label, hint }: { name: string; label: string; hint?: string
 }
 
 function Success({
-  id, mailed, evidence, evidenceErrors, lang,
-}: { id: string; mailed: boolean; evidence: number; evidenceErrors: string[]; lang: Lang }) {
+  id, mailed, evidence, evidenceErrors, held, lang,
+}: { id: string; mailed: boolean; evidence: number; evidenceErrors: string[]; held: boolean; lang: Lang }) {
   const s = strings(lang)
   const f = fmt(lang)
   return (
@@ -538,7 +538,14 @@ function Success({
           {evidenceErrors.map((e, i) => <li key={i}>{e}</li>)}
         </ul>
       )}
-      <p className="text-ink-soft">{s.form.notPublished}</p>
+      {/* Two genuinely different outcomes, and the reporter has to be told
+          which one happened. This used to print one string claiming every
+          report is reviewed before publication, which stopped being true when
+          0010 removed review and was a false statement to every reporter
+          since. `held` is the only case where it is true. */}
+      <p className={held ? 'border-l-2 border-brand pl-4 text-ink-soft' : 'text-ink-soft'}>
+        {held ? s.form.heldReview : s.form.published}
+      </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href={path(lang, `/track?id=${id}`)} className="bg-brand px-5 py-3 font-medium text-white transition hover:bg-brand-deep">
           {s.form.viewReport}

@@ -2,6 +2,7 @@
 
 import { daysLost, deriveOutcome, reportSchema, takaLost, totalHours, type ReportInput } from '@/lib/model/report'
 import { fieldErrors } from '@/lib/model/report-errors'
+import { nameSuspects } from '@/lib/model/names'
 import { isLang, strings, type Lang } from '@/lib/i18n'
 import { contactEnabled, contactHash, seal } from '@/lib/model/contact'
 import { db } from '@/lib/db-write'
@@ -67,7 +68,7 @@ async function writeSeverity(id: string, r: ReportInput): Promise<void> {
 }
 
 export type SubmitResult =
-  | { ok: true; id: string; mailed: boolean; evidence: number; evidenceErrors: string[] }
+  | { ok: true; id: string; mailed: boolean; evidence: number; evidenceErrors: string[]; held: boolean }
   | { ok: false; errors: Record<string, string[]> }
 
 /**
@@ -166,7 +167,47 @@ export async function submitReport(
   const email = r.contactEmail
   const storeContact = email && contactEnabled()
 
-  const { error } = await db.from('reports').insert({
+  /**
+   * THE ONE PRE-PUBLICATION GATE. Everything else about this report publishes
+   * on insert; a report that looks like it names a person does not.
+   *
+   * `unverified` is not a new state. It is the pre-0010 holding state, it is
+   * already excluded from every published view and policy written since (the
+   * explicit `state in ('documented','corroborated','replied')` lists in 0011),
+   * and the flag trigger already says in as many words that "a report a human
+   * moved to 'unverified' stays there". So the hold needed no migration and
+   * carries no risk of a view forgetting to exclude it.
+   *
+   * See lib/model/names.ts for why this is lists rather than a model, and why
+   * it is tuned to miss a bare given name rather than to hold everything.
+   */
+  const suspects = nameSuspects({
+    narrative: r.narrative,
+    subject: r.subject,
+    officeDetail: r.officeDetail,
+    role: r.role,
+  })
+  const held = suspects.length > 0
+
+  /**
+   * A held report has to be written by the service role, because `state` is
+   * deliberately not in anon's insert grant and 0011's policy admits only
+   * `state = 'documented'`. That constraint is worth keeping exactly as it is:
+   * it is what stops a submitter choosing their own state.
+   *
+   * SO THIS FAILS CLOSED. If the heuristic found a name and there is no
+   * service-role key, the only ways forward are to publish the name or to
+   * refuse the report, and for a legal-exposure gate the answer has to be
+   * refuse. Note that this is the opposite call from writeSeverity() below,
+   * which is best-effort on purpose: a missing key there costs a report its
+   * ranking, which is recoverable. A missing key here would cost the operator
+   * the defence this whole gate exists to provide.
+   */
+  const writer = held ? admin : db
+  if (!writer) return { ok: false, errors: { narrative: [strings(lang).err.submitFailed] } }
+
+  const { error } = await writer.from('reports').insert({
+    ...(held ? { state: 'unverified' } : {}),
     id,
     division_id: r.division, district_id: r.district, upazila: r.upazila ?? null,
     office_id: r.officeId, office_detail: r.officeDetail ?? null, role: r.role ?? null,
@@ -195,11 +236,16 @@ export async function submitReport(
     evidence_kinds: r.evidenceKinds,
     contact_hash:   storeContact ? contactHash(email) : null,
     contact_sealed: storeContact ? seal(email) : null,
-    // state, confirms, disputes, resolved and severity_base are all omitted on
+    // confirms, disputes, resolved and severity_base are all omitted on
     // purpose. The column grants do not permit anon to set them and RLS rejects
     // the insert if they are present, which stops a reporter setting their own
-    // corroboration counts or severity. It is not a review gate: `state`
-    // defaults to `documented` and that is what the read policy publishes.
+    // corroboration counts or severity.
+    //
+    // `state` is omitted too on the ordinary path, and defaults to
+    // `documented`, which is what the read policy publishes. It is set above
+    // ONLY when the name heuristic held the report, and only then by the
+    // service role. Anon still cannot set it, so a submitter cannot choose to
+    // publish past the gate any more than they could before.
   })
 
   if (error) {
@@ -222,6 +268,46 @@ export async function submitReport(
     }).then(() => {}, () => {})
   }
 
+  /**
+   * A held report pages somebody, for the same reason a flag-pulled one does:
+   * `unverified` has no timer and no queue page, so without this it would sit
+   * invisible until someone thought to run a script. The difference is that
+   * this one is a citizen's complaint that has NOT been published, so the cost
+   * of nobody looking is a report silently lost rather than a report removed.
+   *
+   * Awaited inside try/catch, exactly as in the flag alert: an unawaited send
+   * races the serverless freeze and may never leave the process, and a mail
+   * outage must not turn a safely-stored report into an error for the reporter.
+   */
+  if (held) {
+    try {
+      await send({
+        identity: 'office',
+        to: process.env.SOMOSSHA_ALERT_EMAIL || 'ops@somossha.me',
+        subject: `⚠ Report held before publication (possible name): ${id}`,
+        text: [
+          `A report was held instead of published because it looks like it names a person.`,
+          `It is state='unverified', so it is invisible to the public and counts toward no figure.`,
+          ``,
+          `report:   ${id}  (${r.subject})`,
+          `office:   ${r.officeId} · ${r.district}`,
+          ``,
+          `What tripped it:`,
+          ...suspects.map(h => `  ${h.field}  [${h.rule}]  ${h.text}`),
+          ``,
+          `Read it, and then either publish it or leave it held:`,
+          `  npm run held -- --report ${id}`,
+          `  npm run held -- --publish ${id}      # after removing any name`,
+          ``,
+          `The heuristic is deliberately crude and this may well be a false`,
+          `positive. See lib/model/names.ts.`,
+        ].join('\n'),
+      })
+    } catch {
+      // best-effort; the report is already stored and already held regardless
+    }
+  }
+
   // Files are processed after the row exists, so a slow or failed upload can
   // never lose a report that the citizen has already written out.
   const files = filesFrom(form)
@@ -242,7 +328,7 @@ export async function submitReport(
     }
   }
 
-  return { ok: true, id, mailed, evidence: ev.attached, evidenceErrors: ev.errors }
+  return { ok: true, id, mailed, evidence: ev.attached, evidenceErrors: ev.errors, held }
 }
 
 type Parsed = typeof reportSchema._output
