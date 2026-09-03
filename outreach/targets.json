@@ -144,13 +144,13 @@
       "id": "ask",
       "channel": "org",
       "name": "Ain o Salish Kendra",
-      "contact": "info@askbd.org",
-      "contactNote": "general enquiries, verified on askbd.org/ask/contact 2026-09-01, alongside ask@citechco.net. Office: 2/16 Block-B, Lalmatia, Dhaka-1207. A search result also offered ed@askbd.org; it does NOT appear on their own contact page, so it is not used.",
+      "contact": "srcoordinator-an@askbd.org",
+      "contactNote": "Abu Ahmed Faijul Kabir, Information Officer and Senior Coordinator, Advocacy and Networking. Published by ASK on their own site at askbd.org/ask/information-officer, so this is not a guessed pattern address. Their designated public-enquiry role, which is the right door for a cold letter. Office: 2/16 Block-B, Lalmatia, Dhaka-1207. Tel +880-2-8100192. Not confirmed that Kabir is still personally in post, but the role mailbox is live.",
       "language": "bn",
       "why": "Legal aid and human rights, with documentation and public interest litigation. The ledger is evidence they could use.",
       "draft": "pitch-ask.txt",
       "status": "drafted",
-      "sendNote": "Sent 2026-09-02 to info@askbd.org and HARD BOUNCED, reason bad-mailbox, despite being published on askbd.org/ask/contact. The same page lists ask@citechco.net; that is the only other verified address and it is on a third-party domain, so it needs a decision before use. Do not guess a pattern address."
+      "sendNote": "Sent 2026-09-02 to info@askbd.org and HARD BOUNCED, reason bad-mailbox, despite being published on askbd.org/ask/contact. Re-addressed 2026-09-02 to srcoordinator-an@askbd.org, still DRAFTED and not yet sent. askbd.org has not moved: it runs on Google Workspace and the site is updated through 2026-08-30, so the bounce was one deleted mailbox rather than a dead domain. The domain is not catch-all, which is what makes a mailbox check meaningful: info@ answers 550 NoSuchUser while srcoordinator-an@ and ed@ both exist. ask@citechco.net is genuinely published by ASK, but citechco.net (Grameen CyberNet, an ISP) IS catch-all, so acceptance there proves nothing about whether a human reads it. Not worth the one shot. Fallbacks if this bounces too: ed@askbd.org, or the postal address."
     }
   ]
 }
