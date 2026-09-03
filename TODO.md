@@ -7,35 +7,85 @@ is finished, delete the line and put it in the changelog.
 
 ---
 
+## The legal gap, before anything drives traffic here
+
+- [ ] **There is no pre-publish review and nothing blocks a name.** Verified
+      2026-09-02. `reports.state` defaults to `documented` (`0010`) and the RLS
+      read policy publishes `documented` (`0011`), so a filed report is public
+      instantly with no human in the loop. Separately, `narrative` is free text
+      40-6000 chars, `officeDetail` 140 and `role` 60, and a grep for any name or
+      PII detection returns **zero hits**. The code comments say "Never a person";
+      they are comments, not checks.
+
+      Those two compound. No gate *and* no detection means the first name that
+      arrives publishes itself, and under Cyber Security Ordinance 2025 s.25 the
+      exposure lands on the operator personally. The project's own standing rules
+      call pre-publish review "the editorial-diligence defence, not a nicety", so
+      the defence the design assumed is currently not available.
+
+      **This matters most right now because the next task is to drive citizens
+      here for the first time.** Every previous visitor was an office. The gap
+      has been harmless while nobody files; it stops being harmless the day
+      variant C works. Cheapest honest fix is a holding state for new reports
+      plus a crude Bangla/English name heuristic on `narrative` at submit, which
+      does not need to be clever to be worth having.
+
+      Already done in the meantime: the campaign copy no longer promises that
+      names are never published. See the note in `campaign-citizens.md`.
+
+---
+
 ## Waiting on the operator
 
-Neither is work. Both are decisions only he can make.
+These are decisions only he can make. The first one is overdue.
+
+- [ ] **`developer@pliho.com` is still hardcoded in the app.** Confirmed still
+      live 2026-09-02: `lib/admin-auth.ts:29` sets
+      `ADMIN_FACTOR_EMAIL = 'developer@pliho.com'`, and admin sign-in mails that
+      address as the second factor **through this project's own Resend account**,
+      which holds both `somossha.me` and `pliho.com`. It is also printed in
+      `lib/admin-auth.ts:80`, referenced in `lib/ratelimit.ts:46`, baked into
+      `supabase/migrations/0021_admin_portal.sql:4`, and named in
+      `app/xtx/BrandScene.tsx:14`.
+
+      This is the firewall violation the whole opsec rule exists to prevent: a
+      real-name domain and an anonymous one in one billing relationship, joined
+      by a live code path. It was written up as a known violation in session 22
+      and has survived every session since, which is the reason it is now at the
+      top of this file rather than in the gaps section.
+
+      It needs a decision before it can be fixed, which is why it sits here: the
+      second factor has to become an address on a clean domain he controls. A
+      second `somossha.me` address is the obvious move but weakens the factor,
+      since both would then route through the same inbound worker to the same
+      forwarding address. Removing the second factor entirely is the other honest
+      option. Either way the migration comment and `BrandScene.tsx` need the same
+      edit, so this is one decision and about five mechanical changes.
 
 - [ ] **Whether to run more cold outreach at all.** The BAIRA campaign reached
       2,711 agencies and the press round reached nine outlets. Resend's AUP
       prohibits cold outreach to a scraped list, which is why `SendOpts.kind`
       now fences campaign mail off from the account that carries sign-in. The
       fence removes the risk; it does not answer the question.
-- [ ] **Offsite backups.** The nightly job writes to `~/somossha-backups`, on
-      the same disk as the data, which survives an accident and not a dead
-      laptop. `~/Library/Mobile Documents` is TCC-protected so launchd cannot
-      write there. Either grant the agent Full Disk Access or point `OFFSITE` at
-      R2. R2 is the better answer, since Cloudflare is already in the stack.
+- [ ] **Whether iCloud is an acceptable offsite target.** Unattended offsite now
+      works: Full Disk Access was granted after the 2026-09-01 failure and the
+      2026-09-02 nightly copied to iCloud at 03:10 on its own. So the
+      reliability problem is solved. What is left is a firewall question, which
+      is why this stays here rather than moving to the changelog. The archive
+      sits in the operator's **personal Apple account**, under the filename
+      `somossha-YYYY-MM-DD.tar.gz.enc`. Contents are AES-256 with the passphrase
+      only in the Keychain, so Apple cannot read it, but the filename alone ties
+      this project to his real name. R2 fixes that; nothing else does.
 
 ---
 
 ## Next session
 
-- [ ] **Read the three civil-society previews, then send.** TIB, BLAST and ASK
-      are drafted and previewed to ops@ as of 2026-09-02, status `drafted` in
-      `outreach/targets.json`. `npm run press -- --send` ships all three; name a
-      file to ship one. **They are one-shot**, so read them first.
-      Two judgement calls worth checking while reading. Each letter states
-      plainly that the ledger holds one entry, on the reasoning that they will
-      click and see it anyway and that the ask is their reach, not their
-      admiration. And the TIB letter opens by inviting them to say it duplicates
-      their own citizen-reporting work, which is honest but does hand them an
-      easy no.
+- [ ] **ASK is the only civil-society letter still unsent.** TIB and BLAST went
+      out 2026-09-02; `outreach/targets.json` shows Ain o Salish Kendra alone at
+      `drafted`. `info@askbd.org` hard bounced and the only other address on
+      record, `ask@citechco.net`, is on a third-party domain. Looking for a
+      current published address before spending the one-shot.
 - [ ] **The 22 BLAST district units, but only after head office answers.**
       Addresses are public in the form `<district>unit@blast.org.bd` and the
       letter to head office says outright that we have not written to them. That
@@ -63,15 +113,21 @@ Neither is work. Both are decisions only he can make.
       Nothing can be concluded about demand from 57 one-page visits. The site
       is not failing to convert an audience; there is no audience yet.
 - [ ] **Do not blame the form without evidence.** Checked 2026-09-02 and the
-      submission path is sound: `reports.state` defaults to `documented`, the
-      RLS read policy publishes `documented`, so a filed report is public
-      instantly with no review step in between. `/report` serves 200 in 0.42s
-      with every field rendering. The comment at `app/[lang]/report/actions.ts:76`
-      saying reports are "only readable once reviewed" is stale and untrue.
+      submission path works: `reports.state` defaults to `documented`, the RLS
+      read policy publishes `documented`, so a filed report is public instantly.
+      `/report` serves 200 in 0.42s with every field rendering. The two stale
+      comments in `actions.ts` that claimed reports are "only readable once
+      reviewed" have been corrected. That the path *works* is not the same as it
+      being *safe*; see the legal gap at the top of this file.
 
-      Open hypothesis, unmeasured: 23 fields across several steps is heavy on a
-      phone. There is no funnel instrumentation, so there is no evidence either
-      way, and adding some is cheap.
+      Open hypothesis, now measured on the input side: the form is **~30 fields
+      across six steps**, not the 23 previously assumed here, though only about
+      11 are genuinely required and the rest reveal themselves by category. The
+      heaviest single ask is the 40-character minimum on `narrative`. Funnel
+      instrumentation exists as of migration `0028`, so the output side is
+      answerable the moment motivated traffic arrives. Still no evidence either
+      way, and the point stands: do not redesign the form before `npm run funnel`
+      has seen a real cohort.
 
 ---
 
@@ -100,17 +156,47 @@ Neither is work. Both are decisions only he can make.
       public, or revoke the column grant.
 - [ ] **Nonce-based CSP.** `script-src` still carries `'unsafe-inline'`, the
       standard Next.js tradeoff and the only remaining header weakness.
-- [ ] **The 14 hard-bounced upazila offices.** Now carry `deliveryState:
-      "bounced"` in the tracker, so they are findable rather than merely lost.
-      Still skipped by every future run, because `send-batch.mjs` keys
-      idempotency on the slug being *present* (`send-batch.mjs:141`), not on its
-      state. Requeueing means new addresses from `scripts/find-uno.mjs` first,
-      then either dropping those rows or teaching the idempotency check to
-      reconsider a bounce. Re-contacting a government office is his call.
+- [ ] **The 14 hard-bounced upazila offices need new addresses, not a resend.**
+      `send-batch.mjs` no longer keys idempotency on mere presence: `retryable()`
+      reconsiders a slug whose `deliveryState` is `bounced`, but only when the
+      registry holds a **different** address than the one that bounced. A dry run
+      today reports `ready 0`, which is correct and is the whole point.
+
+      Diagnosed 2026-09-02, and it is narrower than it looked. `mopa.gov.bd` is
+      healthy: 296 of its 403 letters delivered, so this is 14 dead mailboxes
+      rather than a domain refusing us. But all 14 still carry the exact address
+      that bounced, none has an `emailAlt`, and `emailSource` shows each one came
+      from that upazila's own `/pages/officers` portal, so re-running
+      `find-uno.mjs` returns the same dead address. The portal publishes
+      mailboxes that do not exist.
+
+      The one technique that would work is an SMTP `RCPT TO` probe against
+      `lbmx.bcc.gov.bd` to find which candidate mailbox is real before spending a
+      send. **Not done, deliberately.** Every letter so far went out through
+      Resend, so probing would be the first direct connection from the operator's
+      own IP to government mail infrastructure, on an anonymously operated
+      project. That is his call, and it should probably not happen from home.
 - [ ] **105 ZeptoMail rows still read `sent`.** Not a claim they arrived, it is
       the absence of evidence either way: opaque ids, send-only token, trial
       closed. Left unguessed on purpose. So confirmed delivery across the
       campaign is 367 of 509 upazilas, not 486.
+
+- [ ] **509 is the wrong denominator, and it flatters the wrong way.** Of the 509
+      registry rows, 21 have no address at all, and **15 of those are Dhaka
+      metropolitan thanas** (kotwali, motijheel, gulshan, tejgaon, ramna and the
+      rest). Those are police thanas inside a city corporation, not upazilas, so
+      they have no Upazila Nirbahi Officer to write to and never will. The
+      remaining 6 are genuine gaps: kishoreganj-austagram, chandpur-hajiganj,
+      jhenaidah-kotchandpur, meherpur-gangni, bhola-bhola-sadar and
+      sunamganj-south-sunamganj.
+
+      So the addressable universe is about **494**, and 367 of 494 is a
+      meaningfully better reach figure than 367 of 509. Worth fixing before the
+      number is ever quoted publicly, because a denominator that includes offices
+      that cannot exist is the kind of error a hostile reader finds first. Two
+      more rows are blocked by address validation rather than missing:
+      `gopalganj-kashiani` and `gaibandha-phulchari` both carry malformed
+      addresses and were never sent.
 - [ ] **Bangla letters close `বিনীত,`** rather than a literal "Sincerely,".
       Deliberate, since an English word would read as a seam in an otherwise
       Bangla letter. Change it if he disagrees.

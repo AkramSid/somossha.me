@@ -216,9 +216,19 @@ never on the filesystem and never in this repository.
 preference.** `~/Library/Mobile Documents` is TCC-protected and launchd does not
 run with the Terminal's privileges, so the nightly job failed there with EPERM
 while a manual run succeeded. A backup that only works when run by hand is the
-backup you do not have. The iCloud copy is attempted and never fatal, so offsite
-happens on manual runs; for unattended offsite, give the agent Full Disk Access
-or point `OFFSITE` at R2.
+backup you do not have. The iCloud copy is attempted and never fatal.
+
+**Unattended offsite now works.** Full Disk Access was granted after the
+2026-09-01 run failed, and the 2026-09-02 nightly at 03:10 logged `copied to
+iCloud Drive (offsite)` without a human present. `~/.somossha/backup.log` holds
+both lines, one above the other, which is the clearest proof of the fix.
+
+Two caveats. TCC grants do not always survive an OS update or a move of the
+script, so if the log starts saying `NOT copied offsite` again, this is why.
+And iCloud is offsite but it is not a separate identity: the archive sits in the
+operator's personal Apple account, so the filename ties this project to his real
+name even though the contents are AES-256 and the passphrase never leaves the
+Keychain. R2 remains the better answer on that ground alone, not on reliability.
 
 **Run `--verify` occasionally.** A backup nobody can restore is not a backup.
 

@@ -1,6 +1,6 @@
 # Architecture: somossha.me
 
-*Current as of 2026-08-30.*
+*Current as of 2026-09-02.*
 
 ## Stack
 
@@ -32,7 +32,8 @@ app/[lang]/            every route, both languages prerendered
   page.tsx             victim count, three ledgers, live presence
   explore/             scatter, donut, bars, statistical patterns
   offices/             196 offices by branch + transparency index
-  report/              two-step submission form + server action
+  report/              six-step submission form + server action (~30 fields,
+                       ~11 of them required; the rest reveal by category)
   petition/            list, new (with report import), detail, filed PDF
   r/[id]/              public report, evidence, corroboration, ranking
   r/[id]/print/        submittable আবেদনপত্র with QR
@@ -99,7 +100,7 @@ scripts/
   rotate.sh            rotate the app secrets
 out/ai/                every extraction lands here for a human to check first
 assets/fonts/          Noto Sans, ASCII subset, for the evidence watermark
-supabase/migrations/   0001 → 0021
+supabase/migrations/   0001 → 0028
 ```
 
 ## The three ledgers
@@ -2834,6 +2835,13 @@ preference.** `~/Library/Mobile Documents` is TCC-protected and launchd does not
 run with the Terminal's privileges, so the nightly job failed there with EPERM
 while a manual run succeeded. A backup that only works when run by hand is the
 backup you do not have. The iCloud copy is attempted and never fatal.
+
+Full Disk Access was granted after the 2026-09-01 failure, so the offsite copy
+now happens unattended: the 2026-09-02 nightly logged it at 03:10. A TCC grant
+is not permanent, so `~/.somossha/backup.log` reverting to `NOT copied offsite`
+is the signal it lapsed. Note also that iCloud is offsite without being a
+separate identity, since the archive lands in the operator's personal Apple
+account under an obvious filename.
 
 `--verify` decrypts the newest archive and checks it unpacks, because a backup
 nobody can restore is not a backup.

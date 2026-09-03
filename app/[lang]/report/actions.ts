@@ -71,9 +71,11 @@ export type SubmitResult =
   | { ok: false; errors: Record<string, string[]> }
 
 /**
- * Six hex characters from the CSPRNG. Short enough to read down a phone line,
- * and, because reports are only readable once reviewed, guessing one gains an
- * attacker nothing that the public index does not already show.
+ * Six hex characters from the CSPRNG. Short enough to read down a phone line.
+ * Guessing one gains an attacker nothing the public index does not already
+ * show, because `state` defaults to `documented` and the read policy publishes
+ * `documented`: a filed report is public immediately, with no review in
+ * between. 24 bits is fine for that, and would not be if it gated anything.
  */
 function shortId(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(3)))
@@ -194,9 +196,10 @@ export async function submitReport(
     contact_hash:   storeContact ? contactHash(email) : null,
     contact_sealed: storeContact ? seal(email) : null,
     // state, confirms, disputes, resolved and severity_base are all omitted on
-    // purpose. The column grants do not permit anon to set them, and RLS rejects
-    // the insert if they are present, both are ways onto the public counter
-    // without passing review.
+    // purpose. The column grants do not permit anon to set them and RLS rejects
+    // the insert if they are present, which stops a reporter setting their own
+    // corroboration counts or severity. It is not a review gate: `state`
+    // defaults to `documented` and that is what the read policy publishes.
   })
 
   if (error) {
