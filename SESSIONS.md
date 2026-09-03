@@ -29,24 +29,27 @@ content.
 | 12 | 08/30 00:16 | 16.4 h | 14.8 h | 998 | 21 | +2,775 / -287 | +522 | 19,521 |
 | 13 | 08/31 15:03 | 4.3 h | 4.3 h | 302 | 8 | +2,512 / -696 | +96 | 20,827 |
 | 14 | 08/31 19:26 | 3.1 h | 3.1 h | 342 | 12 | +2,357 / -378 | +721 | 22,272 |
-| 15 | 09/01 11:32 | 6.5 h | 6.5 h | 585 | 29 | +2,233 / -134 | +1,138 | 23,302 |
+| 15 | 09/01 11:32 | 6.7 h | 6.7 h | 598 | 30 | +2,233 / -134 | +1,561 | 23,302 |
+| 16 | 09/01 21:22 | 3.2 h | 3.2 h | 324 | 10 | +388 / -33 | +646 | 23,442 |
+| 17 | 09/02 22:31 | 1.7 h | 1.7 h | 138 | 3 | +38 / -9 | +141 | 23,448 |
+| 18 | 09/03 08:33 | 2.2 h | 2.2 h | 207 | 3 | +774 / -39 | +486 | 23,835 |
 
 ## Totals
 
 | | |
 |---|---|
-| Sessions | 15 |
-| **Active, overlaps counted once** | **68.7 h** |
-| Sum of per-session active | 73.7 h |
-| Turns | 6,350 |
-| Commits | 200 of 214 in the repository |
+| Sessions | 18 |
+| **Active, overlaps counted once** | **76.0 h** |
+| Sum of per-session active | 81.0 h |
+| Turns | 7,032 |
+| Commits | 217 of 231 in the repository |
 | Outside a tracked session | 14 commit(s) |
-| Lines of code | 23,302 |
-| Lines of comment | 8,501 (27%) |
+| Lines of code | 23,835 |
+| Lines of comment | 9,003 (27%) |
 | Of that code, registry data | 1,214 |
-| Blank | 3,206 |
-| Source files | 221 |
-| Documentation | 4,805 lines |
+| Blank | 3,296 |
+| Source files | 227 |
+| Documentation | 5,915 lines |
 
 ## What the two time figures mean
 
