@@ -15,6 +15,11 @@
  * interruption resumes rather than sending twice. Re-sending an unsolicited
  * letter to a government office is the single worst failure this script can
  * have, worse than sending none.
+ *
+ * The one exception is a HARD BOUNCE, which means the office never received the
+ * letter, so a retry is a first delivery rather than a second contact. It is
+ * allowed only when the registry now holds a different address than the one
+ * that bounced. See `retryable` below.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { letterFor, LetterError } from '../lib/email/letter.ts'
@@ -28,7 +33,28 @@ const LOG = 'outreach/tracker.json'
 
 const rows = JSON.parse(readFileSync(LIST, 'utf8'))
 const log = existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : []
-const already = new Set(log.map(e => e.slug))
+
+/**
+ * Slug to the last thing we know about it. Keyed on the slug rather than held
+ * as a Set because a hard bounce means the office never received the letter,
+ * so it is the one state worth reconsidering.
+ */
+const seen = new Map(log.map(e => [e.slug, e]))
+
+/**
+ * A bounce is only worth retrying at a DIFFERENT address. Retrying the same one
+ * is a guaranteed second bounce, and repeated hard bounces to a domain spend
+ * sender reputation that the delivered 296 depend on. Checked 2026-09-02: all
+ * 14 bounced slugs still carry the address that bounced, so this returns false
+ * for every one of them today and nothing is resent until a new address is
+ * found. That is the intended behaviour, not a bug to work around.
+ */
+function retryable(row) {
+  const prev = seen.get(row.slug)
+  if (!prev) return true
+  if (prev.deliveryState !== 'bounced') return false
+  return Boolean(row.email) && row.email !== prev.to
+}
 
 const SAMPLE = {
   id: 'c861c4',
@@ -138,7 +164,7 @@ const problems = []
 const ready = []
 
 for (const row of rows) {
-  if (already.has(row.slug)) continue
+  if (!retryable(row)) continue
   if (!row.email) continue
   if (arg('only') && row.slug !== arg('only')) continue
 
@@ -167,7 +193,7 @@ for (const row of rows) {
   ready.push({ row, built })
 }
 
-console.log(`ready ${ready.length} | already sent ${already.size} | blocked ${problems.length}`)
+console.log(`ready ${ready.length} | already in tracker ${seen.size} | blocked ${problems.length}`)
 if (problems.length) {
   console.log('\nBLOCKED, not sent:')
   for (const [s, m] of problems.slice(0, 40)) console.log(`   ${s}: ${m}`)
