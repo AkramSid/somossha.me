@@ -3,13 +3,37 @@
  *
  * WHY THE LIST IS NOT BUILT FROM 514_Upozila_Election_Office.pdf. That file is
  * Appendix F of an Election Commission document and it is the wrong source
- * twice over. It lists 514 EC offices, of which 26 are city-corporation thanas
- * (Kotwali, Mohammadpur, Lalbagh and so on) that have no Upazila Nirbahi
- * Officer at all, so a letter addressed to "উপজেলা নির্বাহী অফিসার" there goes
- * to a post that does not exist. And its transliterations are damaged: a
- * find-and-replace has run through the file turning "thi"/"tha" into "Thana",
- * leaving Jhalokathi as "JhalokaThanai" and Mithapukur as "MeThanaapukur".
- * Matching it against the site's own registry recovered only 245 of 514 names.
+ * three times over. Re-read end to end on 2026-09-03; every count below was
+ * checked against the file rather than carried forward.
+ *
+ * It lists 514 EC offices, of which 26 are city-corporation thanas the file
+ * itself labels "Thana" rather than "Upozila" — 15 in Dhaka, 6 in Chittagong,
+ * 3 in Khulna, 2 in Rajshahi. None has an Upazila Nirbahi Officer, so a letter
+ * addressed to "উপজেলা নির্বাহী অফিসার" there goes to a post that does not
+ * exist.
+ *
+ * Its transliterations are damaged by a global replace of the substring "tha"
+ * with "Thana", which is worse than a typo because it also fires word-initially
+ * and mid-syllable: Pathorghata → "PaThanaorghata", Bishwanath →
+ * "BishwanaThana", Jagannathpur → "JagannaThanapur", Thakurgaon →
+ * "Thanaakurgaon", Thanchi → "Thanaanchi", Matlab South → "Matlab SouThana".
+ * Every name containing "tha" is corrupted and no name without it is, so the
+ * damage is invisible until you look for it. Matching against the site's own
+ * registry recovered only 245 of 514.
+ *
+ * And its own total does not hold: Khulna lists "Phultola Upozila" twice, so
+ * 514 double-counts. It is also organised into ten EC regions, including a
+ * "Faridpur Region" and a "Comilla Division" that are not administrative
+ * divisions, so its geography cannot be joined to lib/registry/geography.ts.
+ *
+ * It carries no email addresses, no officer designations and no phone numbers —
+ * office names only. So it cannot help with the 14 bounced offices either, which
+ * is the one outreach task still open.
+ *
+ * DO NOT read 514 against the 486 letters sent. They count different things and
+ * the denominators are unrelated: 509 upazilas in the registry, 488 of them
+ * with a real published address, 486 written to (two publish addresses that
+ * deliver to nobody). That 514 - 26 also equals 488 is a coincidence.
  *
  * lib/registry/upazilas.ts is authoritative, already Bangla-native, and already
  * carries the district ids the deep links need. It is the list.
