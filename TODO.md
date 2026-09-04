@@ -35,9 +35,51 @@ service role, which every published policy and view already excludes. See
 
 ---
 
+## The letter names the operator, and 367 offices already have it
+
+- [ ] **Resolve the signature block before any further letter goes out.**
+      `~/second-brain/raw/Somossha Outreach/UNO_Letter_Bangla.txt` introduces
+      both real names at line 23 as the people who built somossha.me, and signs
+      one of them at line 115. It went to 486 upazila offices between
+      2026-08-30 and 2026-09-01, 367 confirmed delivered.
+
+      **This is not a request to recall anything; it cannot be recalled.** It is
+      here because the entry above it spends real effort on a shared Resend
+      billing record while this breach is larger, already executed, and was
+      never a vendor problem. Keep the proportion straight when planning work:
+      the infrastructure joints are what is left of the firewall, not the whole
+      of it.
+
+      What is still open is every letter *after* this one — RTI applications,
+      the ASK letter, the 22 BLAST units, any resend to the 14 bounced offices.
+      Each is blocked on this, and the options are materially different: a role
+      signature carrying no name, a named person who accepts being the public
+      face, or a registered entity.
+
+      **RTI forces the question rather than allowing it.** An application under
+      §8(3) uses the prescribed Form ক, which asks for the applicant's name and
+      address, so "anonymous RTI" is not available. Either a real identity signs
+      the request, or an entity does, or RTI is not the lever. Decide that
+      before building any of the tooling below.
+
+---
+
 ## Waiting on the operator
 
-These are decisions only he can make. The first one blocks admin sign-in.
+These are decisions only he can make.
+
+- [ ] **Search the personal forwarding mailbox for 2026-08-30 → 2026-09-02.**
+      The zero-reply finding has one blind spot and this closes it. All 486
+      upazila letters went out between 2026-08-30T06:04Z and 2026-09-01T00:xxZ.
+      `mail_inbound` did not begin recording until 2026-09-01T17:20Z (`1b0d96a`)
+      and the first worker deployment carried the `message.raw` bug until
+      18:00Z (`622494d`). Cloudflare Email Routing was already forwarding `ops@`
+      to a personal Gmail throughout, so **a reply sent during the window was
+      delivered to that mailbox and left nothing in the database.**
+
+      So "nobody replied" is measured for everything after 2026-09-01T18:00Z and
+      inferred before it. Only the operator can read that inbox. If anything is
+      in there, the diagnosis below changes and so does the next campaign.
 
 - [ ] **Deploy the updated inbound worker, before the first right-of-reply
       notice goes out.** `workers/inbound-email.js` is pasted into the
@@ -109,6 +151,48 @@ These are decisions only he can make. The first one blocks admin sign-in.
       The queue is now genuinely empty: as of 2026-09-02 nothing has come back
       from a person, and the 30 rows in it were our own previews and machine
       reports. The next thing that appears there will mean something.
+- [ ] **Decide the escalation with the 367 silent offices, and do not repeat the
+      round that produced the silence.** Diagnosed 2026-09-03, four causes and
+      only the first is measurable:
+
+      *Deliverability.* 2,431 letters left in one hour from a domain registered
+      eight days earlier, with no warm-up, and 2,174 of 3,197 recipients are on
+      gmail.com. "Delivered" means an SMTP 250, which for Gmail includes the
+      spam folder. Open tracking is off by design, so inbox-versus-spam is
+      **unmeasurable** and will stay that way. Gmail was returning
+      `421 4.7.28 unusual rate of unsolicited mail` on the forward path in the
+      same period.
+
+      *The letter asks for things a UNO cannot grant* — assign an officer, post
+      responses, permit the URL on the notice board — and §5 then explicitly
+      releases him from any obligation, which makes silence the free option. It
+      carries no statutory instrument and no deadline, and it invites monitoring
+      of a page holding one report.
+
+      **Writing to every District Commissioner was considered and rejected**,
+      on three grounds: the signature block blocks it outright; a DC has no more
+      authority to adopt this than a UNO does; and the offer to volunteer trades
+      away anonymity irreversibly and makes the operator capturable.
+
+      **RTI is the lever that is left, and it is genuinely different** — it
+      carries a statutory deadline where the letters carried none. তথ্য অধিকার
+      আইন ২০০৯ §8(1) permits an application by email; §9(1) gives 20 working
+      days, 30 across multiple authorities, 10 to communicate a rejection;
+      silence is a **deemed refusal**, which is itself a publishable fact.
+      Appeal within 30 days, disposed in 15.
+
+      Read the enforcement honestly rather than as leverage: the fine is
+      Tk 100/day capped at Tk 10,000 after the 2026 amendment, and a prolonged
+      commissioner vacancy has reportedly left the appeal route non-functional.
+      The value is the deadline and the official answer, not the penalty.
+
+      The design if it proceeds: two questions per office producing an official
+      **টাকা** baseline and an official **দিন** baseline — both publishable
+      whether answered or refused, because a refusal is also a finding. Pilot
+      one district, ~10 offices, before any wave. It reuses `letterFor()` and
+      `mail_inbound`; what is new is an `rti_requests` table with a 20-working-
+      day deadline clock. **Blocked on the signature block above**, because
+      Form ক is a named application.
 - [ ] **Reach a citizen. No campaign ever has.** Measured 2026-09-02: **57
       Bangladeshi humans have ever visited**, about one page each. 173 visitors
       and 357 hits total, but the largest source is the US (79 visitors) and the
@@ -125,6 +209,38 @@ These are decisions only he can make. The first one blocks admin sign-in.
 
       Nothing can be concluded about demand from 57 one-page visits. The site
       is not failing to convert an audience; there is no audience yet.
+
+      **Printed paper is the first proposal aimed at citizens, and the useful
+      version of it is place-based, not person-based** (discussed 2026-09-03).
+      Mailing individuals is the weak form: there is no usable residential
+      address dataset for Bangladesh, household delivery is unreliable, printing
+      and postage at volume needs a vendor and therefore a payment trail — which
+      is the de-anonymisation the firewall exists to prevent — and an unsolicited
+      letter inviting complaints against government offices is alarming to
+      receive rather than persuasive.
+
+      The stronger form is a QR poster where people already queue with a
+      grievance: land office, sub-registry, passport office, and especially the
+      দলিল লেখক and photocopy shops beside them, which every applicant passes
+      through and which are private businesses rather than government premises.
+      A QR carries `?src=` natively, so each location is *better* attributed
+      than any link campaign.
+
+      **The print stack is already built and already tested for this.**
+      `lib/qr.ts` encodes and renders; `scripts/qr-verify.mjs` round-trips every
+      code through `jsQR` at both EC levels and in greyscale and pure
+      black-and-white, explicitly because the artifact gets photocopied in a
+      government office. The expensive part is done.
+
+      So the buildable piece is a **printable poster the site generates**, with
+      a per-district `?src=` baked into the QR, downloaded and printed by
+      whoever distributes it. That keeps the operator away from the printer, the
+      vendor, the payment and the physical location. **Its limit is honest and
+      disqualifying for now: it needs supporters, and there are zero.** Anyone
+      putting up posters today would be the operator, standing in a known place
+      near CCTV — a much larger exposure than any post. Build the generator
+      because it is cheap and reuses tested code; do not do the distribution
+      yourself.
 - [ ] **Do not blame the form without evidence.** Checked 2026-09-02 and the
       submission path works: `reports.state` defaults to `documented`, the RLS
       read policy publishes `documented`, so a filed report is public instantly.
