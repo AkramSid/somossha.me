@@ -44,17 +44,55 @@ import { BRAND, SITE } from './shell'
  * header already carries the address, the letterhead already carries the site,
  * and repeating both under every letter added two lines of furniture to the
  * end of the argument. The last thing a reader sees should be the sign-off.
+ *
+ * A BLOCK OF PIPE ROWS IS A TABLE. Markdown syntax, because the drafts are
+ * written as text and a letter that needs two columns should not need the
+ * author to write HTML. It exists for one argument these letters keep having to
+ * make in prose, which is who benefits and how: a citizen column beside an
+ * office column reads in one glance, where the same content as paragraphs asks
+ * the reader to hold both halves in their head. Tables are laid out with
+ * `<table>` and inline widths, not CSS grid or flex, because a government
+ * recipient is as likely to be on Outlook as anything else.
+ *
+ * A BLOCK THAT IS JUST `---` IS A DIVIDER. Bilingual letters run the Bangla
+ * through to its signature and then repeat the whole thing in English, and
+ * without a rule between them the second salutation reads as a continuation of
+ * the first letter. A line of prose announcing the translation costs a sentence
+ * and says nothing; a thin rule says the same thing silently.
  */
 
-const SERIF = "Georgia,'Times New Roman',Times,serif"
-const SERIF_BN = "'Noto Serif Bengali','Kohinoor Bangla','Bangla MN',Georgia,serif"
-const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+/**
+ * ONE STACK FOR BOTH SCRIPTS, and the order does the work.
+ *
+ * Arial carries no Bengali glyphs, so font fallback resolves per character
+ * without being told: Latin takes Arial, Bengali falls through to the Bangla
+ * faces behind it. There is deliberately no separate Bangla stack to select
+ * between. Choosing a face per block meant a single Bengali word inside an
+ * English paragraph, `টাকা` in the translated letter, set that entire
+ * paragraph in the Bangla face while the paragraphs either side of it stayed
+ * Arial, which is exactly the mixed-typeface look this is supposed to prevent.
+ */
+const FACE = "Arial,Helvetica,'Noto Sans Bengali','Hind Siliguri','Kohinoor Bangla','Bangla MN',sans-serif"
+
+/** One size for every line of the letter, signature included. */
+const SIZE = 16
 
 const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** Bengali script anywhere in the block decides the face for that block. */
-const hasBangla = (s: string): boolean => /[ঀ-৿]/.test(s)
+/**
+ * Which script a block is *written in*, which is not the same as which scripts
+ * appear in it. This now decides leading only, never the typeface.
+ *
+ * A quarter, because both halves of a bilingual letter quote the other: the
+ * English paragraph names টাকা, the Bangla paragraphs carry somossha.me and the
+ * odd English term. Mere presence is worthless as a signal; proportion is not.
+ */
+const isBangla = (s: string): boolean => {
+  const bn = (s.match(/[ঀ-৿]/g) ?? []).length
+  const latin = (s.match(/[A-Za-z]/g) ?? []).length
+  return bn > 0 && bn / (bn + latin) > 0.25
+}
 
 const nameHtml = (upper = false): string =>
   `<span style="color:${BRAND.ink}">${upper ? 'SOMOSSHA' : 'somossha'}</span>` +
@@ -77,7 +115,10 @@ function linkify(s: string): string {
     if (url) {
       const trimmed = url.replace(/[.,;:)]+$/, '')
       const tail = url.slice(trimmed.length)
-      const label = /^https?:\/\/somossha\.me\/?$/i.test(trimmed) ? nameHtml() : ink(trimmed)
+      // A campaign `?src=` still renders as the wordmark. Without this the
+      // attributed URL prints raw in the letter, which is ugly enough that the
+      // last round shipped unattributed and is now unmeasurable forever.
+      const label = /^https?:\/\/somossha\.me\/?(\?[^\s]*)?$/i.test(trimmed) ? nameHtml() : ink(trimmed)
       return link(trimmed, label) + tail
     }
     if (mail) return link(`mailto:${mail}`, ink(mail))
@@ -85,9 +126,25 @@ function linkify(s: string): string {
   })
 }
 
-/** `**bold**` for the one or two claims a skimming reader must not miss. */
+/**
+ * ONE KIND OF EMPHASIS: a highlight on a warm tint. Not bold, not underlined.
+ *
+ * `==text==` and `**text**` both produce it. Two syntaxes because the drafts
+ * were written with `**`, one treatment because a letter that emphasises three
+ * different ways has emphasised nothing. Bold in a letter to a government
+ * office reads as shouting; an underline competes with the links.
+ *
+ * It marks whole sentences more often than single words. The reader to design
+ * for is an aide skimming for what is being asked and what it will cost, so
+ * the lines that must survive that skim are the ask, the disclaimer that no
+ * money and no endorsement are wanted, and what the office gets back.
+ */
+const HILITE = '#ffe7dc'
+
+const mark = `<span style="background:${HILITE};color:${BRAND.ink};padding:2px 4px">$1</span>`
+
 const emphasise = (s: string): string =>
-  s.replace(/\*\*([^*]+)\*\*/g, `<strong style="color:${BRAND.ink}">$1</strong>`)
+  s.replace(/==([^=]+)==/g, mark).replace(/\*\*([^*]+)\*\*/g, mark)
 
 export type Pitch = {
   to: string
@@ -132,21 +189,62 @@ export function parsePitch(raw: string): { to: string | null; cc: string | null;
 const isStack = (lines: string[]): boolean =>
   lines.length > 1 && lines.every(l => l.length < 46)
 
+/**
+ * A table is a block whose every line is a pipe row. Checked before isStack,
+ * because a table of short cells satisfies both and the stack branch would
+ * render the pipes literally.
+ */
+const isTable = (lines: string[]): boolean =>
+  lines.length > 1 && lines.every(l => l.startsWith('|'))
+
+const cellsOf = (line: string): string[] =>
+  line.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim())
+
+/** `| --- | --- |` is markdown furniture, not a row of content. */
+const rowsOf = (lines: string[]): string[][] =>
+  lines.map(cellsOf).filter(r => !r.every(c => /^-{2,}$/.test(c)))
+
 export function renderPitch(raw: string): Pitch {
   const { to, cc, subject, blocks } = parsePitch(raw)
 
   const htmlBlocks = blocks.map(block => {
     const lines = block.split('\n').map(l => l.trim())
-    const face = hasBangla(block) ? SERIF_BN : SERIF
+    // Size is identical across the letter; a Bengali paragraph only gets more
+    // leading, because the matra above and the conjuncts below collide at the
+    // leading that suits Latin.
+    const lead = isBangla(block) ? 1.95 : 1.75
+
+    if (/^-{3,}$/.test(block)) {
+      return `<div style="padding:18px 0 34px"><div style="border-top:1px solid ${BRAND.line};font-size:0;line-height:0">&nbsp;</div></div>`
+    }
+
+    if (isTable(lines)) {
+      const [head, ...body] = rowsOf(lines)
+      const width = Math.round(100 / head.length)
+      // Header cells carry the same warm tint the highlight uses, so the table
+      // reads as part of the letter rather than as pasted-in data. No zebra
+      // striping and no heavier rule under the header: one border weight, and
+      // the tint is the only thing distinguishing a header from a cell.
+      const cell = (text: string, header: boolean): string =>
+        `<td width="${width}%" style="padding:11px 14px;border:1px solid ${BRAND.line};vertical-align:top;` +
+        `font:${SIZE}px/${lead} ${FACE};color:${BRAND.ink}${header ? `;background:${HILITE}` : ''}">` +
+        linkify(emphasise(esc(text))) + '</td>'
+      return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" ' +
+        'style="border-collapse:collapse;width:100%;margin:4px 0 26px">' +
+        `<tr>${head.map(c => cell(c, true)).join('')}</tr>` +
+        body.map(r => `<tr>${head.map((_, i) => cell(r[i] ?? '', false)).join('')}</tr>`).join('') +
+        '</table>'
+    }
 
     if (isStack(lines)) {
       // Signature and address blocks keep their own line breaks, and sit
       // slightly muted so the argument above them stays the loudest thing.
-      return `<p style="margin:0 0 4px;font:15px/1.65 ${face};color:${BRAND.soft}">` +
+      // Same size as the body: muting is the colour's job, not the size's.
+      return `<p style="margin:0 0 6px;font:${SIZE}px/${lead} ${FACE};color:${BRAND.soft}">` +
         lines.map(l => linkify(emphasise(esc(l)))).join('<br>') + '</p>'
     }
     const flowed = lines.join(' ')
-    return `<p style="margin:0 0 18px;font:16px/1.7 ${face};color:${BRAND.ink}">` +
+    return `<p style="margin:0 0 22px;font:${SIZE}px/${lead} ${FACE};color:${BRAND.ink}">` +
       linkify(emphasise(esc(flowed))) + '</p>'
   }).join('\n      ')
 
@@ -154,23 +252,37 @@ export function renderPitch(raw: string): Pitch {
   // recipient's client wraps to their window rather than to a 72-column ghost.
   const text = blocks.map(b => {
     const lines = b.split('\n').map(l => l.trim())
+    if (/^-{3,}$/.test(b)) return '·  ·  ·'
+    // A table becomes one labelled list per column, not ASCII columns. Bengali
+    // is proportional in every mail client that matters and its conjuncts do
+    // not occupy one cell each, so padding to a column width aligns nothing and
+    // arrives as ragged noise. Transposing keeps the pairing legible instead.
+    if (isTable(lines)) {
+      const [head, ...body] = rowsOf(lines)
+      return head.map((h, i) => [h, ...body.map(r => `  - ${r[i] ?? ''}`)].join('\n')).join('\n\n')
+    }
     return isStack(lines) ? lines.join('\n') : lines.join(' ')
-  }).join('\n\n').replace(/\*\*/g, '')
+  }).join('\n\n').replace(/\*\*|==/g, '')
 
+  // The card fills the reading pane rather than sitting as a narrow column in
+  // a field of grey. Capped at 1040 and carrying wide side padding, because a
+  // letter set edge to edge across a maximised window is a 140-character line
+  // and unreadable; the padding is what keeps the measure sane while the paper
+  // still occupies the page.
   const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#f6f6f4">
-  <tr><td align="center" style="padding:40px 16px 56px">
-    <table role="presentation" width="620" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:620px;max-width:100%;background:${BRAND.paper};border:1px solid ${BRAND.line}">
+  <tr><td align="center" style="padding:24px 10px 40px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:1040px;background:${BRAND.paper};border:1px solid ${BRAND.line}">
 
-      <tr><td style="padding:38px 52px 0" align="center">
-        <div style="font:400 30px/1.15 ${SERIF_BN};color:${BRAND.orange};letter-spacing:.02em">সমস্যা</div>
-        <div style="margin-top:7px;font:11px/1.4 ${SANS};letter-spacing:.2em">${link(SITE, nameHtml(true))}</div>
+      <tr><td style="padding:48px 76px 0" align="center">
+        <div style="font:400 32px/1.15 ${FACE};color:${BRAND.orange};letter-spacing:.02em">সমস্যা</div>
+        <div style="margin-top:8px;font:11px/1.4 ${FACE};letter-spacing:.2em">${link(SITE, nameHtml(true))}</div>
       </td></tr>
 
-      <tr><td style="padding:24px 52px 0">
+      <tr><td style="padding:30px 76px 0">
         <div style="border-top:1px solid ${BRAND.line};font-size:0;line-height:0">&nbsp;</div>
       </td></tr>
 
-      <tr><td style="padding:26px 52px 40px">
+      <tr><td style="padding:34px 76px 54px">
       ${htmlBlocks}
       </td></tr>
 
