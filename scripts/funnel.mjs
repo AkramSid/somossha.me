@@ -62,10 +62,18 @@ if (!data?.length) {
   process.exit(0)
 }
 
+const ZERO = () => ({ land: 0, report: 0, where: 0, what: 0, count: 0, proof: 0, send: 0, filed: 0 })
+
 const by = new Map()
+const total = ZERO()
 for (const r of data) {
-  const row = by.get(r.src) ?? { land: 0, report: 0, filed: 0 }
+  const row = by.get(r.src) ?? ZERO()
+  // A step this script has not been taught about is skipped rather than added,
+  // because `+= hits` onto an absent key yields NaN and one unknown value would
+  // blank a whole column.
+  if (!(r.step in row)) continue
   row[r.step] += r.hits
+  total[r.step] += r.hits
   by.set(r.src, row)
 }
 
@@ -75,9 +83,7 @@ console.log(`\nsince ${since}\n`)
 console.log(`  ${'source'.padEnd(24)} ${'land'.padStart(6)} ${'form'.padStart(6)} ${'filed'.padStart(6)}   form/land  filed/land`)
 console.log(`  ${'-'.repeat(24)} ${'-'.repeat(6)} ${'-'.repeat(6)} ${'-'.repeat(6)}   ---------  ----------`)
 
-const total = { land: 0, report: 0, filed: 0 }
 for (const [src, r] of [...by.entries()].sort((a, b) => b[1].land - a[1].land)) {
-  total.land += r.land; total.report += r.report; total.filed += r.filed
   console.log(
     `  ${src.padEnd(24)} ${String(r.land).padStart(6)} ${String(r.report).padStart(6)} ` +
     `${String(r.filed).padStart(6)}     ${pct(r.report, r.land)}      ${pct(r.filed, r.land)}`,
@@ -90,5 +96,49 @@ console.log(
   `${String(total.filed).padStart(6)}     ${pct(total.report, total.land)}      ${pct(total.filed, total.land)}`,
 )
 
+/**
+ * Where inside the form people stop.
+ *
+ * `form/land` above says how many got as far as opening the form; this says
+ * what happened after. The column that matters is `kept`, the share of the
+ * PREVIOUS stage that reached this one, because a single step losing most of
+ * its arrivals is a specific fixable thing and a slow bleed across six is not.
+ *
+ * Every stage is a subset of the one before it, so the ladder only descends. If
+ * it ever climbs, a step is being counted more than once per reporter.
+ */
+const LADDER = [
+  ['report', 'form opened (asks: what kind)'],
+  ['where', 'which office'],
+  ['what', 'what happened'],
+  ['count', 'how much, how long'],
+  ['proof', 'evidence'],
+  ['send', 'review and send'],
+  ['filed', 'FILED'],
+]
+
+console.log('\n\ninside the form\n')
+console.log(`  ${'stage'.padEnd(32)} ${'reached'.padStart(8)}  ${'kept'.padStart(6)}  ${'of form'.padStart(7)}`)
+console.log(`  ${'-'.repeat(32)} ${'-'.repeat(8)}  ${'-'.repeat(6)}  ${'-'.repeat(7)}`)
+
+const opened = total.report
+let prev = null
+for (const [step, label] of LADDER) {
+  const n = total[step]
+  console.log(
+    `  ${label.padEnd(32)} ${String(n).padStart(8)}  ` +
+    `${prev === null ? '   -  ' : pct(n, prev)}  ${step === 'report' ? '   -   ' : pct(n, opened).padStart(7)}`,
+  )
+  prev = n
+}
+
+if (opened === 0) {
+  console.log('\nNobody has opened the form in this window, so the ladder says nothing yet.')
+} else if (total.where === 0 && total.send === 0) {
+  console.log('\nNo step counters yet. Only reporters arriving AFTER migration 0029 shipped')
+  console.log('are counted here, so a window spanning that deploy shows form opens and')
+  console.log('nothing after them. Not a drop-off.')
+}
+
 // Said out loud because the ratios above look like a funnel and are not one.
-console.log('\nIndependent counters, not a tracked path. See migration 0028.')
+console.log('\nIndependent counters, not a tracked path. See migrations 0028 and 0029.')

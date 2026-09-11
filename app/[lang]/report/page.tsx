@@ -35,6 +35,35 @@ const STEP_FIELDS: readonly (readonly string[])[] = [
   ['contactEmail'],
 ]
 
+/**
+ * Counts that a reporter reached a step, at most once per tab.
+ *
+ * 19 people have opened this form and none has finished it, and the three
+ * counters in place cannot say whether they read the first question and left or
+ * wrote the whole account and balked at the evidence upload. Those need
+ * different fixes, so the drop-off has to be measured rather than guessed at.
+ *
+ * ONCE PER TAB, because the step rail lets a reporter page back and forth
+ * freely, and a counter that rose each time someone re-read a question would
+ * report the most revisited step as the most successful one.
+ *
+ * sendBeacon, not fetch: it survives the tab closing, which is precisely the
+ * moment worth recording. It also cannot be awaited or read, which suits a
+ * request that must never slow down or break a form mid-report.
+ *
+ * No visitor identity is sent and none is derivable. See migration 0029: a
+ * per-person path through this form is the one trail this project must not keep.
+ */
+function reachedStep(id: string): void {
+  try {
+    const key = `somossha-step-${id}`
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+    const src = sessionStorage.getItem('somossha-src') ?? ''
+    navigator.sendBeacon?.('/step', JSON.stringify({ src, step: id }))
+  } catch { /* private mode denies storage; a counter is not worth a throw */ }
+}
+
 /** See lib/action-guard.ts. `form` is not a field name, so a transport
  *  failure shows its message without jumping the reader to a step. */
 const guardedSubmitReport = guarded(submitReport, { ok: false as const, errors: { form: [TRANSPORT_FAILED] } })
@@ -146,6 +175,7 @@ export default function ReportPage() {
     if (!stepValid(step)) return
     const to = Math.min(last, step + 1)
     setFurthest(f => Math.max(f, to))
+    reachedStep(steps[to].id)
     go(to)
   }
 
