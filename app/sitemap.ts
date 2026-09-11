@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { fetchSitemapReports } from '@/lib/db'
 import { fetchPetitions } from '@/lib/petitions'
 import { CATEGORIES } from '@/lib/registry/categories'
+import { SERVICES } from '@/lib/registry/charter'
 
 const SITE = 'https://somossha.me'
 
@@ -46,6 +47,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...both('/petition', undefined, 0.7),
     ...both('/served', undefined, 0.6),
     ...both('/report', undefined, 0.6),
+    // The fee pages are the only part of the site built to be FOUND rather
+    // than to be read by someone already here, so they are ranked high on
+    // purpose. See lib/registry/charter.ts.
+    ...both('/fee', undefined, 0.9),
+    ...SERVICES.flatMap(v => both(`/fee/${v.id}`, undefined, 0.9)),
     ...both('/team', undefined, 0.4),
     ...both('/privacy', undefined, 0.4),
     ...both('/flagged', undefined, 0.3),

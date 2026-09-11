@@ -42,6 +42,7 @@ const bn = {
     // first item in a nav is where they decide whether the site is for them.
     ledger: 'অভিযোগ',
     data: 'তথ্যচিত্র',
+    fee: 'সরকারি ফি',
     grid: 'স্বচ্ছতা সূচক',
     offices: 'দপ্তর',
     petitions: 'আবেদন',
@@ -57,6 +58,7 @@ const bn = {
     desc: {
       ledger: 'জমা পড়া অভিযোগ, একসঙ্গে গোনা',
       data: 'সংখ্যা, চিত্র ও প্যাটার্ন',
+      fee: 'কোন সেবার কত ফি, কত দিন',
       grid: 'এলাকাভিত্তিক স্বচ্ছতার ছক',
       offices: 'দপ্তর ও জনপ্রতিনিধির তালিকা',
       petitions: 'কর্তৃপক্ষের কাছে আবেদন',
@@ -779,6 +781,30 @@ const bn = {
     causeNote: 'একটি অভিযোগে একাধিক কারণ থাকতে পারে, তাই সংখ্যাগুলো যোগ করলে মোট ছাড়িয়ে যায়। প্রতিটি সংখ্যা হলো সেই কারণটি উল্লেখ করা অভিযোগের সংখ্যা।',
     addYours: 'আপনার অভিজ্ঞতা যোগ করুন',
   },
+  /**
+   * Official fees and timelines. See lib/registry/charter.ts for why this page
+   * exists at all: it answers the question people are already searching for, so
+   * the site is useful before it holds a single report.
+   */
+  fee: {
+    title: 'সরকারি ফি ও নির্ধারিত সময়',
+    lead: 'কোন সেবার জন্য সরকার কত টাকা নির্ধারণ করেছে, আর কত দিনের মধ্যে দেওয়ার কথা। প্রতিটি সংখ্যা সরকারের নিজের প্রকাশিত সূত্র থেকে নেওয়া, সূত্রের লিংকসহ।',
+    allTitle: 'সব সেবা',
+    colWhat: 'কী বাবদ',
+    colFee: 'নির্ধারিত ফি',
+    officialFee: 'সরকারি নির্ধারিত ফি',
+    officialDays: 'নির্ধারিত সময়',
+    source: 'সূত্র',
+    sourceOpen: 'সরকারি পাতাটি দেখুন',
+    caveat: 'একটি সতর্কতা',
+    ctaTitle: 'আপনার ক্ষেত্রে আসলে কত লেগেছে?',
+    ctaBody: 'উপরের সংখ্যাগুলো কাগজে লেখা। বাস্তবে এর চেয়ে বেশি লাগলে সেটিই আসল তথ্য, এবং সেটি কোথাও লেখা থাকে না। দুটো সংখ্যা যথেষ্ট: কত টাকা, কত দিন। নাম, ফোন নম্বর বা অ্যাকাউন্ট লাগে না।',
+    ctaButton: 'আপনার অভিজ্ঞতা জানান',
+    whyTitle: 'এই পাতাটি কেন',
+    whyBody: 'নির্ধারিত ফি জানা না থাকলে বেশি চাওয়া হচ্ছে কি না বোঝার উপায় থাকে না। তাই সংখ্যাটি আগে, তারপর প্রশ্ন।',
+    otherServices: 'অন্যান্য সেবা',
+    noDaysNote: 'এই সেবার নির্ধারিত দিনসংখ্যা প্রতিটি দপ্তর নিজের সিটিজেন চার্টারে লেখে। দপ্তরের দেয়ালে টাঙানো চার্টারে বা তার ওয়েবসাইটে সেটি পাওয়া যাবে।',
+  },
   // Citizen's Charter gap. Absent means UNMEASURED, never compliant.
   gap: {
     title: 'প্রতিশ্রুতি বনাম বাস্তব',
@@ -846,6 +872,7 @@ const en: typeof bn = {
   nav: {
     ledger: 'Complaints',
     data: 'Data',
+    fee: 'Official fees',
     grid: 'Transparency index',
     offices: 'Offices',
     petitions: 'Petitions',
@@ -860,6 +887,7 @@ const en: typeof bn = {
     desc: {
       ledger: 'Every complaint filed, counted together',
       data: 'Figures, charts and patterns',
+      fee: 'What each service costs, and how long',
       grid: 'The index across every place',
       offices: 'Every office and representative',
       petitions: 'Petition the authority above',
@@ -1545,6 +1573,25 @@ const en: typeof bn = {
     causeTitle: 'Why the service never came',
     causeNote: 'One report can name several causes, so these counts overlap and add up to more than the total. Each number is the count of reports citing that cause.',
     addYours: 'Add your own experience',
+  },
+  fee: {
+    title: 'Official fees and timelines',
+    lead: 'What the government says each service costs, and how long it is supposed to take. Every figure comes from the government’s own published source, linked beside it.',
+    allTitle: 'All services',
+    colWhat: 'What for',
+    colFee: 'Official fee',
+    officialFee: 'Official fee',
+    officialDays: 'Official timeline',
+    source: 'Source',
+    sourceOpen: 'Open the government page',
+    caveat: 'One caveat',
+    ctaTitle: 'What did it actually cost you?',
+    ctaBody: 'The figures above are what is written down. If it cost you more, that is the real number, and it is recorded nowhere. Two numbers are enough: how much money, how many days. No name, no phone number, no account.',
+    ctaButton: 'Tell us what happened',
+    whyTitle: 'Why this page exists',
+    whyBody: 'Without the official figure there is no way to know you are being overcharged. So the number comes first, and the question second.',
+    otherServices: 'Other services',
+    noDaysNote: 'Each office sets this timeline in its own citizen’s charter. You will find it on the charter posted on the office wall, or on that office’s website.',
   },
   gap: {
     title: 'Promise against reality',

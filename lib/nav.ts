@@ -12,7 +12,7 @@ import type { Strings } from '@/lib/i18n'
  * SVG.
  */
 
-export type NavIcon = 'ledger' | 'data' | 'grid' | 'offices' | 'petitions' | 'track' | 'served'
+export type NavIcon = 'ledger' | 'data' | 'grid' | 'offices' | 'petitions' | 'track' | 'served' | 'fee'
 
 export type NavItem = {
   href: string
@@ -24,6 +24,10 @@ export type NavItem = {
 export const NAV: readonly NavItem[] = [
   { href: '/',         icon: 'ledger',    label: s => s.nav.ledger,    desc: s => s.nav.desc.ledger },
   { href: '/explore',  icon: 'data',      label: s => s.nav.data,      desc: s => s.nav.desc.data },
+  // Second, and deliberately high. It is the only page on this site that is
+  // useful to somebody who has never heard of the project and has nothing to
+  // report, which makes it the entrance. See lib/registry/charter.ts.
+  { href: '/fee',      icon: 'fee',       label: s => s.nav.fee,       desc: s => s.nav.desc.fee },
   // Between the charts and the office list, because it is the bridge: the same
   // index the office cards carry, laid out over places instead.
   { href: '/transparency', icon: 'grid', label: s => s.nav.grid, desc: s => s.nav.desc.grid },

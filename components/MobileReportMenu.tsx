@@ -52,6 +52,12 @@ const ICONS: Record<NavIcon, React.ReactNode> = {
       <path d="M10 13h4M10 17h4M10 9h1" />
     </svg>
   ),
+  fee: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+      <path d="M4 4h16v16H4z" />
+      <path d="M8 9h8M8 13h8M8 17h4" />
+    </svg>
+  ),
   track: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
       <circle cx="11" cy="11" r="8" />
