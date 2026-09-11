@@ -13,6 +13,42 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 29d, 2026-09-11
+
+**Two more services, and one of them is published as an absence.**
+
+Came out of reading Reddit: three live r/Dhaka threads are about trade licence
+and holding tax and none was answerable, because the registry had no figures.
+
+**Holding tax** is complete from DNCC's own service page: 12% a year of assessed
+annual value residential, 23% commercial or industrial, 90 days to fix the
+assessment, plus the statutory hooks and the 7 days a hearing notice must allow.
+
+**Trade licence** is the interesting one. DNCC publishes the timeline, 3 working
+days, and that an auto-generated licence issues the moment payment clears for
+anything not risky or publicly sensitive. It does **not** publish the amount.
+Its own page says only "the fee prescribed under section 10(4) of the City
+Corporation Model Tax Schedule, 2016".
+
+So the fee row reads "not stated on the office's own page". That is the honest
+answer and it is also the finding: a citizen who wants the price has to go find
+a schedule, and a service whose price is not written in public is the easiest
+kind to be overcharged for. Publishing the absence beats omitting the service.
+
+Rule F2 held again: the 7+2+3 breakdown of that 12% circulates in search
+summaries, is on no reachable government page, and is therefore not on the site.
+
+### And the room ranking was wrong
+
+`campaign-citizens.md` §H ranks r/bangladesh first on size. Reading all three
+rooms says size was the wrong measure. r/bangladesh passport traffic is mostly
+diaspora. **r/Dhaka and r/Chittagong hold the people standing at a counter**,
+and **driving licence, not passport, is the densest grievance topic**: six
+threads in a month, a দালাল in almost all of them, and a published fee that
+nobody in any of them knows.
+
+---
+
 ## Session 29c, 2026-09-11
 
 **The site now answers a question before it asks one, which is the first time

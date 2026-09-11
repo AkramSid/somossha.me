@@ -66,6 +66,21 @@ registry was corrected the same day (see `CHANGELOG.md`); the copy was not.
       in `lib/i18n.ts` plus the field branch blurb now lead with passport, NID
       and birth registration. See `CHANGELOG.md`, session 29.
 
+- [ ] **Run the NID fee calculator once per application type and screenshot it.**
+      Highest-value unblock on this list and only the operator can do it.
+      `services.nidw.gov.bd/nid-pub/fees` is gated behind an NID number and a
+      CAPTCHA, so there is no static government page stating the correction fee.
+      NID came up in at least four Reddit threads and several Quora questions
+      and there is nothing to answer any of them with. Rule F2 forbids using the
+      figures that circulate on blogs.
+
+- [ ] **Post Reddit target 1.** Drafted, verified, unposted.
+      `~/second-brain/raw/Somossha Outreach/reddit-hunt-2026-09-11.md`. r/Dhaka,
+      14 comments, someone deciding whether to pay a driving school 12k for a
+      licence that costs about 2,900 to 3,100. Nobody in the thread has said the
+      number. Blocked only on the permission issue in `SESSION_CONTEXT.md` §6,
+      or thirty seconds of copy-paste.
+
 - [ ] **The citizen campaign copy is written against the wrong service.**
       Partly closed 2026-09-11: three Quora answers are drafted and verified in
       `quora-bangla-answers.md`, unposted, and the figures behind them are in
