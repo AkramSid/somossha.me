@@ -7,6 +7,36 @@ is finished, delete the line and put it in the changelog.
 
 ---
 
+## The form is the binding constraint, measured 2026-09-11
+
+219 landings, 19 form opens, **0 filings ever**. The one report in the database
+does not register as `filed`, so it arrived by script. No member of the public
+has ever completed a report.
+
+8.7% land→report is reasonable intent, so the loss is not reach and not the
+letters. It is entirely inside the six-step, ~30-field wizard. Nothing else on
+this list matters as much, and no further outreach round touches it.
+
+- [ ] **Fill in the form yourself, on a phone, and time it.** This is the one
+      diagnostic no instrumentation gives. 30 fields on a small screen in Bangla
+      is a different experience from 30 fields in a desktop dev session, and
+      whoever redesigns it should have felt it.
+
+- [ ] **Do not redesign the form until the step counters have data.** Migration
+      `0029` and `app/step/route.ts` shipped 2026-09-11 and record arrival at
+      `where, what, count, proof, send`. Read with `npm run funnel`. "The upload
+      step loses everyone" and "they leave at the first question" have no shared
+      fix, and guessing between them is how a form gets rebuilt in the wrong
+      place. Counters started at zero on the deploy, so a window spanning it
+      shows form opens and nothing after; that is not a drop-off.
+
+- [ ] **Five real reports from people you actually know.** Human-gated and not
+      automatable. It is the only way to learn whether the wizard is survivable
+      by someone who is not its author, and it doubles as the first content the
+      ledger has ever had that was not filed by a script.
+
+---
+
 ## The legal gap, before anything drives traffic here
 
 The gate itself was built 2026-09-03: `lib/model/names.ts` runs at submit and a
@@ -35,13 +65,18 @@ service role, which every published policy and view already excludes. See
 
 ---
 
-## The letter names the operator, and 367 offices already have it
+## The letter names the operator, and 684 government offices now have it
 
 - [ ] **Resolve the signature block before any further letter goes out.**
       `~/second-brain/raw/Somossha Outreach/UNO_Letter_Bangla.txt` introduces
       both real names at line 23 as the people who built somossha.me, and signs
       one of them at line 115. It went to 486 upazila offices between
       2026-08-30 and 2026-09-01, 367 confirmed delivered.
+
+      **Extended knowingly since**, not inherited: 330 MPs on 2026-09-10 and 64
+      deputy commissioners on 2026-09-11, the DC letter signing the operator
+      alone. A real name in a government-recipient signature is the standing
+      authorised exception. What is not settled is whether it stays an exception.
 
       **This is not a request to recall anything; it cannot be recalled.** It is
       here because the entry above it spends real effort on a shared Resend
@@ -122,6 +157,15 @@ These are decisions only he can make.
       prohibits cold outreach to a scraped list, which is why `SendOpts.kind`
       now fences campaign mail off from the account that carries sign-in. The
       fence removes the risk; it does not answer the question.
+
+      **And the fence moved the risk rather than removing it.** Because Resend
+      refuses `kind: 'campaign'`, ZeptoMail is now the only path, and it has
+      carried all three government rounds — 290 UNO, 330 MP, 64 DC. Zoho
+      **declined** the KYC review specifically because the answer described cold
+      outreach to government offices; ZeptoMail is transactional-only. So the
+      account carrying report receipts and right-of-reply tokens is the same one
+      running the thing its provider refused. Either accept that explicitly or
+      give outreach its own sender before the next round.
 - [ ] **Whether iCloud is an acceptable offsite target.** Unattended offsite now
       works: Full Disk Access was granted after the 2026-09-01 failure and the
       2026-09-02 nightly copied to iCloud at 03:10 on its own. So the

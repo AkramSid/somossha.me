@@ -13,6 +13,72 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 28, 2026-09-10 → 09-11
+
+**684 government offices now hold a letter, and the measurement that came back
+says the letters were never the problem.**
+
+### The district round went out, all 64, and the addresses were read
+
+`scripts/dc-send.mjs` sent one letter per district, 64 unique addresses, 64
+unique message ids, zero failures and zero bounces. Every address came off that
+district's own `/pages/officers` page rather than a pattern: four legacy
+spellings — `dcchittagong`, `dccomilla`, `dcjessore`, `dckhagrachari` — survive
+in the list and are the proof.
+
+The letter drops two claims the UNO letter made and could not keep. It no longer
+says names are not published, because there is no general pre-publish review,
+only a narrow names gate; the honest form is that we do not *ask* for a name and
+remove one when told. And it no longer says the office's reply cannot be edited,
+because `reply_body` is a plain column the service role can rewrite — that was a
+policy promise dressed as a technical guarantee.
+
+### The ledger was asked a question before the round went out, and answered
+
+219 landings, 19 form opens, **0 filings, ever**. The single report in the
+database does not register as `filed`, so it arrived by script. No member of the
+public has ever completed a report.
+
+8.7% land→report is reasonable intent. The entire loss is inside the six-step,
+~30-field form. That reframes the project: reach is not the binding constraint
+and another outreach round does not touch the thing that is.
+
+### So the form got counters instead of a redesign
+
+Migration `0029` widens `record_campaign` to the wizard's own steps and
+`app/step/route.ts` records arrival at each, at most once per tab. It is
+deliberately **not** `/hit`: that route also records a visit and an hourly
+pageview, so per-step calls would have counted one reporter as six visitors and
+grown the landing denominator faster than the funnel dividing into it.
+
+0028's privacy shape is unchanged and is the reason this is six counters rather
+than a session. No hash, no ordering, no timestamp finer than a day. "Reached
+the evidence step at 14:02 and filed at 14:05" identifies a person to anyone
+holding the report, and that is the one trail this project must not keep.
+
+### The beacon shipped 404ing, for the fourth time in the same way
+
+`proxy.ts` rewrites any extensionless path to `/bn<path>`, and `/bn/step` does
+not exist. The route was in the manifest, the build was clean, and it answered
+404 to every beacon. `/hit` lost every visit this way; `/data/<set>` lost every
+extensionless export link; `/api/*` would have had Resend and ZeptoMail disable
+the webhooks after enough 404s.
+
+This one would have been the worst to read rather than merely to lose: the
+funnel would have shown every reporter abandoning at the first question, which
+looks like a finding. Each of the previous three was caught by asking the live
+site. `scripts/route-guard.mjs` asks the source, and runs in `npm run verify`.
+
+### Never run `supabase db push` on this project
+
+`supabase migration list` reports `remote: ""` for all of 0001–0029: the remote
+has no migration history at all, because every migration to date was applied by
+hand. A push would replay all of them against a database that already holds
+those objects. 0029 was applied with `psql` against the pooler URL and verified
+from `pg_get_functiondef` rather than assumed.
+
+---
+
 ## Session 27, 2026-09-03
 
 **The editorial-diligence defence exists in code now, and the app no longer
