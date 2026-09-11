@@ -77,6 +77,40 @@ hand. A push would replay all of them against a database that already holds
 those objects. 0029 was applied with `psql` against the pooler URL and verified
 from `pg_get_functiondef` rather than assumed.
 
+### Land is the wrong service, and the office picker was built around it
+
+Three independent sources landed on the same finding on the same day. TIB's
+June 2026 household survey ranks **passport and BRTA above land** for bribery.
+The largest single-service citizens' group in the country is a 435K-member
+passport group. And across every Bangladeshi Reddit room, `নামজারি`, `namjari`,
+`AC Land`, `tahsildar` and `land mutation` return **zero hits** — while NID,
+passport, birth certificate, trade licence, holding tax and driving licence are
+what people actually write.
+
+The registry had this backwards in two ways that a reporter would feel:
+
+- **`COMMON_OFFICES` led with the two land offices and omitted the NID counter
+  entirely.** That list is what the office field shows before anyone types, and
+  `rank()` promotes anything on it a whole tier, so it decided both what was
+  browsed and what was found. Reordered to lead with passport, NID, union
+  parishad, BRTA and city corporation. Land stays on it — it is a real
+  grievance — just not first.
+- **No office answered to the words people use.** `জন্ম নিবন্ধন`,
+  `ট্রেড লাইসেন্স`, `হোল্ডিং ট্যাক্স`, `ড্রাইভিং লাইসেন্স` and `NID` all
+  returned nothing. Someone searching for their own problem in their own words
+  got an empty list and no way to know the office was in there under another
+  name. Aliases added to six offices; all eleven test terms now resolve and
+  `নামজারি` still reaches the union land office.
+
+**The office field also stopped pre-selecting the union land office.** It now
+starts empty. A default on a required field is not a convenience, it is a
+report filed against an office the reporter never named, and in this case an
+office in the service class they were least likely to be complaining about.
+Because the chosen id leaves in a hidden input, and browsers exempt hidden
+inputs from constraint validation, both stepped forms needed an explicit check
+or the reporter would sail past the question and be thrown back to it from the
+submit button at the end.
+
 ---
 
 ## Session 27, 2026-09-03

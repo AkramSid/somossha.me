@@ -150,6 +150,14 @@ export default function ReportPage() {
       setStepError(s.form.pickKindToGo)
       return false
     }
+    // The office now starts empty rather than pre-set to a union land office,
+    // and it leaves in a hidden input, which browsers exempt from constraint
+    // validation. Without this the loop below passes an unanswered required
+    // field and the reporter is bounced back here from the submit at the end.
+    if (i === 1 && !formRef.current?.querySelector<HTMLInputElement>('input[name="officeId"]')?.value) {
+      setStepError(s.form.stepIncomplete)
+      return false
+    }
     const panel = formRef.current?.querySelector<HTMLElement>(`[data-step="${i}"]`)
     const controls = panel?.querySelectorAll<HTMLInputElement>('input, textarea, select') ?? []
     for (const c of Array.from(controls)) {
@@ -243,7 +251,7 @@ export default function ReportPage() {
 
           <div data-step="1" hidden={step !== 1} className="space-y-12">
           <Field label={s.form.qOffice} error={err('officeId')}>
-            <OfficePicker lang={lang} defaultValue="land_office" />
+            <OfficePicker lang={lang} />
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <input name="officeDetail" placeholder={s.form.officeDetail} className={inputCls} />
               <input name="role" placeholder={s.form.role} maxLength={60} className={inputCls} />

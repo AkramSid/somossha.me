@@ -35,6 +35,39 @@ this list matters as much, and no further outreach round touches it.
       by someone who is not its author, and it doubles as the first content the
       ledger has ever had that was not filed by a script.
 
+      Ask them about a **passport, NID or birth certificate**, not about land.
+      See the section below.
+
+---
+
+## Every citizen-facing surface still leads with land, measured 2026-09-11
+
+TIB's June 2026 survey ranks passport and BRTA above land for bribery; the
+largest single-service citizens' group in the country is a 435K-member passport
+group; and `নামজারি`, `AC Land` and `land mutation` return **zero hits** in
+every Bangladeshi Reddit room, where NID, passport, birth certificate, trade
+licence, holding tax and driving licence are the live vocabulary. The office
+registry was corrected the same day (see `CHANGELOG.md`); the copy was not.
+
+- [ ] **Re-read the landing page, the about page and the report form's own lead
+      for land examples.** The registry now finds the right offices, but if the
+      first thing a visitor reads is a namjari example they will conclude the
+      site is not for their passport problem and leave before the form.
+
+- [ ] **The citizen campaign copy is written against the wrong service.**
+      `~/second-brain/raw/Somossha Outreach/campaign-citizens.md` sections F, G
+      and H carry the room research and the channel constraints. Facebook holds
+      the volume (~2.3M across four public groups) and phone-gates signup, which
+      this project cannot do; Quora Bangla is the only tier-1 room reachable on
+      an email address alone; Reddit is comment-only, 0 external-link posts in
+      ~70 sampled per room.
+
+- [ ] **Size the ask honestly before spending any channel.** 63.6% of
+      Bangladeshis paid a bribe last year and **10.3% ever complained**. A link
+      in a thread is asking someone to do a thing nine in ten people never do.
+      That argues for filing *with* a person rather than sending them a URL, and
+      against reading a zero from a broad post as a verdict on anything.
+
 ---
 
 ## The legal gap, before anything drives traffic here

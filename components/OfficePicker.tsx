@@ -37,6 +37,11 @@ type Props = {
   name?: string
   /** Controlled id. Omit to let the component hold its own. */
   value?: string
+  /** Empty by default, and it should stay that way on any form that files a
+   *  report. This used to pre-select the union land office, so a reporter who
+   *  never opened the field filed against an office they had not named and may
+   *  never have visited. See COMMON_OFFICES for why land in particular was the
+   *  wrong thing to guess. */
   defaultValue?: string
   onChange?: (id: string) => void
   className?: string
@@ -45,7 +50,7 @@ type Props = {
 type Section = { label: string; items: Office[] }
 
 export default function OfficePicker({
-  lang, name = 'officeId', value, defaultValue = 'land_office', onChange, className = '',
+  lang, name = 'officeId', value, defaultValue = '', onChange, className = '',
 }: Props) {
   const s = strings(lang)
   const f = fmt(lang)

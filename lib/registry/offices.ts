@@ -351,13 +351,16 @@ const STANDALONE: Office[] = [
   { id: 'ic',   bn: 'তথ্য কমিশন',                 en: 'Information Commission',  branch: 'oversight', kind: 'body', alias: ['RTI', 'তথ্য অধিকার'] },
 
   // --- local government ---
-  { id: 'citycorp',  bn: 'সিটি কর্পোরেশন',        en: 'City Corporation',        branch: 'local', kind: 'body' },
+  { id: 'citycorp',  bn: 'সিটি কর্পোরেশন',        en: 'City Corporation',        branch: 'local', kind: 'body',
+    alias: ['ট্রেড লাইসেন্স', 'trade licence', 'trade license', 'হোল্ডিং ট্যাক্স', 'holding tax', 'জন্ম নিবন্ধন', 'জন্ম সনদ', 'birth certificate', 'মৃত্যু নিবন্ধন'] },
   { id: 'mayor',     bn: 'মেয়র',                 en: 'Mayor',                   branch: 'local', kind: 'elected' },
   { id: 'councillor',bn: 'ওয়ার্ড কাউন্সিলর',      en: 'Ward Councillor',         branch: 'local', kind: 'elected' },
-  { id: 'pourashava',bn: 'পৌরসভা',               en: 'Pourashava (Municipality)', branch: 'local', kind: 'body' },
+  { id: 'pourashava',bn: 'পৌরসভা',               en: 'Pourashava (Municipality)', branch: 'local', kind: 'body',
+    alias: ['ট্রেড লাইসেন্স', 'trade licence', 'trade license', 'হোল্ডিং ট্যাক্স', 'holding tax', 'জন্ম নিবন্ধন', 'জন্ম সনদ', 'birth certificate'] },
   { id: 'upazila_parishad', bn: 'উপজেলা পরিষদ',  en: 'Upazila Parishad',        branch: 'local', kind: 'body' },
   { id: 'upazila_chairman', bn: 'উপজেলা চেয়ারম্যান', en: 'Upazila Chairman',    branch: 'local', kind: 'elected' },
-  { id: 'union_parishad', bn: 'ইউনিয়ন পরিষদ',    en: 'Union Parishad',          branch: 'local', kind: 'body', alias: ['ইউপি', 'UP'] },
+  { id: 'union_parishad', bn: 'ইউনিয়ন পরিষদ',    en: 'Union Parishad',          branch: 'local', kind: 'body',
+    alias: ['ইউপি', 'UP', 'জন্ম নিবন্ধন', 'জন্ম সনদ', 'birth certificate', 'মৃত্যু নিবন্ধন', 'ওয়ারিশ সনদ', 'নাগরিক সনদ', 'ট্রেড লাইসেন্স', 'trade licence'] },
   { id: 'up_chairman',bn: 'ইউপি চেয়ারম্যান',      en: 'Union Parishad Chairman', branch: 'local', kind: 'elected' },
   { id: 'up_member', bn: 'ইউপি সদস্য (মেম্বার)',  en: 'Union Parishad Member',   branch: 'local', kind: 'elected', alias: ['মেম্বার'] },
   { id: 'zila_parishad', bn: 'জেলা পরিষদ',       en: 'Zila Parishad',           branch: 'local', kind: 'body' },
@@ -389,15 +392,18 @@ const STANDALONE: Office[] = [
   { id: 'ac_land',   bn: 'সহকারী কমিশনার (ভূমি) অফিস', en: 'AC (Land) Office',   branch: 'field', kind: 'counter', alias: ['এসিল্যান্ড', 'এসি ল্যান্ড'] },
   { id: 'land_office',bn: 'ইউনিয়ন ভূমি অফিস',     en: 'Union Land Office',       branch: 'field', kind: 'counter', alias: ['তহশিল', 'নামজারি', 'খতিয়ান'] },
   { id: 'subregistry',bn: 'সাব-রেজিস্ট্রি অফিস',   en: 'Sub-Registry Office',     branch: 'field', kind: 'counter', alias: ['দলিল', 'রেজিস্ট্রি'] },
-  { id: 'passport',  bn: 'পাসপোর্ট অফিস',         en: 'Passport Office',         branch: 'field', kind: 'counter' },
-  { id: 'brta_office',bn: 'বিআরটিএ সার্কেল অফিস',  en: 'BRTA Circle Office',      branch: 'field', kind: 'counter', alias: ['লাইসেন্স', 'ফিটনেস'] },
+  { id: 'passport',  bn: 'পাসপোর্ট অফিস',         en: 'Passport Office',         branch: 'field', kind: 'counter',
+    alias: ['ই-পাসপোর্ট', 'e-passport', 'passport', 'MRP', 'পুলিশ ভেরিফিকেশন'] },
+  { id: 'brta_office',bn: 'বিআরটিএ সার্কেল অফিস',  en: 'BRTA Circle Office',      branch: 'field', kind: 'counter',
+    alias: ['লাইসেন্স', 'ফিটনেস', 'ড্রাইভিং লাইসেন্স', 'driving licence', 'driving license', 'গাড়ির রেজিস্ট্রেশন', 'ট্যাক্স টোকেন'] },
   { id: 'hospital',  bn: 'সরকারি হাসপাতাল / স্বাস্থ্য কমপ্লেক্স', en: 'Government Hospital', branch: 'field', kind: 'counter' },
   { id: 'school',    bn: 'সরকারি স্কুল / কলেজ / মাদ্রাসা', en: 'Government School / College', branch: 'field', kind: 'counter' },
   { id: 'electricity',bn: 'বিদ্যুৎ অফিস / পল্লী বিদ্যুৎ', en: 'Electricity Office', branch: 'field', kind: 'counter' },
   { id: 'wasa',      bn: 'ওয়াসা / গ্যাস অফিস',     en: 'WASA / Gas Office',       branch: 'field', kind: 'counter' },
   { id: 'social_office',bn: 'সমাজসেবা অফিস',      en: 'Social Services Office',  branch: 'field', kind: 'counter', alias: ['ভাতা', 'বয়স্ক ভাতা'] },
   { id: 'agri_office',bn: 'কৃষি অফিস',            en: 'Agriculture Office',      branch: 'field', kind: 'counter', alias: ['সার', 'বীজ'] },
-  { id: 'election_office', bn: 'নির্বাচন অফিস / এনআইডি', en: 'Election Office / NID', branch: 'field', kind: 'counter', alias: ['ভোটার', 'এনআইডি'] },
+  { id: 'election_office', bn: 'নির্বাচন অফিস / এনআইডি', en: 'Election Office / NID', branch: 'field', kind: 'counter',
+    alias: ['ভোটার', 'এনআইডি', 'NID', 'জাতীয় পরিচয়পত্র', 'পরিচয়পত্র', 'আইডি কার্ড', 'স্মার্ট কার্ড', 'ভোটার আইডি', 'সংশোধন'] },
   { id: 'sp_office', bn: 'পুলিশ সুপারের কার্যালয়', en: 'Superintendent of Police', branch: 'security', kind: 'counter', alias: ['এসপি'] },
   { id: 'range_dig', bn: 'রেঞ্জ ডিআইজি', en: 'Range DIG', branch: 'security', kind: 'body' },
   { id: 'igp',       bn: 'পুলিশ মহাপরিদর্শক', en: 'Inspector General of Police', branch: 'security', kind: 'body', alias: ['আইজিপি'] },
@@ -541,10 +547,29 @@ export function ancestry(id: string): Office[] {
   return chain
 }
 
-/** The offices a first-time reporter is most likely to want, shown before search. */
+/**
+ * The offices a first-time reporter is most likely to want, shown before search.
+ *
+ * ORDER IS THE CLAIM. This list is the first thing anyone opening the field
+ * sees, and `rank()` below promotes whatever is in it a whole tier, so it
+ * decides both what is browsed and what is found.
+ *
+ * It used to lead with the two land offices, which was an assumption nobody had
+ * checked. Measured 2026-09-11 it is the wrong one: TIB's June 2026 household
+ * survey puts passport and BRTA above land for bribery, the largest
+ * single-service citizens' group in the country is a passport group, and across
+ * every Bangladeshi Reddit room নামজারি, AC Land and land mutation return zero
+ * hits while NID, passport, birth certificate, trade licence, holding tax and
+ * driving licence are what people actually write. `election_office` is the NID
+ * counter and was missing from this list altogether.
+ *
+ * Land stays on the list. It is a real grievance and the ledger is built for
+ * it; it is simply not what a first-time reporter arrives holding.
+ */
 export const COMMON_OFFICES = [
-  'land_office', 'subregistry', 'police', 'passport', 'brta_office',
-  'hospital', 'union_parishad', 'electricity', 'social_office', 'ac_land',
+  'passport', 'election_office', 'union_parishad', 'brta_office', 'citycorp',
+  'hospital', 'police', 'land_office', 'subregistry', 'ac_land',
+  'social_office', 'electricity',
 ] as const
 
 // ---------------------------------------------------------------------------

@@ -89,6 +89,13 @@ export default function ServedPage() {
 
   /** The browser's own constraint validation, over the panel on screen only. */
   function stepValid(i: number): boolean {
+    // The office leaves in a hidden input and starts empty, and browsers exempt
+    // hidden inputs from constraint validation. See the report form's copy of
+    // this check for the full note.
+    if (i === 0 && !formRef.current?.querySelector<HTMLInputElement>('input[name="officeId"]')?.value) {
+      setStepError(s.form.stepIncomplete)
+      return false
+    }
     const panel = formRef.current?.querySelector<HTMLElement>(`[data-step="${i}"]`)
     const controls = panel?.querySelectorAll<HTMLInputElement>('input, textarea, select') ?? []
     for (const c of Array.from(controls)) {
