@@ -13,6 +13,67 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 29c, 2026-09-11
+
+**The site now answers a question before it asks one, which is the first time
+it has had anything to offer a stranger.**
+
+### The real diagnosis was distribution, and it was not a channel problem
+
+Every growth idea in the file assumed the problem was reach. It was not. The
+site asked a stranger to trust an anonymous page about a government office and
+perform an act that 89.7% of people who paid a bribe never perform, in exchange
+for nothing, and it had nothing to show them until other people had already
+filed. That converts at zero on any channel, which is exactly what four
+campaigns and 3,591 letters measured.
+
+A ledger is worthless at zero rows. That is not a flaw in this ledger, it is
+true of every ledger, and it is the cold start problem stated plainly.
+
+### So the ask is inverted
+
+`/fee` publishes what each service officially costs and how long it officially
+takes. The most-searched Bangla question about every one of these services is
+কত টাকা, কত দিন; nobody publishes a clean correct answer; and the top-ranking
+Quora answer for the passport version is wrong on the fees **and recommends
+using a দালাল**.
+
+The visitor now arrives for a selfish reason and gets what they came for. The
+report is the second step and reads differently because of it: you have just
+read the official number, now tell us the real one. That is ten seconds of
+context they already hold, rather than an appeal to civic duty.
+
+It also makes the site useful at zero reports, which is the only way out of the
+cold start, and it means the gap between the printed figure and the real one is
+finally publishable. `charter_gap` and `reports.charterDays` have been
+collecting the second half of that comparison since migration 0017 with the
+first half never published.
+
+### Four services, and the sourcing rule is the product
+
+passport, birth registration, land mutation, driving licence. Every figure from
+a government source with that source's own date recorded beside it, per rule F2.
+`land.gov.bd`'s own live fee page turned out to be the best source of the four.
+
+Where a source page is old the page says so in its own words rather than hiding
+it: the passport fee table is stamped 2020 and the BRTA one 2018, and both tell
+the reader to confirm at the payment screen before paying. **A figure without a
+checkable source is the thing this project exists to argue against**, so
+publishing one unsourced here would be the same failure in our own voice.
+
+Ranked 0.9 in the sitemap and placed second in the nav, because it is the only
+page built to be found rather than read by somebody already here.
+
+### And the Quora drafts were repointed at it
+
+Answers 1 and 2 now link to `/fee/passport` and `/fee/birth` rather than
+`/report`. A link to a complaint form under a question asking "কত টাকা লাগে"
+does not answer the question, which is the link-drop F1 warns fails completely.
+A link to the official fee table **is the answer continuing**, and the report
+ask sits at the bottom of that page where it costs the Quora answer nothing.
+
+---
+
 ## Session 29b, 2026-09-11
 
 **The form is now one page and eleven questions, and the rule that said not to
