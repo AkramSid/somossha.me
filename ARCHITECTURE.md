@@ -104,7 +104,7 @@ scripts/
   rotate.sh            rotate the app secrets
 out/ai/                every extraction lands here for a human to check first
 assets/fonts/          Noto Sans, ASCII subset, for the evidence watermark
-supabase/migrations/   0001 → 0028
+supabase/migrations/   0001 → 0029
 ```
 
 ## The three ledgers
