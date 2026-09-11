@@ -13,6 +13,62 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 29b, 2026-09-11
+
+**The form is now one page and eleven questions, and the rule that said not to
+touch it was set aside on purpose.**
+
+### The wait-for-counters rule had become self-defeating
+
+The standing decision since session 28 was: do not redesign the form until the
+per-step counters have data. That was right when it was made and wrong by
+today, for a reason worth writing down. The counters only fill if a reporter
+gets far enough to trip them. Nobody was getting that far, so waiting for data
+was waiting on a condition the form itself prevented. A rule that can never
+discharge is not caution, it is a deadlock.
+
+The operator set it aside explicitly. This is not a quiet override.
+
+### The diagnosis was in the schema the whole time
+
+`lib/model/report.ts` requires eight fields, then three refinements add at least
+one counted unit and, for any counter category, a `serviceResult` and a
+`serviceCost`. **Eleven answers.** The form was showing about twenty-seven
+fields across six steps to collect them, and three of the six steps held no
+required field at all.
+
+So the counters were never needed to know the form was too long. They were only
+needed to know *where* it was too long, which is a different and much less
+urgent question when the answer to "how much of this is necessary" is under half.
+
+### What changed
+
+One scrolling page. The eleven on screen, everything optional behind a
+`<details>` toggle. The optional fields are **not** deleted and **not**
+conditionally rendered: a closed `<details>` keeps its children in the DOM, so
+`new FormData(form)` still collects anything typed and then re-closed, and a
+reporter giving the full breakdown loses nothing. All 28 field names are
+unchanged and the server action's contract is untouched, verified by diffing the
+name attributes before and after.
+
+**Two things that must not be undone.** Nothing required may move inside a
+`<details>`: the browser silently refuses to submit a form holding an invalid
+control it cannot focus, which is exactly the trap the old `hidden` panels set
+and cost a session to find. And the form keeps `noValidate`, because
+`categories` and `officeId` both leave in hidden inputs and browsers exempt
+hidden inputs from constraint validation entirely.
+
+### The funnel survives, and now measures something better
+
+Same beacon, same ids, same migration 0029, so `npm run funnel` is unchanged.
+The beacons now fire when a reporter first puts a cursor in a section rather
+than when they press Next. `onFocusCapture` and not an IntersectionObserver on
+purpose: scrolling past a question is not answering it, and an observer would
+report the last section as reached by everyone who flicked to the bottom to see
+how long the form was.
+
+---
+
 ## Session 29, 2026-09-11
 
 **The registry was pointed at the right services last session and the words

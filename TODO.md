@@ -23,7 +23,13 @@ this list matters as much, and no further outreach round touches it.
       is a different experience from 30 fields in a desktop dev session, and
       whoever redesigns it should have felt it.
 
-- [ ] **Do not redesign the form until the step counters have data.** Migration
+- [x] **Do not redesign the form until the step counters have data.** SET ASIDE
+      2026-09-11 by the operator, and the form rebuilt the same day. The rule
+      could never discharge: the counters only fill if someone gets far enough
+      to trip them, and nobody was. The diagnosis came from the schema instead,
+      which requires eleven answers where the form was showing twenty-seven
+      fields. See `CHANGELOG.md`, session 29b. The original reasoning, kept
+      because it is still right about what the counters are FOR: Migration
       `0029` and `app/step/route.ts` shipped 2026-09-11 and record arrival at
       `where, what, count, proof, send`. Read with `npm run funnel`. "The upload
       step loses everyone" and "they leave at the first question" have no shared
