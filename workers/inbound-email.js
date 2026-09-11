@@ -204,6 +204,9 @@ async function readRaw(message) {
  *   multipart/report      RFC 6522. DSNs, DMARC and feedback reports carry it,
  *                         with report-type saying which.
  *   Report Domain:        RFC 7489's mandated subject for DMARC aggregates.
+ *                         Matched after RFC 2047 decoding, because a subject
+ *                         test against an undecoded encoded word matches only
+ *                         the senders that happened to use plain ASCII.
  *   application/tlsrpt    RFC 8460 SMTP TLS reports.
  *   MAILER-DAEMON         the conventional sender for a bounce.
  *   our own domain        a message from somossha.me to somossha.me is this
@@ -218,7 +221,8 @@ function classify(headers, from) {
   const h = k => String(headers.get(k) || '').toLowerCase()
   const sender = String(from || '').toLowerCase()
   const contentType = h('content-type')
-  const subject = h('subject').trim()
+  // Decoded BEFORE lowercasing: base64 is case-sensitive and `h()` folds case.
+  const subject = decode2047(String(headers.get('subject') || '')).toLowerCase().trim()
 
   // OUR OWN MAIL IS NOT CORRESPONDENCE, and it was the whole queue. Every
   // preview that press-send.mjs sends to ops@ for review comes back through
@@ -238,23 +242,62 @@ function classify(headers, from) {
   if (contentType.includes('report-type=delivery-status')) return 'bounce'
 
   if (contentType.includes('application/tlsrpt')) return 'report'
-  if (/^report domain:/.test(subject)) return 'report'
+
+  // RFC 7489's mandated DMARC subject. Two things this has to tolerate that the
+  // bare `^report domain:` test did not, both learned from real mail:
+  // Microsoft prefixes `[Preview] `, and it sends the whole subject as an
+  // RFC 2047 encoded word, so four of its reports were filed as human replies.
+  // `submitter:` is required as well, so a person writing the words cannot trip
+  // it.
+  if (/^(\[[^\]]*\]\s*)?report domain:.*submitter:/.test(subject)) return 'report'
   if (contentType.includes('multipart/report')) return 'report'
 
   const auto = h('auto-submitted')
   if (auto && auto !== 'no') return 'auto'
 
+  // A VERP return path. `bounces+<uuid>@` is a per-message address a bulk
+  // mailer mints to catch its own failures, in the same class of self-declared
+  // signal as MAILER-DAEMON above: nobody composes a letter from one. Zoho's
+  // marketing arrives this way and was twice filed as a human reply.
+  if (/^bounces?[+-]/.test(sender)) return 'auto'
+
   // LAST OF THE MACHINE RULES, and the position is the point. A sender that
   // calls itself noreply is telling us there is nobody at the other end, which
   // is true of third-party account and billing notifications: the mail
   // provider's own confirmation arrived this way and was filed as a human
-  // reply. But Google sends DMARC aggregates from `noreply-dmarc-support@`, so
-  // above the report rules this catches them first and files a report as
-  // `auto`. Both are non-forwarded, so nothing misroutes and the label is
-  // simply wrong, which is how it would have gone unnoticed.
+  // reply.
+  //
+  // Google sends DMARC aggregates from `noreply-dmarc-support@`, so this rule
+  // used to swallow them and file a report as `auto`. Harmless either way,
+  // since neither kind forwards, but it also hid the fact that the subject
+  // rule above was matching nothing at all. With that rule fixed the reports
+  // land on `report` and only genuine noreply mail reaches here.
   if (/^(no-?reply|do-?not-?reply|donotreply)([+.-]|@|$)/.test(sender)) return 'auto'
 
   return 'reply'
+}
+
+/**
+ * RFC 2047 encoded words -> text, enough for one subject line.
+ *
+ * A header carrying anything outside ASCII arrives as `=?utf-8?B?<base64>?=`
+ * or `=?utf-8?Q?<quoted-printable>?=`, so any rule matching on subject text is
+ * matching the envelope rather than the words unless it decodes first. An
+ * undecodable word is returned untouched: a subject that cannot be read is not
+ * a reason to drop the message.
+ */
+function decode2047(value) {
+  return value.replace(/=\?([^?]+)\?([bqBQ])\?([^?]*)\?=/g, (whole, charset, enc, text) => {
+    try {
+      const latin1 = enc.toLowerCase() === 'b'
+        ? atob(text)
+        : text.replace(/_/g, ' ').replace(/=([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+      const bytes = Uint8Array.from(latin1, c => c.charCodeAt(0))
+      return new TextDecoder(charset).decode(bytes)
+    } catch {
+      return whole
+    }
+  })
 }
 
 /** `"Md. Rahman" <a@b.com>` -> `Md. Rahman`. Null when the header is bare. */
