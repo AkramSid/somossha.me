@@ -9,9 +9,10 @@ is finished, delete the line and put it in the changelog.
 
 ## The form is the binding constraint, measured 2026-09-11
 
-219 landings, 19 form opens, **0 filings ever**. The one report in the database
-does not register as `filed`, so it arrived by script. No member of the public
-has ever completed a report.
+230 landings, 20 form opens, **0 filings ever**, re-read 2026-09-11 with the
+step counters still at zero, so no reporter has opened the form since `0029`
+shipped. The one report in the database does not register as `filed`, so it
+arrived by script. No member of the public has ever completed a report.
 
 8.7% land→report is reasonable intent, so the loss is not reach and not the
 letters. It is entirely inside the six-step, ~30-field wizard. Nothing else on
@@ -40,7 +41,10 @@ this list matters as much, and no further outreach round touches it.
 
 ---
 
-## Every citizen-facing surface still leads with land, measured 2026-09-11
+## Land was the wrong service to lead with, measured 2026-09-11
+
+The on-site copy was corrected 2026-09-11 (session 29). The campaign copy was
+not, and that is what is left here.
 
 TIB's June 2026 survey ranks passport and BRTA above land for bribery; the
 largest single-service citizens' group in the country is a 435K-member passport
@@ -49,12 +53,19 @@ every Bangladeshi Reddit room, where NID, passport, birth certificate, trade
 licence, holding tax and driving licence are the live vocabulary. The office
 registry was corrected the same day (see `CHANGELOG.md`); the copy was not.
 
-- [ ] **Re-read the landing page, the about page and the report form's own lead
-      for land examples.** The registry now finds the right offices, but if the
-      first thing a visitor reads is a namjari example they will conclude the
-      site is not for their passport problem and leave before the form.
+- [x] **Re-read the landing page, the about page and the report form's own lead
+      for land examples.** Done 2026-09-11, and the land was not where this note
+      expected it. The landing page and the about page carry no service example
+      at all; every one of them was in the form and the served form. Ten strings
+      in `lib/i18n.ts` plus the field branch blurb now lead with passport, NID
+      and birth registration. See `CHANGELOG.md`, session 29.
 
 - [ ] **The citizen campaign copy is written against the wrong service.**
+      Partly closed 2026-09-11: three Quora answers are drafted and verified in
+      `quora-bangla-answers.md`, unposted, and the figures behind them are in
+      `campaign-citizens.md` F2a. What is left is Facebook, Reddit, and the NID
+      answer, which is blocked on running the NID fee calculator once per
+      application type because no static government page states that fee.
       `~/second-brain/raw/Somossha Outreach/campaign-citizens.md` sections F, G
       and H carry the room research and the channel constraints. Facebook holds
       the volume (~2.3M across four public groups) and phone-gates signup, which

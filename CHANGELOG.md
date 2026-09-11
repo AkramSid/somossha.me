@@ -13,6 +13,74 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 29, 2026-09-11
+
+**The registry was pointed at the right services last session and the words
+around it were not, so the site still read as a land site to everyone who
+could read.**
+
+### The copy was still telling a passport applicant to go away
+
+Session 28 fixed `COMMON_OFFICES`, the aliases and the default. It did not
+touch the sentences. Every worked example a first-time visitor met was still
+about land: the office search suggested "দুদক, ভূমি, পুলিশ", the subject line
+placeholder was a namjari overcharge, the role example was a surveyor, the
+specific-office example was a sub-registry, and the served form's service hint
+ended on নামজারি. The field branch blurb led with ভূমি and put পাসপোর্ট fourth.
+
+That is the same error as the office default, one layer up, and it fires
+earlier: the default mis-attributes a report that someone already decided to
+file, while the copy decides whether they start. A visitor holding a passport
+problem reads a namjari example and concludes the site is not for them.
+
+Ten strings in `lib/i18n.ts` and the field blurb in `lib/registry/offices.ts`
+now lead with passport, NID and birth registration. Land stays, not first.
+
+**This is explicitly not a form redesign.** No field, step, validation or layout
+changed, so the standing rule that the wizard waits for step counters is intact.
+The same narrow reading was applied to the registry fix last session.
+
+### The funnel was read first, and nothing had landed
+
+230 landings, 20 form opens, 0 filings. Step counters all zero, so no reporter
+has opened the form since migration 0029 shipped. The session 28 smoke-test row
+stayed deleted and the counters read clean, which is the thing that had to be
+confirmed before any number here could be trusted.
+
+Four new landings overnight and no new form opens. Too small to mean anything,
+and recorded only so the next session does not read it as a change.
+
+### Three Quora answers drafted, and rule F2 paid for itself immediately
+
+Drafts live in `~/second-brain/raw/Somossha Outreach/quora-bangla-answers.md`
+with a `.docx` beside them. Unposted, and posting stays a human act from his own
+account. Passport fee and delay, birth certificate correction, and where the
+complaint ladder actually goes. Each carries its own `?src=` so the funnel can
+tell them apart.
+
+**Every figure was pulled from a government source before the answer was
+written, and the rule caught a real error.** A general search for birth
+registration fees returned the old regime: 10 and 20 টাকা for corrections, 5
+or 10 টাকা per year of delay. The Registrar General's own schedule says the
+correction fee is 100, other information 50, registration free for 45 days,
+and the replacement certificate after a correction free. An answer written from
+the search summary would have put a wrong number about a named government
+service onto a page that ranks in Google Bangla, permanently, and handed any
+office a free reply.
+
+The verified figures are recorded in `campaign-citizens.md` section F2a with a
+source URL and that page's own date beside each one, which is also the seed for
+the official-baseline feature in `TODO.md`.
+
+Two honest gaps, both written down rather than filled in: the passport fee
+table is confirmed on one government page whose stamp reads 2020, with four
+other regional sites swept and none publishing it, so the amount has to be
+confirmed at the payment screen before answer 1 goes up. And **NID has no
+answer at all**, because its fee lives behind a calculator that demands an NID
+number and a CAPTCHA, and a blog figure is not a charter.
+
+---
+
 ## Session 28, 2026-09-10 → 09-11
 
 **684 government offices now hold a letter, and the measurement that came back
