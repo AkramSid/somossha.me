@@ -46,8 +46,8 @@ export const BRANCHES: readonly { id: Branch; bn: string; en: string; blurb: str
     blurb: 'পুলিশ, র‍্যাব, বিজিবি, আনসার',
     blurbEn: 'Police, RAB, BGB and Ansar' },
   { id: 'field',       bn: 'মাঠ প্রশাসন ও সেবা',    en: 'Field administration',
-    blurb: 'ডিসি ও ইউএনও অফিস, ভূমি, রেজিস্ট্রি, পাসপোর্ট, বিআরটিএ',
-    blurbEn: 'DC and UNO offices, land, registry, passport, BRTA' },
+    blurb: 'পাসপোর্ট, বিআরটিএ, ডিসি ও ইউএনও অফিস, ভূমি, রেজিস্ট্রি',
+    blurbEn: 'Passport, BRTA, DC and UNO offices, land and registry' },
 ] as const
 
 export type OfficeKind =
