@@ -56,7 +56,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 |---|---|
 | Bilingual | Bengali at `/`, English at `/en`, both prerendered |
 | Homepage | victim count, three live ledgers, live viewer count, live report feed |
-| `/report` | two-step category picker, searchable office field, 64 districts, upazila and thana as separate questions, evidence upload |
+| `/report` | six steps with a progress rail, two-step category picker, searchable office field, 64 districts, upazila and thana as separate questions, evidence upload. **0 of 20 people who opened it have ever finished it**, which is the project's binding constraint; see `TODO.md` |
 | `/explore` | log-log scatter, donut, division bars, statistical patterns |
 | `/offices` | office tree by branch plus transparency index |
 | `/petition` | escalation ladder, signatures, inherited support, filed PDF |
@@ -76,9 +76,10 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Backups | nightly at 03:10 under launchd, AES-256, passphrase in the login Keychain. Supabase reports `"backups": []` with PITR disabled on this plan, so this is the only restore point the database has |
 | Analytics | page counts only, `@vercel/analytics`, served first-party from `/_vercel/insights` so the CSP needs no extra host. Disclosed on `/privacy` in both languages, in the same commit that added it |
 | Admin dashboard | `xtx.somossha.me`. No password: two magic links, one to each of two inboxes, both required within 30 minutes. White, and interactive: a range picker, four headline metrics that select the chart, and nine cross-filtering breakdown panels, all computed in the browser over rows one request already sent, so a filter never round-trips. Reports, Outreach and Mail share one sortable, searchable, expandable table. The only write it can do is restoring a pulled report, and that needs a stated reason |
-| Office search | type to match Bangla, English or acronym; দুদক and ACC both reach the ACC |
-| Outreach | **3,197 letters sent**: 486 of 488 upazila offices, 2,711 of 2,711 BAIRA member agencies. Nine press and institutional pitches sent 2026-09-01 after preview and approval. `outreach/targets.json` records who has been told and what happened |
-| The ledger itself | **one published report, one open petition.** Everything above is machinery for a ledger that is still nearly empty, and that is the honest state of the project |
+| Office search | type to match Bangla, English or acronym; দুদক and ACC both reach the ACC. Since 2026-09-11 it also answers to the words citizens actually use — জন্ম নিবন্ধন, ট্রেড লাইসেন্স, হোল্ডিং ট্যাক্স, ড্রাইভিং লাইসেন্স, NID — none of which matched anything before |
+| Which offices come first | `COMMON_OFFICES` is shown before anyone types and `rank()` promotes its members a whole tier, so it decides what is found as well as what is browsed. It led with the two land offices and had no NID counter on it at all. Reordered 2026-09-11 to passport, NID, union parishad, BRTA and city corporation, against TIB's June 2026 survey, the 435K-member passport group, and zero Reddit hits for নামজারি in any Bangladeshi room. The office field no longer pre-selects anything: a default on a required field files a report against an office the reporter never named |
+| Outreach | **3,591 letters sent** across four rounds: 2,711 BAIRA member agencies, 486 upazila offices (**367 confirmed delivered**, see below), 330 MPs (2026-09-10), 64 deputy commissioners (2026-09-11). 684 of those reached government offices. Nine press and institutional pitches sent 2026-09-01 after preview and approval. `outreach/targets.json` records who has been told and what happened. **Zero human replies on any path**, measured from `mail_inbound` rather than the tracker |
+| The ledger itself | **one published report, one open petition — and the one report was filed by a script.** No member of the public has ever completed the form. Everything above is machinery for a ledger that is still empty, and that is the honest state of the project |
 | Live feed | newest reports on the front page, polled, opened in a glass overlay in place |
 | Share cards | per-language 1200x630 Open Graph images, brand favicon at six sizes |
 | Mobile | responsive overflow, dropdown menu carrying the whole nav, wrapped category chips |
@@ -304,7 +305,9 @@ Node 20+.
 |---|---|
 | `npm run build` | production build |
 | `npm run lint` | eslint over the whole tree |
-| `npm run verify` | i18n check, AI key guard, plus QR round-trip against an independent decoder |
+| `npm run verify` | i18n check, AI key guard, **route guard**, plus QR round-trip against an independent decoder |
+| `npm run routes` | fails if a route-bearing directory under `app/` is missing from `LANGUAGELESS` in `proxy.ts`. Next 16 renamed `middleware.ts` to `proxy.ts`, and that file rewrites any extensionless path to `/bn<path>`, so a new top-level route answers 404 while being perfectly healthy. That happened four times before this guard existed |
+| `npm run funnel` | the campaign funnel and the in-form step counters, read out of `campaign_daily`. Independent counters, not a tracked path |
 | `npm run stats [-- --write] [-- --this]` | per-session hours and lines. A session is a conversation, so the clock starts before any code exists to commit; `--write` regenerates `SESSIONS.md`. Reads only timestamps and counts out of a transcript, never message content |
 | `npm run submit [-- --url /r/x] [-- --dry]` | ask the search engines to crawl. Posts the sitemap's URLs to IndexNow, which reaches Bing, Yandex, Seznam and Naver with no account. Verifies the key file resolves first, because IndexNow answers 200 and silently discards a submission whose key does not |
 | `npm run i18n` | fails if any English string contains Bengali characters |
@@ -314,6 +317,8 @@ Node 20+.
 | `npm run audit:offices` | reads the 196-office registry and reports transliteration, bn/en mismatch and missing-acronym problems. Reports only, never edits |
 | `npm run eval:search` | the office-search benchmark: 51 queries a citizen would really type, and the office each means. No model, no network. The number every AI change is judged against |
 | `npm run fix:aliases` | proposes aliases for failing queries, then keeps only the ones that fix the query and break none of the other 50. `--dry` self-tests the verifier with no API call |
+| `npm run held` | reports the names gate has held back from publication, waiting on a human read |
+| `npm run eval:names` | the names-gate benchmark. The gate is deliberately tuned to under-catch, so this is the number that says by how much |
 | `npm run backfill:severity` | recompute severity across existing rows. Written when every report had ranked zero since the first one was filed |
 | `npm run export [-- --contacts] [-- --table <name>]` | every table into `exports/` as CSV, for the operator. No reporter identity unless `--contacts` is given, which decrypts the sealed addresses and writes a file worth deleting afterwards |
 | `npm run notice -- --report <id> --to <email> [--days 21] [--dry]` | send one office its right of reply. Mints a single-use token, mails the link, and only then marks the report as notified: that column is the denominator of a public score, so it must never say a letter went out that did not. `--dry` prints the link and writes nothing |
@@ -324,6 +329,8 @@ Node 20+.
 | `node … scripts/invite.mjs --to <email> --slug <slug>` | the same letter to one office, for a hand-corrected address |
 | `node … scripts/press-send.mjs [file…]` | **previews** every unsent pitch to ops@somossha.me. `--send` to actually send, `--list` for what has gone. Preview is the default because the command that shows you a pitch used to be the command that mailed a national newspaper. Idempotent against `press-tracker.json`, so a re-run cannot pitch the same editor twice |
 | `node … scripts/targets.mjs [--ready] [--needs] [--channel press]` | who to tell about the site and what has happened to each. Reports only, never sends. Reach is a state per target, not a list of addresses |
+| `npm run mp [-- --send] [-- --limit N]` | the parliamentary round, 330 members. The ask is **not** a written question: it is that the member tell their own constituents the platform exists, which is the first ask in this project's history the recipient can grant without holding any authority. Role mailboxes (`speaker@`, `secretary@`, `committee.N@`) are refused, because a letter to a shared secretariat is not a letter to a constituency |
+| `npm run dc [-- --send] [-- --limit N]` | the district round, 64 deputy commissioners. Every address came off that district's own `/pages/officers` page rather than a pattern — four legacy spellings (`dcchittagong`, `dccomilla`, `dcjessore`, `dckhagrachari`) survive in the list and are the proof. **NO ADDRESS IS EVER GUESSED** |
 | `node scripts/deploy-worker.mjs [--dry]` | upload the Cloudflare inbound-email worker. **`git push` does not do this**: Vercel and Cloudflare are separate deploys and drifted apart within a day once |
 | `bash scripts/backup.sh [--list] [--verify]` | encrypted nightly backup of the database and the three directories that exist in only one place. Runs at 03:10 under launchd. `--verify` proves the newest archive decrypts and unpacks, because a backup nobody can restore is not a backup |
 | `bash scripts/rotate.sh` | rotate the app secrets. It exists because these rotate, which is the reason the deploy does not keep a Vercel token in GitHub |
@@ -387,9 +394,34 @@ Migrations in `supabase/migrations/`, applied in order.
   copy actually went. Three-valued, and null is not "no"
 - `0026` `kind` on `mail_inbound`. Decides only whether the mailbox gets a copy;
   every kind is still recorded
+- `0027` mail the site sends to itself, marked as such so the heartbeat does not
+  read its own message as an unanswered reply
+- `0028` **campaign attribution**: `campaign_daily`, a `(day, src, step)` counter
+  reached from `?src=` held in sessionStorage. It carries **no visitor identity
+  at all** — the steps are independent counters, never a per-person trail — so a
+  funnel here is a ratio between totals and not a path anyone walked. Read with
+  `npm run funnel`. It cannot be applied backwards, which is why the first 3,197
+  letters are untraceable forever
+- `0029` **per-step form counters**: the same table gains a step per panel of the
+  report wizard, so "they left at the first question" and "the upload step loses
+  everyone" stop being indistinguishable. `sendBeacon` to `/step`, once per tab
 
 Adding a view is not enough on its own: PostgREST caches the schema, and a fresh
 view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.
+
+**Never run `supabase db push` against this project.** `supabase migration list`
+reports `remote: ""` for all of 0001–0029: the remote has no migration history,
+because every migration to date was applied by hand. A push would replay all of
+them against a database that already holds those objects. Apply one migration at
+a time with `psql` against the pooler URL, and verify the result from the
+catalog rather than assuming it:
+
+```bash
+PGPASSWORD="$(cat ~/.somossha/supabase_db_pass)" \
+  psql "$(cat supabase/.temp/pooler-url)" -f supabase/migrations/00XX_name.sql
+```
+
+The pooler URL carries no password, which is why `PGPASSWORD` is separate.
 
 ## Deploy
 
@@ -432,10 +464,20 @@ The `state` should read `READY` and `meta.githubCommitSha` should be the commit
 you pushed. Hard-refresh before judging anything by eye: the browser holds the
 old HTML and chunks, and this has cost time before.
 
-A manual release is still possible if the integration is ever disconnected.
-Deploying from the repository directory fails, because the Vercel git author is
-blocked and the build returns `BLOCKED`, so it has to run from a `.git`-free
-copy:
+A manual release is also possible, and as of 2026-09-11 it is the shorter path.
+**Check the account first**, because the ambient `vercel` CLI auth on this
+machine belongs to another project and deploying Somossha under it would breach
+the firewall:
+
+```bash
+vercel whoami --token="$(cat ~/.somossha/vercel_token)"   # must print somossha-me
+vercel --prod --yes --token="$(cat ~/.somossha/vercel_token)"
+```
+
+That runs from the repository directory and succeeds. An older note here said it
+returns `BLOCKED` on the Vercel git author and needed a `.git`-free copy; that
+is no longer true, and the `rsync` dance below is kept only as the fallback if
+the block ever returns:
 
 ```bash
 S=/tmp/somossha-deploy && rm -rf "$S" && mkdir -p "$S" && \

@@ -1713,6 +1713,63 @@ dots are circles in a codebase where every surface is square, for the same
 reason the radio rings are: a control showing state is not a panel, and squaring
 it would read as a row of checkboxes.
 
+### Which step loses people is measured, not guessed (0029)
+
+20 people have opened this form and **none has finished it**. Three counters
+(`land`, `report`, `filed`) could not say whether they read the first question
+and left or wrote the whole account and balked at the upload, and those two need
+opposite fixes. So migration `0029` adds one counter per panel.
+
+Three properties are load-bearing:
+
+- **Once per tab.** The rail lets a reporter page back and forth freely. A
+  counter that rose on every visit would report the most *re-read* step as the
+  most successful one.
+- **`sendBeacon`, not `fetch`.** It survives the tab closing, which is precisely
+  the moment worth recording. It also cannot be awaited or read, which is the
+  right shape for a request that must never slow down or break a report.
+- **No visitor identity, and none derivable.** `campaign_daily` is keyed
+  `(day, src, step)` and holds counts. A funnel here is a **ratio between
+  independent counters**, never a path someone walked. A per-person trail
+  through a corruption complaint form is the one record this project must not
+  keep, so the schema cannot express it rather than the code declining to write
+  it.
+
+The cost is that the counters cannot distinguish one person reaching five steps
+from five people reaching one each. That is accepted deliberately; see
+`npm run funnel`, which prints the caveat rather than hiding it.
+
+### The office field does not guess, and what it offers first is a claim
+
+The field used to pre-select the union land office. A default on a **required**
+field is not a convenience — it files a report against an office the reporter
+never named, and the schema cannot tell a deliberate answer from an untouched
+one. It now starts empty.
+
+That has a mechanical consequence worth knowing: the chosen id leaves in a
+**hidden input**, and browsers exempt hidden inputs from constraint validation.
+So `stepValid()` cannot catch an unanswered office through `checkValidity()`,
+and both stepped forms carry an explicit emptiness check. Without it the
+reporter sails past the question and is thrown back to it from the submit button
+five steps later — the multi-step version of an error with no way to act on it.
+
+`COMMON_OFFICES` is the list shown before anyone types, and `rank()` promotes
+anything on it a whole tier, so **it decides what is found as well as what is
+browsed**. It led with the two land offices and had no NID counter on it at all.
+Reordered 2026-09-11 against three independent sources: TIB's June 2026
+household survey ranks passport and BRTA above land for bribery, the largest
+single-service citizens' group in the country is a 435K-member passport group,
+and `নামজারি` / `AC Land` / `land mutation` return **zero hits** across every
+Bangladeshi Reddit room, where NID, passport, birth certificate, trade licence,
+holding tax and driving licence are the live vocabulary.
+
+Aliases were the other half. No office answered to `জন্ম নিবন্ধন`,
+`ট্রেড লাইসেন্স`, `হোল্ডিং ট্যাক্স`, `ড্রাইভিং লাইসেন্স` or `NID`, so someone
+searching for their own problem in their own words got an empty list with no
+hint the office was in the registry under another name. Land stays on the
+list — it is a real grievance and the ledger is built for it — it is simply not
+what a first-time reporter arrives holding.
+
 ## One ramp, brand first
 
 Two sessions ago the segmented bar's ramp was reordered to run darkest first,
@@ -2828,6 +2885,53 @@ Bindings are resent on every deploy, because a script upload **replaces** the
 binding set rather than merging into it. Omitting them would strip `INBOUND_KEY`
 and leave a worker that receives mail, cannot authenticate to the site, and
 reports nothing, a failure that looks exactly like no mail arriving.
+
+## Routing: `proxy.ts` rewrites everything, so non-page routes must be exempt
+
+Next 16 **renamed `middleware.ts` to `proxy.ts`**. Same runtime, same matcher,
+default export instead of a named one. That rename is worth stating plainly,
+because it makes the file invisible to anyone grepping for `middleware.ts` and
+to every answer written before Next 16.
+
+The file rewrites any extensionless path to `/bn<path>`, which is how Bengali
+keeps clean URLs while English is prefixed. The consequence is sharp: **a route
+outside `app/[lang]` that is not explicitly exempted gets `/bn` stuck on the
+front of it, `/bn/<route>` does not exist, and the route answers 404 while being
+perfectly healthy.** Nothing in the build output looks wrong. `next build`
+lists the route, the manifests contain it, and `next start` reproduces the 404,
+which at least rules out Vercel.
+
+That has now happened **four times**, each found by asking the live site rather
+than by reading the file, so the exemption is one list and not one more `if`:
+
+```ts
+const LANGUAGELESS = ['/hit', '/step', '/data', '/api']
+```
+
+Each entry is a distinct failure and they are not interchangeable:
+
+| Route | What the 404 cost |
+|---|---|
+| `/hit` | the visit beacon answered 404 to every caller while the visit table sat empty |
+| `/step` | the form-step beacon. The worst *kind* of failure: it would not have lost data, it would have manufactured a **false finding**, showing every reporter abandoning at question one |
+| `/data` | the matcher skips anything with a file extension, which looks like it covers the CSV exports — but `app/data/[set]/route.ts` strips an **optional** `.csv`, so the extensionless `/data/districts` is a supported form with no dot to skip on |
+| `/api` | webhook receivers for Resend, ZeptoMail and Cloudflare. A provider reads 404 as a dead endpoint, retries a while, then **disables the webhook**. The loss is not one beacon but every delivery event and every reply, silently |
+
+`scripts/route-guard.mjs` closes the class statically. It parses `LANGUAGELESS`
+out of `proxy.ts`, walks every top-level directory under `app/`, and fails if
+one holds a `route.ts` or `page.tsx` and is not exempted. `[lang]` and `xtx` are
+the two legitimate exclusions. It runs inside `npm run verify`, so a fifth
+instance cannot ship quietly. Same instinct as the AI key guard and the
+overcharge rule living in both Zod and Postgres: **the rule that must not break
+gets a second enforcement that does not depend on care.**
+
+Diagnosing one of these from the outside, the response headers are decisive.
+`x-matched-path: /404` means no route matched at all, which is this bug.
+`x-matched-path: /data/[set]` means the route matched and the handler chose to
+return 404, which is the keyed export behaving correctly for a stranger.
+`x-vercel-cache: HIT` versus `MISS` separates a stale edge copy from a genuine
+miss. The tool that actually found it was `next dev`, whose request log prints
+`proxy.ts: 3ms` beside the request.
 
 ## Outreach is a registry, not a list of addresses
 
