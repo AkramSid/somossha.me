@@ -57,32 +57,30 @@ export default function proxy(req: NextRequest) {
     return NextResponse.next()
   }
 
-  // Routes that are not pages and have no language. The matcher below excludes
-  // anything with a file extension, which already covers /robots.txt,
-  // /sitemap.xml and the /data/*.csv downloads, but /hit has no extension and
-  // was being rewritten to /bn/hit, a route that does not exist. It answered
-  // 404 to every beacon and the visit table stayed empty while the endpoint
-  // itself was perfectly healthy.
-  if (pathname === '/hit') return NextResponse.next()
-
-  // /data/<set> is the same trap one step later. The comment above says the
-  // extension rule "already covers the /data/*.csv downloads", and it does --
-  // but app/data/[set]/route.ts strips an OPTIONAL .csv, so the extensionless
-  // /data/districts is a supported form of the same URL, and that form has no
-  // dot for the matcher to skip. It was being rewritten to /bn/data/districts,
-  // a route that does not exist, so every public export link without .csv on
-  // the end answered 404 while the route behind it was healthy. Exactly the
-  // /hit bug, found the same way: by asking the live site rather than the code.
-  if (pathname === '/data' || pathname.startsWith('/data/')) return NextResponse.next()
-
-  // /api/* is the same trap a third time, and it would have been the most
-  // expensive of the three. These are webhook receivers: Resend, ZeptoMail and
-  // Cloudflare call them, none of them is a page, and none has a language.
-  // Rewritten to /bn/api/... they answer 404 -- and a provider reads 404 as a
-  // dead endpoint, retries for a while and then disables the webhook, so the
-  // failure is not "one beacon lost" as with /hit but every delivery event and
-  // every reply, silently, for as long as nobody checks.
-  if (pathname === '/api' || pathname.startsWith('/api/')) return NextResponse.next()
+  // ROUTES THAT ARE NOT PAGES AND HAVE NO LANGUAGE. Anything reaching here that
+  // is not listed gets /bn stuck on the front of it, and /bn/<route> does not
+  // exist, so the route answers 404 while being perfectly healthy. That has now
+  // happened four times, each found by asking the live site rather than by
+  // reading this file, so the exemption is one list and not one more if.
+  //
+  //   /hit    the visit beacon. Answered 404 to every beacon while the visit
+  //           table sat empty.
+  //   /step   the form-step beacon, migration 0029. Same failure, and it would
+  //           have been invisible: the funnel would have shown every reporter
+  //           abandoning at the first question.
+  //   /data   the matcher below skips anything with a file extension, which
+  //           looks like it covers the /data/*.csv exports -- but
+  //           app/data/[set]/route.ts strips an OPTIONAL .csv, so the
+  //           extensionless /data/districts is a supported form with no dot to
+  //           skip on.
+  //   /api    webhook receivers called by Resend, ZeptoMail and Cloudflare.
+  //           The worst of the four: a provider reads 404 as a dead endpoint,
+  //           retries a while, then disables the webhook. The loss is not one
+  //           beacon but every delivery event and every reply, silently.
+  const LANGUAGELESS = ['/hit', '/step', '/data', '/api']
+  if (LANGUAGELESS.some(p => pathname === p || pathname.startsWith(`${p}/`))) {
+    return NextResponse.next()
+  }
 
   if (pathname === '/bn' || pathname.startsWith('/bn/')) {
     const url = req.nextUrl.clone()
