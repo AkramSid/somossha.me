@@ -113,6 +113,16 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </Link>
       </div>
 
+      {/* The low-friction door. The full form has eleven required answers and
+          the funnel's lesson is that eleven answers are where it loses
+          everyone; this strip offers the two-minute version instead. */}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border border-brand/30 bg-brand-tint px-5 py-4">
+        <p className="mb-0 text-sm leading-relaxed text-ink-soft">{s.quick.cta}</p>
+        <Link href={p('/report/quick')} className="bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-deep">
+          {s.quick.title}
+        </Link>
+      </div>
+
       {/* The feed sits directly under the ledgers: the figures say how much,
           this says what is arriving, and it is the reason to come back. */}
       <LiveFeed initial={recent} lang={lang} />
