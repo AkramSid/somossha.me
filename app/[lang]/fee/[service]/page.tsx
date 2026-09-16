@@ -66,6 +66,21 @@ export default async function FeePage(
   const srcName = bn ? svc.source.bn : svc.source.en
   const srcDate = bn ? svc.source.dateBn : svc.source.dateEn
 
+  // Structured data so the bang the page is built to answer — "কত টাকা, কত
+  // দিন" — can surface as a rich result in search rather than a blue link. The
+  // data is static, from the same registry row the table renders, so it cannot
+  // drift from what the page shows a visitor.
+  const faq = svc.rows.map(r => ({
+    '@type': 'Question',
+    name: bn ? `${r.bn} এর নির্ধারিত ফি কত?` : `What is the official fee for ${r.en.toLowerCase()}?`,
+    acceptedAnswer: { '@type': 'Answer', text: bn ? r.feeBn : r.feeEn },
+  }))
+  const ld = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq,
+  })
+
   return (
     <main className="mx-auto max-w-3xl px-5 py-14 sm:px-6">
       <p className="mb-3 text-sm">
@@ -151,6 +166,10 @@ export default async function FeePage(
           ))}
         </ul>
       </nav>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: ld }}
+      />
     </main>
   )
 }

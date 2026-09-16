@@ -242,6 +242,30 @@ export const SERVICES: readonly Service[] = [
     caveatBn: 'ফি-র অঙ্কটি দপ্তর নিজের সেবা-পাতায় লেখে না। পাতায় শুধু লেখা আছে "সিটি কর্পোরেশন আদর্শ কর তফসিল, ২০১৬ এর ১০(৪) ধারা অনুযায়ী নির্ধারিত ফি"। অর্থাৎ ফি কত তা জানতে হলে নাগরিককে একটি তফসিল খুঁজে বের করতে হয়, আর যে সেবার দাম প্রকাশ্যে লেখা থাকে না, সেখানেই বেশি নেওয়া সবচেয়ে সহজ।',
     caveatEn: 'The office does not print the amount on its own service page. It says only "the fee prescribed under section 10(4) of the City Corporation Model Tax Schedule, 2016". So a citizen who wants to know the price has to go and find a schedule, and a service whose price is not written down in public is the easiest kind to be overcharged for.',
   },
+  {
+    id: 'police-clearance',
+    bn: 'পুলিশ ক্লিয়ারেন্স সনদ',
+    en: 'Police clearance certificate',
+    officeId: 'police',
+    leadBn: 'বিদেশে যাওয়া বা থাকার জন্য এই সনদ চাই। আবেদন অনলাইনে পুলিশের পোর্টালে, ফি জমা দিতে হয় ট্রেজারি চালানে।',
+    leadEn: 'The certificate people need to travel or live abroad. The application is online on the police portal, and the fee goes through a treasury challan.',
+    rows: [
+      { bn: 'আবেদন ফি, ট্রেজারি চালানে (কোড ১-৭৩০১-০০০১-২৬৮১)', en: 'Application fee, by treasury challan (code 1-7301-0001-2681)', feeBn: '১,৫০০ টাকা', feeEn: 'BDT 1,500' },
+    ],
+    daysBn: 'সরকারি পোর্টালে কোনো নির্ধারিত দিনসংখ্যা প্রকাশ করা নেই; ঠিকানা যাচাই-বাছাই শেষ হলে সনদ দেওয়া হয়',
+    daysEn: 'The official portal publishes no fixed day count; the certificate issues once the address verification is done',
+    daysNoteBn: 'চলতি ঠিকানা পাসপোর্টের ঠিকানার সঙ্গে মিলতে হয়, আর পাসপোর্টের মেয়াদ থাকতে হয় কমপক্ষে ৩ মাস। দেশের ভিতরে (যেমন চাকরির জন্য) প্রয়োজনে সরাসরি সংশ্লিষ্ট জেলা ডিএসবি বা সিটি স্পেশাল ব্রাঞ্চ অফিসে যোগাযোগ করতে বলা হয়েছে।',
+    daysNoteEn: 'Your present address must match the address in your passport, and the passport must be valid for at least 3 more months. For uses inside Bangladesh (such as employment), the portal says to contact the concerned district DSB or city Special Branch office directly.',
+    source: {
+      url: 'https://pcc.police.gov.bd/ords/r/pcc/pcc/9',
+      bn: 'বাংলাদেশ পুলিশের পুলিশ ক্লিয়ারেন্স পোর্টাল, "Terms and conditions for obtaining Police Clearance Certificate"',
+      en: 'Bangladesh Police police clearance portal, "Terms and conditions for obtaining Police Clearance Certificate"',
+      dateBn: 'পোর্টালে প্রকাশিত, ১৫ সেপ্টেম্বর ২০২৬ তারিখে দেখা',
+      dateEn: 'Published on the portal, read 15 September 2026',
+    },
+    caveatBn: 'সার্চে ৫০০ টাকার পুরনো অঙ্কও মিলতে পারে, কিন্তু পুলিশের নিজস্ব পোর্টালে এখন ১,৫০০ টাকা লেখা। টাকা জমা দেওয়ার আগে পোর্টালে অঙ্কটি দেখে নিন। ফি ছাড়াও কার্ড বা ব্যাংক পেমেন্টে প্রযোজ্য সার্ভিস চার্জ আলাদা।',
+    caveatEn: 'Search results still turn up the old figure of 500 taka, but the police’s own portal now states 1,500. Check the amount on the portal before paying. Applicable service charges on card or bank payments are separate from the fee.',
+  },
 ] as const
 
 export const serviceById = (id: string): Service | undefined =>
