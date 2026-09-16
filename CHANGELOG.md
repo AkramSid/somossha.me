@@ -13,6 +13,75 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 31, 2026-09-16
+
+**The report form's 0-filings run got a second door into the same ledger: a
+two-minute record.**
+
+The funnel's number that never moves is 0 filed — 319 landings, 33 form opens,
+none finished. Eleven required answers is the schema, not a UI default, and the
+one-page redesign already got everyone past where the old wizard lost them,
+only for them to stop at the end. So instead of shrinking eleven answers, this
+adds a page that asks THREE questions (office, district, what happened) and
+ONE number, and builds the subject and narrative from the office registry and
+the figure the reporter typed. The full form stays; this is a second path into
+the same `submitReport` action and the same schema, so a quick record feeds the
+identical ledgers, rates and the service grid. No second model, no way for the
+two doors to drift apart.
+
+Three honesty decisions on the way in. The narrative carries the amounts and
+office names the reporter gave, because a sentence stripped of the figure reads
+as a template and a template is what nobody believes. Evidence defaults to
+"none" rather than fabricating a receipt. And the refused/waiting paths count a
+single trip when no day count is given — the authentic trip count, not an
+invented loss.
+
+Prefill comes in the URL (`?office=&scenario=&amount=&days=&district=`), so an
+outreach comment or a fee page can hand over a half-finished record instead of
+a blank page. The homepage carries the two-minute strip above the data feeds.
+
+---
+
+## Session 30, 2026-09-15
+
+**The funnel moved for the first time, and the fee pages are now instrumented
+as the search machine they were built to be.**
+
+`npm run funnel` since the handoff: 253 → 319 landings, 20 → 33 form opens,
+still 0 filed. The numbers that matter are the source rows and the step
+counters. **Every `/fee` source converts land→form at 100%** — passport 3/3,
+mutation 3/3, driving 2/2, birth 1/1, holding-tax 1/1. And the step counters
+that had read zero since migration 0029 now show real people reaching `which
+office`, `what happened`, `evidence` and `review and send` before stopping. The
+redesign held people past the point where the old form lost everyone; nothing
+files yet, but the shape of the loss is finally measurable rather than absent.
+
+Two changes, both about the fee pages rather than new reach, because the fee
+pages are the only part of the site that brings users by itself:
+
+**The seventh service: police clearance certificate.** 1,500 taka, verified from
+the police's own portal (`pcc.police.gov.bd`), treasury challan code
+1-7301-0001-2681, no published day count, passport must hold 3 months and match
+your present address. The finding worth keeping: **search still surfaces 500
+taka** — the old figure, on stale blogs and even some current guides. The portal
+says 1,500, and both the figure and the discrepancy are on the page, because the
+gap between what search says and what the office says is the disease this
+project is built to expose, now published about a police service rather than
+only reported by it.
+
+**FAQPage structured data on every fee page.** The question the pages exist to
+answer — "X এর নির্ধারিত ফি কত?" — can now surface as a rich result rather than
+a blue link. It is generated from the same registry rows the table renders, so
+it cannot drift from what a visitor sees. Cost: one static script block. This is
+the distribution mechanism of the fee pages (rank in Bangla search) getting
+tighter rather than wider.
+
+Neither change touches the operator-gated levers — the Reddit paste, the Quora
+answers, the NID calculator — which remain the only things that produce
+immediate traffic.
+
+---
+
 ## Session 29d, 2026-09-11
 
 **Two more services, and one of them is published as an absence.**

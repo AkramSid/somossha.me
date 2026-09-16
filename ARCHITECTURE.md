@@ -1671,6 +1671,15 @@ a forty-fourth kind rebalances the footer with nobody deciding anything.
 
 ## The report form is six steps, and every step stays mounted
 
+> **Superseded since session 29.** The form is now **one page of eleven required
+> questions in labelled `<section>`s**, optional fields behind closed `<details>`
+> that keep their children in the DOM so one `FormData` still collects
+> everything. The constraints below are why the current page still works — most
+> of all the `noValidate` rule, which survives because `categories` and
+> `officeId` leave in hidden inputs that browsers exempt from constraint
+> validation. The current shape is described in "The one-page form and the
+> two-minute record" at the end of this file.
+
 The form asked twenty-odd questions in one column, roughly six screens tall, and
 admitted it: a panel halfway down read "choose a kind above and the figure boxes
 will appear here", which is a form apologising for being too long to see. It
@@ -3045,3 +3054,38 @@ account under an obvious filename.
 
 `--verify` decrypts the newest archive and checks it unpacks, because a backup
 nobody can restore is not a backup.
+
+## The one-page form and the two-minute record (sessions 29 and 31)
+
+The report form is one scrolling page. Eleven questions are required; the rest
+live behind `<details>`. Sections stay mounted, and submission is still **one
+`FormData` through an untouched server action** — the layout change never reached
+`submitReport`'s contract, which Zod still enforces on the server.
+
+Validation is run by hand in `formValid()` on submit, not by the browser. The
+form keeps `noValidate` because `categories` and `officeId` leave in hidden
+inputs, which browsers exempt from constraint validation, and a native submit
+would make the server the reporter's first rejection. The action is dispatched
+from `onSubmit` through `guarded()` rather than a form `action`, so a rejected
+submission keeps every field — a complaint about a grievance is not something
+anyone types twice. The step beacons survive under the same ids and fire on
+first focus in a section, so migration 0029, `/step` and `npm run funnel` are
+unchanged.
+
+**The two-minute record (`/report/quick`) is a second door into the same
+action.** Three questions — office, district, what happened — plus one number:
+the amount for an overcharge, the days for a refusal or a wait. The subject and
+narrative are written for the reporter, and the page imports `submitReport` from
+`../actions`, so there is no second schema to keep in sync. Four defaults are
+deliberate: evidence kinds default to `none` because a receipt is never
+fabricated; refused/waiting count one trip when no days are given, an authentic
+one-trip account rather than a guessed figure; `occurredOn` defaults to today;
+and the generated narrative includes the reporter's typed figure and the office
+name, so template output does not read as a form letter on the public page. The
+report schema has no name, phone or IP columns, and the quick page gains none.
+
+Outreach links navigate here with a prefill instead of a blank form:
+`/report/quick?office=<id>&scenario=paid|refused|waiting&amount=<taka-or-days>&district=<id>`.
+Scenario maps to a distinct wrong: paid → overcharge/received/money; refused →
+ghush/denied/refused; waiting → delay/pending/runaround. Both `report/quick`
+routes are prerendered statically like the rest of the app.

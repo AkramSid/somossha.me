@@ -56,7 +56,9 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 |---|---|
 | Bilingual | Bengali at `/`, English at `/en`, both prerendered |
 | Homepage | victim count, three live ledgers, live viewer count, live report feed |
-| `/report` | six steps with a progress rail, two-step category picker, searchable office field, 64 districts, upazila and thana as separate questions, evidence upload. **0 of 20 people who opened it have ever finished it**, which is the project's binding constraint; see `TODO.md` |
+| `/report` | one page, eleven questions in labelled sections. 64 districts, upazila and thana as separate questions, evidence upload, one `FormData` through the same server action. **~340 people have landed, ~40 have opened the form, zero has ever filed**, which is the project's binding constraint; see `TODO.md` and `/report/quick` below |
+| `/report/quick` | the two-minute record: office, district, and one figure — the amount for an overcharge, the days for a refusal or a wait. The subject and account are written for the reporter, and the page submits through **the same action and schema as `/report`**, so it feeds the same ledgers. Reads the query string so outreach links can hand over a half-finished record: `?office=…&scenario=paid` or `refused` or `waiting` `&amount=…&district=…` |
+| `/fee/[service]` | what one public service officially costs, cited to the printed government schedule with its retrieval date. Passport, NID, birth, mutation, driving, holding tax, trade licence, police clearance — each page from the registry, sitting on the search engine where the fee queries land, with FAQ rich results |
 | `/explore` | log-log scatter, donut, division bars, statistical patterns |
 | `/offices` | office tree by branch plus transparency index |
 | `/petition` | escalation ladder, signatures, inherited support, filed PDF |
@@ -104,7 +106,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Surfaces | square. Every card, panel, chip, badge, button, input and tile has a hard corner. Only true circles are round: the radio controls, the live ping, the outcome dot |
 | Peek evidence | photographs **and documents**. A PDF gets a row that opens in its own tab, a photograph with no generated thumbnail falls back to its full copy, and the whole set is signed in one batched call primed from the feed card |
 | Kind directory | the whole taxonomy in the **footer of every page**, so all 43 kinds are one click from any complaint, form or data page. Text rows in packed columns, not chips: forty-three bordered boxes read as a control panel rather than an index |
-| `/report` shape | six steps with a progress rail, not one column six screens tall. Every panel stays mounted so the form still submits as one `FormData`; validation runs per step on the way out of it, and a rejected submission lands on the step holding the first error |
+| `/report` shape | one page of sections, not six screens. Every section stays mounted so the whole form still submits as one `FormData`; validation is run by hand on submit because `categories` and `officeId` leave in hidden inputs, which browsers exempt from native constraint validation; the same action dispatched from `onSubmit` keeps every field on a rejected submission |
 | Step rail | fits any width: labels from `md` up, and below that the dots shrink and the step is named in a line of text underneath |
 | Complaint number | brand-coloured and copyable on the confirmation screen, on `/track`, on `/r/[id]` and in the peek. The confirmation screen gets an explicit button, since that is the one time the number is shown and hover-to-reveal is invisible to a first-time reader |
 | Contact address | copyable on `/privacy`. It is written out rather than mailto-linked, so there is nothing to click and nothing but a copy control to prevent a mistyped address |
