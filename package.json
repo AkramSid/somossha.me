@@ -24,6 +24,8 @@
     "press": "node --env-file-if-exists=.env.local --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/press-send.mjs",
     "mp": "node --env-file-if-exists=.env.local --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/mp-send.mjs",
     "dc": "node --env-file-if-exists=.env.local --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/dc-send.mjs",
+    "dj": "node --env-file-if-exists=.env.local --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/dj-send.mjs",
+    "watch:sources": "node scripts/watch-sources.mjs",
     "flags": "node scripts/flags.mjs",
     "held": "node scripts/held.mjs",
     "eval:names": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/names-eval.mjs",
