@@ -759,6 +759,28 @@ provider from which env var was set; fixed to read `res.data.provider` off
 the real response, because guessing silently mislabels every row once
 ZeptoMail is added and the guess stops being safe.
 
+**The addressing pipeline, and the rule it runs on.** Every institutional
+round starts from the institution's own published directory and never from a
+pattern: the UNO round read each `district.gov.bd/pages/officers` page, the DC
+round read the same pages for the জেলা প্রশাসক designation, and the MP round
+could not scrape so it cross-checked `parliament.gov.bd` against the names
+directory. The district-judge round (`scripts/dj-scan.mjs`) added a twist the
+others did not need: the `<district>.judiciary.gov.bd` portals render their
+email addresses through Cloudflare's `__cf_email__` obfuscation, a one-byte
+XOR cipher in an HTML `data-cfemail` attribute, which appears to a scraper as
+`[email protected]`. The scanner decodes it, scores every candidate for being
+the court's own address rather than a legal-aid helpline or the generic
+`support@judiciary.gov.bd` footer, and only then asks a human-shaped question:
+is this the District and Sessions Judge's court? That step was kept as a
+distinct script (`scripts/dj-reconcile.mjs`) which re-fetches each chosen
+address's portal page, decodes the cipher again, and refuses to write the row
+unless the exact address is literally on the page, recording that page as the
+row's source. **NO ADDRESS IS EVER GUESSED** is enforced in code here, not in a
+README: `dj-send.mjs` rejects any row whose source column is empty or whose
+domain was never seen on a court portal, so a hypothetical address cannot make
+it into `--send`. 64 districts were read; 17 published a court-level address;
+47 are recorded as excluded rather than silently forgiven.
+
 ## Rate limiting
 
 Buckets are keyed by an HMAC of the client address under a pepper that **rotates
@@ -1222,10 +1244,28 @@ charter registry to join against, and a dropdown built from guesses is worse
 than the citizen's own reading of the board on the wall.
 
 `charter_gap` groups by office and carries a separate N for each half, because a
-reporter may know the printed fee without knowing the promised days. **An office
+ reporter may know the printed fee without knowing the promised days. **An office
 absent from that view is UNMEASURED, never compliant.** `dayGap()` returns null
 rather than 0 for the same reason: collapsing the two would make the offices
 nobody has checked look like the ones that kept their word.
+
+## Keeping the fee pages honest
+
+The `/fee/[service]` pages cite an exact government page and the date it was
+read, and the registry's rule (rule F2 in `lib/registry/charter.ts`) is that a
+fee is never a memory, a blog or a news link. But a cited page goes stale the
+moment the authority edits it, and nothing re-checks. `scripts/watch-sources.mjs`
+(`npm run watch:sources`) is that re-check: it re-fetches every `SERVICES[].source.url`,
+fingerprints each page's PDF/notice links and date-like strings, and diffs
+against `outreach/source-watch.json`. A difference means the authority updated
+its own page — the exact moment "auto re-update" has to happen — and the printed
+retrieval dates stop claiming to be true by assuming it. The signature is
+content-based so an a2i template change (a new nav item, a version stamp) does
+not trip it; only links and dates moved do. The first run takes a baseline
+(`NEW`, recorded), later runs report only `CHANGED` or `FAILED`; `--only-changed`
+prints the deviations alone for a cron or a hand check. Some `.gov.bd` hosts
+reject Node's `fetch` (undici) with an empty reply, so the fetcher falls back to
+`curl`, which is what every scrape round already used.
 
 ## The evidence watermark needs a font, and the runtime has none
 
