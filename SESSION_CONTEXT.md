@@ -1,12 +1,14 @@
-# Session handoff: 2026-09-17 (session 32)
+# Session handoff: 2026-09-20 (session 33)
 
-**The district-judge round shipped (17 courts, all sent) and the fee-source
-watcher is in place. Outreach now totals 3,608 letters across five rounds; the
-reply count remains zero from every institutional tier.** Read `TODO.md` first.
-`CHANGELOG.md` is what each session bought. The project's standing notes live in
-`~/second-brain/somossha/`; the outreach working files (including the
-`dj-round/` tracker and `pitch-dj-round.txt`) are in
-`~/second-brain/raw/Somossha Outreach/`. No migrations were applied.
+**The pourashava round shipped: 86 letters to mayors/administrators, all sent
+today, zero failures, zero bounces or replies yet — and — for the first time in
+this project's history, ZeptoMail delivery state is now observable.** Read
+`TODO.md` first. `CHANGELOG.md` is what each session bought. The project's
+standing notes live in `~/second-brain/somossha/` (web wiki) and the outreach
+working files (including `ps-round/` and `pitch-pourashava-round.txt`) live in
+`~/second-brain/raw/Somossha Outreach/`. No migrations were applied this
+session. `~/second-brain/wiki/` is a different project's brain (4eye) and must
+not be opened; the somossha wiki is `~/second-brain/somossha/`.
 
 ---
 
@@ -14,158 +16,194 @@ reply count remains zero from every institutional tier.** Read `TODO.md` first.
 
 **Run `npm run funnel`.** If any step counter past "form opened" is non-zero, or
 filed > 0, that is the signal this project has been waiting on since it started.
-Last known (end of session 31): ~319–342 landings, 33–40 form opens, 0 filings.
+Last known (end of this session): 368 landings, 42 form opens, 0 filings.
 
-**Then: `npm run watch:sources`.** The baseline was captured today. Any line
-reading `CHANGED` means a government authority updated one of the seven official
-fee pages — the exact moment the `/fee/[service]` figures need re-checking and
-the retrieval dates need updating. No `CHANGED` yet; that is the expected
-starting state. A cron running this weekly is the eventual home.
+**Then: `npm run ps:sweep`.** It reports whether any of the 86 pourashava
+letters bounced or drew a reply, by reading the inbound mail table the ops@
+worker feeds. Expected answer for a while: all-zero. Also run it before sending
+any follow-up to a PS office, because only the sweep can tell you a letter came
+back (see section 7 — this was never observable before this session).
+
+**Then: `npm run watch:sources`** if more than a day has passed (section 3).
+The baseline in `outreach/source-watch.json` was refreshed this session
+(only `seenAt` stamps changed — no authority changed a fee page).
+
+---
 
 ## 2. What shipped
 
-Two commits, both pushed to `origin/main`. Vercel deployment was blocked by an
-expired CLI token (section 6); the commits carry no app code, so the live site
-is unaffected.
+One commit, pushed to `origin/main`, deployed to Vercel production
+(somossha.me) with the stored token. The commits carry no app code; the site is
+now described as **3,694 letters across six rounds** in `README.md`,
+`ARCHITECTURE.md`, and the somossha wiki.
 
-| Commit | What |
+### The pourashava round in detail
+
+86 of 130 municipal portals in the national directory were reached with one
+letter each, `npm run ps`, sent 2026-09-20T02:39:05Z→02:49:24Z, all via
+ZeptoMail, 86 unique addresses, 86 message ids, no aborts, no re-renders.
+Tracker: `~/second-brain/raw/Somossha Outreach/ps-round/ps-tracker.json`.
+
+| File | Role |
 |---|---|
-| `358b9ac` | **The district-judge round:** `dj-scan.mjs` (portal scanner, Cloudflare cfemail decoder), `dj-reconcile.mjs` (per-portal verification, provenance), `dj-send.mjs` (letter sender, same guard family as dc-send), `package.json` `dj` entry |
-| `6b57255` | **The fee-source watcher:** `watch-sources.mjs` (fingerprints each official fee page, diffs against state, reports `CHANGED`/`NEW`/`FAILED`), `outreach/source-watch.json` (baseline), `package.json` `watch:sources` entry |
+| `scripts/ps-catalog.mjs` | builds the 130-portal universe from the national directory, by office type + district |
+| `scripts/ps-scan.mjs` | reads each portal's `/pages/officers`, `/pages/office-heads`, যোগাযোগ page; scores candidates; writes `ps-send-list.csv` (87), `excluded.json` (43), `provenance.json` |
+| `scripts/ps-send.mjs` | renders the letter (merges `{{pourashava_bn}}`, `{{district_bn}}`), previews to ops@ by default, `--send` mails; idempotent tracker; 3-failure abort; address allowlist (`gmail.com | yahoo.com | mopa.gov.bd | lgd.gov.bd`) |
+| `scripts/ps-sweep.mjs` | new: reads `mail_inbound` (Supabase), matches ZeptoMail VERP bounces `ops+<uuid>@bounce-zem` to tracker messageIds, matches reply senders to tracker emails; `--write` stamps `bouncedAt`/`repliedAt` |
+| `scripts/ps-backfill.mjs` | new: re-probes the excluded 43's `/pages/officers/<slug>` profile pages; concluded 0 of 43 qualify |
 
-`README.md` updated: outreach totals (3,608, five rounds), two new script rows
-in the scripts table, fee-page row notes the watcher. `ARCHITECTURE.md` updated:
-the addressing pipeline section now covers the cfemail decoding and the
-never-guess-in-code enforcement; a new "Keeping the fee pages honest" section
-covers `watch-sources`.
+Key numbers in the tracker: 86 rows, all `provider: zeptomail`, all with
+messageIds in the shape `2d6f.3bceb4f503a8eb12.m1.<uuid>.<hex>`, 0 `bouncedAt`,
+0 `repliedAt`. Three rows have no officer designation because their email came
+from a homepage contact block rather than a named officer — expected and
+correct (`আজমিরীগঞ্জ`/Ajmiriganj, `চাঁদপুর`/Chandpur, `পুঠিয়া`/Puthia).
 
-### The district-judge round in detail
+Docs updated: `README.md` (outreach totals → six rounds/3,694/787 government
+offices, three new script rows, funnel ~370/~42), `ARCHITECTURE.md` (addressing
+pipeline extended with the ps round, new paragraph on ZeptoMail bounce
+observability), `SESSION_CONTEXT.md` (this file), and the somossha wiki
+(`Outreach.md` gained the full ps section plus DJ row that was missing from the
+table; `index.md` state block; `Mail_Pipeline.md` gained the VERP note).
 
-64 districts read from the official `<district>.judiciary.gov.bd` portals.
-The portals Cloudflare-obfuscate every email address in HTML:
-`<span class="__cf_email__" data-cfemail="4c2e3f...">`. The scanner decodes
-this (one-byte XOR, key is the first hex byte), scores each candidate against
-the district name, "judge"/"court"/"dj" tokens, and the surrounding text, and
-rejects the generic `support@judiciary.gov.bd` and legal-aid helplines.
-
-Two passes were needed: the first (Node `fetch`) missed several portals
-(Cloudflare's bot-check serves a blank page to undici); the second (curl
-fallback, which every prior scrape round already used) found them. The final
-roster was reconciled by picking the judge-specific address from the two passes
-where both found one, and verified by re-fetching each chosen address's portal
-page and refusing to write the row unless the exact address is literally on the
-page. The source URL is recorded in `dj-send-list.csv`.
-
-17 courts publish a usable address; 47 are excluded (`excluded.json`). All 17
-letters sent 2026-09-17, every one accepted by Resend. Tracker:
-`~/second-brain/raw/Somossha Outreach/dj-round/dj-tracker.json`.
+---
 
 ## 3. Current state
 
 | | |
 |---|---|
-| Site live | All pages returning 200. `fee/trade-licence`, `report/quick` verified. |
-| Outreach | **3,608 letters across five rounds:** 2,711 BAIRA, 486 upazila, 330 MP, 64 DC, 17 DJ. **Zero replies from any institutional tier.** `mail_inbound` has 103 rows, all machine (DMARC, bounces, vendor marketing, self-mail-probe). |
+| Site live | All pages returning 200. Deployed `80dc331` to production today. |
+| Outreach | **3,694 letters across six rounds:** 2,711 BAIRA, 486 upazila (367 delivered), 330 MP, 64 DC, 17 DJ, **86 pourashava**. **Zero human replies from any institutional tier.** `mail_inbound` has ~104 rows, all machine (DMARC, bounces, vendor marketing, self-mail-probe, one ps preview). |
+| Pourashava trackers | 86 sent / 0 bounced / 0 replied as of session end. Excluded list of 43 verified by `ps:backfill` — genuinely nothing publishable. |
 | Published reports | 1 (c861c4, 2026-08-27, trade-licence, 294 taka, Brahmanbaria). |
-| Fee pages | 7 services live with official sources. `watch:sources` baseline captured (no changes yet). |
-| Reddit | 6 posts/comments live from `sigma_player`. One reply pending (Flickercode, 2026-09-16, asking if surname field can be left blank — pre-drafted answer in `comment-flickercode-2.txt`). |
+| Fee pages | 7 services live; `outreach/source-watch.json` refreshed (no changes to any source page). |
 | Database | 29 migrations applied, all by hand. `supabase db push` is forbidden. |
-| Git | `origin/main`, tree clean, 2 commits this session (`358b9ac`, `6b57255`). |
+| Git | `main` clean at `80dc331`, `origin/main` in sync. |
+| Deploy | Vercel production updated and aliased to somossha.me. |
+
+---
 
 ## 4. Decisions made this session, so they are not relitigated
 
-- **Cloudflare cfemail decoding built into the scanner, not as a library.** The
-  cipher is trivial (one-byte XOR, first hex byte is the key) and the pages are
-  the only place it appears; extracting it to a shared module would be over-arc.
-- **Two-pass reconciliation accepted as the right pattern.** Node `fetch` and
-  `curl` see different things from the same URL on `.gov.bd` hosts. The final
-  roster is the product of both, not one, and every row's source page is
-  re-verified by a distinct script (`dj-reconcile.mjs`) before it ships. The
-  lesson is general: one HTTP client is a single point of failure for government
-  portals.
-- **Source-watch fingerprints links and dates, not page text.** A full-text
-  hash changes whenever the a2i CMS template changes (new nav item, version
-  stamp, seasonal banner), none of which affect the fee figures. Links to PDF
-  notices and date strings are what actually change when an authority updates a
-  fee or a timeline, and those are the signals the watcher is for.
-- **Curl fallback in all .gov.bd scrapers.** Node's undici fails silently on
-  several `.gov.bd` hosts (returns an empty body or a Cloudflare challenge page
-  with no emails). `curl -sS -m 14 --connect-timeout 5 -A <UA>` works every
-  time. This is now the pattern in both `watch-sources.mjs` and `dj-scan.mjs`.
-- **"servicve" is the real path.** Several judiciary portal pages are at
-  `/en/servicve-box-detail/court-location` — a misspelling baked into the CMS
-  and the scanner has to include it.
+- **Qualification scoring for the pourashava round** (admin 5 / নির্বাহী
+  executive 4 / general contact 3 / junior 0) with cut-off 3. A উপ-প্রশাসক or
+  সহকারী engineer is never a mayor, and a junior officer's personal account is
+  not the desk the letter is for. Same class of rule as the DC round.
+- **JS `\b` is ASCII-only, so Bangla tokens are never matched with `\b`.**
+  The scan matches প্রশাসক/মেয়র by phrase with a negative lookbehind
+  (`(?<!উপ-?|সহকারী |অতিরিক্ত )`) instead. This bug cost real time to find the
+  first time (the Premier scan matched nothing at all).
+- **`<wbr>` tags split emails.** The portals insert `<wbr>` in the middle of
+  published addresses; the scanner strips tags to empty before extraction.
+- **Address allowlist is narrower than "any portal-published email".** Only
+  gmail.com, yahoo.com, mopa.gov.bd, lgd.gov.bd. A scanned row sitting on a
+  typosquat domain (`kmfhaque69@gtmail.com`, Chowmuhani) was **rejected, not
+  repaired or guessed** — it cannot be verified as the mayor's own mailbox.
+  Hence 86 of 87 scanned rows were sent.
+- **Bounce/reply tracking goes through `mail_inbound`, never through
+  ZeptoMail's API.** The ZeptoMail token is send-only; there is no delivery
+  endpoint. But every ZeptoMail problem-message returns to ops@ as a VERP
+  notification `ops+<uuid>_vt1@bounce-zem.somossha.me`, and the uuid is the
+  same token the tracker's messageId embeds at `.m1.<uuid>.`. That correlation
+  makes bounce state deterministic, provider-API-free, and retroactive to the
+  DC/MP/DJ trackers (all ZeptoMail) if they ever need sweeping.
+- **The sweep is read-only by default.** Marking a bounce re-opens a
+  government office for re-contact, which is a judgement call, so `--write` is
+  explicit and the tool reports otherwise. Previews and probes sent to ops@
+  also produce VERP rows; they match no tracker row and are always ignored
+  rather than ever counted as a bounce.
+- **The 43 excluded portals are permanent until their portals change.** The
+  backfill probed every `/pages/officers/<slug>` profile page they link — the
+  common CMS puts the ভcard block there for employees — and all of them either
+  404 or carry `ইমেইল ------` blank. The one email found (Pakundia) is a
+  Sub-Assistant Engineer: junior, below the cut. Re-probing is a periodic
+  `npm run ps:backfill`, not a conclusion change.
+- **Prefers `curl` over `fetch` on `.gov.bd`.** Node's undici is unreliable
+  against these hosts (empty body or a Cloudflare challenge); `curl` works.
+  The ps scripts use it via `execFile`, consistent with dj/watch.
+
+---
 
 ## 5. Drafted and waiting
 
 In `~/second-brain/raw/Somossha Outreach/`:
 
-- **`pitch-pourashava-round.txt`** — the pourashava letter, approved by the
-  operator. Addresses not yet compiled; the source will be each
-  `<municipality>.gov.bd` portal (330+ municipalities). The letter references
-  the live `/fee/trade-licence` page and the DNCC holding-tax finding.
+- **`dj-round/excluded.json` and `ps-round/excluded.json`** — 47 districts /
+  43 pourashava records, permanent unless the portals change.
 - **`comment-flickercode-2.txt`** — answer to Flickercode's Reddit question
-  ("Is there any way I can just keep the surname section empty?"). Answer: no,
-  and here is what the passport office requires (court-order process). Not yet
-  posted.
-- **`dj-round/excluded.json`** — 47 districts whose portals publish no
-  court-level email. Records are permanent; they are re-examined only if the
-  portals change.
+  ("Is there any way I can just keep the surname section empty?"). Not yet
+  posted (unchanged from last session).
+- **Nothing else new is drafted.** The pourashava letter shipped; no follow-up
+  is planned until the sweep shows a bounce or a reply.
+
+---
 
 ## 6. Blockers
 
-**Vercel CLI token is expired.** `vercel whoami` returns "Not authorized";
-auto-refresh failed. `.vercel/project.json` is present and correct
-(`prj_lYoS8P02vBYWaeQAJMag53rPGHGt`). Fix: `vercel login` (requires browser,
-operator-only). Low priority: the two commits this session touch no app code,
-so the live site is unaffected; but future app deploys will need the token.
+**Vercel CLI session is stale but the stored token works.** `vercel whoami`
+alone says Not authorized; `vercel whoami --token="$(cat ~/.somossha/vercel_token)"`
+authenticates as `somossha-me` and deploys fine (used today). A push to `main`
+also auto-deploys via the connected GitHub integration, so CLI is only needed
+for manual deploys. Not blocking.
+
+**ZeptoMail has no delivery API.** Send-only token, and its webhook
+(`/api/mail-events`) is pre-implemented but ZeptoMail's `producer-signature`
+MAC format was never reverse-engineered, so event rows are stored but delivery
+state comes from the mail_inbound sweep instead. Blocking only if a
+`delivery-sweep`-style direct query is wanted (it is not; ps:sweep gives more).
+
+---
 
 ## 7. Gotchas that took real time to sort out
 
-- **Reddit public JSON API blocks** with 403 ("whoa there pardner", code
-  `01a0ad1e-5e0d-7771-a73b-6dc657b64ce8`). The only working read method is
-  real Chrome + AppleScript (`osascript` → `make new tab` to
-  `old.reddit.com/message/inbox/.json` → keystroke `Cmd+A`/`Cmd+C` → `pbpaste`).
-  `execute javascript` fails -1723 even with "Allow JavaScript from Apple
-  Events" on; `text of tab` fails -1728. Requires Chrome "Allow JavaScript from
-  Apple Events" enabled in Advanced settings. Clean up temp Chrome instances with
-  `pkill -f "remote-debugging-port"`.
-- **Some `.gov.bd` domains block Node fetch (undici)** but accept curl. The
-  scanner and watcher both use the curl fallback; no undici request is trusted
-  for `.gov.bd` hosts.
-- **Barishal's court email is on the `servicve-box-detail/court-location` page
-  only**, not the leader or focal-point pages. The scanner must check all six
-  paths; any path missing means a district falls into the excluded list even
-  though the address exists.
-- **Dhaka publishes no court email.** Its `leader-district-judge` page lists
-  only `support@judiciary.gov.bd`, which is generic and excluded by the scanner.
-  The other 63 district portals are the real source; Dhaka is excluded, not
-  missed.
-- **Cox's Bazar contains an apostrophe** in the tracker's English name. The
-  scanner slug must strip non-alpha characters: `cox's bazar` → `coxsbazar`.
-  The fix is in place (`dj-scan.mjs`).
-- **`.gov.bd` page 404s are real signals**, not errors. The DNCC holding-tax
-  page returned 404 on re-fetch (the page was moved or removed), which is
-  exactly what the watcher is designed to catch. The fee-page retrieval date
-  still says "read 29 April 2025" — honest, and the watcher will flag the gap.
+- **ZeptoMail bounces land in `mail_inbound` as `kind: self`** — the sender is
+  `ops+<uuid>_vt1@bounce-zem.somossha.me`, whose domain is `somossha.me`, so the
+  worker's own-address rule classifies them as self-mail rather than bounce.
+  They are bounces. Match on the uuid, never on the kind column.
+- **The VERP uuid is the `.m1.<uuid>.` token, verified.** A preview of the ps
+  letter (sent to ops@ 02:36) came back as `ops+07567341-…@bounce-zem`; that
+  uuid appears verbatim in the notification's own message-id, and the tracker
+  messageIds carry the same token at `.m1.<uuid>.`. The correlation holds.
+- **Previews sent to ops@ produce VERP rows that match nothing.** They are
+  ignored by design (`ps:sweep`'s "noise" bucket). Do not read a preview's
+  body-text and mistake it for a real recipient's bounce.
+- **`ps:sweep` window starts at the first `sentAt`.** Rows before that (like
+  the 02:36 preview) are outside the query automatically. A preview sent *after*
+  a send would show in the window as noise — harmless, but expect it.
+- **The cache filenames are `base64url(url).slice(0, 80) + ".html"`.** When
+  reading cache names back, decode with `base64url` (not raw `base64`), and
+  `padEnd` to a multiple of 4 first. `ps-backfill.mjs` depends on this.
+- **Some `.gov.bd` domains only answer to curl.** Node `fetch` (undici) returns
+  a blank body or a challenge page that has no emails. All ps scripts shell out.
+- **The `.gov.bd` CMS is a family of themes.** Some portals render officer
+  emails via `window.downloadVCard(...)` on the officers index (the vcard path,
+  em baked in a `list-card` block); others put per-officer pages under
+  `/pages/officers/<slug>`. `ps-scan` handles the former, `ps-backfill` the
+  latter. A portal whose theme is neither is invisible to both.
+- **`package.json` scripts carry the ts-resolve loader and `.env.local`.** Run
+  through npm (`npm run ps`, `npm run ps:sweep`, `npm run ps:backfill`), never
+  bare `node scripts/ps-*.mjs` — the resolver dies before any helper loads.
+
+---
 
 ## 8. Next steps, in priority order
 
-1. **Re-authenticate Vercel CLI** (`vercel login`). Needed before any app-code
-   deploy. Check with `vercel whoami --token=$(cat ~/.somossha/vercel_token)`.
-2. **Reply to Flickercode on Reddit** (post `comment-flickercode-2.txt` via the
-   AppleScript keystroke method; this is the operator's own account speaking).
-3. **Compile the pourashava roster** (330+ municipalities, from official
-   `<municipality>.gov.bd` portals). The letter is drafted; the addresses are the
-   remaining piece.
-4. **Run `npm run watch:sources` weekly** (or cron it). Any `CHANGED` line
-   means a fee page needs re-verification and possibly a retrieval-date update
-   on the live `/fee/[service]` page.
-5. **Run `npm run funnel`** and check if `/report/quick` is producing step
+1. **Run `npm run funnel`** and check whether `/report/quick` is producing step
    counter hits. The prefill contract is live; the fee pages and Reddit links
-   should use it.
-6. **NID fee calculator**: screenshot the calculator page for each application
+   should use it. (Unchanged, but it is always the first signal.)
+2. **Re-run `npm run ps:sweep` again before the next working session.**
+   Bounces can lag the send by hours–days. Any `BOUNCE` line means that office
+   needs a new address found (`scripts/find-uno.mjs` is UNO-specific; for PS the
+   new address must come from re-scanning the portal — `ps:backfill` on that
+   single domain) before re-contact is even considered.
+3. **Reply to Flickercode on Reddit** (`comment-flickercode-2.txt`) — the
+   operator's own account, via the AppleScript keystroke method (see previous
+   session's gotcha; `old.reddit.com/message/inbox/.json`,
+   `pkill -f "remote-debugging-port"` to clean up).
+4. **Re-run `npm run watch:sources`** if a day has passed, and `npm run ps:backfill`
+   opportunistically (it is cheap and reads cache) to catch a portal that
+   finally published an address.
+5. **NID fee calculator**: screenshot the calculator page for each application
    type. Only the operator can do it; still the single highest-value fee-page
    unblock.
-7. **Five real reports from people the operator knows.** Unchanged since session
-   31 and still the only thing that produces data nobody else has.
+6. **Five real reports from people the operator knows.** Unchanged since
+   session 31 and still the only thing that produces data nobody else has.

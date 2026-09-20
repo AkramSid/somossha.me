@@ -781,6 +781,39 @@ domain was never seen on a court portal, so a hypothetical address cannot make
 it into `--send`. 64 districts were read; 17 published a court-level address;
 47 are recorded as excluded rather than silently forgiven.
 
+**The pourashava round (`scripts/ps-*.mjs`) is the same pipeline on a bigger,
+messier universe.** `ps-catalog.mjs` builds a 130-portal universe from the
+national directory by office type and district; `ps-scan.mjs` reads each
+portal's `/pages/officers` and `/pages/office-heads` (plus the যোগাযোগ contact
+page) and scores every candidate by designation: প্রশাসক/মেয়র 5, একটি
+নির্বাহী office 4, a general contact address 3, and a junior officer 0 — so a
+উপ-প্রশাসক or সহকারী engineer never passes. The scanner re-derives the two
+Bangla bugs that cost hours the first time: JS `\b` is ASCII-only and never
+matched প্রশাসক (so Bangla tokens are matched by phrase, with a negative
+lookbehind for deputies), and the portals' `<wbr>` tags split an address into
+DOM fragments (so tags are stripped to empty before email extraction).
+Qualification cut-off is 3, same as the DC round. 87 of 130 qualified; the
+sender's address allowlist (`gmail.com | yahoo.com | mopa.gov.bd | lgd.gov.bd`)
+then rejected one scanned row on the typosquat domain `kmfhaque69@gtmail.com` —
+unverifiable as the mayor's own mailbox, so 86 were actually written to.
+`ps-backfill.mjs` re-probes the excluded 43's `/pages/officers/<slug>` profile
+pages (the CMS puts the vcard block there for employees); it re-confirmed all
+43: the links 404 or the officer card's ইমেইল field is literally `------`.
+
+**Delivery state for a ZeptoMail round is observable through mail_inbound, not
+the provider.** ZeptoMail's token is send-only, so neither `delivery-sweep.mjs`
+(Resend-only) nor any API can ask about a PS letter's fate. But a ZeptoMail
+failure comes back to ops@ on its own with a VERP return-path
+`ops+<uuid>_vt1@bounce-zem.somossha.me`, where the uuid is the original
+message-id token — and the round trackers store the full messageId
+`<…>.m1.<uuid>.<hex>`, which carries that same uuid verbatim. `ps-sweep.mjs`
+reads the inbound mail table, matches uuid→messageId for bounces and
+sender-address→tracked-email for replies, and (with `--write`) stamps
+`bouncedAt`/`repliedAt`. Read-only by default, because writing a bounce
+re-opens a government office and that is a decision, not a report. This is the
+first round with real bounce observability, and it makes the DC/MP/DJ rounds'
+ZeptoMail rows sweepable the same way if they ever need it.
+
 ## Rate limiting
 
 Buckets are keyed by an HMAC of the client address under a pepper that **rotates

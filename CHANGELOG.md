@@ -13,6 +13,38 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 33, 2026-09-20
+
+**The pourashava round shipped, and ZeptoMail's delivery blind-spot was closed
+for good.**
+
+86 letters to municipal mayors/administrators went out 2026-09-20 (02:39→02:49
+UTC, all ZeptoMail, zero failures), reaching 86 of the 130 portals in the
+national directory. The addresses were read off each portal's own officers
+page and scored by designation — প্রশাসক/মেয়র 5, executive office 4, general
+contact 3, junior officer 0 — with the two Bangla scrapers already known to
+lie handled explicitly: JS `\b` is ASCII-only so প্রশাসক is matched by phrase
+with a deputy-blocking lookbehind, and the portals' `<wbr>` tags split
+addresses so tags are stripped before extraction. One scanned row was rejected
+on the send-side allowlist for sitting on a typosquat domain (`gtmail.com`):
+unverifiable as a mayor's own mailbox, not guessed. A backfill pass re-probed
+every excluded portal's `/pages/officers/<slug>` profiles; all 404 or show a
+blank ইমেইল field, so the 43 exclusions are final until the portals change.
+
+The real consequence is the sweep. ZeptoMail's token is send-only, so until
+now a ZeptoMail hard bounce was invisible forever — the tracker records what
+the API accepted. This session found that the provider reports problem mail
+back to ops@ with a VERP return-path `ops+<uuid>@bounce-zem.somossha.me`, and
+the uuid is the message-id token the tracker already stores at `.m1.<uuid>.`.
+`ps-sweep.mjs` reads the inbound table, matches bounces and replies to rows,
+and stamps `bouncedAt`/`repliedAt` — read-only unless `--write`. That
+correlation is retroactive: the DC, MP and DJ trackers (all ZeptoMail) are
+observable the same way if they ever need it. The pre-send description of
+tracking was "machine mail and previews only"; the post-send reality is that a
+bounce now gets named by address.
+
+---
+
 ## Session 31, 2026-09-16
 
 **The report form's 0-filings run got a second door into the same ledger: a
