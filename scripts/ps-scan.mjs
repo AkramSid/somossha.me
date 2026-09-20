@@ -130,7 +130,6 @@ const EXEC = /(?<!সহকারী )(?<!উপ-?নির্বাহী )(ন
 const ADMIN_EN = /(^|[^a-zA-Z])(Mayor|Administrator)([^a-zA-Z]|$)/
 function isAdmin(d) { return ADMIN.test(d) || (ADMIN_EN.test(d) && !/upazila|upa[- ]/i.test(d)) }
 function isExec(d) { return EXEC.test(d) }
-const DAM = new Set(['noreply', 'webmaster', 'no-reply', 'donotreply'])
 
 /**
  * The letter goes to মেয়র/প্রশাসক. Qualification cut-off is the executive

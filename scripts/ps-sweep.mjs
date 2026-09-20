@@ -104,7 +104,7 @@ console.log(`  replies matched to tracker: ${replies.length}`)
 console.log(`  previews/noise ignored:    ${noise.length}`)
 console.log(`  unmatched senders:         ${unknown.length}\n`)
 
-for (const { row, tracked, at } of bounces) {
+for (const { tracked, at } of bounces) {
   console.log(`BOUNCE  ${at.slice(0, 16)}  ${tracked.email}  ${tracked.officer} ${tracked.pourashavaBn} (${tracked.district})`)
 }
 for (const { row, tracked, at } of replies) {
