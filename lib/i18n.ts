@@ -1547,7 +1547,7 @@ const en: typeof bn = {
     light: 'Light',
     dark: 'Dark',
     system: 'Match my device',
-    setIn: 'Set in New York City',
+    setIn: 'Made in New York City',
     withCare: 'with care.',
   },
   privacy: {

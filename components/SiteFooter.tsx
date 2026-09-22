@@ -23,23 +23,25 @@ import { BRANCHES } from '@/lib/registry/offices'
  * destinations has converged on everywhere it is done well. Fifty-three links
  * fit in the height the old taxonomy alone used to take.
  *
- * THE SECTIONS ARE PACKED INTO COLUMNS, not laid out as a grid of equal rows.
+ * THE SECTIONS SIT IN A STRICT GRID MATRIX, one heading per cell, and every row
+ * of headings shares a horizontal grid line.
  *
- * The grid was tried and reverted. Its argument was that a heading partway down
- * a column reads as a continuation of the list above it, so every heading should
- * sit on the baseline of its neighbours. The argument is wrong about how these
- * are read: a heading is set in ink and semibold above a run of muted links, and
- * that contrast is what separates two sections, not their altitude. Nobody scans
- * a footer along a row. They scan down a column until the subject they want.
+ * This is the layout the grid-matrix request demands and it is deliberate about
+ * the trade. A column-packed directory lets a long group's links run to the
+ * foot of the column, so the next group's heading lands partway down that
+ * column, at whatever altitude the previous list left it. Scanning down a
+ * column, the separation has to carry the read. A strict matrix gives that job
+ * to a fixed line instead: "Abuse of power", "Recruitment & exams",
+ * "Environment & commons" and their row-mates each start on the same baseline,
+ * because no cell may begin below where its row began. The cost of that
+ * alignment is the space a shorter group leaves at the bottom of its row; the
+ * matrix rows are sized by their tallest cell. That is a real cost, and it is
+ * the cost of the invariant the request specifies: a heading at an altitude
+ * dictated by the list above it is exactly what this layout refuses to show.
  *
- * What the grid actually costs is a row as tall as its tallest section, so a
- * ten-item group beside a two-item one leaves a hole under the short one, and
- * ten sections of very different lengths make several of those. This is a
- * directory of forty-three kinds, and packing it is why it fits in the height
- * the taxonomy alone used to take. It is also, checked against how sites with
- * this many destinations actually build the bottom of a page, the ordinary
- * shape: stacked headed groups per column, at whatever altitude the group above
- * leaves them.
+ * Each ROW is its own grid, `repeat(4, 1fr)`, so a row never inherits the
+ * height of the row above it either. Every header in a row sits on the top
+ * grid line of that row, synchronised regardless of the lists beneath it.
  *
  * CHIPS BECAME TEXT, and the tap target came with them. The chips were bordered
  * boxes because a border is a thumb-sized target; the rows here keep `py-1.5`
@@ -55,59 +57,25 @@ import { BRANCHES } from '@/lib/registry/offices'
 type Section = { id: string; label: string; links: { href: string; label: string }[] }
 
 /**
- * Pack sections into `count` columns of the most even height achievable, in
- * order.
+ * Chunk sections into explicit horizontal rows of `per`.
  *
- * Height is counted in rows, a heading being worth about two, which is roughly
- * what it costs in the rendered grid. Order is preserved rather than sorted by
- * size: these are eight named subjects plus two navigation blocks, and a reader
- * scanning for one expects them in the order the site names them everywhere
- * else. So the columns are a partition into CONTIGUOUS runs, and the only
- * freedom is where the breaks fall.
+ * The directory is a strict grid matrix: every row is its own grid and every
+ * heading sits on its row's top grid line. Chunking here is what makes that
+ * true — the first `per` sections form the first row, the next `per` the next,
+ * and a section can never spill into the row below to bury its neighbour's
+ * heading at a list-height altitude. Order is preserved: these are eight named
+ * subjects plus two navigation blocks, and a reader scanning for one expects
+ * them in the order the site names them everywhere else.
  *
- * The breaks are found by binary search on the tallest column: for a candidate
- * height, fill greedily and count how many columns that needs; the smallest
- * height needing no more than `count` is the answer. A greedy walk against a
- * running average was tried first and is what a footer of this shape usually
- * ships with. It is wrong in a way that is easy to miss: it spends its budget
- * early, and once one column is left it has nowhere to put the remainder, so it
- * either overloads the last column or, as it did here, leaves it empty and puts
- * ten sections in three columns.
- *
- * At ten sections and four columns the search is instant, and it means adding a
- * forty-fourth kind rebalances the footer with nobody deciding anything.
+ * Grid auto-placement would also fill row by row, but only while every cell has
+ * the same declared span; wrapping the rows in their own grid containers makes
+ * the "one row, one grid" invariant structural instead of incidental, so a
+ * future editor who adds a section or reorders the rows cannot silently return
+ * the footer to column packing.
  */
-function columns(sections: Section[], count: number): Section[][] {
-  const weigh = (s: Section) => s.links.length + 2
-  const weights = sections.map(weigh)
-
-  /** Columns needed if none may exceed `cap`. */
-  const needed = (cap: number): number => {
-    let used = 1
-    let filled = 0
-    for (const w of weights) {
-      if (filled + w > cap && filled > 0) { used += 1; filled = 0 }
-      filled += w
-    }
-    return used
-  }
-
-  let lo = Math.max(...weights)
-  let hi = weights.reduce((a, b) => a + b, 0)
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2)
-    if (needed(mid) <= count) hi = mid
-    else lo = mid + 1
-  }
-
-  const out: Section[][] = Array.from({ length: count }, () => [])
-  let at = 0
-  let filled = 0
-  for (const [i, s] of sections.entries()) {
-    if (filled + weights[i] > lo && filled > 0 && at < count - 1) { at += 1; filled = 0 }
-    out[at].push(s)
-    filled += weights[i]
-  }
+function rowsOf<T>(items: readonly T[], per: number): T[][] {
+  const out: T[][] = []
+  for (let i = 0; i < items.length; i += per) out.push(items.slice(i, i + per))
   return out
 }
 
@@ -136,7 +104,7 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
     },
   ]
 
-  const packed = columns(sections, 4)
+  const rows = rowsOf(sections, 4)
 
   return (
     <footer className="no-print mt-12 border-t border-line bg-paper-dim">
@@ -176,30 +144,39 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
           {/* ---- the directory ----
               The rule is the rail's edge, drawn on the grid rather than between
               the columns, so the four link columns stay evenly spaced whatever
-              the packing puts in them. It only exists once the two sit side by
-              side; stacked, the gap is the separation. */}
-          <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-line pt-10 sm:grid-cols-3 lg:mt-0 lg:grid-cols-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
-            {packed.map((column, i) => (
-              <div key={i} className="space-y-9">
-                {column.map(sec => (
-                  <nav key={sec.id} aria-label={sec.label}>
-                    <h2 className="mb-1 text-sm font-semibold text-ink">{sec.label}</h2>
-                    <ul>
-                      {sec.links.map(l => (
-                        <li key={l.href}>
-                          <Link
-                            href={p(l.href)}
-                            className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
-                          >
-                            {l.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                ))}
-              </div>
-            ))}
+              the rows put in them. It only exists once the two sit side by
+              side; stacked, the gap is the separation.
+
+              STRICT GRID MATRIX: each row below is its own grid of four equal
+              columns. Every heading in a row starts on the row's top grid line,
+              so "Abuse of power", "Recruitment & exams" and "Environment &
+              commons" all share the same baseline in their rows — a heading is
+              never pushed down to where the list above it happens to end. That
+              is the whole point of rows over packed columns. */}
+          <div className="mt-12 border-t border-line pt-10 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+            <div className="space-y-10">
+              {rows.map((row, i) => (
+                <div key={i} className="grid grid-cols-2 items-start gap-x-8 sm:grid-cols-3 lg:grid-cols-4">
+                  {row.map(sec => (
+                    <nav key={sec.id} aria-label={sec.label} className="self-start">
+                      <h2 className="mb-1 text-sm font-semibold text-ink">{sec.label}</h2>
+                      <ul>
+                        {sec.links.map(l => (
+                          <li key={l.href}>
+                            <Link
+                              href={p(l.href)}
+                              className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
+                            >
+                              {l.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
