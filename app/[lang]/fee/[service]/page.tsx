@@ -19,11 +19,20 @@ import { SERVICES, serviceById } from '@/lib/registry/charter'
  * needs nothing else. See migration 0028 for why that marker is counted into a
  * daily total and never written onto the report itself.
  *
- * IT DELIBERATELY DOES NOT PREFILL THE OFFICE, tempting as that is when the
- * visitor just read a page about one. Session 28 removed a default on that
- * field precisely because a default files a report against an office the
- * reporter never named, and arriving from a passport page is not the same fact
- * as saying the passport office did this to you.
+ * THE CTA GOES TO /report/quick, NOT THE FULL FORM. The page promises "two
+ * numbers are enough", and the full form asks eleven questions — visitors
+ * opened it and everyone stopped before "which office". The quick form is the
+ * page this promise matches: office, what happened, one figure. The funnel
+ * counts its opens as the `quick` stage (see layout.tsx) so a fee source shows
+ * land → quick → filed instead of land → report → 0.
+ *
+ * IT DELIBERATELY DOES NOT PREFILL THE OFFICE OR SCENARIO, tempting as that is
+ * when the visitor just read a page about one. Session 28 removed a default on
+ * the office field precisely because a default files a report against an
+ * office the reporter never named, and arriving from a passport page is not
+ * the same fact as saying the passport office did this to you. The quick
+ * page's own default scenario is `paid`, which is the fee page's natural read;
+ * the reporter can change it.
  */
 export const revalidate = 3600
 
@@ -147,7 +156,7 @@ export default async function FeePage(
         <h2 className="text-2xl">{s.fee.ctaTitle}</h2>
         <p className="mt-3 leading-relaxed text-ink-soft">{s.fee.ctaBody}</p>
         <Link
-          href={p(`/report?src=fee-${svc.id}`)}
+          href={p(`/report/quick?src=fee-${svc.id}`)}
           className="mt-5 inline-block bg-brand px-6 py-3.5 font-medium text-white transition hover:bg-brand-deep"
         >
           {s.fee.ctaButton}

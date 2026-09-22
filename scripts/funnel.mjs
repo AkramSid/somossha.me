@@ -5,10 +5,17 @@
  *   npm run funnel -- --days 7   a shorter window
  *
  * READS THREE COUNTERS AND DIVIDES THEM. `campaign_daily` holds no visitor
- * identity by design, so `land`, `report` and `filed` are independent totals and
- * not a path anyone walked. A ratio here is "how many landed, how many opened
- * the form" and never "this person landed and then filed". Migration 0028 says
- * why that trade was made and it is not a limitation to be engineered around.
+ * identity by design, so `land`, `report`, `quick` and `filed` are independent
+ * totals and not a path anyone walked. A ratio here is "how many landed, how
+ * many opened the form" and never "this person landed and then filed".
+ * Migration 0028 says why that trade was made and it is not a limitation to be
+ * engineered around.
+ *
+ * `report` is an open of the full eleven-question form; `quick` is an open of
+ * the two-minute record at /report/quick. Both file through the same action, so
+ * they share the `filed` counter. The ladder below describes the full form
+ * only, because the quick form's own steps are three questions and its points
+ * of loss are measured by `quick` and `filed` alone.
  *
  * The number that decides whether a push was worth running is `filed`. Landings
  * measure the letter; filings measure whether the site was worth the visit.
@@ -62,7 +69,7 @@ if (!data?.length) {
   process.exit(0)
 }
 
-const ZERO = () => ({ land: 0, report: 0, where: 0, what: 0, count: 0, proof: 0, send: 0, filed: 0 })
+const ZERO = () => ({ land: 0, report: 0, quick: 0, where: 0, what: 0, count: 0, proof: 0, send: 0, filed: 0 })
 
 const by = new Map()
 const total = ZERO()
@@ -80,20 +87,22 @@ for (const r of data) {
 const pct = (a, b) => (b === 0 ? '  -  ' : `${((a / b) * 100).toFixed(1)}%`.padStart(6))
 
 console.log(`\nsince ${since}\n`)
-console.log(`  ${'source'.padEnd(24)} ${'land'.padStart(6)} ${'form'.padStart(6)} ${'filed'.padStart(6)}   form/land  filed/land`)
-console.log(`  ${'-'.repeat(24)} ${'-'.repeat(6)} ${'-'.repeat(6)} ${'-'.repeat(6)}   ---------  ----------`)
+console.log(`  ${'source'.padEnd(24)} ${'land'.padStart(6)} ${'form'.padStart(6)} ${'quick'.padStart(6)} ${'filed'.padStart(6)}   form/land  quick/land  filed/land`)
+console.log(`  ${'-'.repeat(24)} ${'-'.repeat(6)} ${'-'.repeat(6)} ${'-'.repeat(6)} ${'-'.repeat(6)}   ---------  ----------  ----------`)
 
 for (const [src, r] of [...by.entries()].sort((a, b) => b[1].land - a[1].land)) {
   console.log(
     `  ${src.padEnd(24)} ${String(r.land).padStart(6)} ${String(r.report).padStart(6)} ` +
-    `${String(r.filed).padStart(6)}     ${pct(r.report, r.land)}      ${pct(r.filed, r.land)}`,
+    `${String(r.quick).padStart(6)} ${String(r.filed).padStart(6)}     ` +
+    `${pct(r.report, r.land)} ${pct(r.quick, r.land)} ${pct(r.filed, r.land)}`,
   )
 }
 
-console.log(`  ${'-'.repeat(24)} ${'-'.repeat(6)} ${'-'.repeat(6)} ${'-'.repeat(6)}`)
+console.log(`  ${'-'.repeat(24)} ${'-'.repeat(6)} ${'-'.repeat(6)} ${'-'.repeat(6)} ${'-'.repeat(6)}`)
 console.log(
   `  ${'all'.padEnd(24)} ${String(total.land).padStart(6)} ${String(total.report).padStart(6)} ` +
-  `${String(total.filed).padStart(6)}     ${pct(total.report, total.land)}      ${pct(total.filed, total.land)}`,
+  `${String(total.quick).padStart(6)} ${String(total.filed).padStart(6)}     ` +
+  `${pct(total.report, total.land)} ${pct(total.quick, total.land)} ${pct(total.filed, total.land)}`,
 )
 
 /**

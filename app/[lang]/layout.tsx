@@ -142,7 +142,7 @@ export default async function RootLayout({
             "s=sessionStorage.getItem('somossha-src')||''}catch(e){}" +
             "fetch('/hit',{method:'POST',keepalive:true," +
             "headers:{'content-type':'application/json'}," +
-            "body:JSON.stringify({src:s,step:/\\/report$/.test(location.pathname)?'report':'land'})" +
+            "body:JSON.stringify({src:s,step:/\\/report\\/quick$/.test(location.pathname)?'quick':/\\/report$/.test(location.pathname)?'report':'land'})" +
             "}).catch(function(){})}catch(e){}",
           }}
         />
