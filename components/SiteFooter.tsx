@@ -198,12 +198,13 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
             here identifies a person. */}
         <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 border-t border-line pt-8">
           <p className="mb-0 flex flex-wrap items-baseline gap-x-2 text-xs text-ink-mute">
-            {/* Tracked and upper-cased in English only. Bangla has no upper
-                case and letter-spacing prises the parts of a conjunct apart,
-                so the same rule that makes a Latin label read as a label makes
-                a Bangla one read as broken. Same reasoning as the colophon
-                label on /team. */}
-            <span className={lang === 'en' ? 'tracking-[0.14em] uppercase' : undefined}>
+            {/* Tracked in English only. Bangla has no upper case and letter-spacing
+                prises the parts of a conjunct apart, so the same rule that
+                makes a Latin label read as a label makes a Bangla one read as
+                broken. The line is set in sentence case: "Made in New York
+                City", not a caption. Same reasoning as the colophon label on
+                /team. */}
+            <span className={lang === 'en' ? 'tracking-[0.14em]' : undefined}>
               {s.theme.setIn}
             </span>
             <span aria-hidden="true">·</span>
