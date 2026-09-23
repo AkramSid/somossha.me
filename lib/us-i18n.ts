@@ -71,7 +71,7 @@ const en = {
     liveTitle: 'The complaints',
     liveNote: 'What citizens file, the moment they file it, will appear here. The report form is not live yet, so there is nothing to show.',
     liveEmpty: 'The first report has not arrived yet.',
-    otherEdition: 'This ledger has a separate Bengali/English edition for Bangladesh, at',
+    otherEdition: 'The same ledger also runs for Bangladesh, in Bengali and English, at',
   },
   fee: {
     indexTitle: 'Official fees & timelines',
@@ -98,7 +98,7 @@ const en = {
   },
   report: {
     title: 'Report',
-    lead: 'The report form is the next milestone in this build. When it ships, it will accept a federal or state office, one figure, and the gap between what a government service was supposed to cost and what you paid — the same two numbers the Bangladesh edition’s form records, in dollars.',
+    lead: 'The report form is the next milestone in this build. When it ships, it will accept a federal or state office, one figure, and the gap between what a government service was supposed to cost and what you paid — the same two numbers the Bangladesh form records, in dollars.',
     untilThen: 'Until then, the official-fee pages are the useful part of this site.',
     cta: 'Browse the fee charter',
   },
@@ -106,7 +106,7 @@ const en = {
     about: 'somossha.me is a public ledger of what a government service is supposed to cost, and what it actually cost you.',
     disclaimer: 'Every fee published here is cited to the office’s own page, with the date it was checked.',
     browse: 'Browse',
-    otherEdition: 'Bangladesh edition',
+    otherEdition: 'Bangladesh (Bengali/English)',
     madeIn: 'Made in New York City',
     withCare: 'with care.',
   },
@@ -149,7 +149,7 @@ const es: typeof en = {
     liveTitle: 'Los reportes',
     liveNote: 'Lo que los ciudadanos reporten, en el momento en que lo hagan, aparecerá aquí. El formulario de reportes todavía no está activo, así que no hay nada que mostrar.',
     liveEmpty: 'Todavía no ha llegado el primer reporte.',
-    otherEdition: 'Este registro tiene una edición separada en bengalí/inglés para Bangladés, en',
+    otherEdition: 'Este mismo registro también funciona para Bangladés, en bengalí e inglés, en',
   },
   fee: {
     indexTitle: 'Tarifas y plazos oficiales',
@@ -176,7 +176,7 @@ const es: typeof en = {
   },
   report: {
     title: 'Reportar',
-    lead: 'El formulario de reportes es el siguiente paso en esta construcción. Cuando esté listo, aceptará una oficina federal o estatal, una cifra, y la diferencia entre lo que un servicio del gobierno debía costar y lo que pagaste, los mismos dos números que registra el formulario de la edición de Bangladés, en dólares.',
+    lead: 'El formulario de reportes es el siguiente paso en esta construcción. Cuando esté listo, aceptará una oficina federal o estatal, una cifra, y la diferencia entre lo que un servicio del gobierno debía costar y lo que pagaste, los mismos dos números que registra el formulario de Bangladés, en dólares.',
     untilThen: 'Mientras tanto, las páginas de tarifas oficiales son la parte útil de este sitio.',
     cta: 'Ver las tarifas oficiales',
   },
@@ -184,7 +184,7 @@ const es: typeof en = {
     about: 'somossha.me es un registro público de lo que un servicio del gobierno debería costar, y de lo que realmente te costó.',
     disclaimer: 'Cada tarifa publicada aquí está citada a la página de la propia oficina, con la fecha en que se verificó.',
     browse: 'Explorar',
-    otherEdition: 'Edición de Bangladés',
+    otherEdition: 'Bangladés (bengalí/inglés)',
     madeIn: 'Hecho en la ciudad de Nueva York',
     withCare: 'con cuidado.',
   },
