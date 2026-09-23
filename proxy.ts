@@ -32,6 +32,29 @@ const ADMIN_HOST = 'xtx.somossha.me'
 const isAdminHost = (host: string): boolean =>
   host === ADMIN_HOST || host.startsWith('xtx.localhost')
 
+// OPERATOR DEVICES SEE BOTH REGIONS. Everyone else is forced to their own: a
+// US reader gets the US version and nothing else, everyone else gets the
+// Bangladesh version and nothing else.
+//
+// The strict force is IP-based, so it is only as strict as the geo lookup on
+// the visitor's egress address: Vercel supplies `x-vercel-ip-country` from the
+// request IP, and a reader behind a VPN is binned by the VPN's exit. That is
+// the same limit every geo-fenced product lives with.
+//
+// This is a real hole in the fence, so it is kept short and watchable: the
+// operator's laptop and phone, and localhost in dev (where the geo header does
+// not exist). It lives in ONE named constant, not scattered through the file.
+const REGION_ALLOWLIST = new Set(['74.73.82.114'])
+const isAllowlisted = (req: NextRequest): boolean => {
+  const country = req.headers.get('x-vercel-ip-country')
+  if (!country) return true // dev: no geo header, treat as the operator
+  const fwd = req.headers.get('x-forwarded-for') ?? ''
+  const ip = fwd.split(',')[0]?.trim() || req.headers.get('x-real-ip') || ''
+  return REGION_ALLOWLIST.has(ip)
+}
+const isUS = (req: NextRequest): boolean =>
+  req.headers.get('x-vercel-ip-country') === 'US'
+
 export default function proxy(req: NextRequest) {
   const host = req.headers.get('host') ?? ''
   const { pathname } = req.nextUrl
@@ -51,10 +74,6 @@ export default function proxy(req: NextRequest) {
   // public host, even by someone guessing the path.
   if (pathname === '/xtx' || pathname.startsWith('/xtx/')) {
     return new NextResponse('Not found', { status: 404 })
-  }
-
-  if (pathname === '/en' || pathname.startsWith('/en/')) {
-    return NextResponse.next()
   }
 
   // ROUTES THAT ARE NOT PAGES AND HAVE NO LANGUAGE. Anything reaching here that
@@ -77,8 +96,39 @@ export default function proxy(req: NextRequest) {
   //           The worst of the four: a provider reads 404 as a dead endpoint,
   //           retries a while, then disables the webhook. The loss is not one
   //           beacon but every delivery event and every reply, silently.
+  //
+  // These pass BEFORE the region force on purpose: a beacon or webhook fires
+  // from a US reader too, and forcing /hit to /us/hit would silently kill the
+  // funnel the day the US version ships.
   const LANGUAGELESS = ['/hit', '/step', '/data', '/api']
   if (LANGUAGELESS.some(p => pathname === p || pathname.startsWith(`${p}/`))) {
+    return NextResponse.next()
+  }
+
+  // REGION ROUTING. The US version lives under /us (like /en sits under
+  // English); the Bangladesh version keeps the clean root. Strict force:
+  // a non-US reader is kept off /us entirely, and a US reader is kept off the
+  // Bangladesh surface and sent to /us instead. The allowlist sees both sides.
+  //
+  // A US reader's /en/* and /bn/* are both sent to the /us equivalent, because
+  // /en is the English face of the Bangladesh site and /bn its Bengali face;
+  // neither is the US version.
+  const allowlisted = isAllowlisted(req)
+  if (pathname === '/us' || pathname.startsWith('/us/')) {
+    if (allowlisted || isUS(req)) return NextResponse.next()
+    const url = req.nextUrl.clone()
+    url.pathname = pathname === '/us' ? '/' : pathname.slice(3)
+    return NextResponse.redirect(url, 307)
+  }
+  if (isUS(req) && !allowlisted) {
+    const stripped = pathname
+      .replace(/^\/(en|bn)(\/|$)/, '/')
+    const url = req.nextUrl.clone()
+    url.pathname = stripped === '/' ? '/us' : `/us${stripped}`
+    return NextResponse.redirect(url, 307)
+  }
+
+  if (pathname === '/en' || pathname.startsWith('/en/')) {
     return NextResponse.next()
   }
 
