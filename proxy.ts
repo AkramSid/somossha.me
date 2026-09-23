@@ -36,21 +36,31 @@ const isAdminHost = (host: string): boolean =>
 // US reader gets the US version and nothing else, everyone else gets the
 // Bangladesh version and nothing else.
 //
-// The strict force is IP-based, so it is only as strict as the geo lookup on
-// the visitor's egress address: Vercel supplies `x-vercel-ip-country` from the
-// request IP, and a reader behind a VPN is binned by the VPN's exit. That is
-// the same limit every geo-fenced product lives with.
+// TWO WAYS IN, one IP-based and one not. The IP list was the whole mechanism
+// until this rotated out from under the operator three times in one day: the
+// egress address on a CGNAT connection is not stable enough to allowlist.
+// `REGION_ALLOWLIST` is kept as a fallback (a static IP still works, and dev/
+// localhost has no geo header at all), but the durable path is the cookie
+// below, which survives IP rotation completely because it does not look at
+// the IP.
 //
-// This is a real hole in the fence, so it is kept short and watchable: the
-// operator's laptop and phone, and localhost in dev (where the geo header does
-// not exist). It lives in ONE named constant, not scattered through the file.
+// THE COOKIE. Visiting `/?ops=<SOMOSSHA_OPERATOR_KEY>` once sets a long-lived
+// httpOnly cookie and every request after that is allowlisted regardless of
+// address. httpOnly so a copy-pasted script on the page can never read it
+// back out; the value is the secret itself, which is fine precisely because
+// it never leaves the request as anything but a cookie header to this origin.
+// The key lives in an env var, never in this file: the repo is public.
 const REGION_ALLOWLIST = new Set([
   '74.73.82.114', '170.176.240.48',
   '168.149.146.182', '168.149.142.233', '168.149.151.232',
 ])
+const OPERATOR_COOKIE = 'somossha-op'
+const OPERATOR_KEY = process.env.SOMOSSHA_OPERATOR_KEY ?? ''
+
 const isAllowlisted = (req: NextRequest): boolean => {
   const country = req.headers.get('x-vercel-ip-country')
   if (!country) return true // dev: no geo header, treat as the operator
+  if (OPERATOR_KEY && req.cookies.get(OPERATOR_COOKIE)?.value === OPERATOR_KEY) return true
   const fwd = req.headers.get('x-forwarded-for') ?? ''
   const ip = fwd.split(',')[0]?.trim() || req.headers.get('x-real-ip') || ''
   return REGION_ALLOWLIST.has(ip)
@@ -58,9 +68,30 @@ const isAllowlisted = (req: NextRequest): boolean => {
 const isUS = (req: NextRequest): boolean =>
   req.headers.get('x-vercel-ip-country') === 'US'
 
+/** One year, seconds. Long enough that the operator never has to think about
+ *  it again; short enough that a leaked link does not grant access forever. */
+const OPERATOR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+
 export default function proxy(req: NextRequest) {
   const host = req.headers.get('host') ?? ''
   const { pathname } = req.nextUrl
+
+  // OPERATOR COOKIE ACTIVATION. One visit to /?ops=<key> sets the cookie and
+  // redirects to the clean path, stripping the secret out of the address bar
+  // and out of browser history's query string. Checked before every other
+  // branch, including the admin host, so it works from any URL the operator
+  // happens to be on when the link is opened.
+  const ops = req.nextUrl.searchParams.get('ops')
+  if (OPERATOR_KEY && ops === OPERATOR_KEY) {
+    const url = req.nextUrl.clone()
+    url.searchParams.delete('ops')
+    const res = NextResponse.redirect(url, 307)
+    res.cookies.set(OPERATOR_COOKIE, OPERATOR_KEY, {
+      httpOnly: true, secure: true, sameSite: 'lax', path: '/',
+      maxAge: OPERATOR_COOKIE_MAX_AGE,
+    })
+    return res
+  }
 
   if (isAdminHost(host)) {
     // Guards against a direct hit on the already-prefixed internal path,

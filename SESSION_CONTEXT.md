@@ -369,3 +369,38 @@ directly to the operator, not applied unprompted.
   everything else here), then `/us/[lang]/r/[id]` (the report detail page a
   filed report has nowhere to link to yet), then the full eleven-question
   form once the quick record has real usage data the way BD's did.
+
+## Handoff note — same day, continued again: homepage chrome + the operator bypass
+
+Two more asks, same day. First: the operator sent the BD homepage PDF a
+second time ("ours is different") — added `LiveCount` to the hero (reused
+directly, it's country-agnostic), a "Live" badge on "The complaints", and a
+new "Getting served, measured" section, matching BD's exact empty-state
+pattern. Two stale strings from before the report form existed
+(`reportLead`, `liveNote`) got fixed in the same pass. See ARCHITECTURE.md
+"Homepage chrome for the sections that still have no data".
+
+Second: the operator's `somossha.me` (Bangladesh) view broke again — same
+`REGION_ALLOWLIST` IP-matching problem as the last two sessions, and this
+time traced properly: three of four terminal IP lookups agreed the
+operator's connection rotates through a `168.149.14x-15x` CGNAT pool, with
+`ifconfig.me`'s answer (already allowlisted, still not working) the outlier.
+Rather than add a fourth IP that will also go stale, **the operator bypass
+moved off IP entirely**: `proxy.ts` now checks a `somossha-op` cookie before
+the IP list, set by visiting `/?ops=<SOMOSSHA_OPERATOR_KEY>` once. The key
+lives in `SOMOSSHA_OPERATOR_KEY`, added to `.env.local` and to Vercel
+production via the API (`created`, target `production` — takes effect on
+the next deploy, which this session's push provides). See ARCHITECTURE.md
+"The operator bypass moved off IP, onto a cookie".
+
+- **The activation link (`https://somossha.me/?ops=<the key>`) was given to
+  the operator in chat only, never written to this file or any committed
+  one.** The key's value lives in `.env.local` and in Vercel's env store,
+  same never-in-git rule the wiki's `Credentials.md` already follows for
+  everything else. Visit the link once per device/browser, and the cookie
+  carries for a year regardless
+  of
+  IP. `REGION_ALLOWLIST` stays as a fallback, not removed.
+- Verified locally: the activation request 307-redirects to `/` and sets an
+  httpOnly cookie with the right key; a wrong `?ops=` value falls through to
+  ordinary routing with no cookie set. `tsc`, lint, `next build` all clean.

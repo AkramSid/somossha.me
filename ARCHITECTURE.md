@@ -3443,3 +3443,26 @@ BD's `ServiceOutcomes` shows before its first row. All three are chrome over
 the same honest empty states this page already had — nothing here reads a
 number that isn't real. The donut/state-breakdown charts and the live feed's
 actual filtering are still not built; see the deferred list above.
+
+## The operator bypass moved off IP, onto a cookie
+
+`REGION_ALLOWLIST` in `proxy.ts` was IP-only from the start, and the
+operator's actual connection turned out to rotate through a CGNAT pool: the
+allowlist was updated three times in one session chasing addresses that had
+already changed by the time they were added. A static IP is not the right
+credential for a connection that does not have one.
+
+`proxy.ts` now has a second, durable path: visiting `/?ops=<SOMOSSHA_
+OPERATOR_KEY>` once sets a one-year `httpOnly` cookie
+(`somossha-op`) and redirects to the clean URL, stripping the secret out of
+the address bar. Every request after that is allowlisted by the cookie
+regardless of IP — checked in `isAllowlisted` before the IP list is even
+consulted. `httpOnly` so no script on the page can ever read the cookie back
+out; `Secure`/`SameSite=lax` because it only ever needs to travel to this
+origin, on navigation.
+
+**The key lives in `SOMOSSHA_OPERATOR_KEY`, an env var, never in this file**
+— the repo is public, and a secret committed to it is a secret already
+rotated for someone else. `REGION_ALLOWLIST` stays as a fallback (dev/
+localhost has no geo header to check at all, and a static IP still works
+where one exists); it is no longer the only way in.
