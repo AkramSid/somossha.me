@@ -138,14 +138,6 @@ export default async function UsLayout(
                       </li>
                     ))}
                     <li>
-                      <a
-                        href="https://somossha.me"
-                        className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
-                      >
-                        {s.footer.otherEdition}
-                      </a>
-                    </li>
-                    <li>
                       <Link
                         href={path(otherLang, '/')}
                         className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"

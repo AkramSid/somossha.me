@@ -136,11 +136,6 @@ export default async function UsHome({ params }: { params: Promise<{ lang: strin
           <p className="mt-1 mb-0 text-sm text-ink-mute">{s.home.reportLead}</p>
         </Link>
       </section>
-
-      <p className="mt-12 border-t border-line pt-6 text-sm text-ink-mute">
-        {s.home.otherEdition}{' '}
-        <a href="https://somossha.me" className="text-brand underline">somossha.me</a>.
-      </p>
     </main>
   )
 }
