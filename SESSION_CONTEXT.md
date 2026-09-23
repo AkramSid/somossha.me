@@ -332,3 +332,40 @@ got real US swaps (SNAP, TANF, FEMA) rather than a literal translation.
 - Verified: `tsc`, lint, `next build` (86 new `/us/[lang]/c/[id]` static
   pages), and a Chrome preview of the homepage footer and a category page in
   both languages.
+
+## Handoff note — same day, continued again: the report form
+
+Third direct ask, same day: "work on the report page". `/us/report` was
+still the placeholder from session 33. It is now a real form — sibling of
+BD's two-minute record, not the full eleven-question form (see
+ARCHITECTURE.md "The US report form (0033)" for the full reasoning) — with
+every safety mechanism intact: rate limiting (shared bucket, reused as-is),
+a new EN/ES name-safety heuristic (`lib/model/us-names.ts`, deliberately NOT
+a port of BD's lexicon-pair rule — see the file's own header for why that
+rule doesn't transfer to the US's far more diverse naming pool), severity
+scoring and the citizen/public arithmetic (imported straight from
+`report-fields.ts`/`severity.ts`, not duplicated), evidence attach, and a
+best-effort plain-text receipt email.
+
+**It does not publish yet, and that is expected, not a bug.** Migrations
+0030-0033 have never been applied to the live database — confirmed directly
+against production via psql: `country` and `county_id` don't exist as
+columns on the live `reports` table. A real test submission was made through
+a local preview pointed at the real production Supabase project (office:
+Bureau of Consular Affairs, state: Alabama, amount: $45) specifically to
+verify the whole pipeline reaches the database and fails there cleanly
+rather than anywhere else; it did — "The report could not be filed" — and a
+follow-up query confirmed zero rows were written. **Applying 0030-0033 to
+production is now the actual blocker on this feature working**, flagged
+directly to the operator, not applied unprompted.
+
+- New: `lib/model/us-report.ts` (schema), `lib/model/us-report-errors.ts`,
+  `lib/model/us-names.ts`, `components/UsWherePicker.tsx`,
+  `components/UsOfficePicker.tsx`, `app/us/[lang]/report/actions.ts`,
+  `supabase/migrations/0033_us_report_grants.sql`.
+- `division_id` is written as the literal string `'us'` for every US report
+  — harmless sentinel, not a real value; see ARCHITECTURE.md for why.
+- **Next, in priority order:** apply 0030-0033 live (operator step, blocks
+  everything else here), then `/us/[lang]/r/[id]` (the report detail page a
+  filed report has nowhere to link to yet), then the full eleven-question
+  form once the quick record has real usage data the way BD's did.

@@ -3351,3 +3351,80 @@ filterable component over BD-shaped place data), the `/explore` chart page
 petitions (still no `country` column at all), and "track a report"/"I was
 served" (both need a real submitted report to track or confirm — there is
 nothing for either page to do before the report form exists).
+
+## The US report form (0033)
+
+The report form is no longer a placeholder. `app/us/[lang]/report/page.tsx`
+is a real, working submission pipeline — sibling of BD's **two-minute
+record** (`app/[lang]/report/quick/page.tsx`), not of the eleven-question
+full form. That was a deliberate match to BD's own product finding, not a
+smaller ambition: the full form has never once been finished end to end (see
+README's `/report` row), and the quick record is the version that works, so
+the US surface's first form is the version already proven out.
+
+**Same mechanism, every safety gate intact, nothing faked:**
+
+- Rate limiting (`lib/ratelimit.ts`'s `allow('report')`) is reused unchanged
+  — it is IP-hash bucketed, already country-agnostic, and sharing the bucket
+  with BD is the correct abuse-prevention posture, not an oversight.
+- The name-safety gate is **not** a port of `lib/model/names.ts`. That file's
+  strongest rule, `lexicon-pair` (two common Bangladeshi names adjacent),
+  depends on an exhaustive-enough name list to be worth building — defensible
+  for Bangladesh's comparatively small, documented naming pool, indefensible
+  for the United States, where "common names" spans every origin on earth and
+  any hand-maintained list would quietly protect some names and not others.
+  `lib/model/us-names.ts` keeps only the rules that do not depend on a name
+  lexicon at all: a title before a token ("Mr. Alvarez", "Officer Chen", "Sr.
+  García"), a title after ("Alvarez, Jr."), and "named X"/"se llama X". Same
+  two-evidence-per-hit design, same "first line only" role (the
+  `names_person` flag circuit breaker is still the second).
+- Severity scoring, evidence weighting, and the citizen/public/hours
+  arithmetic (`takaLost`, `daysLost`, `totalHours`, `countedUnits`,
+  `evidenceScore`, `basisConfidence`, `deriveOutcome`, and `severity()`
+  itself) are imported straight from `lib/model/report-fields.ts` and
+  `lib/model/severity.ts`, not duplicated — none of those functions read a BD
+  registry or a BD string, they operate on numbers and ids that mean the same
+  thing in dollars as they do in taka. `RESULT_IDS`/`COST_IDS`/`ABUSE_IDS`/
+  `BASIS_IDS`/`EVIDENCE_IDS` (`lib/model/service.ts`, `report-fields.ts`) are
+  reused for the same reason: "received/denied/pending" and
+  "money/refused/runaround" are not Bangladesh-specific outcomes.
+- Evidence upload (`lib/evidence-store.ts`) and the best-effort receipt email
+  are reused/adapted, not skipped — `receiptText()` in
+  `app/us/[lang]/report/actions.ts` is a plain-text EN/ES receipt rather than
+  a ported HTML template, because there is no `/us/[lang]/r/[id]` report page
+  yet to link back to (see the deferred list above); the id and the recorded
+  figures are enough for a "keep this" receipt on its own.
+
+**Only `country` and `county_id` needed a new grant to be writable at all**
+(`0033_us_report_grants.sql`) — every other column the form writes
+(`division_id`/`district_id` reused for state, `upazila` reused for city,
+`office_id`, `categories`, `narrative`, …) was already in anon's 0003 grant
+list. `division_id` is written as the literal string `'us'`: it is `not
+null` at the table level with no US meaning (0031's US views group by
+`district_id`/`county_id` only, never `division_id`), so this is a harmless
+sentinel, not a real value.
+
+**Geography and office pickers are forks, not reuses**, same reasoning as
+the office/where pickers throughout this surface: `UsWherePicker.tsx`
+(state → county → free-text city) and `UsOfficePicker.tsx` (the same
+grouped-then-searchable panel as `OfficePicker.tsx`, over `US_OFFICES`) both
+build on the shared `Dropdown` component directly rather than forking it —
+its only BD-coupled behaviour is a `noMatchLabel` default that every call
+site here overrides explicitly.
+
+**Verified against the live database, not just locally.** The migrations
+that would make this form actually publish — 0030 through 0033 — have never
+been applied to production (confirmed directly: `country` and `county_id`
+don't exist as columns on the live `reports` table). A real submission was
+tried through this session's local preview, pointed at the real production
+Supabase project, and failed exactly where expected — "The report could not
+be filed" — with a follow-up query confirming no row was written. Applying
+0030-0033 live is what turns this from "compiles and fails safely" into "a
+citizen can actually file one," and is an explicit ask to the operator, not
+something done unprompted to a shared production database.
+
+**Not built in this pass:** the full eleven-question form (service grid as
+separate questions, hours breakdown, abuse detail, public-funds basis,
+evidence file upload UI — the schema and action already accept all of it,
+only the quick form's UI asks for a subset), and `/us/[lang]/r/[id]` (the
+report detail/print page a filed report would link to).

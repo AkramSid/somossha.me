@@ -147,3 +147,15 @@ const BY_ID: Map<string, UsCategory> = new Map(US_CATEGORIES.map(c => [c.id, c])
 export const usCategoryById = (id: string): UsCategory | undefined => BY_ID.get(id)
 export const US_CATEGORY_IDS = US_CATEGORIES.map(c => c.id) as [string, ...string[]]
 export const usCategoriesIn = (g: UsCategoryGroup): UsCategory[] => US_CATEGORIES.filter(c => c.group === g)
+
+/** The union of loss classes across the selected categories, drives the form. */
+export function usLossesFor(ids: readonly string[]): Set<LossClass> {
+  const out = new Set<LossClass>()
+  for (const id of ids) for (const l of BY_ID.get(id)?.losses ?? []) out.add(l)
+  return out
+}
+
+/** Highest baseline gravity among the selected categories. */
+export function usGravityOf(ids: readonly string[]): number {
+  return Math.max(1, ...ids.map(id => BY_ID.get(id)?.gravity ?? 1))
+}
