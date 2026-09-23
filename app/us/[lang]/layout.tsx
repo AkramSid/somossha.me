@@ -6,6 +6,8 @@ import { Lockup, Mark } from '@/components/Logo'
 import ThemeSwitch from '@/components/ThemeSwitch'
 import CopyGuard from '@/components/CopyGuard'
 import { LANGS_US, isUsLang, path, strings, type UsLang } from '@/lib/us-i18n'
+import { US_CATEGORIES, US_GROUPS, usCategoriesIn } from '@/lib/registry/us-categories'
+import { US_BRANCHES } from '@/lib/registry/us-offices'
 import '../../globals.css'
 
 /**
@@ -56,6 +58,18 @@ const NAV = (lang: UsLang) => {
   ]
 }
 
+type Section = { id: string; label: string; links: { href: string; label: string }[] }
+
+/** Chunk sections into rows of `per`, same reasoning as SiteFooter.tsx's
+ *  `rowsOf`: a strict grid matrix, not column-packed, so a short group never
+ *  leaves the next row's heading floating at whatever height it happened to
+ *  end at. */
+function rowsOf<T>(items: readonly T[], per: number): T[][] {
+  const out: T[][] = []
+  for (let i = 0; i < items.length; i += per) out.push(items.slice(i, i + per))
+  return out
+}
+
 export default async function UsLayout(
   { children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> },
 ) {
@@ -65,6 +79,16 @@ export default async function UsLayout(
   const s = strings(lang)
   const p = (href: string) => path(lang, href)
   const otherLang: UsLang = lang === 'en' ? 'es' : 'en'
+
+  const sections: Section[] = [
+    { id: '_browse', label: s.footer.browse, links: [...NAV(lang), { href: p('/report'), label: s.nav.report }] },
+    ...US_GROUPS.map(g => ({
+      id: g.id,
+      label: lang === 'es' ? g.es : g.en,
+      links: usCategoriesIn(g.id).map(c => ({ href: p(`/c/${c.id}`), label: lang === 'es' ? c.es : c.en })),
+    })),
+  ]
+  const rows = rowsOf(sections, 4)
 
   return (
     <html lang={lang} suppressHydrationWarning>
@@ -107,7 +131,7 @@ export default async function UsLayout(
         {children}
 
         <footer className="no-print mt-12 border-t border-line bg-paper-dim">
-          <div className="shell py-14 lg:py-16">
+          <div id="kinds" className="shell scroll-mt-24 py-14 lg:py-16">
             <div className="lg:grid lg:grid-cols-[minmax(0,19rem)_1fr] lg:gap-x-14">
               <div className="lg:pr-4">
                 <Mark className="h-14 w-auto text-brand/70" />
@@ -121,32 +145,43 @@ export default async function UsLayout(
                   <span className="font-semibold text-ink">somossha</span>
                   <span className="font-semibold text-brand">.me</span>
                 </p>
+                <p className="mt-1.5 mb-0 text-xs text-ink-mute">
+                  {s.footer.coverageCount(String(US_CATEGORIES.length), String(US_BRANCHES.length))}
+                </p>
               </div>
 
               <div className="mt-12 border-t border-line pt-10 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
-                <nav aria-label={s.footer.browse} className="self-start">
-                  <h2 className="mb-1 text-sm font-semibold text-ink">{s.footer.browse}</h2>
-                  <ul>
-                    {[...NAV(lang), { href: p('/report'), label: s.nav.report }].map(n => (
-                      <li key={n.href}>
-                        <Link
-                          href={n.href}
-                          className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
-                        >
-                          {n.label}
-                        </Link>
-                      </li>
-                    ))}
-                    <li>
-                      <Link
-                        href={path(otherLang, '/')}
-                        className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
-                      >
-                        {s.nav.otherLang}
-                      </Link>
-                    </li>
-                  </ul>
-                </nav>
+                <div className="space-y-10">
+                  {rows.map((row, i) => (
+                    <div key={i} className="grid grid-cols-2 items-start gap-x-8 sm:grid-cols-3 lg:grid-cols-4">
+                      {row.map(sec => (
+                        <nav key={sec.id} aria-label={sec.label} className="self-start">
+                          <h2 className="mb-1 text-sm font-semibold text-ink">{sec.label}</h2>
+                          <ul>
+                            {sec.links.map(l => (
+                              <li key={l.href}>
+                                <Link
+                                  href={l.href}
+                                  className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
+                                >
+                                  {l.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </nav>
+                      ))}
+                    </div>
+                  ))}
+                  <nav aria-label={s.nav.otherLang}>
+                    <Link
+                      href={path(otherLang, '/')}
+                      className="block py-1.5 text-sm leading-snug text-ink-mute transition hover:text-brand"
+                    >
+                      {s.nav.otherLang}
+                    </Link>
+                  </nav>
+                </div>
               </div>
             </div>
 

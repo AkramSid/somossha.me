@@ -106,6 +106,57 @@ export async function fetchTotalsUs(): Promise<{ totals: UsTotals; ok: boolean }
   }
 }
 
+/** The US analog of `CategoryRow`, read from `category_totals_us` (0031). */
+export type UsCategoryRow = { category: string; reports: number; citizenDollars: number; publicDollars: number }
+
+export async function fetchCategoryTotalsUs(): Promise<UsCategoryRow[]> {
+  if (!restReady) return []
+  const data = await restGet('category_totals_us', { select: '*', order: { column: 'reports', ascending: false } }, CACHED)
+  return data.map(r => ({
+    category: String(r.category), reports: num(r.reports),
+    citizenDollars: num(r.citizen_dollars), publicDollars: num(r.public_dollars),
+  }))
+}
+
+/** The US analog of `DistrictRow`: `state_id` takes `district_id`'s place, no
+ *  division tier. Read from `state_totals_us` (0031). */
+export type UsStateRow = {
+  stateId: string
+  reports: number; citizenDollars: number; citizenDays: number
+  publicDollars: number; peopleAffected: number
+}
+
+export async function fetchStateTotalsUs(): Promise<UsStateRow[]> {
+  if (!restReady) return []
+  const data = await restGet('state_totals_us', { select: '*' }, CACHED)
+  return data.map(r => ({
+    stateId: String(r.state_id),
+    reports: num(r.reports), citizenDollars: num(r.citizen_dollars),
+    citizenDays: num(r.citizen_days),
+    publicDollars: num(r.public_dollars),
+    peopleAffected: num(r.people_affected),
+  }))
+}
+
+/** The US analog of `OfficeRow`'s core fields, read from `office_totals_us`
+ *  (0031). Narrower than `OfficeRow`: no `noticesSent`/`replied`/`replyDays`
+ *  yet, because the right-of-reply pipeline (0019) is BD-only and has not
+ *  been extended to the US surface. */
+export type UsOfficeRow = {
+  officeId: string; reports: number; citizenDollars: number; publicDollars: number
+  resolved: number; withEvidence: number
+}
+
+export async function fetchOfficeTotalsUs(): Promise<UsOfficeRow[]> {
+  if (!restReady) return []
+  const data = await restGet('office_totals_us', { select: '*' }, CACHED)
+  return data.map(r => ({
+    officeId: String(r.office_id), reports: num(r.reports),
+    citizenDollars: num(r.citizen_dollars), publicDollars: num(r.public_dollars),
+    resolved: num(r.resolved), withEvidence: num(r.with_evidence),
+  }))
+}
+
 export type DistrictRow = {
   districtId: string; divisionId: string
   reports: number; citizenTaka: number; citizenDays: number

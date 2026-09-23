@@ -3292,3 +3292,62 @@ no US categories taxonomy exists to hang a directory or a flagged-reports
 queue on. None of this was faked with placeholder numbers or copy-pasted BD
 content standing in for real US data; each is real, separately scoped work
 for when the report form gives it something true to show.
+
+## The US wrongdoing taxonomy, and the footer directory it unlocks
+
+The operator's next ask was concrete: match the reference screenshot of the
+BD homepage exactly, no Bangladesh section, same mechanism and purpose. Most
+of that page's remaining gap turned out to be one thing — the footer's
+category directory, which is most of BD's homepage by height — and closing it
+did not require any report data at all, just a taxonomy.
+
+`lib/registry/us-categories.ts` is cut from `lib/registry/categories.ts` the
+same way `us-charter.ts` and `us-offices.ts` were: same eight groups, same 43
+category ids, same `LossClass` union (imported as a *type* from the BD file —
+a generic concept, not a Bangladesh fact, so importing its type carries no
+runtime coupling). Nearly every category translates directly; a bribe, a
+rigged bid, a captured regulator are not specific to one country's
+government. The `hint` text needed two kinds of real change, not just
+translation: Bangladesh program names (TR, KABIKHA, VGF, a "GD" at a police
+station) became their closest US equivalents (SNAP, TANF, FEMA disaster
+relief, a police report), and "Union Parishad"-shaped local government became
+"a city or county government".
+
+This unlocked three real, honest pieces at once, none of them waiting on the
+report form:
+
+- **`app/us/[lang]/c/[id]/page.tsx`**, 86 static pages (43 categories × 2
+  languages), the direct analog of BD's `/c/[id]`. It reads real stats from a
+  new `fetchCategoryTotalsUs()` (`category_totals_us`, 0031) rather than
+  inventing them — currently all zero, same honest reason as the homepage's
+  ledgers. No report-list section: BD's version lists reports in the
+  category, and a list that can only ever render empty because no US report
+  can exist yet is a stat box, not a list, so this version stops at the stats
+  and an explicit "none yet" message instead of shipping a component built to
+  hold rows it cannot have.
+- **The footer's grid-matrix directory**, `app/us/[lang]/layout.tsx`: the
+  same `rowsOf(4)` strict-row layout as `SiteFooter.tsx` (a `_browse` section
+  plus the eight category groups), built inline rather than by importing
+  `SiteFooter` itself, which is wired to BD's petitions/team/flagged links
+  that do not exist here.
+- **A real coverage line** in the footer rail — "43 categories of wrongdoing,
+  across offices in 7 branches of government" — computed from
+  `US_CATEGORIES.length`/`US_BRANCHES.length`, not copied text.
+
+Also added: `fetchStateTotalsUs()` and `fetchOfficeTotalsUs()` (`lib/db.ts`),
+reading `state_totals_us` and `office_totals_us` (0031). Neither is called
+from a page yet — they exist so the next pieces (a state-level view, a
+per-office transparency card) do not need a new migration to read what 0031
+already publishes. `UsOfficeRow` is deliberately narrower than BD's
+`OfficeRow`: no `noticesSent`/`replied`/`replyDays`, because the
+right-of-reply pipeline (0019) has not been extended to the US surface, and a
+transparency index computed over fields that do not exist would not be an
+index, it would be zeros wearing a number's clothes.
+
+**Still not built, and why each one is a separate task, not an oversight:**
+the place-level transparency grid (`TransparencyGrid.tsx` is its own complex,
+filterable component over BD-shaped place data), the `/explore` chart page
+(`Charts.tsx`/`Donut` are `strings(lang)`-coupled the same way `LiveFeed` is),
+petitions (still no `country` column at all), and "track a report"/"I was
+served" (both need a real submitted report to track or confirm — there is
+nothing for either page to do before the report form exists).

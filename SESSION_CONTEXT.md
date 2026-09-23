@@ -295,3 +295,40 @@ the same honest state BD's own pre-launch homepage shows.
 - **Next milestone, unchanged:** the US report form and a state→county picker
   (3,136 counties). Once it exists, that is also what gives the deferred
   components in the point above something real to render.
+
+## Handoff note — same day, continued: no Bangladesh section, then the taxonomy
+
+Two more direct asks, same day. First: remove the Bangladesh cross-link from
+`/us` entirely, not just the word "edition" — the homepage's closing
+paragraph and the footer's link to somossha.me are gone (`ff4a5e2`). Second:
+the operator sent the actual BD homepage as a PDF (`screencapture-somossha-
+me-en-*.pdf`) and said match it, same mechanism, every function.
+
+Read closely, most of that page's remaining gap was one thing: the footer
+directory (categories by group), which is most of the BD homepage's height
+and needs zero report data to build. Added `lib/registry/us-categories.ts`
+(43 categories, 8 groups, EN/ES, cut from BD's `categories.ts` the same way
+the rest of the US registries were) and wired it into a real `/c/[id]` page
+(86 static routes) and the footer's grid-matrix directory. See
+ARCHITECTURE.md "The US wrongdoing taxonomy, and the footer directory it
+unlocks" for the detail, including which BD program names (TR, KABIKHA, VGF)
+got real US swaps (SNAP, TANF, FEMA) rather than a literal translation.
+
+- Also added to `lib/db.ts`: `fetchCategoryTotalsUs`, `fetchStateTotalsUs`,
+  `fetchOfficeTotalsUs`, reading `category_totals_us`/`state_totals_us`/
+  `office_totals_us` (0031). Only the first is called from a page yet.
+- **Also added an operator IP to `REGION_ALLOWLIST`** (`proxy.ts`,
+  `170.176.240.48`) so the operator's browser can see the BD site without the
+  geo-force redirect. Flagged as likely unstable: four different "what's my
+  IP" lookups returned four different addresses within the same minute from
+  this environment, consistent with a rotating/CGNAT egress. If
+  `somossha.me` starts redirecting to `/us` again for the operator, that is
+  why, and the fix is adding whatever new IP is current.
+- **Still not built, deliberately, same reasons as before:** the place-level
+  transparency grid, `/explore`'s charts, petitions (still no `country`
+  column), "track a report"/"I was served" (nothing to track without a real
+  submitted report). All four are named explicitly in ARCHITECTURE.md so they
+  do not get silently re-litigated as "forgotten" next session.
+- Verified: `tsc`, lint, `next build` (86 new `/us/[lang]/c/[id]` static
+  pages), and a Chrome preview of the homepage footer and a category page in
+  both languages.
