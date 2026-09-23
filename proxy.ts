@@ -44,7 +44,10 @@ const isAdminHost = (host: string): boolean =>
 // This is a real hole in the fence, so it is kept short and watchable: the
 // operator's laptop and phone, and localhost in dev (where the geo header does
 // not exist). It lives in ONE named constant, not scattered through the file.
-const REGION_ALLOWLIST = new Set(['74.73.82.114', '170.176.240.48'])
+const REGION_ALLOWLIST = new Set([
+  '74.73.82.114', '170.176.240.48',
+  '168.149.146.182', '168.149.142.233', '168.149.151.232',
+])
 const isAllowlisted = (req: NextRequest): boolean => {
   const country = req.headers.get('x-vercel-ip-country')
   if (!country) return true // dev: no geo header, treat as the operator
