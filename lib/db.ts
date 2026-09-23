@@ -65,6 +65,47 @@ export async function fetchTotals(): Promise<{ totals: Totals; ok: boolean }> {
   }
 }
 
+/** The US analog of `Totals` (lib/model/ledger.ts): same shape, dollar-named
+ *  fields, read from `public_totals_us` (migration 0031). Kept as its own type
+ *  rather than reusing `Totals` because a field literally named `citizenTaka`
+ *  holding a dollar figure would be wrong on sight. */
+export type UsTotals = {
+  reports: number
+  victims: number
+  citizenDollars: number
+  citizenDays: number
+  publicDollars: number
+  publicReports: number
+  peopleAffected: number
+}
+
+export const ZERO_US_TOTALS: UsTotals = {
+  reports: 0, victims: 0, citizenDollars: 0, citizenDays: 0,
+  publicDollars: 0, publicReports: 0, peopleAffected: 0,
+}
+
+/** Fails closed, same contract as `fetchTotals`. Zero US reports exist today
+ *  (see ARCHITECTURE.md "The country-scoped read layer (0031)"), so this
+ *  returns all-zero honestly rather than an error until the report form and
+ *  real rows exist. */
+export async function fetchTotalsUs(): Promise<{ totals: UsTotals; ok: boolean }> {
+  if (!restReady) return { totals: ZERO_US_TOTALS, ok: false }
+  const data = await restOne('public_totals_us', { select: '*' }, CACHED)
+  if (!data) return { totals: ZERO_US_TOTALS, ok: false }
+  return {
+    ok: true,
+    totals: {
+      reports:        num(data.reports),
+      victims:        num(data.victims),
+      citizenDollars: num(data.citizen_dollars),
+      citizenDays:    num(data.citizen_days),
+      publicDollars:  num(data.public_dollars),
+      publicReports:  num(data.public_reports),
+      peopleAffected: num(data.people_affected),
+    },
+  }
+}
+
 export type DistrictRow = {
   districtId: string; divisionId: string
   reports: number; citizenTaka: number; citizenDays: number

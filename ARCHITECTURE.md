@@ -3231,3 +3231,64 @@ exist. Applying `0032` alongside `0031` is the same operator step, still
 pending. Puerto Rico's 78 municipios are in the source data but not in this
 migration or the registry, because `us-geography.ts`'s `StateId` union does
 not include territories yet — add both together if that ever changes.
+
+## The US surface has its own bilingual catalog, not a third BD language
+
+`/us` was rebuilt from a bare placeholder (inline `<style>`, no shared
+components, hardcoded light theme) into `app/us/[lang]`, English at `/us` and
+Spanish at `/us/es`, mirroring BD's `bn`-at-root/`en`-prefixed split one level
+down. It shares BD's real chrome — `Logo`/`Lockup`/`Mark`, `ThemeSwitch`,
+`CopyGuard`, the `glass-bar`/`shell`/`.glass-soft` primitives from
+`globals.css` — and nothing in its own copy calls it a "US edition"; it reads
+as the same ledger, not a second, lesser product.
+
+**Why a second i18n catalog (`lib/us-i18n.ts`) rather than adding `'es'` to
+`lib/i18n.ts`'s `Lang`.** `Lang` is threaded through the entire Bangladesh
+site: `generateStaticParams` in `app/[lang]/layout.tsx`, `proxy.ts`'s rewrite
+rules, every BD component's `strings(lang)` call, `path()`/`swapPath()`'s
+`/en`-prefix logic. Widening it would make BD's own build try to prerender a
+Spanish page with no route, no translated content and no proxy rule for it.
+`lib/us-i18n.ts` is a deliberate sibling: same shape (`LANGS_US`/`UsLang`/
+`isUsLang`/`path`/`swapPath`/`strings`), completely separate `DICT`, so
+neither language's build can corrupt the other's. `lib/us-format.ts` is the
+matching sibling of `lib/format.ts` — Western thousands grouping and $ instead
+of BD's lakh/crore and ৳, US Eastern-flavoured relative time instead of
+Bengali numerals in Asia/Dhaka.
+
+`ThemeSwitch` is the one BD component touched directly, and only by three
+lines: its prop widened from `Lang` to `Lang | 'es'`, with the three control
+labels inlined for `'es'` rather than importing a second catalog into a
+component BD already trusted with one. Every other US page composes its own
+markup with `lib/us-i18n.ts` strings rather than reaching into BD components
+that assume `Lang`.
+
+**Content that got real Spanish, and content that did not, yet.** The fee
+charter (`lib/registry/us-charter.ts`) and the office branch headings/blurbs
+(`lib/registry/us-offices.ts`'s `US_BRANCHES`) now carry full `es` fields —
+the four services, their ~24 fee rows, timelines, caveats and source
+citations are genuinely translated, not machine-filled. Individual office and
+bureau names (`OFFICES` in the same file, ~100 rows) stay English-only: they
+are official proper nouns that US federal agencies themselves keep in English
+even on their own Spanish-language pages (USCIS's *sitio en español* still
+says "USCIS"), and translating all of them accurately is real content work
+worth doing as its own pass rather than guessing inline.
+
+**What the homepage shows, honestly.** `app/us/[lang]/page.tsx` now reads
+`fetchTotalsUs()` (`lib/db.ts`), a real query against `public_totals_us`
+(0031) — the three ledgers are live numbers, not placeholders, and they read
+zero today because zero US reports exist, the same `t.reports === 0` state
+BD's own homepage handles. A "live feed" section sits where `LiveFeed` will
+eventually go, with real empty-state prose instead of the component itself.
+
+**What is deliberately NOT forked to `/us` yet: `LiveFeed`, `ServiceOutcomes`,
+`TopReports`, `Charts`/`Donut`, `ChartCite`, petitions, and the team/flagged/
+suggest/transparency-grid pages.** Every one of the four components pulls its
+copy from `strings(lang)` in `lib/i18n.ts` and reaches several calls deep into
+BD-only registries (`categories.ts`, `geography.ts`, BD `offices.ts`) —
+forking them honestly means giving each one its own English/Spanish strings
+and its own US-scoped data source, not a quick prop swap. Petitions have no
+`country` column at all (`0007_petitions.sql` predates the regional split) and
+no US categories taxonomy exists to hang a directory or a flagged-reports
+queue on. None of this was faked with placeholder numbers or copy-pasted BD
+content standing in for real US data; each is real, separately scoped work
+for when the report form gives it something true to show.

@@ -28,18 +28,30 @@ export type USBranch =
   | 'security'     // Law enforcement & immigration enforcement
   | 'field'        // State & local counters a citizen stands at
 
-export const US_BRANCHES: readonly { id: USBranch; en: string; blurbEn: string }[] = [
-  { id: 'executive',   en: 'Executive',   blurbEn: 'The Cabinet departments and the bureaus that run them' },
-  { id: 'legislative', en: 'Legislative', blurbEn: 'Congress: the House and the Senate' },
-  { id: 'judicial',    en: 'Judiciary',   blurbEn: 'The federal courts, from the Supreme Court down' },
-  { id: 'oversight',   en: 'Oversight',   blurbEn: 'GAO, inspectors general, civil-rights and ethics commissions' },
-  { id: 'financial',   en: 'Financial regulators', blurbEn: 'The Fed, SEC, FDIC, CFPB and the market infrastructure' },
-  { id: 'security',    en: 'Law enforcement', blurbEn: 'FBI, DHS, DEA, ATF and the uniformed services' },
-  { id: 'field',       en: 'State & local', blurbEn: 'DMV, county clerk, SSA field office, city hall' },
+// `es`/`blurbEs` translate the branch heading and its one-line description,
+// the two things the /us offices page actually renders as prose. Individual
+// office and bureau names below stay English-only for now: they are official
+// proper nouns (agencies keep their English names even on Spanish-language
+// federal pages, e.g. USCIS's own sitio en español), and translating roughly
+// a hundred of them accurately is real content work, not a rename — tracked
+// as follow-up rather than guessed here.
+export const US_BRANCHES: readonly { id: USBranch; en: string; es: string; blurbEn: string; blurbEs: string }[] = [
+  { id: 'executive',   en: 'Executive',   es: 'Ejecutivo',    blurbEn: 'The Cabinet departments and the bureaus that run them', blurbEs: 'Los departamentos del Gabinete y las oficinas que los dirigen' },
+  { id: 'legislative', en: 'Legislative', es: 'Legislativo',  blurbEn: 'Congress: the House and the Senate', blurbEs: 'El Congreso: la Cámara de Representantes y el Senado' },
+  { id: 'judicial',    en: 'Judiciary',   es: 'Judicial',     blurbEn: 'The federal courts, from the Supreme Court down', blurbEs: 'Los tribunales federales, desde la Corte Suprema hacia abajo' },
+  { id: 'oversight',   en: 'Oversight',   es: 'Supervisión',  blurbEn: 'GAO, inspectors general, civil-rights and ethics commissions', blurbEs: 'GAO, inspectores generales, comisiones de derechos civiles y ética' },
+  { id: 'financial',   en: 'Financial regulators', es: 'Reguladores financieros', blurbEn: 'The Fed, SEC, FDIC, CFPB and the market infrastructure', blurbEs: 'La Reserva Federal, la SEC, la FDIC, la CFPB y la infraestructura de mercado' },
+  { id: 'security',    en: 'Law enforcement', es: 'Fuerzas del orden', blurbEn: 'FBI, DHS, DEA, ATF and the uniformed services', blurbEs: 'El FBI, el DHS, la DEA, la ATF y los servicios uniformados' },
+  { id: 'field',       en: 'State & local', es: 'Estatal y local', blurbEn: 'DMV, county clerk, SSA field office, city hall', blurbEs: 'El DMV, la oficina del secretario del condado, la oficina local de la SSA, el ayuntamiento' },
 ]
 
 export type USOfficeKind =
   | 'dept' | 'bureau' | 'agency' | 'commission' | 'elected' | 'court' | 'counter'
+
+export const US_OFFICE_KIND_ES: Record<USOfficeKind, string> = {
+  dept: 'departamento', bureau: 'oficina', agency: 'agencia',
+  commission: 'comisión', elected: 'cargo electo', court: 'tribunal', counter: 'ventanilla',
+}
 
 export type USOffice = {
   id: string

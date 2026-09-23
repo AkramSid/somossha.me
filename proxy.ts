@@ -115,10 +115,28 @@ export default function proxy(req: NextRequest) {
   // neither is the US version.
   const allowlisted = isAllowlisted(req)
   if (pathname === '/us' || pathname.startsWith('/us/')) {
-    if (allowlisted || isUS(req)) return NextResponse.next()
+    if (!(allowlisted || isUS(req))) {
+      const url = req.nextUrl.clone()
+      url.pathname = pathname === '/us' ? '/' : pathname.slice(3)
+      return NextResponse.redirect(url, 307)
+    }
+    // US LANGUAGE ROUTING, same shape as BD's bn/en split one level down:
+    // English lives at the clean /us path, Spanish is prefixed /us/es. Every
+    // page lives under app/us/[lang], so an unprefixed /us/* is rewritten to
+    // /us/en/* internally (reader's address bar keeps the short form), and a
+    // stray /us/en/* is redirected to the unprefixed form so a page never
+    // answers at two URLs.
+    if (pathname === '/us/en' || pathname.startsWith('/us/en/')) {
+      const url = req.nextUrl.clone()
+      url.pathname = pathname.slice('/us/en'.length) || '/us'
+      return NextResponse.redirect(url, 308)
+    }
+    if (pathname === '/us/es' || pathname.startsWith('/us/es/')) {
+      return NextResponse.next()
+    }
     const url = req.nextUrl.clone()
-    url.pathname = pathname === '/us' ? '/' : pathname.slice(3)
-    return NextResponse.redirect(url, 307)
+    url.pathname = `/us/en${pathname.slice('/us'.length)}`
+    return NextResponse.rewrite(url)
   }
   if (isUS(req) && !allowlisted) {
     const stripped = pathname
