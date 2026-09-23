@@ -207,3 +207,17 @@ state comes from the mail_inbound sweep instead. Blocking only if a
    unblock.
 6. **Five real reports from people the operator knows.** Unchanged since
    session 31 and still the only thing that produces data nobody else has.
+## Handoff note — same day, read layer (0031)
+
+Pushed on top of session 33 in the same working day: a country-scoped read
+layer. **The BD site is byte-identical, verified by construction** (see
+ARCHITECTURE 'The country-scoped read layer'). US has a read layer ready but
+inert, because no US rows exist and no app route reads it yet.
+
+- 0030 already added `reports.country`. 0031 makes the read views agree:
+  BD views rescoped `country = 'bd'`, US mirrors created but unused.
+- Nothing is applied to any live database. The migration is committed so a
+  future session can count on it; applying `0031` to the live remote is the
+  operator-step next session (they chose a lazy read fail-closed resolution).
+- To stop things before that: `git revert 0031` or delete the file — the BD
+  views fall back to the old un-scoped bodies with no other change required.

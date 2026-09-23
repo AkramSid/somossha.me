@@ -3162,3 +3162,31 @@ Outreach links navigate here with a prefill instead of a blank form:
 Scenario maps to a distinct wrong: paid → overcharge/received/money; refused →
 ghush/denied/refused; waiting → delay/pending/runaround. Both `report/quick`
 routes are prerendered statically like the rest of the app.
+
+## The country-scoped read layer (0031)
+
+Migration 0030 added `reports.country` so a US report can never be summed into
+an Bangladesh ledger. 0031 makes the *read* layer agree with it, in one rule:
+
+**Every published read is scoped to a country, default `bd`.**
+
+- The Bangladesh views (`public_totals`, `district_totals`, `office_totals`,
+  `category_totals`, `ranked_reports`) are re-created with
+  `where country = 'bd'` and bodies otherwise byte-identical to the live
+  0018/0019 versions — nothing a Bangladesh reader sees changes while the US
+  tables are empty.
+- US mirrors (`public_totals_us`, `state_totals_us`, `office_totals_us`,
+  `category_totals_us`, `service_grid_us`, `ranked_reports_us`) mirror the BD
+  read layer with `country = 'us'`. They are **inert**: no US rows exist,
+  so they return all-zero aggregates, and no route reads them yet.
+- `create or replace` never revokes: the BD grants made in 0011/0017/0018/0019
+  survive, and dormant BD grants never granted the mirror views, so each `_us`
+  view gets its own explicit `grant select … to anon`.
+
+Sanity (all verified before commit): every created view is granted; lint clean;
+nothing references a column 0030 did not add; single canonical `0031` file.
+
+Why inert rather than hot: a migration applies only when an operator runs it.
+The read layer is committed so a future app-code change can count on it, but
+nothing active waits on it yet. Applying `0031` to the live remote is the
+operator's next step; until then the BD site is unchanged by design.
