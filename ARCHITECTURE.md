@@ -3190,3 +3190,44 @@ Why inert rather than hot: a migration applies only when an operator runs it.
 The read layer is committed so a future app-code change can count on it, but
 nothing active waits on it yet. Applying `0031` to the live remote is the
 operator's next step; until then the BD site is unchanged by design.
+
+## US counties, the level below the state (0032)
+
+The BD read layer has two geography tiers, division and district, plus
+free-text upazila below that (see "Upazilas: the level below the district"
+above). 0031 gave the US edition its first tier — `district_id` reused as
+`state_id` — which leaves it one tier coarser than Bangladesh: a report has no
+way to say *which* New York county it happened in.
+
+0032 adds the second tier, the same way: a plain `county_id text` column on
+`reports` (no FK, matching how `district_id` itself is validated only at the
+app layer against `lib/registry/geography.ts`), and `county_totals_us`, the US
+analog of `district_totals` — grouped by `(district_id as state_id, county_id)`
+the way `district_totals` groups by `(district_id, division_id)`.
+
+`lib/registry/us-counties.ts` is the closed registry `county_id` values must
+come from: 3,136 counties (and county-equivalents — parishes, boroughs, census
+areas, independent cities) across 50 states + DC, sourced from
+`github.com/rmsiddique/Pliho-Business-Management`'s `usa/<state>.json`, itself
+built from USPS, the Census ZCTA-to-county Gazetteer and the HUD-USPS
+ZIP-county crosswalk. Only geography crossed over — county name, one
+representative city, state. That repo's `institutions` field (named
+universities, hospitals, business listings) is a different project's own
+curated data and was not copied.
+
+The municipality/city tier below the county is **not** a third closed
+registry. The source data gives one representative city per county, not every
+incorporated place in it, and a US report should never be blocked by a picker
+that is missing the citizen's own town the way a BD report is never blocked
+by upazila (`upazila` being free text is exactly this same call, made in
+0003). 0032 reuses the `upazila` column for it rather than adding a new one:
+it was already nullable free text with no BD-specific constraint, and the
+country-scoped views already know how to read one physical column two ways.
+
+Inert, same as 0031: no grant was added for `county_id` (anon still cannot
+write `country = 'us'` at all, so there is nothing to submit yet), and
+`county_totals_us` returns all-zero until the US report form ships and rows
+exist. Applying `0032` alongside `0031` is the same operator step, still
+pending. Puerto Rico's 78 municipios are in the source data but not in this
+migration or the registry, because `us-geography.ts`'s `StateId` union does
+not include territories yet — add both together if that ever changes.

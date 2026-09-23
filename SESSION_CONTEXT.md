@@ -221,3 +221,32 @@ inert, because no US rows exist and no app route reads it yet.
   operator-step next session (they chose a lazy read fail-closed resolution).
 - To stop things before that: `git revert 0031` or delete the file — the BD
   views fall back to the old un-scoped bodies with no other change required.
+
+## Handoff note — session 34, US county geography (0032)
+
+Picked up where the read-layer handoff left off: the US edition had a state
+(0031) but nothing below it. Added the county tier, the same way BD has
+division→district: `lib/registry/us-counties.ts` (3,136 counties across 50
+states + DC, sourced from `github.com/rmsiddique/Pliho-Business-Management`'s
+per-state USPS/Census/HUD-USPS ZIP-county data, geography fields only — that
+repo's `institutions` data was not copied) and migration `0032` (`county_id`
+column, `county_totals_us` view, mirrors 0031's grant style). See
+ARCHITECTURE.md "US counties, the level below the state (0032)" for the full
+reasoning, including why the municipality/city tier reuses the `upazila`
+column as free text rather than becoming a third registry.
+
+- **Inert, same as 0031.** No grant was added for `county_id` — anon still
+  cannot write `country = 'us'` at all, so there is nothing to submit through
+  it yet. `county_totals_us` returns all-zero until real US rows exist.
+- **Applying `0031` and `0032` to the live remote is the same pending operator
+  step**, unchanged from last time. `tsc --noEmit` and `npm run lint` both
+  pass with the new registry file in place.
+- **Not built this session, and it is the real next milestone:** the US
+  report form itself (`app/us/report/page.tsx` is still the placeholder) and
+  a state→county picker UI. 3,136 rows is too many for a flat `<select>`; it
+  wants a cascading state-then-county control, the same shape the BD form
+  already uses for division→district.
+- **Puerto Rico is out of scope on purpose.** The source data has its 78
+  municipios; `us-geography.ts`'s `StateId` union does not include
+  territories, so they were left out of both the registry and the migration
+  rather than added to one and not the other.
