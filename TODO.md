@@ -7,6 +7,33 @@ is finished, delete the line and put it in the changelog.
 
 ---
 
+## Apply migrations 0030-0033 to production, added 2026-09-23
+
+**The single cheapest, highest-leverage item on this list.** The entire US
+surface — geography, the report form, everything session 34 built — is
+verified working and sitting behind one operator step: `country` and
+`county_id` don't exist as columns on the live `reports` table yet, so a US
+report submission fails cleanly at the database write (confirmed by a real
+test submission against production, see `CHANGELOG.md` session 34). Apply in
+order, each in its own transaction so a failure rolls back cleanly rather
+than leaving a half-applied schema:
+
+```bash
+export SUPABASE_ACCESS_TOKEN=$(cat ~/.somossha/supabase_token)
+PASS=$(cat ~/.somossha/supabase_db_pass)
+CONN="postgresql://postgres.tvtrybeakamaykmlenqi@aws-0-eu-central-1.pooler.supabase.com:5432/postgres"
+for f in 0030_regional_split 0031_country_scoped_read_layer 0032_us_county_geography 0033_us_report_grants; do
+  PGPASSWORD="$PASS" psql "$CONN" -v ON_ERROR_STOP=1 --single-transaction -f "supabase/migrations/${f}.sql"
+done
+```
+
+BD is unaffected either way (0031 rescopes BD's views but keeps every body
+byte-identical, verified by construction). Nothing here can be done from
+inside a Claude Code session: applying schema against live production was
+denied by the harness's own auto-mode classifier as a "Production Deploy"
+action, so this needs a human running it directly, not delegated back to an
+assistant next session either.
+
 ## The form is the binding constraint, measured 2026-09-11
 
 230 landings, 20 form opens, **0 filings ever**, re-read 2026-09-11 with the

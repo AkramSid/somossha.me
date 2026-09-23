@@ -49,7 +49,8 @@ const isAdminHost = (host: string): boolean =>
 // address. httpOnly so a copy-pasted script on the page can never read it
 // back out; the value is the secret itself, which is fine precisely because
 // it never leaves the request as anything but a cookie header to this origin.
-// The key lives in an env var, never in this file: the repo is public.
+// The key lives in an env var, never in this file: a credential in git is a
+// credential to rotate, and the repo being private doesn't change that.
 const REGION_ALLOWLIST = new Set([
   '74.73.82.114', '170.176.240.48',
   '168.149.146.182', '168.149.142.233', '168.149.151.232',

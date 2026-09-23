@@ -3462,7 +3462,8 @@ out; `Secure`/`SameSite=lax` because it only ever needs to travel to this
 origin, on navigation.
 
 **The key lives in `SOMOSSHA_OPERATOR_KEY`, an env var, never in this file**
-— the repo is public, and a secret committed to it is a secret already
-rotated for someone else. `REGION_ALLOWLIST` stays as a fallback (dev/
+— same rule the project already keeps for every other credential (`CLAUDE.md`:
+"a credential in git is a credential to rotate, and this repo being private
+does not change that"). `REGION_ALLOWLIST` stays as a fallback (dev/
 localhost has no geo header to check at all, and a static IP still works
 where one exists); it is no longer the only way in.

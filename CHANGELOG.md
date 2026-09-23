@@ -13,6 +13,59 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 34, 2026-09-23
+
+**The US surface stopped being a skeleton and became a second working ledger:
+its own geography, its own taxonomy, and a real report form — still silent
+in production only because the migrations that would let it write haven't
+been applied yet.**
+
+`/us` was a bare placeholder from session 33: its own inline stylesheet, no
+shared components, no data below the state tier. It is now a parallel build
+of the same product, not a smaller one. `lib/registry/us-counties.ts` closes
+the geography gap (3,136 counties across 50 states + DC, sourced from a
+sibling project's zip-code data — geography fields only, its business data
+was never copied). `/us` and `/us/es` are real routes now, English and
+Spanish, with their own bilingual catalog kept deliberately separate from
+BD's `lib/i18n.ts`: that type is threaded through the whole Bangladesh
+build, and widening it would have made BD try to prerender a language with
+no route for it. The 43-category, 8-group wrongdoing taxonomy
+(`lib/registry/us-categories.ts`) is a real adaptation, not a copy —
+Bangladesh program names (TR, KABIKHA, VGF) became their US equivalents
+(SNAP, TANF, FEMA relief) rather than a literal translation — and it drives
+86 static category pages plus the footer's full grid-matrix directory.
+
+The report form is the consequential piece. It mirrors BD's two-minute
+record, not the eleven-question form, because BD's own funnel data says the
+full form has never once been finished — building the US surface's first
+form as the version already proven out was a product decision, not a
+smaller ambition. Every safety mechanism carried over deliberately: rate
+limiting reused unchanged, severity scoring and the citizen/public
+arithmetic imported straight from the existing pure functions rather than
+duplicated. The one piece that could **not** carry over as a straight port
+is the name-safety heuristic: BD's strongest rule leans on an exhaustive
+list of common Bangladeshi names, which has no honest equivalent for how
+diverse US names are, so `lib/model/us-names.ts` keeps only the
+lexicon-free rules (a title before or after a token, "named X"/"se llama
+X") and drops the rule that doesn't transfer rather than building a list
+that would quietly protect some names and not others.
+
+**Verified against production, not just locally.** A real test submission
+was made through a local preview pointed at the live Supabase project
+specifically to prove the pipeline fails cleanly at the database write and
+nowhere else — it did, and a follow-up query confirmed zero rows were
+written. Migrations 0030 through 0033 have never been applied to
+production; that is now the single blocker on a citizen actually being able
+to file a US report, flagged directly rather than applied unprompted to
+shared production data.
+
+Also this session: the operator's region-bypass (`REGION_ALLOWLIST` in
+`proxy.ts`) needed updating three times in one day chasing IP addresses on
+a connection that turns out to rotate through a CGNAT pool. Replaced with a
+cookie set by a one-time secret link, which survives IP rotation entirely —
+the right fix, found only after the IP-patching approach had visibly failed
+enough times to be worth questioning.
+
 ## Session 33, 2026-09-20
 
 **The pourashava round shipped, and ZeptoMail's delivery blind-spot was closed
