@@ -3428,3 +3428,18 @@ separate questions, hours breakdown, abuse detail, public-funds basis,
 evidence file upload UI — the schema and action already accept all of it,
 only the quick form's UI asks for a subset), and `/us/[lang]/r/[id]` (the
 report detail/print page a filed report would link to).
+
+## Homepage chrome for the sections that still have no data
+
+The operator's reference (the BD homepage as a PDF) prompted a pass to close
+the remaining visual gap between the two homepages without inventing any
+data. Added to `app/us/[lang]/page.tsx`: `LiveCount` in the hero (reused
+directly — it's a site-wide Realtime-presence counter, not country-scoped,
+so widening its `lang` prop to accept `'es'` was a three-line change, not a
+fork), a "Live" badge on "The complaints" matching BD's exact treatment
+(pulsing dot, brand-tint pill), and a new "Getting served, measured" section
+with the same empty-state copy pattern and "Add your own experience" CTA as
+BD's `ServiceOutcomes` shows before its first row. All three are chrome over
+the same honest empty states this page already had — nothing here reads a
+number that isn't real. The donut/state-breakdown charts and the live feed's
+actual filtering are still not built; see the deferred list above.

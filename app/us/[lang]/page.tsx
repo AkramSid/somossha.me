@@ -5,22 +5,25 @@ import { fmt } from '@/lib/us-format'
 import { isUsLang, path, strings, type UsLang } from '@/lib/us-i18n'
 import { US_SERVICES } from '@/lib/registry/us-charter'
 import { Mark } from '@/components/Logo'
+import LiveCount from '@/components/LiveCount'
 
 /**
- * The US homepage, same section order as `app/[lang]/page.tsx`: a hero, the
- * pre-launch banner (real, not decorative — `t.reports === 0` today, exactly
- * BD's own state before its first report), the three ledgers read from the
- * real `public_totals_us` view (0031), a feed placeholder where `LiveFeed`
- * lands once the report form ships, then the fee charter and the offices/
- * report cards.
+ * The US homepage, same section order as `app/[lang]/page.tsx`: a hero with
+ * the live viewer count, the pre-launch banner (real, not decorative —
+ * `t.reports === 0` today, exactly BD's own state before its first report),
+ * the three ledgers read from the real `public_totals_us` view (0031), the
+ * live-feed section (chrome only — see below), the service-outcomes section
+ * (chrome only), then the fee charter and the offices/report cards.
  *
  * `LiveFeed`/`ServiceOutcomes`/`TopReports`/`Charts` are NOT forked in here
- * yet. Every one of them pulls its copy from BD's `lib/i18n.ts` and reaches
- * into BD-only registries (categories, districts, BD offices) three or four
- * calls deep, so forking them honestly is its own piece of work — and with
- * zero US reports today they would render the same empty state this page
- * already states in prose. They are the next slice once the report form
- * exists to give them something real to show.
+ * yet, only their CHROME is (the "Live" badge, the section headings, the
+ * exact empty-state copy pattern). Every one of the real components pulls
+ * its copy from BD's `lib/i18n.ts` and reaches into BD-only registries
+ * (categories, districts, BD offices) three or four calls deep, so forking
+ * them honestly is its own piece of work — and with zero US reports today
+ * they would render the identical empty state this page already shows. They
+ * are the next slice once the report form (now real, pending 0030-0033
+ * applied live) gives them something real to render.
  */
 export const revalidate = 60
 
@@ -56,9 +59,12 @@ export default async function UsHome({ params }: { params: Promise<{ lang: strin
           faceFill="none"
           className="pointer-events-none absolute -top-10 -right-6 hidden h-44 w-auto rotate-6 text-brand/20 select-none sm:block"
         />
-        <div className="relative">
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{s.home.heroTitle}</h1>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">{s.home.heroLead}</p>
+        <div className="relative flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{s.home.heroTitle}</h1>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">{s.home.heroLead}</p>
+          </div>
+          <LiveCount className="mt-1 text-sm text-ink-soft" lang={lang} />
         </div>
       </section>
 
@@ -88,16 +94,37 @@ export default async function UsHome({ params }: { params: Promise<{ lang: strin
         </Link>
       </div>
 
-      {/* The feed's future home. Same position as BD's LiveFeed: directly
-          under the ledgers. Real prose, not a fake table, until there is a
-          real row to show. */}
+      {/* The feed's future home. Same position and chrome as BD's LiveFeed
+          (the "Live" tag, the same empty-state weight) — not the component
+          itself: LiveFeed's filters, cards/table toggle and row enrichment
+          all reach several calls into BD-only registries, and with zero US
+          reports the honest output is identical to this prose either way.
+          See ARCHITECTURE.md for the full list of what is deferred and why. */}
       <section className="mt-14">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="mb-0">{s.home.liveTitle}</h2>
+          <span className="inline-flex items-center gap-1.5 border border-brand/30 bg-brand-tint px-2 py-0.5 text-xs font-medium text-brand">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-70" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brand" />
+            </span>
+            {s.home.liveTag}
+          </span>
         </div>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-mute">{s.home.liveNote}</p>
         <div className="mt-4 border border-line p-8 text-center">
           <p className="mb-0 text-sm text-ink-mute">{s.home.liveEmpty}</p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="text-2xl">{s.service.title}</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{s.service.lead}</p>
+        <div className="mt-4 border border-line p-8 text-center">
+          <p className="mb-4 text-sm text-ink-mute">{s.service.empty}</p>
+          <Link href={p('/report')} className="inline-block bg-brand px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-deep">
+            {s.service.addYours}
+          </Link>
         </div>
       </section>
 
