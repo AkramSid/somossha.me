@@ -16,15 +16,15 @@ a different project's brain (4eye) and must not be opened.
 
 ## 1. First thing to do
 
-**Check whether the removal reached production.** `/us` answered 200 for the
-whole of this session, because production ran session 34's build while the
-removal sat in the working tree. It stops the moment the commit is deployed:
-`app/us/**` no longer exists, so `/us` falls through the language rewrite to
-`/bn/us`, which does not exist, and 404s. No redirect, no tombstone — the honest
-answer for a surface that should not exist is that it does not. Locally verified
-against `next start` before the commit: `/us`, `/us/en`, `/us/es` all 404, BD
-`/`, `/en`, `/report`, `/en/fee` all 200 with real data, and no `/us` URL in the
-sitemap.
+**Nothing is half-finished on the removal.** It is committed, pushed, deployed
+and verified: `/us`, `/us/en` and `/us/es` return 404 on production, BD `/`,
+`/en`, `/report`, `/en/fee` and `/offices` all return 200 with the real ledger
+rendering, and no `/us` URL is in the production sitemap. `npm run lint`,
+`npm run verify` and `next build` all passed before the commit.
+
+The one genuinely open thread is **the r/Dhaka post** — section 3. It is live,
+it is not monitored, and nobody has read the replies. That is the first thing
+worth doing, and it needs a human or an authenticated API.
 
 Then run `npm run funnel`, unchanged standing check from prior sessions: if any
 step counter past "form opened" is non-zero, or filed > 0, that is the signal
@@ -127,8 +127,8 @@ follow-up post, because they are judgement calls rather than facts:**
 | BD site | Untouched by the removal. Still one published report, one open petition, zero public-completed forms (see `TODO.md`). |
 | US surface | Removed from the code. Answers 404 once deployed. |
 | Database | 34 migrations. 0030-0033 exist in the ledger as history and were never applied to production; 0034 removes the US objects and is a no-op against the live database. |
-| Git | Removal committed and pushed; see section 5 for the reasoning and `git log` for the SHAs. Rollback point is the tag `pre-us-removal` at `9fc36db`. |
-| Deploy | Vercel auto-deploys `main`. Verify the build reached `READY` and that `https://somossha.me/us` returns 404 — that is the single check that proves the removal is live. |
+| Git | Committed and pushed: `0b42f69` (the removal) and `aa08b3a` (the docs), `main` matching `origin/main`, tree clean. Rollback point is the tag `pre-us-removal` at `9fc36db`. |
+| Deploy | **Done and verified.** Vercel reached `READY` and `https://somossha.me/us` now returns **404**, as do `/us/en` and `/us/es`. No `/us` URL in the production sitemap. BD `/`, `/en`, `/report`, `/en/fee`, `/offices` all 200 with the real ledger rendering. Do not re-check this. |
 | Reddit | r/Dhaka post published, not monitored, status unknown to this session. |
 | Ledger | 1 published report, 3 people (filer + 2 corroborations), BDT 294. Unchanged by any of this. |
 
@@ -182,10 +182,8 @@ environment rather than of the US work and they will cost the same time again.
 
 ## 7. Next steps, in priority order
 
-1. **Confirm the removal is actually live.** One request answers it:
-   `curl -o /dev/null -w '%{http_code}' https://somossha.me/us` must be `404`.
-   If it is still `200`, the push did not trigger a deploy. This is the only
-   check that proves any of section 2 reached production.
+1. ~~Confirm the removal is actually live.~~ **Done** — deploy reached `READY`,
+   `/us` returns 404 in production. Do not spend a session re-checking it.
 2. **Read the r/Dhaka thread by hand.** It is the first real distribution this
    project has had that was not a letter to an office, so it is also the first
    real read on whether the anonymous-filing pitch lands. Watch specifically for
