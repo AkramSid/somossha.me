@@ -55,8 +55,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | | |
 |---|---|
 | Bilingual | Bengali at `/`, English at `/en`, both prerendered |
-| US surface | the same ledger, a second geography, at `/us` (English) and `/us/es` (Spanish) — its own `app/us/[lang]` tree, own bilingual catalog (`lib/us-i18n.ts`), same shared chrome (Logo, ThemeSwitch, `glass-bar`/`shell`, `LiveCount`) as the BD pages, no "US edition" language anywhere and no cross-link back to the BD site. `reports.country` (0030) gates the read layer (0031): the Bangladesh views now read only `country = 'bd'` and identical-in-shape `_us` mirrors read only `country = 'us'`. Zero US rows exist today, so the BD site is unchanged by it, and the homepage's ledgers/"Live" feed/"Getting served" sections read the real (currently zero) `public_totals_us` rather than showing anything invented. Geography below the state is a closed county registry (0032, `lib/registry/us-counties.ts`, 3,136 counties across 50 states + DC) with municipality/city as free text, the same division→district→upazila shape as Bangladesh. Its own 43-category, 8-group wrongdoing taxonomy (`lib/registry/us-categories.ts`) drives a full `/c/[id]` browse page per category (86 static routes) and the footer's grid-matrix directory, same shape as BD's. `/report` is a real working form (0033), sibling of BD's two-minute record, with its own name-safety heuristic (`lib/model/us-names.ts`) tuned for English/Spanish rather than a straight port of BD's Bangladesh-name-lexicon one — verified against production (a real submission was tried through the live database and failed exactly where expected) but **0030-0033 have not been applied to the live database yet**, so it fails safely rather than publishing until that operator step happens. `LiveFeed`/`ServiceOutcomes`/`TopReports`/charts, petitions, the transparency-index/explore pages, `/us/[lang]/r/[id]`, and the full eleven-question form are not built for this surface yet — see ARCHITECTURE.md |
-| Operator region bypass | `proxy.ts`'s `REGION_ALLOWLIST` (IP-based) now has a durable second path: visiting `/?ops=<SOMOSSHA_OPERATOR_KEY>` once sets a one-year `httpOnly` cookie that survives IP rotation entirely. Added after the IP list needed updating three times in one day against a CGNAT connection. The key lives in `.env.local` and in Vercel's env store (`production`), never in git |
+| Scope | Bangladesh only. One country, one set of offices, one set of ledgers — see "Scope" above |
 | Homepage | victim count, three live ledgers, live viewer count, live report feed |
 | `/report` | one page, eleven questions in labelled sections. 64 districts, upazila and thana as separate questions, evidence upload, one `FormData` through the same server action. **~370 people have landed, ~42 have opened the form, zero has ever filed**, which is the project's binding constraint; see `TODO.md` and `/report/quick` below |
 | `/report/quick` | the two-minute record: office, district, and one figure — the amount for an overcharge, the days for a refusal or a wait. The subject and account are written for the reporter, and the page submits through **the same action and schema as `/report`**, so it feeds the same ledgers. Reads the query string so outreach links can hand over a half-finished record: `?office=…&scenario=paid` or `refused` or `waiting` `&amount=…&district=…` |
@@ -414,6 +413,18 @@ Migrations in `supabase/migrations/`, applied in order.
 - `0029` **per-step form counters**: the same table gains a step per panel of the
   report wizard, so "they left at the first question" and "the upload step loses
   everyone" stop being indistinguishable. `sendBeacon` to `/step`, once per tab
+- `0030`–`0033` a **US surface** (second geography, own taxonomy, own report
+  form). Built in session 34, **removed in session 35**, and — the part that
+  matters operationally — **never applied to production at any point**. The live
+  database never held a US view, column or grant. They stay in the ledger
+  because a ledger records what happened; nothing reads them.
+- `0034` **drops the US surface's database objects**: the seven `_us` views, the
+  `county_id` column, its index, and the anon column grants `0033` added. Every
+  statement is `if exists`, so it is a **no-op against production** (there is
+  nothing there to drop) and a cleanup against a database rebuilt from the
+  ledger — correct on both, and it needs no operator step. `reports.country` and
+  the `where country = 'bd'` guard on the eight BD views both **stay**; the
+  migration header says why
 
 Adding a view is not enough on its own: PostgREST caches the schema, and a fresh
 view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.

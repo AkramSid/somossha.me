@@ -7,32 +7,30 @@ is finished, delete the line and put it in the changelog.
 
 ---
 
-## Apply migrations 0030-0033 to production, added 2026-09-23
+## Apply migration 0034 to production, added 2026-09-23
 
-**The single cheapest, highest-leverage item on this list.** The entire US
-surface — geography, the report form, everything session 34 built — is
-verified working and sitting behind one operator step: `country` and
-`county_id` don't exist as columns on the live `reports` table yet, so a US
-report submission fails cleanly at the database write (confirmed by a real
-test submission against production, see `CHANGELOG.md` session 34). Apply in
-order, each in its own transaction so a failure rolls back cleanly rather
-than leaving a half-applied schema:
+**Optional, and safe either way.** The US surface is removed (operator decision:
+the product is Bangladesh only). Its database objects are dropped by:
 
 ```bash
 export SUPABASE_ACCESS_TOKEN=$(cat ~/.somossha/supabase_token)
 PASS=$(cat ~/.somossha/supabase_db_pass)
 CONN="postgresql://postgres.tvtrybeakamaykmlenqi@aws-0-eu-central-1.pooler.supabase.com:5432/postgres"
-for f in 0030_regional_split 0031_country_scoped_read_layer 0032_us_county_geography 0033_us_report_grants; do
-  PGPASSWORD="$PASS" psql "$CONN" -v ON_ERROR_STOP=1 --single-transaction -f "supabase/migrations/${f}.sql"
-done
+PGPASSWORD="$PASS" psql "$CONN" -v ON_ERROR_STOP=1 --single-transaction -f "supabase/migrations/0034_drop_us_surface.sql"
 ```
 
-BD is unaffected either way (0031 rescopes BD's views but keeps every body
-byte-identical, verified by construction). Nothing here can be done from
-inside a Claude Code session: applying schema against live production was
-denied by the harness's own auto-mode classifier as a "Production Deploy"
-action, so this needs a human running it directly, not delegated back to an
-assistant next session either.
+**Against production this does nothing at all**, and that is the point, not an
+accident: migrations 0030-0033 were never applied to the live database, so
+there are no US views, no `county_id` column and no US grants there to remove.
+Every statement in 0034 is `if exists`. Apply it so the ledger and production
+agree, or skip it — the site behaves identically either way.
+
+BD is untouched by it. `reports.country` and the `where country = 'bd'` guard
+on the eight BD views both stay, deliberately: see the header of 0034.
+
+Still needs a human running it directly if you want it applied — schema against
+live production is denied to a Claude Code session by the harness's own
+auto-mode classifier, not by a settings rule.
 
 ## The form is the binding constraint, measured 2026-09-11
 

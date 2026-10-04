@@ -13,6 +13,47 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 35, 2026-09-23
+
+**The US surface is removed. The product is Bangladesh only — an operator
+decision, taken one session after it was built.**
+
+Session 34 shipped `/us` and `/us/es`: a parallel build of this product with
+its own geography, its own 43-category taxonomy, its own bilingual catalog and
+a working report form. All of it is now deleted — the route tree, both
+components, seven registry and model modules, seven `_us` database reads in
+`lib/db.ts`, and the `'es'` arms that `LiveCount` and `ThemeSwitch` had grown
+to serve it. About 6,300 lines.
+
+**The operator bypass went with it, deliberately.** `proxy.ts` had grown a
+region allowlist and then a `/?ops=<SOMOSSHA_OPERATOR_KEY>` cookie whose only
+purpose was letting the operator cross between two regions. With one region
+there is nothing to bypass, so the mechanism is removed rather than left as
+dead code holding a live credential path. `proxy.ts` is back to the BD-only
+form that shipped for most of this project's life.
+
+**Production never held a US object, so removing the surface needed no
+database work against it.** Migrations 0030-0033 were written but never
+applied live — the US report form failed cleanly at the database write, which
+is the correct way for it to have failed. The new migration 0034 drops the US
+views, the `county_id` column, its index and the anon grants 0033 added, and
+every statement in it is `if exists`, so it is a no-op against production and
+a cleanup against a database rebuilt from the ledger. Same end state either
+way, no operator step required.
+
+**`reports.country` and the eight BD view guards stay.** The column is `not
+null default 'bd'` and 0031's `where country = 'bd'` clause means the published
+ledgers read BD rows only regardless of what anyone inserts later. Both are
+integrity guarantees for the Bangladesh numbers, not US scaffolding, and
+removing them would mean recreating eight views against production for no
+gain. The CHECK still admits `'us'`; narrowing it would rewrite the table every
+BD report lands in to delete one string from one constraint, which is not a
+trade worth making.
+
+Session 34's entry below is left exactly as written. It describes what the
+repository contained on that date, and a changelog that gets rewritten when
+its author changes their mind is not a record of anything.
+
 ## Session 34, 2026-09-23
 
 **The US surface stopped being a skeleton and became a second working ledger:

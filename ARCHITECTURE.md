@@ -3163,307 +3163,88 @@ Scenario maps to a distinct wrong: paid → overcharge/received/money; refused �
 ghush/denied/refused; waiting → delay/pending/runaround. Both `report/quick`
 routes are prerendered statically like the rest of the app.
 
-## The country-scoped read layer (0031)
+## The site is one country, and that is now structural rather than incidental
 
-Migration 0030 added `reports.country` so a US report can never be summed into
-an Bangladesh ledger. 0031 makes the *read* layer agree with it, in one rule:
+Session 34 built a second edition of this product for the United States: `/us` in
+English and `/us/es` in Spanish, its own `app/us/[lang]` route tree, its own
+bilingual catalog, its own 43-category taxonomy, a 3,136-county geography
+registry, and a real report form. Session 35 removed all of it, on the
+operator's decision that the product is Bangladesh only. This section records
+what was deleted and, more usefully, the three things that were *not* deleted
+and why — because each of those is a decision someone will otherwise be tempted
+to "tidy up" a second time.
 
-**Every published read is scoped to a country, default `bd`.**
+### What went
 
-- The Bangladesh views (`public_totals`, `district_totals`, `office_totals`,
-  `category_totals`, `ranked_reports`) are re-created with
-  `where country = 'bd'` and bodies otherwise byte-identical to the live
-  0018/0019 versions — nothing a Bangladesh reader sees changes while the US
-  tables are empty.
-- US mirrors (`public_totals_us`, `state_totals_us`, `office_totals_us`,
-  `category_totals_us`, `service_grid_us`, `ranked_reports_us`) mirror the BD
-  read layer with `country = 'us'`. They are **inert**: no US rows exist,
-  so they return all-zero aggregates, and no route reads them yet.
-- `create or replace` never revokes: the BD grants made in 0011/0017/0018/0019
-  survive, and dormant BD grants never granted the mirror views, so each `_us`
-  view gets its own explicit `grant select … to anon`.
+The whole `app/us/**` tree, both of its components (`UsOfficePicker`,
+`UsWherePicker`), seven registry and model modules (`lib/us-i18n.ts`,
+`lib/us-format.ts`, `lib/model/us-{names,report,report-errors}.ts`,
+`lib/registry/us-{categories,charter,counties,geography,offices}.ts`), the seven
+`_us` read functions and their four types in `lib/db.ts`, and the `'es'` arms
+that `LiveCount` and `ThemeSwitch` had grown to serve the Spanish pages. About
+6,300 lines, which is roughly what it cost to build, so the two sessions are a
+wash on volume and a net loss on everything else.
 
-Sanity (all verified before commit): every created view is granted; lint clean;
-nothing references a column 0030 did not add; single canonical `0031` file.
+Two design details are worth keeping even though the code is gone, because they
+were right and they are cheap to re-derive if a second country is ever attempted:
+the US catalog was a deliberate **sibling** of `lib/i18n.ts` rather than an
+extension of it (BD's `Lang` is threaded through `generateStaticParams`,
+`proxy.ts` and every BD `strings()` call, so widening it to `'es'` would have
+made BD try to prerender a language with no content), and
+`lib/model/report-fields.ts` and `severity.ts` turned out to be
+currency-agnostic despite BD-flavoured field names, so the arithmetic was reused
+rather than forked.
 
-Why inert rather than hot: a migration applies only when an operator runs it.
-The read layer is committed so a future app-code change can count on it, but
-nothing active waits on it yet. Applying `0031` to the live remote is the
-operator's next step; until then the BD site is unchanged by design.
+### What stayed, and why each one is a trap for the next person
 
-## US counties, the level below the state (0032)
+**`reports.country` (migration 0030) stayed.** It is `not null default 'bd'`, so
+every BD insert is a BD row without the application naming it — the split is
+enforced in the schema and does not depend on any code remembering to pass it.
+Dropping it would mean an 8-view rewrite against production for no reader-facing
+gain.
 
-The BD read layer has two geography tiers, division and district, plus
-free-text upazila below that (see "Upazilas: the level below the district"
-above). 0031 gave the US edition its first tier — `district_id` reused as
-`state_id` — which leaves it one tier coarser than Bangladesh: a report has no
-way to say *which* New York county it happened in.
+**The `where country = 'bd'` guard on the eight BD views (migration 0031) stayed.**
+This is the one that looks most like US scaffolding and is least like it. The
+published ledgers are sums, and a sum over an unscoped table is only correct
+while every row happens to be Bangladeshi. The clause makes that true by
+construction rather than by luck: even a bad insert, a bad migration, or a
+future maintainer experimenting at the table level cannot widen the Bangladesh
+charter. Removing the guard to make the schema look single-country would trade a
+guarantee for a cosmetic.
 
-0032 adds the second tier, the same way: a plain `county_id text` column on
-`reports` (no FK, matching how `district_id` itself is validated only at the
-app layer against `lib/registry/geography.ts`), and `county_totals_us`, the US
-analog of `district_totals` — grouped by `(district_id as state_id, county_id)`
-the way `district_totals` groups by `(district_id, division_id)`.
+**The `check (country in ('bd','us'))` constraint stayed as it is.** `'us'` is
+now unwritable — no code path sets it — but narrowing the constraint rewrites
+`reports`, the table every single BD complaint lands in. Trading a hot table for
+one string in one constraint is a bad trade at any scale.
 
-`lib/registry/us-counties.ts` is the closed registry `county_id` values must
-come from: 3,136 counties (and county-equivalents — parishes, boroughs, census
-areas, independent cities) across 50 states + DC, sourced from
-`github.com/rmsiddique/Pliho-Business-Management`'s `usa/<state>.json`, itself
-built from USPS, the Census ZCTA-to-county Gazetteer and the HUD-USPS
-ZIP-county crosswalk. Only geography crossed over — county name, one
-representative city, state. That repo's `institutions` field (named
-universities, hospitals, business listings) is a different project's own
-curated data and was not copied.
+### The production database was never touched
 
-The municipality/city tier below the county is **not** a third closed
-registry. The source data gives one representative city per county, not every
-incorporated place in it, and a US report should never be blocked by a picker
-that is missing the citizen's own town the way a BD report is never blocked
-by upazila (`upazila` being free text is exactly this same call, made in
-0003). 0032 reuses the `upazila` column for it rather than adding a new one:
-it was already nullable free text with no BD-specific constraint, and the
-country-scoped views already know how to read one physical column two ways.
+0030–0033 were written in session 34 but **never applied to production** — the
+US report form failed cleanly at the database write, which was the correct way
+for it to fail and is why removing the surface needed no emergency schema work.
+So `0034_drop_us_surface.sql` is written `if exists` throughout: a no-op against
+production, a cleanup against a database rebuilt from the ledger. One file, right
+in both directions, and no operator step to apply it. A migration that assumed
+which databases had 0030–0033 applied would be a trap in exactly the situation
+that produced it.
 
-Inert, same as 0031: no grant was added for `county_id` (anon still cannot
-write `country = 'us'` at all, so there is nothing to submit yet), and
-`county_totals_us` returns all-zero until the US report form ships and rows
-exist. Applying `0032` alongside `0031` is the same operator step, still
-pending. Puerto Rico's 78 municipios are in the source data but not in this
-migration or the registry, because `us-geography.ts`'s `StateId` union does
-not include territories yet — add both together if that ever changes.
+### The operator region bypass went with the surface
 
-## The US surface has its own bilingual catalog, not a third BD language
+`proxy.ts` grew a geo-based `REGION_ALLOWLIST`, then a
+`/?ops=<SOMOSSHA_OPERATOR_KEY>` cookie, both existing for one reason: to let the
+operator cross between two regions when the region force pinned them to one.
+With one region there is nothing to bypass, so the mechanism was removed rather
+than left as dead code holding a live credential path into the public proxy.
+`proxy.ts` is back to the BD-only form that shipped for most of this project's
+life: host-scoped admin routing, `LANGUAGELESS` exemptions, `/en` passed through,
+`/bn` redirected to the clean form, everything else rewritten to `/bn`.
 
-`/us` was rebuilt from a bare placeholder (inline `<style>`, no shared
-components, hardcoded light theme) into `app/us/[lang]`, English at `/us` and
-Spanish at `/us/es`, mirroring BD's `bn`-at-root/`en`-prefixed split one level
-down. It shares BD's real chrome — `Logo`/`Lockup`/`Mark`, `ThemeSwitch`,
-`CopyGuard`, the `glass-bar`/`shell`/`.glass-soft` primitives from
-`globals.css` — and nothing in its own copy calls it a "US edition"; it reads
-as the same ledger, not a second, lesser product.
+`/us` now falls through that rewrite to `/bn/us`, which does not exist, and
+404s — verified locally against `next start`, along with `/us/en` and `/us/es`.
+No redirect and no tombstone: the honest answer for a surface that should not
+exist is that it does not.
 
-**Why a second i18n catalog (`lib/us-i18n.ts`) rather than adding `'es'` to
-`lib/i18n.ts`'s `Lang`.** `Lang` is threaded through the entire Bangladesh
-site: `generateStaticParams` in `app/[lang]/layout.tsx`, `proxy.ts`'s rewrite
-rules, every BD component's `strings(lang)` call, `path()`/`swapPath()`'s
-`/en`-prefix logic. Widening it would make BD's own build try to prerender a
-Spanish page with no route, no translated content and no proxy rule for it.
-`lib/us-i18n.ts` is a deliberate sibling: same shape (`LANGS_US`/`UsLang`/
-`isUsLang`/`path`/`swapPath`/`strings`), completely separate `DICT`, so
-neither language's build can corrupt the other's. `lib/us-format.ts` is the
-matching sibling of `lib/format.ts` — Western thousands grouping and $ instead
-of BD's lakh/crore and ৳, US Eastern-flavoured relative time instead of
-Bengali numerals in Asia/Dhaka.
-
-`ThemeSwitch` is the one BD component touched directly, and only by three
-lines: its prop widened from `Lang` to `Lang | 'es'`, with the three control
-labels inlined for `'es'` rather than importing a second catalog into a
-component BD already trusted with one. Every other US page composes its own
-markup with `lib/us-i18n.ts` strings rather than reaching into BD components
-that assume `Lang`.
-
-**Content that got real Spanish, and content that did not, yet.** The fee
-charter (`lib/registry/us-charter.ts`) and the office branch headings/blurbs
-(`lib/registry/us-offices.ts`'s `US_BRANCHES`) now carry full `es` fields —
-the four services, their ~24 fee rows, timelines, caveats and source
-citations are genuinely translated, not machine-filled. Individual office and
-bureau names (`OFFICES` in the same file, ~100 rows) stay English-only: they
-are official proper nouns that US federal agencies themselves keep in English
-even on their own Spanish-language pages (USCIS's *sitio en español* still
-says "USCIS"), and translating all of them accurately is real content work
-worth doing as its own pass rather than guessing inline.
-
-**What the homepage shows, honestly.** `app/us/[lang]/page.tsx` now reads
-`fetchTotalsUs()` (`lib/db.ts`), a real query against `public_totals_us`
-(0031) — the three ledgers are live numbers, not placeholders, and they read
-zero today because zero US reports exist, the same `t.reports === 0` state
-BD's own homepage handles. A "live feed" section sits where `LiveFeed` will
-eventually go, with real empty-state prose instead of the component itself.
-
-**What is deliberately NOT forked to `/us` yet: `LiveFeed`, `ServiceOutcomes`,
-`TopReports`, `Charts`/`Donut`, `ChartCite`, petitions, and the team/flagged/
-suggest/transparency-grid pages.** Every one of the four components pulls its
-copy from `strings(lang)` in `lib/i18n.ts` and reaches several calls deep into
-BD-only registries (`categories.ts`, `geography.ts`, BD `offices.ts`) —
-forking them honestly means giving each one its own English/Spanish strings
-and its own US-scoped data source, not a quick prop swap. Petitions have no
-`country` column at all (`0007_petitions.sql` predates the regional split) and
-no US categories taxonomy exists to hang a directory or a flagged-reports
-queue on. None of this was faked with placeholder numbers or copy-pasted BD
-content standing in for real US data; each is real, separately scoped work
-for when the report form gives it something true to show.
-
-## The US wrongdoing taxonomy, and the footer directory it unlocks
-
-The operator's next ask was concrete: match the reference screenshot of the
-BD homepage exactly, no Bangladesh section, same mechanism and purpose. Most
-of that page's remaining gap turned out to be one thing — the footer's
-category directory, which is most of BD's homepage by height — and closing it
-did not require any report data at all, just a taxonomy.
-
-`lib/registry/us-categories.ts` is cut from `lib/registry/categories.ts` the
-same way `us-charter.ts` and `us-offices.ts` were: same eight groups, same 43
-category ids, same `LossClass` union (imported as a *type* from the BD file —
-a generic concept, not a Bangladesh fact, so importing its type carries no
-runtime coupling). Nearly every category translates directly; a bribe, a
-rigged bid, a captured regulator are not specific to one country's
-government. The `hint` text needed two kinds of real change, not just
-translation: Bangladesh program names (TR, KABIKHA, VGF, a "GD" at a police
-station) became their closest US equivalents (SNAP, TANF, FEMA disaster
-relief, a police report), and "Union Parishad"-shaped local government became
-"a city or county government".
-
-This unlocked three real, honest pieces at once, none of them waiting on the
-report form:
-
-- **`app/us/[lang]/c/[id]/page.tsx`**, 86 static pages (43 categories × 2
-  languages), the direct analog of BD's `/c/[id]`. It reads real stats from a
-  new `fetchCategoryTotalsUs()` (`category_totals_us`, 0031) rather than
-  inventing them — currently all zero, same honest reason as the homepage's
-  ledgers. No report-list section: BD's version lists reports in the
-  category, and a list that can only ever render empty because no US report
-  can exist yet is a stat box, not a list, so this version stops at the stats
-  and an explicit "none yet" message instead of shipping a component built to
-  hold rows it cannot have.
-- **The footer's grid-matrix directory**, `app/us/[lang]/layout.tsx`: the
-  same `rowsOf(4)` strict-row layout as `SiteFooter.tsx` (a `_browse` section
-  plus the eight category groups), built inline rather than by importing
-  `SiteFooter` itself, which is wired to BD's petitions/team/flagged links
-  that do not exist here.
-- **A real coverage line** in the footer rail — "43 categories of wrongdoing,
-  across offices in 7 branches of government" — computed from
-  `US_CATEGORIES.length`/`US_BRANCHES.length`, not copied text.
-
-Also added: `fetchStateTotalsUs()` and `fetchOfficeTotalsUs()` (`lib/db.ts`),
-reading `state_totals_us` and `office_totals_us` (0031). Neither is called
-from a page yet — they exist so the next pieces (a state-level view, a
-per-office transparency card) do not need a new migration to read what 0031
-already publishes. `UsOfficeRow` is deliberately narrower than BD's
-`OfficeRow`: no `noticesSent`/`replied`/`replyDays`, because the
-right-of-reply pipeline (0019) has not been extended to the US surface, and a
-transparency index computed over fields that do not exist would not be an
-index, it would be zeros wearing a number's clothes.
-
-**Still not built, and why each one is a separate task, not an oversight:**
-the place-level transparency grid (`TransparencyGrid.tsx` is its own complex,
-filterable component over BD-shaped place data), the `/explore` chart page
-(`Charts.tsx`/`Donut` are `strings(lang)`-coupled the same way `LiveFeed` is),
-petitions (still no `country` column at all), and "track a report"/"I was
-served" (both need a real submitted report to track or confirm — there is
-nothing for either page to do before the report form exists).
-
-## The US report form (0033)
-
-The report form is no longer a placeholder. `app/us/[lang]/report/page.tsx`
-is a real, working submission pipeline — sibling of BD's **two-minute
-record** (`app/[lang]/report/quick/page.tsx`), not of the eleven-question
-full form. That was a deliberate match to BD's own product finding, not a
-smaller ambition: the full form has never once been finished end to end (see
-README's `/report` row), and the quick record is the version that works, so
-the US surface's first form is the version already proven out.
-
-**Same mechanism, every safety gate intact, nothing faked:**
-
-- Rate limiting (`lib/ratelimit.ts`'s `allow('report')`) is reused unchanged
-  — it is IP-hash bucketed, already country-agnostic, and sharing the bucket
-  with BD is the correct abuse-prevention posture, not an oversight.
-- The name-safety gate is **not** a port of `lib/model/names.ts`. That file's
-  strongest rule, `lexicon-pair` (two common Bangladeshi names adjacent),
-  depends on an exhaustive-enough name list to be worth building — defensible
-  for Bangladesh's comparatively small, documented naming pool, indefensible
-  for the United States, where "common names" spans every origin on earth and
-  any hand-maintained list would quietly protect some names and not others.
-  `lib/model/us-names.ts` keeps only the rules that do not depend on a name
-  lexicon at all: a title before a token ("Mr. Alvarez", "Officer Chen", "Sr.
-  García"), a title after ("Alvarez, Jr."), and "named X"/"se llama X". Same
-  two-evidence-per-hit design, same "first line only" role (the
-  `names_person` flag circuit breaker is still the second).
-- Severity scoring, evidence weighting, and the citizen/public/hours
-  arithmetic (`takaLost`, `daysLost`, `totalHours`, `countedUnits`,
-  `evidenceScore`, `basisConfidence`, `deriveOutcome`, and `severity()`
-  itself) are imported straight from `lib/model/report-fields.ts` and
-  `lib/model/severity.ts`, not duplicated — none of those functions read a BD
-  registry or a BD string, they operate on numbers and ids that mean the same
-  thing in dollars as they do in taka. `RESULT_IDS`/`COST_IDS`/`ABUSE_IDS`/
-  `BASIS_IDS`/`EVIDENCE_IDS` (`lib/model/service.ts`, `report-fields.ts`) are
-  reused for the same reason: "received/denied/pending" and
-  "money/refused/runaround" are not Bangladesh-specific outcomes.
-- Evidence upload (`lib/evidence-store.ts`) and the best-effort receipt email
-  are reused/adapted, not skipped — `receiptText()` in
-  `app/us/[lang]/report/actions.ts` is a plain-text EN/ES receipt rather than
-  a ported HTML template, because there is no `/us/[lang]/r/[id]` report page
-  yet to link back to (see the deferred list above); the id and the recorded
-  figures are enough for a "keep this" receipt on its own.
-
-**Only `country` and `county_id` needed a new grant to be writable at all**
-(`0033_us_report_grants.sql`) — every other column the form writes
-(`division_id`/`district_id` reused for state, `upazila` reused for city,
-`office_id`, `categories`, `narrative`, …) was already in anon's 0003 grant
-list. `division_id` is written as the literal string `'us'`: it is `not
-null` at the table level with no US meaning (0031's US views group by
-`district_id`/`county_id` only, never `division_id`), so this is a harmless
-sentinel, not a real value.
-
-**Geography and office pickers are forks, not reuses**, same reasoning as
-the office/where pickers throughout this surface: `UsWherePicker.tsx`
-(state → county → free-text city) and `UsOfficePicker.tsx` (the same
-grouped-then-searchable panel as `OfficePicker.tsx`, over `US_OFFICES`) both
-build on the shared `Dropdown` component directly rather than forking it —
-its only BD-coupled behaviour is a `noMatchLabel` default that every call
-site here overrides explicitly.
-
-**Verified against the live database, not just locally.** The migrations
-that would make this form actually publish — 0030 through 0033 — have never
-been applied to production (confirmed directly: `country` and `county_id`
-don't exist as columns on the live `reports` table). A real submission was
-tried through this session's local preview, pointed at the real production
-Supabase project, and failed exactly where expected — "The report could not
-be filed" — with a follow-up query confirming no row was written. Applying
-0030-0033 live is what turns this from "compiles and fails safely" into "a
-citizen can actually file one," and is an explicit ask to the operator, not
-something done unprompted to a shared production database.
-
-**Not built in this pass:** the full eleven-question form (service grid as
-separate questions, hours breakdown, abuse detail, public-funds basis,
-evidence file upload UI — the schema and action already accept all of it,
-only the quick form's UI asks for a subset), and `/us/[lang]/r/[id]` (the
-report detail/print page a filed report would link to).
-
-## Homepage chrome for the sections that still have no data
-
-The operator's reference (the BD homepage as a PDF) prompted a pass to close
-the remaining visual gap between the two homepages without inventing any
-data. Added to `app/us/[lang]/page.tsx`: `LiveCount` in the hero (reused
-directly — it's a site-wide Realtime-presence counter, not country-scoped,
-so widening its `lang` prop to accept `'es'` was a three-line change, not a
-fork), a "Live" badge on "The complaints" matching BD's exact treatment
-(pulsing dot, brand-tint pill), and a new "Getting served, measured" section
-with the same empty-state copy pattern and "Add your own experience" CTA as
-BD's `ServiceOutcomes` shows before its first row. All three are chrome over
-the same honest empty states this page already had — nothing here reads a
-number that isn't real. The donut/state-breakdown charts and the live feed's
-actual filtering are still not built; see the deferred list above.
-
-## The operator bypass moved off IP, onto a cookie
-
-`REGION_ALLOWLIST` in `proxy.ts` was IP-only from the start, and the
-operator's actual connection turned out to rotate through a CGNAT pool: the
-allowlist was updated three times in one session chasing addresses that had
-already changed by the time they were added. A static IP is not the right
-credential for a connection that does not have one.
-
-`proxy.ts` now has a second, durable path: visiting `/?ops=<SOMOSSHA_
-OPERATOR_KEY>` once sets a one-year `httpOnly` cookie
-(`somossha-op`) and redirects to the clean URL, stripping the secret out of
-the address bar. Every request after that is allowlisted by the cookie
-regardless of IP — checked in `isAllowlisted` before the IP list is even
-consulted. `httpOnly` so no script on the page can ever read the cookie back
-out; `Secure`/`SameSite=lax` because it only ever needs to travel to this
-origin, on navigation.
-
-**The key lives in `SOMOSSHA_OPERATOR_KEY`, an env var, never in this file**
-— same rule the project already keeps for every other credential (`CLAUDE.md`:
-"a credential in git is a credential to rotate, and this repo being private
-does not change that"). `REGION_ALLOWLIST` stays as a fallback (dev/
-localhost has no geo header to check at all, and a static IP still works
-where one exists); it is no longer the only way in.
+The general lesson, and the reason it is written down: **a bypass exists to
+serve a boundary, and when the boundary goes the bypass must go with it.** Left
+in place it is an unauthenticated-looking credential path on the public edge,
+pointing at a concept that no longer exists.
