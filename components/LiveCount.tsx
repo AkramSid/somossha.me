@@ -31,7 +31,7 @@ import { useEffect, useRef, useState } from 'react'
 export default function LiveCount({
   className = '',
   lang = 'bn',
-}: { className?: string; lang?: 'bn' | 'en' | 'es' }) {
+}: { className?: string; lang?: 'bn' | 'en' }) {
   const [count, setCount] = useState<number | null>(null)
   const [bump, setBump] = useState<'up' | 'down' | null>(null)
   const prev = useRef<number | null>(null)
@@ -89,9 +89,7 @@ export default function LiveCount({
   const ready = count !== null && count >= 1
   const n = count ?? 1
   const shown = lang === 'bn' ? String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]) : String(n)
-  const label = lang === 'bn' ? 'জন এখন দেখছেন'
-    : lang === 'es' ? (n === 1 ? 'persona aquí ahora' : 'personas aquí ahora')
-    : n === 1 ? 'person here now' : 'people here now'
+  const label = lang === 'bn' ? 'জন এখন দেখছেন' : n === 1 ? 'person here now' : 'people here now'
 
   return (
     <span

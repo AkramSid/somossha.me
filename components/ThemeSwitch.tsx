@@ -67,15 +67,8 @@ const read = (): Choice => {
   }
 }
 
-// The US surface's own bilingual catalog (English/Spanish) is a sibling of
-// this file's `strings()`, not an extension of it — see lib/us-i18n.ts. Rather
-// than import a second catalog here and choose between them, the three labels
-// this control needs are inlined for 'es', which keeps this file's only
-// dependency the one BD already trusted it with.
-const ES_THEME = { label: 'Tema', light: 'Claro', dark: 'Oscuro', system: 'Sistema' } as const
-
-export default function ThemeSwitch({ lang }: { lang: Lang | 'es' }) {
-  const s = lang === 'es' ? ES_THEME : strings(lang).theme
+export default function ThemeSwitch({ lang }: { lang: Lang }) {
+  const s = strings(lang).theme
   const choice = useSyncExternalStore(subscribe, read, () => 'system' as Choice)
 
   const options: [Choice, string, React.ReactNode][] = [
