@@ -14,6 +14,10 @@ the keyed data routes, `/track` and the print duplicates stay out.
 
 ---
 
+## License
+
+MIT — see [`LICENSE`](./LICENSE).
+
 ## Scope
 
 Deliberately much broader than bribery. **43 categories** across 8 groups:

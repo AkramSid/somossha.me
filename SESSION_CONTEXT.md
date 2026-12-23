@@ -1,4 +1,41 @@
-# Session handoff: 2026-09-23 (session 35)
+# Session handoff: 2026-10-07 (session 36)
+
+**This session:** added the MIT license (the repo was source-available but had no
+license file / GitHub `licenseInfo: null`), answered a Loops open-source-program
+email, and confirmed the live state. No product code changed.
+
+**Committed/pushed this session (on top of session 35):**
+- `ad06b09` — `Add MIT license` (adds `LICENSE`, MIT, © 2026 Akram Siddique). Pushed to `origin/main`.
+
+**Also in working tree (untracked, not from this session's intent but present):**
+- `scripts/reddit-post-cdp.mjs` — operator tool to post one Reddit comment via
+  the logged-in Chrome DevTools Protocol (reuses tab, reads modhash, POSTs
+  `/api/comment`, read-backs). Dry-run supported. No secrets. Exists because
+  Reddit OAuth app creation is gated (Responsible Builder Policy/Devvit) and
+  password grant breaks on 2FA. Not part of the web app.
+
+**Open email thread (waiting on you):** Chris <chris@loops.so> (Loops open-source
+program). He confirmed: sign-in/report-tracking emails requested by users are
+fine; outreach to officials/journalists who haven’t opted in is NOT allowed on
+Loops. He asked if we can keep Loops limited to user-requested emails. Suggested
+reply (send from your mail): "Yes — Loops would be limited strictly to
+user-requested transactional mail (sign-in links, report tracking/receipts,
+right-of-reply notices). Outreach to officials and journalists stays on a
+separate sender and is not sent through Loops; the codebase already enforces
+that split at the send layer (`SendOpts.kind` in `lib/mail.ts`)." Note: Loops is
+NOT wired into the app yet (mail is Resend/ZeptoMail today); this is a future
+integration commitment. If/when integrating Loops, add the same hard guard so
+`campaign` can never route through it.
+
+**Deploy:** Vercel auto-deploys on push to `main` (last verified session 35:
+READY). This session's change was license-only; no redeploy verification needed,
+but Vercel will have built it.
+
+**Pickup command:** `cd ~/Projects/somossha-web && git status && git log --oneline -5 && sed -n '1,120p' SESSION_CONTEXT.md`
+
+---
+
+# Session handoff: 2026-09-23 (session 35) (prior)
 
 **The US surface is gone. The product is Bangladesh only.** An operator
 decision, taken after session 34 shipped it: `/us` and `/us/es` are deleted,

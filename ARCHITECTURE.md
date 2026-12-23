@@ -3248,3 +3248,12 @@ The general lesson, and the reason it is written down: **a bypass exists to
 serve a boundary, and when the boundary goes the bypass must go with it.** Left
 in place it is an unauthenticated-looking credential path on the public edge,
 pointing at a concept that no longer exists.
+
+## Operator tooling (not deployed)
+
+`scripts/reddit-post-cdp.mjs` posts a single Reddit comment through the operator's
+already-signed-in Chrome via CDP (connects to `DevToolsActivePort`, reuses an open
+reddit.com tab, reads the session modhash, POSTs `/api/comment`, read-backs to
+confirm). `--dry-run` supported. No credentials stored; relies on the local
+logged-in browser session. Exists because Reddit OAuth app creation is gated
+(Responsible Builder Policy/Devvit) and the password grant breaks on 2FA.
