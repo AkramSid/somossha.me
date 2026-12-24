@@ -49,6 +49,11 @@ export async function POST(req: Request) {
     // dividing by zero exactly when the campaign is working best. Landing is
     // the denominator, so it has to mean "arrived at all".
     const onForm = body?.step === 'report'
+    // The two-minute form, /report/quick. The layout has sent this since the
+    // page shipped and nothing here read it, so every open of the form the
+    // fee pages point at was counted as a plain landing. Needs migration 0035,
+    // which teaches record_campaign the word; until then it is ignored there.
+    const onQuick = body?.step === 'quick'
 
     await Promise.allSettled([
       admin.rpc('record_visit', {
@@ -62,6 +67,7 @@ export async function POST(req: Request) {
       // not joinable to the hash above. See migration 0028.
       admin.rpc('record_campaign', { p_src: src, p_step: 'land' }),
       ...(onForm ? [admin.rpc('record_campaign', { p_src: src, p_step: 'report' })] : []),
+      ...(onQuick ? [admin.rpc('record_campaign', { p_src: src, p_step: 'quick' })] : []),
     ])
   } catch { /* counting is never worth an error a reader can see */ }
   return new Response(null, { status: 204 })

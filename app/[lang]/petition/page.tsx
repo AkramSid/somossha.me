@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { fetchAllPetitionTotals, fetchPetitions } from '@/lib/petitions'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import { districtById } from '@/lib/registry/geography'
 import PetitionMeter from '@/components/PetitionMeter'
 import ShareLink from '@/components/ShareLink'
@@ -12,8 +13,9 @@ export const revalidate = 30
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const s = strings(isLang(lang) ? lang : 'bn')
-  return { title: `${s.petition.title} | ${s.brand.name}` }
+  const l: Lang = isLang(lang) ? lang : 'bn'
+  const s = strings(l)
+  return pageMeta(l, '/petition', `${s.petition.title} | ${s.brand.name}`, s.petition.lead)
 }
 
 export default async function Petitions({ params }: { params: Promise<{ lang: string }> }) {

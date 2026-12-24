@@ -58,6 +58,8 @@ export type Service = {
   leadBn: string
   leadEn: string
   rows: readonly FeeRow[]
+  /** Which rows go in the search description. First row when absent. */
+  headline?: readonly number[]
   /** The headline day count, as the charter words it. */
   daysBn: string
   daysEn: string
@@ -84,6 +86,7 @@ export const SERVICES: readonly Service[] = [
     officeId: 'passport',
     leadBn: 'নতুন আবেদন ও রি-ইস্যু, দুটোর ফি একই। সব অঙ্কে ১৫% ভ্যাট ধরা আছে।',
     leadEn: 'The same fees apply to a new application and to a re-issue. Every amount includes 15% VAT.',
+    headline: [0, 3],
     rows: [
       { bn: '৪৮ পাতা, ৫ বছর, সাধারণ',        en: '48 pages, 5 years, regular',       feeBn: '৪,০২৫ টাকা',  feeEn: 'BDT 4,025' },
       { bn: '৪৮ পাতা, ৫ বছর, জরুরি',          en: '48 pages, 5 years, express',       feeBn: '৬,৩২৫ টাকা',  feeEn: 'BDT 6,325' },
@@ -115,6 +118,7 @@ export const SERVICES: readonly Service[] = [
     officeId: 'union_parishad',
     leadBn: 'জন্মের ৪৫ দিনের মধ্যে নিবন্ধন সম্পূর্ণ বিনামূল্যে। সংশোধনের পর নতুন সনদের কপিও বিনামূল্যে।',
     leadEn: 'Registration within 45 days of birth is free. So is the replacement certificate after a correction.',
+    headline: [4],
     rows: [
       { bn: 'জন্ম বা মৃত্যুর ৪৫ দিন পর্যন্ত নিবন্ধন',      en: 'Registration within 45 days of the birth or death', feeBn: 'বিনা ফিসে', feeEn: 'Free' },
       { bn: '৪৫ দিন পর থেকে ৫ বছর পর্যন্ত',              en: 'From 45 days up to 5 years',                       feeBn: '২৫ টাকা',   feeEn: 'BDT 25' },
@@ -143,6 +147,7 @@ export const SERVICES: readonly Service[] = [
     officeId: 'land_office',
     leadBn: 'জমির পরিমাণ যত‌ই হোক, একটি আবেদনের সরকারি ফি একই।',
     leadEn: 'The government fee for one application is the same whatever the size of the land.',
+    headline: [3],
     rows: [
       { bn: 'আবেদনের কোর্ট ফি',          en: 'Court fee on the application',      feeBn: '২০ টাকা',    feeEn: 'BDT 20' },
       { bn: 'আবেদন নোটিশ জারি ফি',       en: 'Notice service fee',                feeBn: '৫০ টাকা',    feeEn: 'BDT 50' },
@@ -169,29 +174,38 @@ export const SERVICES: readonly Service[] = [
     bn: 'ড্রাইভিং লাইসেন্স',
     en: 'Driving licence',
     officeId: 'brta_office',
-    leadBn: 'লার্নার, স্মার্ট কার্ড ও নবায়ন, তিনটির ফি আলাদা।',
-    leadEn: 'Learner, smart card and renewal each carry their own fee.',
+    // CORRECTED 2026-12-23. This entry carried 345 / 518 / 2,542 from a
+    // divisional office page stamped 2018, and the fees were raised after it.
+    // BRTA headquarters' signed schedule is the source now. Several divisional
+    // pages still show the old figures, so do not "confirm" against one.
+    leadBn: 'লার্নার ও স্মার্ট কার্ডের ফি আলাদা। নতুন অপেশাদার লাইসেন্সে দুটো মিলিয়ে ৫,০৭৫ টাকা (এক ক্যাটাগরি), ভ্যাট ও ডাক খরচসহ।',
+    leadEn: 'The learner and the smart card are separate fees. A new non-professional licence comes to BDT 5,075 for both (one category), VAT and postage included.',
+    headline: [0, 2],
     rows: [
-      { bn: 'লার্নার, এক ক্যাটাগরি',                   en: 'Learner, one category',                     feeBn: '৩৪৫ টাকা',   feeEn: 'BDT 345' },
-      { bn: 'লার্নার, দুই ক্যাটাগরি',                  en: 'Learner, two categories',                   feeBn: '৫১৮ টাকা',   feeEn: 'BDT 518' },
-      { bn: 'স্মার্ট কার্ড, পেশাদার (৫ বছরের নবায়নসহ)', en: 'Smart card, professional (5-year renewal included)', feeBn: '১,৬৮০ টাকা', feeEn: 'BDT 1,680' },
-      { bn: 'স্মার্ট কার্ড, অপেশাদার (১০ বছরের নবায়নসহ)', en: 'Smart card, non-professional (10-year renewal included)', feeBn: '২,৫৪২ টাকা', feeEn: 'BDT 2,542' },
-      { bn: 'নবায়ন, পেশাদার, মেয়াদ শেষের ১৫ দিনের মধ্যে', en: 'Renewal, professional, within 15 days of expiry', feeBn: '১,৫৬৫ টাকা', feeEn: 'BDT 1,565' },
-      { bn: 'নবায়ন, অপেশাদার, মেয়াদ শেষের ১৫ দিনের মধ্যে', en: 'Renewal, non-professional, within 15 days of expiry', feeBn: '২,৪২৭ টাকা', feeEn: 'BDT 2,427' },
-      { bn: 'দেরিতে নবায়নের জরিমানা, প্রতি বছরে',       en: 'Late renewal penalty, per year',            feeBn: '২৩০ টাকা',   feeEn: 'BDT 230' },
-      { bn: 'প্রতিলিপি, হাই সিকিউরিটি লাইসেন্স',        en: 'Duplicate, high security licence',          feeBn: '৮৭৫ টাকা',   feeEn: 'BDT 875' },
+      { bn: 'লার্নার, এক ক্যাটাগরি',                     en: 'Learner, one category',                            feeBn: '৫১৮ টাকা',   feeEn: 'BDT 518' },
+      { bn: 'লার্নার, দুই ক্যাটাগরি',                    en: 'Learner, two categories',                          feeBn: '৭৪৮ টাকা',   feeEn: 'BDT 748' },
+      { bn: 'স্মার্ট কার্ড, অপেশাদার, ১০ বছর',            en: 'Smart card, non-professional, 10 years',           feeBn: '৪,৫৫৭ টাকা', feeEn: 'BDT 4,557' },
+      { bn: 'স্মার্ট কার্ড, পেশাদার, ৫ বছর',              en: 'Smart card, professional, 5 years',                feeBn: '২,৮৩২ টাকা', feeEn: 'BDT 2,832' },
+      { bn: 'নবায়ন, অপেশাদার, ১০ বছর',                  en: 'Renewal, non-professional, 10 years',              feeBn: '৪,২১২ টাকা', feeEn: 'BDT 4,212' },
+      { bn: 'নবায়ন, পেশাদার, ৫ বছর',                    en: 'Renewal, professional, 5 years',                   feeBn: '২,৪৮৭ টাকা', feeEn: 'BDT 2,487' },
+      { bn: 'মেয়াদ শেষ হয়ে গেলে, বিগত প্রতি বছরের জন্য', en: 'If the licence has expired, for each year past',   feeBn: '৫১৮ টাকা',   feeEn: 'BDT 518' },
+      { bn: 'পরীক্ষায় অকৃতকার্য হলে পুনঃপরীক্ষা, প্রতি শ্রেণি', en: 'Retest after a failed test, per category',      feeBn: '২৩০ টাকা',   feeEn: 'BDT 230' },
+      { bn: 'লাইসেন্সের প্রতিলিপি',                       en: 'Duplicate licence',                                feeBn: '৯৯২ টাকা',   feeEn: 'BDT 992' },
+      { bn: 'লাইসেন্স সংশোধন',                           en: 'Correcting a licence',                             feeBn: '১,১০৭ টাকা', feeEn: 'BDT 1,107' },
     ],
-    daysBn: 'সার্কেল অফিসভেদে আলাদা, দপ্তরের নিজস্ব চার্টারে লেখা থাকে',
-    daysEn: 'Set by each circle office and printed on that office’s own charter',
+    daysBn: 'ফি দেওয়ার পর ১৫ থেকে ২০ কর্মদিবসে কার্ড ডাকযোগে ঠিকানায়',
+    daysEn: 'Card by post within 15 to 20 working days of paying',
+    daysNoteBn: 'বিআরটিএ-র সিটিজেন চার্টার অনুযায়ী। ই-ড্রাইভিং লাইসেন্স অনুমোদনের পর অনলাইনেই পাওয়া যায়।',
+    daysNoteEn: 'As stated in BRTA’s citizen’s charter. The e-licence is available online once the application is approved.',
     source: {
-      url: 'https://brta.barisaldiv.gov.bd/pages/static-pages/6978a7ce35ce18e1c06763ce',
-      bn: 'বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষের বিভাগীয় কার্যালয়ের প্রকাশিত ফি তালিকা',
-      en: 'Fee schedule published by a divisional office of the Bangladesh Road Transport Authority',
-      dateBn: 'পাতাটি হালনাগাদ ১৬ জুলাই ২০১৮',
-      dateEn: 'Page last updated 16 July 2018',
+      url: 'https://brta.gov.bd/pages/static-pages/%E0%A6%AC%E0%A6%BF%E0%A6%86%E0%A6%B0%E0%A6%9F%E0%A6%BF%E0%A6%8F-%E0%A6%8F%E0%A6%AC%E0%A6%82-%E0%A6%8F%E0%A6%A8%E0%A6%AC%E0%A6%BF%E0%A6%86%E0%A6%B0-%E0%A6%8F%E0%A6%B0-%E0%A6%AC%E0%A6%BF%E0%A6%AD%E0%A6%BF%E0%A6%A8%E0%A7%8D%E0%A6%A8-%E0%A6%B8%E0%A7%87%E0%A6%AC%E0%A6%BE-%E0%A6%AE%E0%A7%82%E0%A6%B2%E0%A7%8D%E0%A6%AF%E0%A7%87%E0%A6%B0-%E0%A6%A4%E0%A6%BE%E0%A6%B2%E0%A6%BF%E0%A6%95%E0%A6%BE-f26i7c-6addd34265d13e4ec446546c',
+      bn: 'বিআরটিএ সদর কার্যালয়, "বিআরটিএ এবং এনবিআর-এর বিভিন্ন সেবা মূল্যের তালিকা"। সময়সীমা বিআরটিএ-র সিটিজেন চার্টার থেকে।',
+      en: 'BRTA headquarters, schedule of BRTA and NBR service charges. The timeline is from BRTA’s citizen’s charter.',
+      dateBn: 'ফি তালিকা হালনাগাদ ২৬ অক্টোবর ২০২৬, চার্টার ২৬ নভেম্বর ২০২৬',
+      dateEn: 'Fee schedule updated 26 October 2026; charter 26 November 2026',
     },
-    caveatBn: 'সরকারি পাতাটি ২০১৮ সালের। টাকা জমা দেওয়ার আগে বিআরটিএ সার্ভিস পোর্টালে অঙ্কটি মিলিয়ে নিন।',
-    caveatEn: 'The government page is stamped 2018. Confirm the amount on the BRTA service portal before paying.',
+    caveatBn: 'বিআরটিএ-র সিটিজেন চার্টারে নতুন লাইসেন্সের ফি সামান্য আলাদা লেখা: অপেশাদার ৪,৬২৮ ও পেশাদার ২,৮৩৮ টাকা। অনলাইনে টাকা দিলে গেটওয়ে চার্জ আলাদা। কিছু বিভাগীয় অফিসের পাতায় এখনো ২,৫৪২ টাকার পুরোনো ফি লেখা আছে, সেটি আর চলে না।',
+    caveatEn: 'BRTA’s own citizen’s charter prints slightly different figures for a new licence: 4,628 non-professional and 2,838 professional. Online payment adds a gateway charge. Some divisional office pages still show the old 2,542 fee, which no longer applies.',
   },
   {
     id: 'holding-tax',
@@ -225,6 +239,8 @@ export const SERVICES: readonly Service[] = [
     officeId: 'citycorp',
     leadBn: 'আবেদন অনলাইনে। ঝুঁকিপূর্ণ বা জনসংবেদনশীল ব্যবসা ছাড়া লাইসেন্স এখন পেমেন্টের সঙ্গে সঙ্গেই পাওয়া যায়।',
     leadEn: 'The application is online. Except for risky or publicly sensitive businesses, the licence now issues the moment payment goes through.',
+    // The amount is not published, so the description leads with what is.
+    headline: [],
     rows: [
       { bn: 'নির্ধারিত ফি', en: 'The prescribed fee', feeBn: 'দপ্তরের পাতায় অঙ্কটি লেখা নেই', feeEn: 'Not stated on the office’s own page' },
     ],

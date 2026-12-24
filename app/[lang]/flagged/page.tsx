@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { db } from '@/lib/db-write'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import { flagById } from '@/lib/flags'
 import { districtById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
@@ -11,8 +12,9 @@ export const revalidate = 30
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const s = strings(isLang(lang) ? lang : 'bn')
-  return { title: `${s.flagged.title} | ${s.brand.name}` }
+  const l: Lang = isLang(lang) ? lang : 'bn'
+  const s = strings(l)
+  return pageMeta(l, '/flagged', `${s.flagged.title} | ${s.brand.name}`, s.flagged.lead)
 }
 
 type Row = {

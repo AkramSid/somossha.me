@@ -4,6 +4,7 @@ import TransparencyGrid from '@/components/TransparencyGrid'
 import { fetchPlaceRows } from '@/lib/db'
 import { fmt } from '@/lib/format'
 import { isLang, path, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import { parseView } from '@/lib/model/places'
 import { MIN_REPORTS } from '@/lib/model/transparency'
 
@@ -26,8 +27,9 @@ export const revalidate = 0
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const s = strings(isLang(lang) ? lang : 'bn')
-  return { title: `${s.grid.title} | ${s.brand.name}`, description: s.grid.lead }
+  const l: Lang = isLang(lang) ? lang : 'bn'
+  const s = strings(l)
+  return pageMeta(l, '/transparency', `${s.grid.title} | ${s.brand.name}`, s.grid.lead)
 }
 
 export default async function Transparency({

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { isLang, path, strings, type Lang } from '@/lib/i18n'
+import { isLang, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 
 /**
  * Metadata only. `page.tsx` here is a client component and cannot export any,
@@ -18,14 +19,7 @@ export async function generateMetadata(
   const { lang: raw } = await params
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
-  return {
-    title: `${s.served.title} | ${s.brand.name}`,
-    description: s.served.lead,
-    alternates: {
-      canonical: path(lang, '/served'),
-      languages: { 'bn-BD': '/served', en: '/en/served' },
-    },
-  }
+  return pageMeta(lang, '/served', `${s.served.title} | ${s.brand.name}`, s.served.lead)
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {

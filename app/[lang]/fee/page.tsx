@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { isLang, path, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import { SERVICES } from '@/lib/registry/charter'
 
 /**
@@ -24,7 +25,7 @@ export async function generateMetadata(
   const { lang: raw } = await params
   const lang: Lang = isLang(raw) ? raw : 'bn'
   const s = strings(lang)
-  return { title: s.fee.title, description: s.fee.lead }
+  return pageMeta(lang, '/fee', `${s.fee.title} | ${s.brand.name}`, s.fee.lead)
 }
 
 export default async function FeeIndex({ params }: { params: Promise<{ lang: string }> }) {

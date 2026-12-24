@@ -27,13 +27,15 @@ import { strings, type Lang } from '@/lib/i18n'
  * discard the whole tree over it. Same construction as SharePetition.
  */
 export default function ShareLink({
-  url, title, text, lang, className = '',
+  url, title, text, label, lang, className = '',
 }: {
   /** Absolute or root-relative. Resolved against the page before sharing. */
   url: string
   title: string
   /** The sentence that travels with the link. Falls back to the title. */
   text?: string
+  /** Words beside the icon. Without it the button is the icon alone. */
+  label?: string
   lang: Lang
   className?: string
 }) {
@@ -72,10 +74,14 @@ export default function ShareLink({
       type="button"
       onClick={go}
       title={copied ? s.shareCopied : s.share}
-      aria-label={copied ? s.shareCopied : s.share}
-      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center border border-transparent text-ink-mute transition hover:border-line hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none ${className}`}
+      aria-label={copied ? s.shareCopied : (label ?? s.share)}
+      className={`inline-flex shrink-0 items-center justify-center border transition hover:text-brand focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none ${
+        label ? 'gap-2.5 border-line px-5 py-3 text-sm font-medium text-ink-soft hover:border-brand'
+              : 'h-8 w-8 border-transparent text-ink-mute hover:border-line'
+      } ${className}`}
     >
       {copied ? <Tick /> : canShare ? <Share /> : <LinkIcon />}
+      {label && <span>{copied ? s.shareCopied : label}</span>}
     </button>
   )
 }

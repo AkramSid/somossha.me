@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { fetchOfficeTotals } from '@/lib/db'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import { MIN_REPORTS, band, transparencyIndex } from '@/lib/model/transparency'
 import { BRANCHES, OFFICES, childrenOf } from '@/lib/registry/offices'
 
@@ -10,8 +11,9 @@ export const revalidate = 60
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const s = strings(isLang(lang) ? lang : 'bn')
-  return { title: `${s.offices.title} | ${s.brand.name}` }
+  const l: Lang = isLang(lang) ? lang : 'bn'
+  const s = strings(l)
+  return pageMeta(l, '/offices', `${s.offices.title} | ${s.brand.name}`)
 }
 
 export default async function Offices({ params }: { params: Promise<{ lang: string }> }) {

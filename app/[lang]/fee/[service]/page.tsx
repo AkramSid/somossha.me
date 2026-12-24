@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { isLang, LANGS, path, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import { SERVICES, serviceById } from '@/lib/registry/charter'
+import ShareLink from '@/components/ShareLink'
 
 /**
  * One service: what it officially costs, how long it officially takes, who says
@@ -48,11 +50,16 @@ export async function generateMetadata(
   const svc = serviceById(service)
   if (!svc) return {}
   const s = strings(lang)
-  const name = lang === 'bn' ? svc.bn : svc.en
-  return {
-    title: `${name}, ${s.fee.officialFee}`,
-    description: lang === 'bn' ? svc.leadBn : svc.leadEn,
-  }
+  const bn = lang === 'bn'
+  // The search question is "how much, how long", so the title asks it and the
+  // description answers it. Both are read off the registry row the page
+  // renders, so a corrected fee cannot leave an old one behind in search.
+  const title = bn ? `${svc.bn} ফি কত টাকা ও কত দিন লাগে | ${s.brand.name}`
+                   : `${svc.en} fee in Bangladesh: official cost and time | ${s.brand.name}`
+  const shown = (svc.headline ?? [0]).map(i => svc.rows[i])
+    .map(r => bn ? `${r.bn}: ${r.feeBn}` : `${r.en}: ${r.feeEn}`)
+  const description = [...shown, bn ? svc.leadBn : svc.leadEn].join(bn ? '। ' : '. ')
+  return pageMeta(lang, `/fee/${svc.id}`, title, description)
 }
 
 export default async function FeePage(
@@ -149,6 +156,20 @@ export default async function FeePage(
             {s.fee.sourceOpen}
           </a>
         </p>
+      </section>
+
+      {/* Passing the figure on. The person who needs this number is usually
+          somebody's father at a counter, not the one reading. Shares the page
+          address with src=share so a forwarded link is countable; the canonical
+          tag stays clean. */}
+      <section className="mt-8 border-t border-line pt-5">
+        <ShareLink
+          url={`${p(`/fee/${svc.id}`)}?src=share`}
+          title={`${name}: ${s.fee.officialFee}`}
+          text={s.fee.shareText(name)}
+          label={s.fee.shareLabel}
+          lang={lang}
+        />
       </section>
 
       {/* The ask. Last, and small. */}

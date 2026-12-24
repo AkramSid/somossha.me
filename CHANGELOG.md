@@ -13,6 +13,39 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 37, 2026-12-23
+
+**The site had been asking search engines to ignore it, and one published fee
+was wrong.**
+
+Every page without its own `alternates` inherited the layout's, and the layout's
+say "this is the homepage". So all the fee pages, category pages and lists named
+`/` as their canonical address and as their `og:url`. The first asks Google not
+to index them. The second made a shared passport fee table preview as the front
+page. The fee pages exist to be found and passed on, and could do neither.
+`lib/seo.ts` now gives each page its own identity, and `npm run seo` asks every
+URL in the sitemap whether it names itself.
+
+**The driving licence fees were out of date.** The page said 2,542 from a
+divisional office page stamped 2018. BRTA headquarters' signed schedule, updated
+26 October 2026, says 4,557, with 518 or 748 for the learner. The old figure had
+also gone out in public comments, which need correcting by hand.
+
+**The short form could not be retried.** After one failed submission it told the
+reporter to try again and then ignored the button. It also asked what they paid
+and filed the whole amount as overcharge, so an official fee counted as a loss.
+It now asks for the extra only.
+
+**The short form's opens were never counted.** The beacon sent `quick`, and
+neither the route nor `record_campaign` knew the word. The route does now;
+migration 0035 is written and has to be applied by a person.
+
+**What the traffic is.** In the 30 days to today: 9 visitor-days from Bangladesh
+out of roughly 690. Most of the rest is the United States, China and Singapore
+at about one page each. The September reading that the form is the binding
+constraint rested on totals that included these, so it is unproven rather than
+wrong. Read the country split before reading the funnel.
+
 ## Session 35, 2026-09-23
 
 **The US surface is removed. The product is Bangladesh only — an operator

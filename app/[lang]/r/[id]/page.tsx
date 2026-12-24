@@ -75,8 +75,10 @@ export async function generateMetadata(
       canonical: url,
       languages: { 'bn-BD': `/r/${r.id}`, en: `/en/r/${r.id}` },
     },
-    openGraph: { type: 'article', title, description, url },
-    twitter: { card: 'summary_large_image', title, description },
+    // The image is restated because openGraph replaces the layout's whole: a
+    // shared report used to arrive with no picture at all.
+    openGraph: { type: 'article', title, description, url, images: [{ url: lang === 'bn' ? '/og.png' : '/og-en.png', width: 1200, height: 630 }] },
+    twitter: { card: 'summary_large_image', title, description, images: [lang === 'bn' ? '/og.png' : '/og-en.png'] },
   }
 }
 

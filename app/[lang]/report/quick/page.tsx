@@ -104,19 +104,19 @@ export default function QuickReportPage() {
     let subject: string
     let narrative: string
     if (scenario === 'paid') {
-      subject = bn ? `${name} — অতিরিক্ত ফি` : `${name} — overcharging`
+      subject = bn ? `${name}: অতিরিক্ত ফি` : `${name}: overcharging`
       narrative = bn
-        ? `${name} থেকে সেবা নিতে ${amt} টাকা দিতে হয়েছে, যা নির্ধারিত ফির চেয়ে বেশি। রেকর্ডটি সোমশা-র দুই মিনিটের রেকর্ড ফর্ম থেকে দাখিল।`
-        : `I had to pay ${amt} taka for a service at ${name}, above the printed fee. Filed through the two-minute record on somossha.me.`
+        ? `${name} থেকে সেবা নিতে নির্ধারিত ফি-র বাইরে ${amt} টাকা বেশি দিতে হয়েছে। রেকর্ডটি somossha.me-র দুই মিনিটের ফর্ম থেকে জমা দেওয়া।`
+        : `I had to pay ${amt} taka above the official fee for a service at ${name}. Filed through the two-minute record on somossha.me.`
     } else if (scenario === 'refused') {
-      subject = bn ? `${name} — টাকা দাবি, সেবা পাইনি` : `${name} — money demanded, no service`
+      subject = bn ? `${name}: টাকা দাবি, সেবা পাইনি` : `${name}: money demanded, no service`
       narrative = bn
-        ? `${name} থেকে সেবা নিতে টাকা দাবি করা হয়েছিল, আমি দিইনি এবং সেবাটিও পাইনি। ${dayPhrase} নষ্ট হয়েছে। রেকর্ডটি সোমশা-র দুই মিনিটের রেকর্ড ফর্ম থেকে দাখিল।`
+        ? `${name} থেকে সেবা নিতে টাকা দাবি করা হয়েছিল, আমি দিইনি এবং সেবাটিও পাইনি। ${dayPhrase} নষ্ট হয়েছে। রেকর্ডটি somossha.me-র দুই মিনিটের ফর্ম থেকে জমা দেওয়া।`
         : `Money was demanded for a service at ${name}; I refused and did not get it. It cost ${dayPhrase}. Filed through the two-minute record on somossha.me.`
     } else {
-      subject = bn ? `${name} — সেবা পাইনি, ঘোরানো হয়েছে` : `${name} — no service, runaround`
+      subject = bn ? `${name}: সেবা পাইনি, ঘোরানো হয়েছে` : `${name}: no service, runaround`
       narrative = bn
-        ? `${name} থেকে সেবা নিতে বারবার ঘোরানো হয়েছে, এখনো পাইনি। ${dayPhrase} নষ্ট হয়েছে। রেকর্ডটি সোমশা-র দুই মিনিটের রেকর্ড ফর্ম থেকে দাখিল।`
+        ? `${name} থেকে সেবা নিতে বারবার ঘোরানো হয়েছে, এখনো পাইনি। ${dayPhrase} নষ্ট হয়েছে। রেকর্ডটি somossha.me-র দুই মিনিটের ফর্ম থেকে জমা দেওয়া।`
         : `At ${name} I was sent back and forth and still have not received the service. It has cost ${dayPhrase}. Filed through the two-minute record on somossha.me.`
     }
     return { subject, narrative }
@@ -134,7 +134,6 @@ export default function QuickReportPage() {
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (result && !result.ok) return
     if (!formValid()) return
     if (!formRef.current) return
     const fd = new FormData(formRef.current)

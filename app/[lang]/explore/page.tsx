@@ -7,6 +7,7 @@ import ChartCite from '@/components/ChartCite'
 import { MIN_FOR_RATE } from '@/lib/model/service'
 import { duration, fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import { categoryById } from '@/lib/registry/categories'
 import { DIVISIONS, districtById, divisionById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
@@ -15,8 +16,9 @@ export const revalidate = 60
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const s = strings(isLang(lang) ? lang : 'bn')
-  return { title: `${s.explore.title} | ${s.brand.name}` }
+  const l: Lang = isLang(lang) ? lang : 'bn'
+  const s = strings(l)
+  return pageMeta(l, '/explore', `${s.explore.title} | ${s.brand.name}`, s.explore.lead)
 }
 
 export default async function Explore({ params }: { params: Promise<{ lang: string }> }) {

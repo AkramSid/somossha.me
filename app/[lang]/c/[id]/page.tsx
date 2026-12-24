@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { fetchCategoryTotals, fetchReportsInCategory } from '@/lib/db'
 import { fmt } from '@/lib/format'
 import { isLang, path, pick, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import { CATEGORIES, GROUPS, categoriesIn, categoryById, type LossClass } from '@/lib/registry/categories'
 import { districtById } from '@/lib/registry/geography'
 import { officeById } from '@/lib/registry/offices'
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const l: Lang = isLang(lang) ? lang : 'bn'
   const c = categoryById(id)
   if (!c) return {}
-  return { title: `${pick(c, l)} | ${strings(l).brand.name}` }
+  return pageMeta(l, `/c/${c.id}`, `${pick(c, l)} | ${strings(l).brand.name}`)
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ lang: string; id: string }> }) {

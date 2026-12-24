@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { isLang, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import CopyId from '@/components/CopyId'
 
 /**
@@ -23,7 +24,8 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { lang: raw } = await params
   const lang: Lang = isLang(raw) ? raw : 'bn'
-  return { title: strings(lang).privacy.title }
+  const s = strings(lang)
+  return pageMeta(lang, '/privacy', `${s.privacy.title} | ${s.brand.name}`, s.privacy.lead)
 }
 
 export default async function PrivacyPage({ params }: { params: Promise<{ lang: string }> }) {

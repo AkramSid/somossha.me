@@ -1,14 +1,16 @@
 import { notFound } from 'next/navigation'
 import { fetchReportsForPicker } from '@/lib/db'
 import { isLang, strings, type Lang } from '@/lib/i18n'
+import { pageMeta } from '@/lib/seo'
 import NewPetitionForm from '@/components/NewPetitionForm'
 
 export const revalidate = 30
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  const s = strings(isLang(lang) ? lang : 'bn')
-  return { title: `${s.petition.newTitle} | ${s.brand.name}` }
+  const l: Lang = isLang(lang) ? lang : 'bn'
+  const s = strings(l)
+  return pageMeta(l, '/petition/new', `${s.petition.newTitle} | ${s.brand.name}`)
 }
 
 /**
