@@ -28,6 +28,7 @@
     "ps": "node --env-file-if-exists=.env.local --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/ps-send.mjs",
     "ps:sweep": "node --env-file-if-exists=.env.local --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/ps-sweep.mjs",
     "ps:backfill": "node --experimental-strip-types --import ./scripts/ts-resolve.mjs scripts/ps-backfill.mjs",
+    "check": "python3 scripts/daily-check.py",
     "watch:sources": "node scripts/watch-sources.mjs",
     "flags": "node scripts/flags.mjs",
     "held": "node scripts/held.mjs",

@@ -1,0 +1,485 @@
+#!/usr/bin/env python3
+"""
+One look at everything, once a day, with no AI in it.
+
+  npm run check                     run every check and print the report
+  npm run check -- --done <id>      close an item that stays open until handled
+  npm run check -- --selftest       prove the checks can still catch a mistake
+
+THREE ANSWERS, NEVER TWO. A check says OK, NEEDS YOU, or COULD NOT CHECK. A
+question that could not be asked is never printed as zero or as fine.
+
+IT ONLY READS. It does not post, reply, or change the site. Replies go to real
+people about real money, so a person or Claude writes each one.
+
+WHERE IT WRITES. ~/.somossha/daily/, never this repository, because the report
+quotes commenters by name and this repository is public:
+  latest.txt     the report          <day>.json   the evidence behind it
+  audit.jsonl    one line per run, only ever appended
+  open.json      items that stay until closed with --done
+  config.json    videos due on a date, and other people's videos we replied on
+"""
+import asyncio, json, re, subprocess, sys, time, urllib.request
+from datetime import datetime, timezone, timedelta
+from email.header import decode_header, make_header
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = Path.home() / '.somossha' / 'daily'
+SITE = 'https://somossha.me'
+HANDLE = '@somossha-me'
+UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/153.0.0.0 Safari/537.36'
+BN = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
+TOPIC = {'নামজারি': 'mutation', 'ড্রাইভিং': 'driving', 'পাসপোর্ট': 'passport',
+         'জন্ম': 'birth', 'পুলিশ': 'police-clearance', 'ট্রেড': 'trade-licence', 'হোল্ডিং': 'holding-tax'}
+
+MACHINES = ('zoho.com', 'zohocorp.com', 'zeptomail.com', 'zohocrm.in', 'vercel.com')
+
+OK, NEEDS, UNKNOWN = 'OK', 'NEEDS YOU', 'COULD NOT CHECK'
+results = []          # (status, name, detail)
+evidence = {}
+
+
+def add(status, name, detail=''):
+    results.append((status, name, detail))
+
+
+def load(name, default):
+    p = OUT / name
+    return json.loads(p.read_text()) if p.exists() else default
+
+
+def http(url, headers=None, tries=2):
+    for n in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={'user-agent': UA, **(headers or {})})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.status, r.read().decode('utf-8', 'replace'), r.headers
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or n == tries - 1:
+                return e.code, '', e.headers
+        except Exception:
+            if n == tries - 1:
+                raise
+        time.sleep(3)
+
+
+# ---------------------------------------------------------------- fees
+
+def charter():
+    """id -> (the fee strings on the page, the sums a video may state).
+
+    Only the fee rows and the lead count. The caveat quotes old fees to warn
+    people off them, so a number found there proves nothing.
+    """
+    src = (ROOT / 'lib/registry/charter.ts').read_text()
+    src = src[src.index('export const SERVICES'):]
+    out = {}
+    for block in re.split(r"\n  \{\n(?=    id: ')", src)[1:]:
+        sid = re.match(r"\s*id: '([^']+)'", block)[1]
+        rows = re.findall(r"feeBn: '([^']+)'", block)
+        lead = re.search(r"leadBn: '([^']*)'", block)
+        out[sid] = (rows + ([lead[1]] if lead else []), amounts('\n'.join(rows + [lead[1] if lead else ''])))
+    return out
+
+
+def amounts(text):
+    """Sums of money in a video's own words. Dates and years are not money."""
+    t = text.translate(BN)
+    found = re.findall(r'(\d[\d,]*)\s*(?=টাকা)', t) + re.findall(r'\d{1,3}(?:,\d{2,3})+', t)
+    for line in t.split('\n'):
+        if '=' in line and 'টাকা' in line:
+            found += re.findall(r'(\d[\d,]*)\s*[+=]', line)
+    return {int(n.replace(',', '')) for n in found if n.strip(',')}
+
+
+def wrong_amounts(title, description, fees):
+    sid = next((s for word, s in TOPIC.items() if word in title), None)
+    if not sid or sid not in fees:
+        return None
+    return sorted(amounts(title + '\n' + description) - fees[sid][1])
+
+
+# ------------------------------------------------------------- comments
+
+def unanswered(threads, ours_only):
+    """Threads where somebody else spoke last. ours_only: only ones we joined."""
+    out = []
+    for t in threads:
+        if not t or t[-1]['who'] == HANDLE:
+            continue
+        if ours_only and not any(c['who'] == HANDLE for c in t):
+            continue
+        out.append(t[-1])
+    return out
+
+
+READ_THREADS = """() => [...document.querySelectorAll('ytd-comment-thread-renderer')]
+  .filter(e => !e.parentElement.closest('ytd-comment-thread-renderer'))
+  .map(e => [...e.querySelectorAll('ytd-comment-view-model')].map(c => ({
+    who: c.querySelector('#author-text')?.innerText.trim() || '',
+    text: c.querySelector('#content-text')?.textContent.trim() || '',
+    when: c.querySelector('#published-time-text')?.innerText.trim() || '',
+    link: 'https://www.youtube.com' + (c.querySelector('#published-time-text a')?.getAttribute('href') || '') })))"""
+
+
+async def read_video(browser, vid):
+    """Up to three reads if a page came back incomplete, and keep the fuller one."""
+    v = None
+    for _ in range(3):
+        try:
+            got = await read_video_once(browser, vid)
+        except Exception:
+            if v is None and _ == 2:
+                raise
+            continue
+        if v is None or (got['views'] is not None, got['count'] is not None, got['read']) > (v['views'] is not None, v['count'] is not None, v['read']):
+            v = got
+        if v['views'] is not None and v['count'] is not None and v['read'] == v['count']:
+            break
+    return v
+
+
+async def read_video_once(browser, vid):
+    pg = await browser.new_page(locale='en-US', viewport={'width': 1300, 'height': 900})
+    try:
+        await pg.goto(f'https://www.youtube.com/watch?v={vid}', wait_until='domcontentloaded', timeout=30000)
+        await pg.wait_for_timeout(2500)
+        v = await pg.evaluate("""() => { const r = window.ytInitialPlayerResponse || {}, d = r.videoDetails || {}
+          return { status: r.playabilityStatus?.status, title: d.title, description: d.shortDescription,
+            views: d.viewCount === undefined ? null : Number(d.viewCount), channel: d.channelId,
+            sound: (r.streamingData?.adaptiveFormats || []).some(f => f.mimeType.startsWith('audio')) } }""")
+        count = None
+        for _ in range(14):
+            await pg.mouse.wheel(0, 900)
+            await pg.wait_for_timeout(500)
+            head = pg.locator('ytd-comments-header-renderer #count')
+            if await head.count():
+                m = re.search(r'[\d,]+', await head.first.inner_text())
+                count = int(m[0].replace(',', '')) if m else None
+        for _ in range(3):
+            clicked = False
+            for b in await pg.locator('#more-replies-sub-thread button, #more-replies button').all():
+                if await b.is_visible():
+                    await b.click(timeout=2000)
+                    clicked = True
+            if not clicked:
+                break
+            await pg.wait_for_timeout(2500)
+        v['threads'] = await pg.evaluate(READ_THREADS)
+        v['count'], v['read'] = count, sum(len(t) for t in v['threads'])
+        return v
+    finally:
+        await pg.close()
+
+
+async def youtube(fees, config, before):
+    from playwright.async_api import async_playwright
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        try:
+            pg = await b.new_page(locale='en-US')
+            await pg.goto(f'https://www.youtube.com/{HANDLE}/shorts', wait_until='domcontentloaded', timeout=30000)
+            await pg.wait_for_timeout(3500)
+            hrefs = await pg.evaluate("""[...document.querySelectorAll('a[href*="/shorts/"]')].map(a => a.getAttribute('href'))""")
+            await pg.close()
+            mine = list(dict.fromkeys(m[1] for h in hrefs if (m := re.search(r'/shorts/([\w-]{11})', h))))
+            # A video we know of and cannot see listed is still checked by its id.
+            mine = list(dict.fromkeys(mine + list(before.get('videos', {}))))
+            others = [v for v in config.get('replied_on', []) if v not in mine]
+            got = await asyncio.gather(*[read_video(b, v) for v in mine + others], return_exceptions=True)
+        finally:
+            await b.close()
+    if not mine:
+        return add(UNKNOWN, 'YouTube', 'the channel page listed no videos')
+
+    evidence['videos'], evidence['others'] = {}, {}
+    waiting, unread = [], 0
+    for vid, v in zip(mine + others, got):
+        own = vid in mine
+        link = f'https://www.youtube.com/watch?v={vid}'
+        if isinstance(v, Exception):
+            add(UNKNOWN, f'Video {vid}', f'{type(v).__name__}, {link}')
+            unread += 1
+            if own:
+                evidence['videos'][vid] = before.get('videos', {}).get(vid, {})
+            continue
+        evidence['videos' if own else 'others'][vid] = v
+        name = v['title'] or vid
+        if own:
+            if v['status'] != 'OK':
+                add(NEEDS, name, f"does not play signed out ({v['status']}), {link}")
+                continue
+            old = before.get('videos', {}).get(vid, {}).get('views')
+            gain = f", {v['views'] - old:+d} since last check" if old is not None and v['views'] is not None else ''
+            if v['views'] is None:
+                add(UNKNOWN, name, 'view count missing')
+            else:
+                add(OK, name, f"{v['views']} views{gain}")
+            if not v['sound']:
+                add(NEEDS, name, 'has no sound')
+            bad = wrong_amounts(name, v['description'] or '', fees)
+            if bad is None:
+                add(UNKNOWN, name, 'no fee entry matches this title, so its amounts were not checked')
+            elif bad:
+                add(NEEDS, name, f'says {bad} taka, which is not on our fee page')
+        if v['count'] is None:
+            add(UNKNOWN, name, 'comments did not load')
+            unread += 1
+        elif own and v['read'] != v['count']:
+            add(UNKNOWN, name, f"read {v['read']} of {v['count']} comments, so one may be missing here")
+            unread += 1
+        waiting += [(name, c) for c in unanswered(v['threads'], ours_only=not own)]
+    for name, c in waiting:
+        add(NEEDS, 'Reply to a comment', f"{c['who']} ({c['when']}) on \"{name}\": {c['text'][:300]}\n      {c['link']}")
+    if not waiting and not unread:
+        add(OK, 'Comments', 'all read, nobody is waiting for a reply')
+
+    today = datetime.now().date().isoformat()
+    titles = ' '.join(v.get('title') or '' for v in evidence['videos'].values())
+    for q in config.get('scheduled', []):
+        if q['title'] in titles:
+            continue
+        add(NEEDS if q['date'] < today else OK, 'Scheduled video',
+            f"{q['title']}: " + ('was due ' + q['date'] + ' and is not on the channel' if q['date'] < today else 'goes out ' + q['date']))
+
+
+# ----------------------------------------------------------------- site
+
+def site(fees):
+    bad = []
+    for path in ['/', '/fee', '/report', '/report/quick', '/served', *[f'/fee/{s}' for s in fees]]:
+        try:
+            code, body, _ = http(SITE + path)
+        except Exception as e:
+            add(UNKNOWN, f'Site {path}', type(e).__name__)
+            bad.append(path)
+            continue
+        if code != 200:
+            add(NEEDS, f'Site {path}', f'answered {code}')
+            bad.append(path)
+        elif path.startswith('/fee/'):
+            missing = [f for f in fees[path[5:]][0] if f not in body]
+            if missing:
+                add(NEEDS, f'Site {path}', f'live page does not show {missing}, so the last change may not be live')
+                bad.append(path)
+    if not bad:
+        add(OK, 'Site', f'{5 + len(fees)} pages open, and every fee on them matches the source file')
+
+
+def plain(subject):
+    return str(make_header(decode_header(subject or '')))
+
+
+def machine_mail(sender, subject):
+    """Only what is certain. Anything unsure is shown as a person waiting."""
+    host = (sender or '').lower().rstrip('>').split('@')[-1]
+    ours = any(host == d or host.endswith('.' + d) for d in MACHINES)
+    return ours or bool(re.match(r'(\[Preview\] )?Report Domain: \S+ Submitter: ', plain(subject)))
+
+
+def database():
+    env = dict(l.split('=', 1) for l in (ROOT / '.env.local').read_text().split('\n') if '=' in l and not l.startswith('#'))
+    base = env['NEXT_PUBLIC_SUPABASE_URL'].strip().strip('"') + '/rest/v1/'
+    key = env['SUPABASE_SERVICE_ROLE_KEY'].strip().strip('"')
+    # Supabase refuses a secret key from anything that looks like a browser.
+    head = {'apikey': key, 'Authorization': f'Bearer {key}', 'user-agent': 'somossha-daily-check'}
+    since = (datetime.now(timezone.utc).date() - timedelta(days=6)).isoformat()
+
+    def rows(q):
+        out = []
+        while True:
+            code, body, _ = http(f'{base}{q}&limit=1000&offset={len(out)}', head)
+            if code not in (200, 206):
+                raise RuntimeError(f'database answered {code}')
+            page = json.loads(body)
+            out += page
+            if len(page) < 1000:
+                return out
+
+    def ask(name, fn):
+        try:
+            fn()
+        except Exception as e:
+            add(UNKNOWN, name, str(e)[:120])
+
+    def visitors():
+        by = {}
+        for r in rows(f'visits?select=day,country,hits&day=gte.{since}&order=day,country'):
+            by[r['country'] or '??'] = by.get(r['country'] or '??', 0) + 1
+        evidence['visits7d'] = by
+        rest = ', '.join(f'{k} {n}' for k, n in sorted(by.items(), key=lambda x: -x[1]) if k != 'BD')
+        add(OK, 'Visits from Bangladesh, 7 days', f"{by.get('BD', 0)}   (elsewhere, mostly bots: {rest or 'none'})")
+
+    def campaigns():
+        by = {}
+        for r in rows(f'campaign_daily?select=src,step,hits&day=gte.{since}&order=day,src,step'):
+            if r['src'] != 'direct':
+                by.setdefault(r['src'], {}).setdefault(r['step'], 0)
+                by[r['src']][r['step']] += r['hits']
+        evidence['campaigns7d'] = by
+        add(OK, 'People who used our links, 7 days', '; '.join(f"{s}: " + ', '.join(f'{k} {n}' for k, n in v.items()) for s, v in by.items()) or 'none')
+
+    def reports():
+        n = len(rows('reports?select=id,state&order=id'))
+        hidden = len(rows('reports?select=id&state=eq.hidden&order=id'))
+        evidence['reports'] = n
+        add(OK, 'Reports on the site', str(n))
+        if hidden:
+            add(NEEDS, 'Reports', f'{hidden} hidden by flags, waiting for a person: npm run flags')
+
+    def mail():
+        got = rows('mail_inbound?select=from_address,subject,received_at&handled_at=is.null&or=(kind.is.null,kind.eq.reply)&order=received_at.desc,id')
+        people = [m for m in got if not machine_mail(m['from_address'], m['subject'])]
+        for m in people:
+            add(NEEDS, 'Email waiting', f"{m['received_at'][:10]}, {plain(m['subject'])[:90]}: https://xtx.somossha.me/replies")
+        add(OK, 'Email', f'{len(people)} from people waiting, {len(got) - len(people)} automatic ones (adverts, mail reports, sign-in notices) left unmarked')
+
+    for name, fn in (('Visits', visitors), ('Our links', campaigns), ('Reports', reports), ('Email replies', mail)):
+        ask(name, fn)
+
+
+def fee_sources(open_items):
+    p = subprocess.run(['node', 'scripts/watch-sources.mjs', '--json'], cwd=ROOT, capture_output=True, text=True, timeout=90,
+                       env={**__import__('os').environ, 'SOURCE_WATCH_STATE': str(OUT / 'source-watch.json')})
+    if p.returncode:
+        return add(UNKNOWN, 'Government fee pages', (p.stderr or 'watcher failed').strip()[:160])
+    r = json.loads(p.stdout)
+    evidence['fee_sources'] = r
+    # The watcher reports a change once. It stays open here until someone reads it.
+    for c in r['changed']:
+        open_items[f"fee-{re.sub(r'[^a-z0-9]+', '-', c['url'].split('//')[1].lower()).strip('-')[:40]}"] = \
+            f"{c['url']} changed on {r['ranAt'][:10]}. Re-check our fee against it."
+    for f in r['failed']:
+        add(UNKNOWN, 'Government fee page', f"{f['url']} did not answer")
+    same = r['total'] - len(r['changed']) - len(r['failed']) - len(r['new'])
+    add(OK, 'Government fee pages', f"{same} of {r['total']} read and unchanged" +
+        (f", {len(r['new'])} read for the first time" if r['new'] else ''))
+
+
+def machinery():
+    files = sorted((Path.home() / 'somossha-backups').glob('*.enc'), key=lambda f: f.stat().st_mtime)
+    age = (time.time() - files[-1].stat().st_mtime) / 3600 if files else None
+    if age is None or age > 50 or files[-1].stat().st_size < 100_000:
+        add(NEEDS, 'Backup', 'none found' if age is None else f'newest is {age:.0f} hours old')
+    else:
+        add(OK, 'Backup', f'{files[-1].name}, {age:.0f} hours old')
+    code, body, _ = http('https://api.github.com/repos/AkramSid/somossha-web/actions/workflows/heartbeat.yml/runs?per_page=1&status=completed')
+    if code != 200:
+        return add(UNKNOWN, 'Site health check on GitHub', f'GitHub answered {code}')
+    run = json.loads(body)['workflow_runs'][0]
+    add(OK if run['conclusion'] == 'success' else NEEDS, 'Site health check on GitHub',
+        f"{run['conclusion']} at {run['created_at']}" + ('' if run['conclusion'] == 'success' else f", {run['html_url']}"))
+
+
+# -------------------------------------------------------------- selftest
+
+def selftest():
+    """Feed it known mistakes. If any slips through, the report says so first."""
+    fees = {'mutation': (['১,১৭০ টাকা'], {20, 50, 1100, 1170})}
+    real = charter()
+    good = 'কোর্ট ফি ২০ + নোটিশ ৫০ + ডিসিআর ১,১০০ = ১,১৭০ টাকা। ২৩ ডিসেম্বর ২০২৬'
+    them, us = {'who': '@a', 'text': 'x'}, {'who': HANDLE, 'text': 'y'}
+    cases = {
+        'right fee passes': wrong_amounts('নামজারি ১,১৭০ টাকা', good, fees) == [],
+        'wrong total caught': wrong_amounts('নামজারি ১,২৭০ টাকা', good, fees) == [1270],
+        'wrong part caught': wrong_amounts('নামজারি', good.replace('৫০', '৬০'), fees) == [60],
+        'unknown topic not passed': wrong_amounts('অন্য কিছু ৫ টাকা', '', fees) is None,
+        'new comment caught': len(unanswered([[them]], False)) == 1,
+        'answer back caught': len(unanswered([[them, us, them]], False)) == 1,
+        'answered left alone': unanswered([[them, us]], False) == [],
+        'strangers on other channels left alone': unanswered([[them]], True) == [],
+        'old licence fee caught': wrong_amounts('ড্রাইভিং লাইসেন্স ২,৫৪২ টাকা', '', real) == [2542],
+        'a person\'s email shown': not machine_mail('a@gmail.com', 'Re: Zoho'),
+        'lookalike sender shown': not machine_mail('a@notzoho.com', 'hello'),
+        'advert set aside': machine_mail('x@mail.zoho.com', 'REGISTER NOW'),
+        'fee file readable': len(real) >= 7 and all(rows for rows, _ in real.values()),
+        'passport fees readable': {4025, 6325, 8625, 5750} <= real['passport'][1],
+    }
+    return [name for name, passed in cases.items() if not passed]
+
+
+# ------------------------------------------------------------------ main
+
+def guarded(name, fn, *a):
+    try:
+        fn(*a)
+    except Exception as e:
+        add(UNKNOWN, name, f'{type(e).__name__}: {str(e)[:140]}')
+
+
+async def run(fees, config, before, open_items):
+    async def yt():
+        try:
+            await youtube(fees, config, before)
+        except Exception as e:
+            add(UNKNOWN, 'YouTube', f'{type(e).__name__}: {str(e)[:140]}')
+    await asyncio.gather(yt(), *[asyncio.to_thread(guarded, n, f, *a) for n, f, *a in (
+        ('Site', site, fees), ('Database', database), ('Government fee pages', fee_sources, open_items), ('Backup and health', machinery))])
+
+
+def main():
+    OUT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    open_items = load('open.json', {})
+    if '--selftest' in sys.argv:
+        failed = selftest()
+        print('selftest: ' + ('FAILED ' + '; '.join(failed) if failed else 'all passed'))
+        return 1 if failed else 0
+    if '--done' in sys.argv:
+        item = sys.argv[sys.argv.index('--done') + 1]
+        if item not in open_items:
+            print('no open item called', item, '. Open:', ', '.join(open_items) or 'none')
+            return 1
+        closed = open_items.pop(item)
+        (OUT / 'open.json').write_text(json.dumps(open_items, ensure_ascii=False, indent=1))
+        with (OUT / 'audit.jsonl').open('a') as f:
+            f.write(json.dumps({'at': datetime.now().astimezone().isoformat(timespec='seconds'), 'closed': item, 'was': closed}, ensure_ascii=False) + '\n')
+        print('closed', item)
+        return 0
+
+    started = time.time()
+    # Woken from sleep, the Mac can run this before Wi-Fi is back.
+    for _ in range(12):
+        try:
+            http(SITE, tries=1)
+            break
+        except Exception:
+            time.sleep(5)
+    failed = selftest()
+    if failed:
+        add(NEEDS, 'The checker itself', 'failed its own test: ' + '; '.join(failed))
+    before = load('latest.json', {})
+    asyncio.run(run(charter(), load('config.json', {}), before, open_items))
+    for k, text in open_items.items():
+        add(NEEDS, 'Open item', f'{text}\n      close with: npm run check -- --done {k}')
+
+    now = datetime.now().astimezone()
+    groups = {s: [r for r in results if r[0] == s] for s in (NEEDS, UNKNOWN, OK)}
+    lines = [f'somossha.me daily check, {now:%A %d %B %Y, %H:%M %Z}',
+             f'{len(groups[NEEDS])} need you, {len(groups[UNKNOWN])} could not be checked, {len(groups[OK])} fine', '']
+    for s, rows in groups.items():
+        if rows:
+            lines += [s] + [f'  - {n}: {d}' for _, n, d in sorted(rows, key=lambda r: r[1])] + ['']
+    text = '\n'.join(lines)
+    print(text)
+
+    if not evidence.get('videos'):
+        evidence['videos'] = before.get('videos', {})
+    snap = json.dumps({'at': now.isoformat(timespec='seconds'), 'results': results, **evidence}, ensure_ascii=False, indent=1)
+    (OUT / 'latest.txt').write_text(text)
+    (OUT / 'latest.json').write_text(snap)
+    (OUT / f'{now:%Y-%m-%d}.json').write_text(snap)
+    (OUT / 'open.json').write_text(json.dumps(open_items, ensure_ascii=False, indent=1))
+    with (OUT / 'audit.jsonl').open('a') as f:
+        f.write(json.dumps({'at': now.isoformat(timespec='seconds'), 'seconds': round(time.time() - started),
+                            'needs': [r[1:] for r in groups[NEEDS]], 'could_not_check': [r[1:] for r in groups[UNKNOWN]],
+                            'ok': len(groups[OK]), 'selftest': 'failed' if failed else 'passed',
+                            'views': {k: v.get('views') for k, v in evidence['videos'].items()},
+                            'bd_visits_7d': evidence.get('visits7d', {}).get('BD', 0) if 'visits7d' in evidence else None}, ensure_ascii=False) + '\n')
+    if '--notify' in sys.argv and (groups[NEEDS] or groups[UNKNOWN]):
+        subprocess.run(['osascript', '-e', f'display notification "{len(groups[NEEDS])} need you, {len(groups[UNKNOWN])} could not be checked. Tell Claude: check everything" with title "somossha.me"'], capture_output=True)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

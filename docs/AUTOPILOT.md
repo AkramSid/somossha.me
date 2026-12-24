@@ -17,6 +17,7 @@ mail, not with fixtures.
 | ZeptoMail webhook | connected, real hard bounce and delivered event parsed |
 | Cloudflare email worker | deployed, both `ops@` and `somossha@` routed through it |
 | GitHub Actions `Heartbeat` | 06:17 UTC daily, green |
+| `scripts/daily-check.py` | 08:30 on the operator's Mac, launchd `me.somossha.dailycheck`. Reads everything, changes nothing, report in `~/.somossha/daily/latest.txt`, history in `audit.jsonl` |
 
 Migrations `0023` through `0026`. `mail_events` and `mail_inbound` both have RLS
 on with no policy, which is deny-everything for anon, plus explicit revokes.

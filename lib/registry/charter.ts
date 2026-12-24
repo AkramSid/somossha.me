@@ -182,8 +182,8 @@ export const SERVICES: readonly Service[] = [
     // divisional office page stamped 2018, and the fees were raised after it.
     // BRTA headquarters' signed schedule is the source now. Several divisional
     // pages still show the old figures, so do not "confirm" against one.
-    leadBn: 'লার্নার ও স্মার্ট কার্ডের ফি আলাদা। নতুন অপেশাদার লাইসেন্সে দুটো মিলিয়ে ৫,০৭৫ টাকা (এক ক্যাটাগরি), ভ্যাট ও ডাক খরচসহ।',
-    leadEn: 'The learner and the smart card are separate fees. A new non-professional licence comes to BDT 5,075 for both (one category), VAT and postage included.',
+    leadBn: 'লার্নার ও স্মার্ট কার্ডের ফি আলাদা। নতুন অপেশাদার লাইসেন্সে দুটো মিলিয়ে এক ক্যাটাগরিতে ৫,০৭৫ টাকা, দুই ক্যাটাগরিতে ৫,৩০৫ টাকা, ভ্যাট ও ডাক খরচসহ।',
+    leadEn: 'The learner and the smart card are separate fees. A new non-professional licence comes to BDT 5,075 for both in one category, or BDT 5,305 in two, VAT and postage included.',
     headline: [0, 2],
     rows: [
       { bn: 'লার্নার, এক ক্যাটাগরি',                     en: 'Learner, one category',                            feeBn: '৫১৮ টাকা',   feeEn: 'BDT 518' },

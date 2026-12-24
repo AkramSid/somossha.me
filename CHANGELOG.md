@@ -21,6 +21,15 @@ failure, so a citizen's submission vanished silently" belongs here.
 - `traffic_daily` is no longer readable with the public key (migration 0036, applied).
 - Migration 0035 is applied, so short-form opens are counted.
 
+### One daily check, with no AI in it
+
+- `npm run check` reads everything worth knowing each morning and says OK, NEEDS
+  YOU or COULD NOT CHECK. It never posts. Its first run found that the health
+  check had failed that morning, and that our driving page left out the total
+  for two categories (5,305 taka), which our own video already stated.
+- **The fee-source watcher took an error page for a changed page.** It now
+  counts an HTTP error as a failed read.
+
 ### Reports from outside Dhaka, and passport fees
 
 - **The place field no longer opens on Dhaka.** Anyone who scrolled past it filed

@@ -7,6 +7,7 @@
  *
  *   npm run watch:sources            re-check, print report, update state
  *   npm run watch:sources -- --only-changed    print only deviations
+ *   npm run watch:sources -- --json            for scripts/daily-check.py
  *
  * State (outreach/source-watch.json) stores, per registry URL, a fingerprint
  * of (a) the page's PDF/notice links and (b) date-like strings in its text.
@@ -55,7 +56,7 @@ async function fetchOk(url) {
     throw new Error(`HTTP ${res.status}`)
   } catch {
     const { execFileSync } = await import('node:child_process')
-    return execFileSync('curl', ['-sS', '--max-time', '25', '-A', UA, url], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 })
+    return execFileSync('curl', ['-fsS', '--max-time', '25', '-A', UA, url], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 })
   }
 }
 
@@ -76,7 +77,8 @@ async function watch() {
   const now = new Date().toISOString()
   const report = { ranAt: now, entries: [], changed: [], new: [], failed: [] }
 
-  for (const { url, dateEn } of registryUrls()) {
+  // Together rather than in turn: the hosts are different and some are slow.
+  await Promise.all(registryUrls().map(async ({ url, dateEn }) => {
     const name = Object.entries(serviceLabels).find(([u]) => url.startsWith(u))?.[1] ?? url
     const s = prev[url] ?? {}
     try {
@@ -95,10 +97,15 @@ async function watch() {
       report.failed.push({ name, url, error: e.message })
       if (!s.sig) prev[url] = { ...s, lastFail: e.message, seenAt: now }
     }
-  }
+  }))
 
   mkdirSync(path.dirname(STATE), { recursive: true })
   writeFileSync(STATE, JSON.stringify(prev, null, 1) + '\n')
+
+  if (process.argv.includes('--json')) {
+    process.stdout.write(JSON.stringify({ ...report, total: registryUrls().length }) + '\n')
+    return
+  }
 
   const onlyChanged = process.argv.includes('--only-changed')
   const buf = []
