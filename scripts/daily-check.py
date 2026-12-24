@@ -235,6 +235,10 @@ async def youtube(fees, config, before):
         elif own and v['read'] != v['count']:
             add(UNKNOWN, name, f"read {v['read']} of {v['count']} comments, so one may be missing here")
             unread += 1
+        elif not own and not any(c['who'].lower() == HANDLE.lower() for t in v['threads'] for c in t):
+            # Our own thread is what we came to read. Without it, silence proves nothing.
+            add(UNKNOWN, name, f'our comment did not load, so a reply to it may be missing here: {link}')
+            unread += 1
         waiting += [(name, c) for c in unanswered(v['threads'], ours_only=not own)]
     for name, c in waiting:
         add(NEEDS, 'Reply to a comment', f"{c['who']} ({c['when']}) on \"{name}\": {c['text'][:300]}\n      {c['link']}")

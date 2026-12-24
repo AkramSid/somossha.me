@@ -13,6 +13,15 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 38, 2026-12-24
+
+- **The daily check said nobody was waiting when somebody was.** Someone had
+  answered us under another channel's video that was never on the list of places
+  we had replied. Both missing videos are on the list now, and if our own comment
+  does not load on a listed video the check says COULD NOT CHECK, not fine.
+
+---
+
 ## Session 37, 2026-12-23
 
 ### Dependencies and access
