@@ -31,7 +31,7 @@ import { admin } from '@/lib/db-admin'
  * no app/api route to receive one, so nothing can populate it. Same treatment:
  * null, not zero.
  *
- * ONE ACCOUNT, TWO PROJECTS. This API key can list pliho.com's mail as well,
+ * ONE ACCOUNT, TWO PROJECTS. This API key can list another project's mail as well,
  * because the Resend account holds both domains. Everything here filters on the
  * sending domain, so the other project's recipients never reach this dashboard.
  * That is a patch over the firewall violation, not a fix for it.

@@ -125,18 +125,18 @@ the tracker bypassed: blocked drops from 3 to 2 and no other row moves.
 
 ### 5. Two OpSec firewall violations, both live, neither fixed.
 
-**5a. `developer@pliho.com` is hardcoded into the app.**
-`lib/admin-auth.ts:29` — `export const ADMIN_FACTOR_EMAIL = 'developer@pliho.com'`.
+**5a. `a personal address` is hardcoded into the app.**
+`lib/admin-auth.ts:29` — `export const ADMIN_FACTOR_EMAIL = 'a personal address'`.
 It is referenced in a comment at line 10 and, worse, **printed into the body of
 an outgoing email** at line 67. So a real-name domain is being transmitted to
 recipients by an anonymously-operated platform. Replacing it with a
 clean-domain address was offered and not approved, so it stands.
 
-**5b. Somossha and Pliho share one Resend account.**
-The account holds both `somossha.me` and `pliho.com`. That is a billing and
+**5b. Somossha and another project share one Resend account.**
+The account holds both `somossha.me` and that domain. That is a billing and
 tenancy link between the anonymous project and the real-name one — precisely
 what the firewall in `CLAUDE.md` prohibits. It also has a mundane operational
-cost: the two domains **share the ~200/day quota**, so Pliho traffic eats
+cost: the two domains **share the ~200/day quota**, so its traffic eats
 Somossha's outreach budget.
 
 Neither is fixable from inside the codebase alone. 5a is a one-line change plus
@@ -152,7 +152,7 @@ homepage announcement was written. The promise is currently unkept.
 
 ### 7. Carried forward, still open, not touched this session
 
-- **The nameserver fingerprint.** `somossha.me` and `pliho.com` still share a
+- **The nameserver fingerprint.** `somossha.me` and that domain still share a
   Cloudflare account and therefore a nameserver pair — a public, irreversible
   link between the domain and the real-name account behind it. `SECURITY.md`
   has carried this as its top item for several sessions. The fix is a new
@@ -325,7 +325,7 @@ Use `git diff --cached --stat`.
 
 **The Supabase and Vercel credentials in this shell are not this project's.**
 `supabase projects list` and the ambient `$VERCEL_TOKEN` both authenticate to a
-**different account** — Compliance Technologies / 4eye.me / Pliho — which cannot
+**different account** which cannot
 see `somossha-web` or its Supabase project at all. The files in `~/.somossha/`
 are authoritative; use them explicitly:
 
@@ -367,7 +367,7 @@ disagree with the tag sequence. Both are real; they count different things.
 3. **Decide on the 10 bounces.** Pull the bounce list from Resend, then either
    requeue with corrected addresses or record them as unreachable — but do not
    leave them silently skipped, which is the current state.
-4. **Fix `developer@pliho.com`** in `lib/admin-auth.ts:29`. One line, plus an
+4. **Fix `a personal address`** in `lib/admin-auth.ts:29`. One line, plus an
    address on a clean domain to point it at.
 5. **Split the Resend account.** Somossha needs its own; the shared tenancy is a
    firewall violation and a quota tax at the same time.

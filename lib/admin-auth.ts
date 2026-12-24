@@ -22,8 +22,8 @@ import { send } from './mail'
  * mailbox it buys nothing at all.
  *
  * HOW IT GOT HERE, so nobody re-derives it as an improvement. It was
- * developer@pliho.com, a genuinely separate mailbox, which was a real factor
- * and also a firewall breach: pliho.com is registered under the operator's real
+ * a personal address, a genuinely separate mailbox, which was a real factor
+ * and also a firewall breach: that domain is registered under the operator's real
  * name, this project is anonymous, and mailing that address from this project's
  * own Resend account joined a real-name domain to an anonymous one with a live
  * code path. An anonymity leak is not recoverable; a weaker gate on a read-only

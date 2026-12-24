@@ -5,8 +5,8 @@
 --
 -- CORRECTED 2026-09-03, twice, and the second correction retires a claim rather
 -- than restating it. As applied, this migration said the two links went to two
--- separate inboxes, the second being developer@pliho.com. That address was
--- removed because pliho.com is registered under the operator's real name, this
+-- separate inboxes, the second being a personal address. That address was
+-- removed because that domain is registered under the operator's real name, this
 -- project is anonymous, and mailing it from this project's Resend account
 -- joined the two. It was replaced by admin@somossha.me for part of a day and
 -- then by ops@somossha.me: admin@ forwarded to the same mailbox as ops@, so it

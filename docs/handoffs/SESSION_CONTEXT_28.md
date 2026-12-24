@@ -228,7 +228,7 @@ date; the fallback is still documented in `README.md` in case the block returns.
 **Working directory drift is real in this project.** The session's primary
 directory is the Obsidian vault, not the repo. A bare `ls "app/[lang]/"` or a
 `psql "$(cat supabase/.temp/pooler-url)"` will fail with a confusing error. Use
-absolute paths or prefix with `cd /Users/amsiddique/Projects/somossha-web &&`.
+absolute paths or prefix with `cd ~/Projects/somossha-web &&`.
 
 **Memory was found stale and corrected rather than trusted.** The infrastructure
 memory asserted "ZeptoMail is effectively dead… standing rule: ZeptoMail never

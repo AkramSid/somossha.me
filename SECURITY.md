@@ -226,7 +226,7 @@ bucket with per-request signed URLs.
 
 Not a code defect, and the most serious item in this document.
 
-`somossha.me` and `pliho.com` resolve to the **same Cloudflare nameserver pair**
+`somossha.me` and an unrelated project resolve to the **same Cloudflare nameserver pair**
 (`alberto` / `michelle`). Cloudflare assigns those per ACCOUNT, not per zone, so
 the pair is a public fingerprint linking every domain in the account.
 

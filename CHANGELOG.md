@@ -15,6 +15,12 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ## Session 37, 2026-12-23
 
+### Dependencies and access
+
+- Next.js 16.3.3 to 16.5.3, with zod, sharp, semver and source-map-js. `npm audit` is clean.
+- `traffic_daily` is no longer readable with the public key (migration 0036, applied).
+- Migration 0035 is applied, so short-form opens are counted.
+
 **The site had been asking search engines to ignore it, and one published fee
 was wrong.**
 
@@ -612,7 +618,7 @@ one a citizen actually reads.
 
 ### The firewall violation open since session 22 is closed in the code
 
-The admin second factor mailed `developer@pliho.com` — a real-name domain and an
+The admin second factor mailed `a personal address` — a real-name domain and an
 anonymous one joined by a live code path inside one Resend account. Both links
 now go to `ops@somossha.me`.
 

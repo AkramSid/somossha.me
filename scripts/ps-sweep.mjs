@@ -27,7 +27,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 
-const TRACKER = '/Users/amsiddique/second-brain/raw/Somossha Outreach/ps-round/ps-tracker.json'
+const TRACKER = process.env.HOME + '/second-brain/raw/Somossha Outreach/ps-round/ps-tracker.json'
 const WRITE = process.argv.includes('--write')
 
 const loadEnv = () => {

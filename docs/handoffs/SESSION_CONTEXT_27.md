@@ -1,7 +1,7 @@
 # Session handoff: 2026-09-03 (session 27)
 
 One session, no migrations, three new files. The legal gap at the top of
-`TODO.md` is closed, the `pliho.com` firewall breach is out of the code path,
+`TODO.md` is closed, the that domain firewall breach is out of the code path,
 and a credential leak nobody was looking for turned up on the way.
 
 Session 26's handoff is at `docs/handoffs/SESSION_CONTEXT_26.md` and still holds
@@ -92,7 +92,7 @@ is complete" since the day `0010` removed the review.
 
 ## 4. The firewall breach is out of the code, the account is not
 
-The admin second factor mailed `developer@pliho.com` since session 22. Both
+The admin second factor mailed `a personal address` since session 22. Both
 links now go to `ops@somossha.me`.
 
 **It is no longer a second factor and the docs say so.** It was briefly
@@ -104,7 +104,7 @@ two distinct 30-minute tokens, so one leaked link is not a session. Against
 anyone holding the mailbox, nothing.
 
 **Still open:** one Resend account, one API key and one billing record cover
-both `somossha.me` and `pliho.com`. Not a leak in a request any more — a leak in
+both `somossha.me` and that domain. Not a leak in a request any more — a leak in
 a vendor's records. It is the last known joint to the operator's real name.
 
 ## 5. What is waiting on a decision

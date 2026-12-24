@@ -248,7 +248,7 @@ These are decisions only he can make.
 
 - [ ] **One Resend account still covers both domains.** The code path is closed
       but the account is not: a single API key and a single billing record hold
-      `somossha.me` and `pliho.com` together, which is the joint the firewall
+      `somossha.me` and an unrelated project together, which is the joint the firewall
       exists to prevent. Nothing in the app references the real-name domain any
       more, so this is no longer a live leak in a request — it is a leak in a
       vendor's records, available to anyone who subpoenas or breaches them.

@@ -47,7 +47,7 @@ because a changelog records what happened, and what happened is that a US
 surface was built and then taken out.
 
 `~/second-brain/somossha/` holds the standing notes. `~/second-brain/wiki/` is
-a different project's brain (4eye) and must not be opened.
+a different project's brain and must not be opened.
 
 ---
 

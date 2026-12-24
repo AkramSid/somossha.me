@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
  * Every message sent from somossha.me, campaign letters and transactional mail
  * together, straight from the provider with no local record in between.
  *
- * Filtered to our sending domain. The Resend account also holds pliho.com, so
+ * Filtered to our sending domain. The Resend account also holds another project, so
  * an unfiltered list would put a second project's recipients on this page --
  * one more consequence of a shared account that a filter patches over and does
  * not fix.
