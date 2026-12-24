@@ -148,6 +148,7 @@ async def read_video_once(browser, vid):
         v = await pg.evaluate("""() => { const r = window.ytInitialPlayerResponse || {}, d = r.videoDetails || {}
           return { status: r.playabilityStatus?.status, title: d.title, description: d.shortDescription,
             views: d.viewCount === undefined ? null : Number(d.viewCount), channel: d.channelId,
+            sharp: Math.max(0, ...(r.streamingData?.adaptiveFormats || []).map(f => Math.min(f.width || 0, f.height || 0))),
             sound: (r.streamingData?.adaptiveFormats || []).some(f => f.mimeType.startsWith('audio')) } }""")
         count = None
         for _ in range(14):
@@ -215,9 +216,11 @@ async def youtube(fees, config, before):
             if v['views'] is None:
                 add(UNKNOWN, name, 'view count missing')
             else:
-                add(OK, name, f"{v['views']} views{gain}")
+                add(OK, name, f"{v['views']} views{gain}, sharpest version {v['sharp']}p")
             if not v['sound']:
                 add(NEEDS, name, 'has no sound')
+            if 0 < v['sharp'] < 1080:
+                add(NEEDS, name, f"only offered at {v['sharp']}p")
             bad = wrong_amounts(name, v['description'] or '', fees)
             if bad is None:
                 add(UNKNOWN, name, 'no fee entry matches this title, so its amounts were not checked')
@@ -235,13 +238,14 @@ async def youtube(fees, config, before):
     if not waiting and not unread:
         add(OK, 'Comments', 'all read, nobody is waiting for a reply')
 
-    today = datetime.now().date().isoformat()
     titles = ' '.join(v.get('title') or '' for v in evidence['videos'].values())
     for q in config.get('scheduled', []):
         if q['title'] in titles:
             continue
-        add(NEEDS if q['date'] < today else OK, 'Scheduled video',
-            f"{q['title']}: " + ('was due ' + q['date'] + ' and is not on the channel' if q['date'] < today else 'goes out ' + q['date']))
+        due = datetime.fromisoformat(q['at'])
+        late = datetime.now().astimezone() > due + timedelta(minutes=15)
+        add(NEEDS if late else OK, 'Scheduled video', f"{q['title']}: " +
+            (f'was due {due:%d %B, %H:%M} and is not on the channel' if late else f'goes out {due:%d %B, %H:%M}'))
 
 
 # ----------------------------------------------------------------- site
