@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path.home() / '.somossha' / 'daily'
 SITE = 'https://somossha.me'
 HANDLE = '@somossha-me'
+TIKTOK = '@somossha.me'
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/153.0.0.0 Safari/537.36'
 BN = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
 TOPIC = {'নামজারি': 'mutation', 'ড্রাইভিং': 'driving', 'পাসপোর্ট': 'passport',
@@ -248,6 +249,50 @@ async def youtube(fees, config, before):
             (f'was due {due:%d %B, %H:%M} and is not on the channel' if late else f'goes out {due:%d %B, %H:%M}'))
 
 
+# --------------------------------------------------------------- tiktok
+
+def tiktok_page(url):
+    code, body, _ = http(url)
+    m = re.search(r'id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', body, re.S)
+    if code != 200 or not m:
+        raise RuntimeError(f'TikTok answered {code}' + ('' if m else ' without its data'))
+    return json.loads(m[1])['__DEFAULT_SCOPE__']
+
+
+def tiktok(fees, config, before, open_items):
+    """Signed out, as a stranger sees it. TikTok shows a stranger how many
+    comments there are and not what they say, so a rise opens an item."""
+    old = before.get('tiktok', {})
+    evidence['tiktok'] = dict(old)
+    user = tiktok_page(f'https://www.tiktok.com/{TIKTOK}').get('webapp.user-detail', {})
+    if user.get('statusCode') != 0:
+        add(NEEDS, 'TikTok', f"our profile does not open for strangers (code {user.get('statusCode')})")
+    else:
+        add(OK, 'TikTok', f"{user['userInfo']['stats']['followerCount']} followers")
+    for vid in config.get('tiktok', []):
+        link = f'https://www.tiktok.com/{TIKTOK}/video/{vid}'
+        try:
+            d = tiktok_page(link).get('webapp.video-detail', {})
+        except Exception as e:
+            add(UNKNOWN, f'TikTok video {vid}', str(e)[:120])
+            continue
+        item = (d.get('itemInfo') or {}).get('itemStruct') or {}
+        if d.get('statusCode') != 0 or not item.get('stats'):
+            add(NEEDS, f'TikTok video {vid}', f"strangers cannot see it yet (code {d.get('statusCode')}), {link}")
+            continue
+        title, views, comments = item['desc'].split('?')[0], int(item['stats']['playCount']), int(item['stats']['commentCount'])
+        was = old.get(vid, {})
+        evidence['tiktok'][vid] = {'views': views, 'comments': comments}
+        add(OK, f'TikTok: {title}', f'{views} views' + (f", {views - was['views']:+d} since last check" if was else '') + f', {comments} comments')
+        if comments > was.get('comments', 0):
+            open_items[f'tiktok-{vid}'] = f"{comments} comments on {link}, was {was.get('comments', 0)}. Read and answer them signed in."
+        bad = wrong_amounts(item['desc'], '', fees)
+        if bad is None:
+            add(UNKNOWN, f'TikTok: {title}', 'no fee entry matches this caption, so its amounts were not checked')
+        elif bad:
+            add(NEEDS, f'TikTok: {title}', f'says {bad} taka, which is not on our fee page')
+
+
 # ----------------------------------------------------------------- site
 
 def site(fees):
@@ -419,7 +464,7 @@ async def run(fees, config, before, open_items):
         except Exception as e:
             add(UNKNOWN, 'YouTube', f'{type(e).__name__}: {str(e)[:140]}')
     await asyncio.gather(yt(), *[asyncio.to_thread(guarded, n, f, *a) for n, f, *a in (
-        ('Site', site, fees), ('Database', database), ('Government fee pages', fee_sources, open_items), ('Backup and health', machinery))])
+        ('Site', site, fees), ('TikTok', tiktok, fees, config, before, open_items), ('Database', database), ('Government fee pages', fee_sources, open_items), ('Backup and health', machinery))])
 
 
 def main():

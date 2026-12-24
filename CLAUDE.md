@@ -82,7 +82,7 @@ Drafts in `~/second-brain/raw/Somossha Outreach/` own the words.
 When the operator says this, run `npm run check` and work from its report. It
 takes about half a minute, uses no AI, and only reads: videos and comments,
 visits by country, reports, email, live fee pages against `charter.ts`, the
-government fee pages, backups, and the GitHub health check. The same script
+government fee pages, TikTok, backups, and the GitHub health check. The same script
 runs by itself every morning at 08:30 (`me.somossha.dailycheck`).
 
 - Never report COULD NOT CHECK as fine or as zero.
