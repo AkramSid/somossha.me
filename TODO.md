@@ -13,6 +13,12 @@ is finished, delete the line and put it in the changelog.
 not touch it files against Dhaka. The office field had the same default and lost
 it for this reason.
 
+## The source watcher cannot see passport fees, added 2026-12-23
+
+`npm run watch:sources` reads raw HTML, and the e-Passport fees page fills in its
+table with JavaScript, so its fingerprint is empty and a fee change will not be
+reported. Open the page in a browser and compare by hand until this is fixed.
+
 ## Apply migration 0034 to production, added 2026-09-23
 
 **Optional, and safe either way.** The US surface is removed (operator decision:
