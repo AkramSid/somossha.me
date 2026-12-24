@@ -7,6 +7,23 @@ is finished, delete the line and put it in the changelog.
 
 ---
 
+## Get the new videos onto YouTube, added 2026-12-24
+
+- [ ] **Operator: click Verify in YouTube Studio.** Uploads stop with "Daily
+      upload limit reached" until the one-time verification is done or 24 hours
+      pass.
+- [ ] Upload the 12 rights videos and schedule them about 4 a day (09:00, 13:00,
+      18:00, 21:00 Dhaka), late licence cards first. Run `rights.py check` first.
+- [ ] Then the 11 older fee videos that YouTube does not have yet.
+- [ ] Three days after the first ones go out, compare views and watch time, and
+      make more of what worked. The average so far is about 4 seconds a view.
+- [ ] Make 2 or 3 longer videos (2 to 3 minutes) on land mutation and driving
+      licences, with a clickable link in the description. Links in Shorts are not
+      clickable, and YouTube views have not turned into recorded visits from
+      Bangladesh.
+- [ ] Find out why 20 TikTok videos have 4 views in all. Nothing new goes there
+      until then.
+
 ## The source watcher cannot see passport fees, added 2026-12-23
 
 `npm run watch:sources` reads raw HTML, and the e-Passport fees page fills in its
