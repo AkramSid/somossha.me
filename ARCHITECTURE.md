@@ -1,12 +1,12 @@
 # Architecture: somossha.me
 
-*Current as of 2026-09-02.*
+*Current as of 2026-12-24.*
 
 ## Stack
 
 | | |
 |---|---|
-| Framework | Next.js 16.3.3, App Router, Turbopack, React 19 |
+| Framework | Next.js 16.5.3, App Router, Turbopack, React 19 |
 | Language | TypeScript strict |
 | Styling | Tailwind v4 (`@theme` in CSS, no config file) |
 | Validation | Zod 4 |
@@ -1289,16 +1289,26 @@ read, and the registry's rule (rule F2 in `lib/registry/charter.ts`) is that a
 fee is never a memory, a blog or a news link. But a cited page goes stale the
 moment the authority edits it, and nothing re-checks. `scripts/watch-sources.mjs`
 (`npm run watch:sources`) is that re-check: it re-fetches every `SERVICES[].source.url`,
-fingerprints each page's PDF/notice links and date-like strings, and diffs
+fingerprints each page's taka amounts, PDF/notice links and date-like strings, and diffs
 against `outreach/source-watch.json`. A difference means the authority updated
 its own page — the exact moment "auto re-update" has to happen — and the printed
 retrieval dates stop claiming to be true by assuming it. The signature is
 content-based so an a2i template change (a new nav item, a version stamp) does
-not trip it; only links and dates moved do. The first run takes a baseline
+not trip it; only amounts, links and dates do. The first run takes a baseline
 (`NEW`, recorded), later runs report only `CHANGED` or `FAILED`; `--only-changed`
 prints the deviations alone for a cron or a hand check. Some `.gov.bd` hosts
 reject Node's `fetch` (undici) with an empty reply, so the fetcher falls back to
 `curl`, which is what every scrape round already used.
+
+**Amounts were added after it missed one.** On 21 December 2026 the police
+clearance fee went from 1,500 to 1,725 taka and the watcher called the page
+unchanged. It was fingerprinting a script redirect, and it never looked at
+amounts. It now follows the redirect and keeps every sum of taka on the page.
+
+**A page is only read if it gave up an amount or a notice of its own.** The
+passport fee page and both Dhaka North pages answer 200 and fill themselves in
+with JavaScript, so a script sees an empty shell. They used to count as
+unchanged. They are now listed as unreadable, and a person has to open them.
 
 ## The evidence watermark needs a font, and the runtime has none
 
@@ -2520,12 +2530,12 @@ through GitHub, which puts a Vercel token in a second place that rotates.
 Earlier docs in this repo say *a push is not a deploy*; that was true until
 `29e817e`.
 
-**The GitHub remote is private, and stays private.** `git@github.com:AkramSid/somossha-web.git`.
-The earlier position here was *no remote at all*, for a real reason: the account
-is real-name, and a public repo under it links this domain to that identity
-through the account graph. A private repo keeps the backup without publishing the
-link. Making it public is the thing not to do casually: it is the same exposure
-class as the shared Cloudflare nameservers described in `SESSION_CONTEXT.md`.
+**The GitHub repository is public.** `github.com/AkramSid/somossha.me`, MIT. It
+was private for most of its life. The operator decided on 2026-12-23 that it
+stays public. Two things follow. Anything written here is
+published, which is why the daily check writes its report outside the repository.
+And logs from GitHub Actions are public too, which is why the heartbeat answers
+with a read's name and status code and never the database's own words.
 
 **Analytics is coupled to the privacy page, in the same commit.** `@vercel/analytics`
 mounts in `app/[lang]/layout.tsx`. Before it was added, `/privacy` promised "no
@@ -2952,6 +2962,41 @@ The questions live in the route rather than the scheduled job, because every one
 of them needs the service-role key or the mail credentials, and putting them in
 a GitHub Action means holding those secrets in a second place and rotating them
 in two. The workflow holds one value and makes one request.
+
+**Each read is tried three times** (at once, after 1 second, after 3). Forty of
+the hundred runs up to 23 December 2026 failed on a database read that did not
+come back, while a hundred reads by hand all worked. The cause is still unknown.
+A failure now names the read and its status.
+
+### The daily check on the operator's machine
+
+`scripts/daily-check.py` (`npm run check`, and 08:30 under launchd) covers what
+the heartbeat cannot see: YouTube and TikTok, visits by country, the live fee
+pages against `charter.ts`, the government's own pages, backups, and whether the
+heartbeat itself ran.
+
+```
+YouTube, TikTok (Playwright, signed out) ---+
+Supabase (visits, campaigns, reports, mail) +--> results --> ~/.somossha/daily/
+live fee pages, government pages, GitHub ---+    OK / NEEDS YOU / COULD NOT CHECK
+```
+
+**There are three answers, never two.** A question that could not be asked is
+not a zero, and a list that was never read is not "nobody is waiting".
+
+**It has no AI in it, and it only reads.** It runs every day whether or not
+anyone is watching, so it must cost nothing and be unable to do harm. A reply
+goes to a real person about real money, so a person or Claude writes each one.
+
+**It reads YouTube signed out on purpose.** That is what the public sees. A
+reply can show under our own account and be missing for everybody else, and that
+happened on 24 December.
+
+**It knows only the places it is told about.** Other people's videos where we
+have commented are listed under `replied_on` in `~/.somossha/daily/config.json`.
+On 24 December it said nobody was waiting while someone was, because the video
+was not on that list. The list is still kept by hand. What changed is that a
+listed video on which our own comment does not load is now COULD NOT CHECK.
 
 ### Two deploy paths, and only one of them is git
 

@@ -61,9 +61,9 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Bilingual | Bengali at `/`, English at `/en`, both prerendered |
 | Scope | Bangladesh only. One country, one set of offices, one set of ledgers — see "Scope" above |
 | Homepage | victim count, three live ledgers, live viewer count, live report feed |
-| `/report` | one page, eleven questions in labelled sections. 64 districts, upazila and thana as separate questions, evidence upload, one `FormData` through the same server action. **~370 people have landed, ~42 have opened the form, zero has ever filed**, which is the project's binding constraint; see `TODO.md` and `/report/quick` below |
+| `/report` | one page, eleven questions in labelled sections. 64 districts, upazila and thana as separate questions, evidence upload, one `FormData` through the same server action. **In the 30 days to 2026-12-24: 933 landings, 41 opened the form, 1 opened the short one, nobody filed.** Most of that traffic is bots (0 recorded visits from Bangladesh in the last 7 days), so read the country split before the funnel. Nobody filing is the project's binding constraint; see `TODO.md` and `/report/quick` below |
 | `/report/quick` | the two-minute record: office, district, and one figure — the amount for an overcharge, the days for a refusal or a wait. The subject and account are written for the reporter, and the page submits through **the same action and schema as `/report`**, so it feeds the same ledgers. Reads the query string so outreach links can hand over a half-finished record: `?office=…&scenario=paid` or `refused` or `waiting` `&amount=…&district=…` |
-| `/fee/[service]` | what one public service officially costs, cited to the printed government schedule with its retrieval date. Passport, NID, birth, mutation, driving, holding tax, trade licence, police clearance — each page from the registry, sitting on the search engine where the fee queries land, with FAQ rich results. `npm run watch:sources` re-fetches every cited page and flags when an authority updates it, so the retrieval dates stay true by re-checking rather than by assuming |
+| `/fee/[service]` | what one public service officially costs, cited to the printed government schedule with its retrieval date. Seven services: passport, birth and death registration, land mutation, driving licence, holding tax, trade licence, police clearance — each page from the registry, sitting on the search engine where the fee queries land, with FAQ rich results. `npm run watch:sources` re-fetches every cited page and flags when an authority updates it, so the retrieval dates stay true by re-checking rather than by assuming |
 | `/explore` | log-log scatter, donut, division bars, statistical patterns |
 | `/offices` | office tree by branch plus transparency index |
 | `/petition` | escalation ladder, signatures, inherited support, filed PDF |
@@ -79,7 +79,7 @@ contributes ৳২৯৪. Enforced twice, in Zod and as generated columns in Pos
 | Mail out | two identities, two providers. Open letters (`lib/email/awareness.ts`) and outreach pitches (`lib/email/pitch.ts`) are set as letters rather than newsletters: letterhead, two-tone wordmark, flowing serif paragraphs. **Campaign mail cannot reach Resend at all** (`SendOpts.kind`), because Resend's AUP prohibits cold outreach and Resend carries the sign-in mail; transactional still falls back normally. ZeptoMail's trial ceiling has been lifted and it is now the primary sender |
 | Mail in | replies to `ops@` and `somossha@` route through a Cloudflare Email Worker that forwards to the mailbox **and** posts to `/api/inbound`. Machine mail (DMARC, TLS reports, bounces, out-of-office) is recorded and deliberately not forwarded. Every stored reply carries whether its own forward succeeded, so a broken forward is visible rather than silent |
 | Delivery events | `/api/mail-events` takes pushed events from both providers into one table. Resend verified with a full Svix implementation including the replay window; ZeptoMail authenticates with a header secret because its signature encoding is not documented well enough to implement without guessing |
-| Unattended | `/api/heartbeat` runs daily from GitHub Actions and mails ops@ **only** when a count crosses zero. It reports unanswered replies, reports pulled by the flag threshold, and bounces. It never acts |
+| Unattended | `/api/heartbeat` runs daily from GitHub Actions and mails ops@ **only** when a count crosses zero. Each read is tried three times. It reports unanswered replies, reports pulled by the flag threshold, and bounces. It never acts |
 | Backups | nightly at 03:10 under launchd, AES-256, passphrase in the login Keychain. Supabase reports `"backups": []` with PITR disabled on this plan, so this is the only restore point the database has |
 | Analytics | page counts only, `@vercel/analytics`, served first-party from `/_vercel/insights` so the CSP needs no extra host. Disclosed on `/privacy` in both languages, in the same commit that added it |
 | Admin dashboard | `xtx.somossha.me`. No password: two magic links, one to each of two inboxes, both required within 30 minutes. White, and interactive: a range picker, four headline metrics that select the chart, and nine cross-filtering breakdown panels, all computed in the browser over rows one request already sent, so a filter never round-trips. Reports, Outreach and Mail share one sortable, searchable, expandable table. The only write it can do is restoring a pulled report, and that needs a stated reason |
@@ -207,7 +207,7 @@ works with JavaScript off.
 
 ## Being found
 
-Indexable, with a 110-URL sitemap, `hreflang` pairing the two languages, and
+Indexable, with a 126-URL sitemap, `hreflang` pairing the two languages, and
 per-page Open Graph cards. Three things had to be fixed before any of that could
 work, and they are worth knowing because they all failed silently.
 
@@ -342,7 +342,9 @@ Node 20+.
 | `npm run ps [-- --send] [-- --list] [-- --limit N] [-- --delay 8]` | the pourashava round, 86 mayors/administrators of 130 portals in the national directory. `scripts/ps-catalog.mjs` builds the 130-entry universe; `scripts/ps-scan.mjs` reads each portal's `/pages/officers` (and the যোগাযোগ contact page) for the প্রশাসক/মেয়র, decoding Cloudflare cfemail and stripping `<wbr>`-split addresses. Qualification is scored: admin 5, executive office 4, general contact 3, junior officer 0 — a deputy or assistant never qualifies. **NO ADDRESS IS EVER GUESSED.** One scanned row was rejected on the send-side address allowlist (`gmail.com | yahoo.com | mopa.gov.bd | lgd.gov.bd`) for sitting on a typosquat domain (`kmfhaque69@gtmail.com`), hence 86 of 87. Preview defaults to ops@; send requires `--send`. The letter merges `{{pourashava_bn}}` and `{{district_bn}}` and aborts before the first send if either is missing |
 | `npm run ps:sweep [-- --write]` | **reports ZeptoMail delivery state for the pourashava round**, which the provider's send-only token otherwise hides. Matches VERP bounce notifications (`ops+<uuid>_vt1@bounce-zem.somossha.me`) to tracker messageIds (the same uuid is embedded at `.m1.<uuid>.`), and sender addresses to replies. Read-only by default; `--write` stamps `bouncedAt`/`repliedAt`. Previews/probes never match a tracker row and are ignored |
 | `npm run ps:backfill [-- --write]` | re-probe the pourashava round's excluded portals: fetches every `/pages/officers/<slug>` officer page the excluded list links, re-applies qualification. Re-ran 2026-09-20: **0 of 43 qualify** — the links are 404s or the officer card's ইমেইল field is blank. The exclusion list is final until the portals change |
-| `npm run watch:sources` | fingerprint every fee source in `lib/registry/charter.ts` — each page's PDF/notice links and date strings, diffed against `outreach/source-watch.json`. A difference means the authority updated its own page, which is exactly when the fee figures need re-checking (the sources are official, and we re-fetch them rather than assume). `--only-changed` prints just the deviations |
+| `npm run check [-- --done <id>] [-- --selftest]` | the daily look at everything: videos and comments, visits by country, reports, mail, live fee pages against `charter.ts`, government fee pages, backups, the GitHub health check. No AI, and it only reads. Answers OK, NEEDS YOU or COULD NOT CHECK. Runs by itself at 08:30 (launchd `me.somossha.dailycheck`). Needs Python 3 with Playwright. The report quotes commenters, so it is written to `~/.somossha/daily/` and never here |
+| `npm run seo` | asks every URL in the sitemap whether it names itself as canonical |
+| `npm run watch:sources` | fingerprint every fee source in `lib/registry/charter.ts` — each page's taka amounts, PDF/notice links and date strings, diffed against `outreach/source-watch.json`. A difference means the authority updated its own page, which is exactly when the fee figures need re-checking (the sources are official, and we re-fetch them rather than assume). `--only-changed` prints just the deviations. A page that shows a script no amount and no notice is reported as unreadable, never as unchanged: today that is the passport fee page and both Dhaka North pages, which need a person with a browser |
 | `node scripts/deploy-worker.mjs [--dry]` | upload the Cloudflare inbound-email worker. **`git push` does not do this**: Vercel and Cloudflare are separate deploys and drifted apart within a day once |
 | `bash scripts/backup.sh [--list] [--verify]` | encrypted nightly backup of the database and the three directories that exist in only one place. Runs at 03:10 under launchd. `--verify` proves the newest archive decrypts and unpacks, because a backup nobody can restore is not a backup |
 | `bash scripts/rotate.sh` | rotate the app secrets. It exists because these rotate, which is the reason the deploy does not keep a Vercel token in GitHub |
@@ -429,12 +431,16 @@ Migrations in `supabase/migrations/`, applied in order.
   ledger — correct on both, and it needs no operator step. `reports.country` and
   the `where country = 'bd'` guard on the eight BD views both **stay**; the
   migration header says why
+- `0035` teaches the campaign counter the step `quick`. Opens of the short form
+  were dropped silently before it. Applied 2026-12-23
+- `0036` closes `traffic_daily` to the public key. Only the dashboard and
+  `scripts/traffic.mjs` read it, both with the service role. Applied 2026-12-23
 
 Adding a view is not enough on its own: PostgREST caches the schema, and a fresh
 view 404s with `PGRST205` until `notify pgrst, 'reload schema'` runs.
 
 **Never run `supabase db push` against this project.** `supabase migration list`
-reports `remote: ""` for all of 0001–0029: the remote has no migration history,
+reports `remote: ""` for every migration: the remote has no migration history,
 because every migration to date was applied by hand. A push would replay all of
 them against a database that already holds those objects. Apply one migration at
 a time with `psql` against the pooler URL, and verify the result from the
@@ -463,7 +469,7 @@ paste the worker into the Cloudflare dashboard editor; a select-all once swept
 prose in with the code and the upload was rejected with a SyntaxError.
 
 **A push to `main` is a deploy.** The Vercel project is connected to
-`AkramSid/somossha-web` with `main` as its production branch, so every push
+the GitHub repository with `main` as its production branch, so every push
 builds and releases on Vercel's own trigger. Nothing to remember, and no Vercel
 token sitting in GitHub secrets going stale. This replaced the CLI-driven deploy
 in `29e817e`; earlier docs saying *a push is not a deploy* are out of date.
@@ -519,10 +525,13 @@ the CLI reports `The specified scope does not exist`, which reads like a wrong
 
 ## Repository
 
-`git@github.com:AkramSid/somossha-web.git`, **private**. Kept private
-deliberately: the account is real-name, and a public repo under it links this
-domain to that identity, which is the same exposure `SESSION_CONTEXT.md`
-describes for the shared Cloudflare nameservers.
+`github.com/AkramSid/somossha.me`, **public**, MIT licensed. It was private until
+December 2026. The operator decided on 2026-12-23 that it stays public. The
+old address, `AkramSid/somossha-web`, still
+redirects, and local clones may still use it.
+
+Public means every commit is published the moment it is pushed. No credentials,
+no commenter's words, no outreach lists, nothing about the operator.
 
 ## How moderation works
 

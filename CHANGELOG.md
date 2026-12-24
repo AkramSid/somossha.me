@@ -19,6 +19,15 @@ failure, so a citizen's submission vanished silently" belongs here.
   answered us under another channel's video that was never on the list of places
   we had replied. Both missing videos are on the list now, and if our own comment
   does not load on a listed video the check says COULD NOT CHECK, not fine.
+- **TikTok is paused and YouTube is spaced out.** Twenty TikTok videos have four
+  views between them and the cause is not known. On YouTube, views an hour fell
+  after a batch went up at once. That may not be the reason, but new videos will
+  be scheduled about four a day.
+- **YouTube's upload limit is not a verification we forgot.** Its settings list
+  channel history as the only requirement left. Clickable links in video
+  descriptions wait on the same thing.
+- The README and architecture notes said the repository was private and listed a
+  national ID fee page that does not exist. Both corrected.
 
 ---
 

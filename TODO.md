@@ -13,7 +13,7 @@ YouTube stops us with "Daily upload limit reached" after about nine a day. There
 is nothing to verify: on 24 December, Studio listed channel history as the only
 requirement left. So upload what it takes each day and let the history build.
 
-- [ ] Upload the 12 rights videos and schedule them about 4 a day (09:00, 13:00,
+- [ ] Upload the 12 rights videos (they now end with a subscribe line) and schedule them about 4 a day (09:00, 13:00,
       18:00, 21:00 Dhaka), late licence cards first. Run `rights.py check` first.
 - [ ] Then the 11 older fee videos that YouTube does not have yet.
 - [ ] Three days after the first ones go out, compare views and watch time, and
@@ -21,16 +21,17 @@ requirement left. So upload what it takes each day and let the history build.
 - [ ] Make 2 or 3 longer videos (2 to 3 minutes) on land mutation and driving
       licences, with a clickable link in the description. YouTube only allows those
       links once the same channel history requirement is met, so this waits.
-      Links in Shorts are not clickable, and YouTube views have not turned into recorded visits from
-      Bangladesh.
+      Links in Shorts are not clickable, and YouTube views have not turned into
+      recorded visits from Bangladesh.
 - [ ] Find out why 20 TikTok videos have 4 views in all. Nothing new goes there
       until then.
 
-## The source watcher cannot see passport fees, added 2026-12-23
+## Three fee pages need a person with a browser, added 2026-12-23
 
-`npm run watch:sources` reads raw HTML, and the e-Passport fees page fills in its
-table with JavaScript, so its fingerprint is empty and a fee change will not be
-reported. Open the page in a browser and compare by hand until this is fixed.
+The passport fee page and both Dhaka North pages fill themselves in with
+JavaScript, so `npm run check` says COULD NOT CHECK for them every day. Open each
+one and compare it with our fee. Reading them with Playwright, which the daily
+check already uses, would close this.
 
 ## A draft birth registration bill may change our fees, added 2026-12-23
 
