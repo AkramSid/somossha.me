@@ -7,15 +7,6 @@ is finished, delete the line and put it in the changelog.
 
 ---
 
-## Apply migration 0035 to production, added 2026-12-23
-
-Without it the opens of `/report/quick` are still not counted, and that is the
-form every fee page points at. It adds one word to one function.
-
-```bash
-PGPASSWORD="$(cat ~/.somossha/supabase_db_pass)" psql "postgresql://postgres.tvtrybeakamaykmlenqi@aws-0-eu-central-1.pooler.supabase.com:5432/postgres" -v ON_ERROR_STOP=1 --single-transaction -f supabase/migrations/0035_count_quick_form.sql
-```
-
 ## The place field still opens on Dhaka, added 2026-12-23
 
 `WherePicker` preselects the first division and district, so a reporter who does
