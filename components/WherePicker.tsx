@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Dropdown from '@/components/Dropdown'
 import { pick, strings, type Lang } from '@/lib/i18n'
-import { DIVISIONS, districtsIn, type DivisionId } from '@/lib/registry/geography'
+import { DISTRICTS, DIVISIONS, districtById, districtsIn, type DivisionId } from '@/lib/registry/geography'
 import { upazilaById, upazilasIn } from '@/lib/registry/upazilas'
 
 /**
@@ -29,6 +29,15 @@ import { upazilaById, upazilasIn } from '@/lib/registry/upazilas'
  * (see the METROPOLITAN THANAS note in the registry). Sixty-three districts do
  * not get an empty box to wonder about.
  *
+ * NOTHING IS PRESELECTED. Division and district used to open on the first row,
+ * which is Dhaka, so a reporter in Kurigram who scrolled past the field filed
+ * against Dhaka and never knew. Both start empty, the forms refuse to submit
+ * without a district, and the server's enum rejects an empty one.
+ *
+ * THE DISTRICT ALONE IS ENOUGH. Until a division is chosen the district field
+ * lists all sixty-four, and choosing one fills in its division. People know
+ * their zila; which division it sits in is the site's business to know.
+ *
  * LEGACY VALUES. Rows filed before the registry hold free text. When one is
  * passed in it is offered as an extra option on the upazila field, selected,
  * so opening an old petition does not silently move it somewhere else. It is
@@ -46,17 +55,16 @@ export default function WherePicker({
 }) {
   const s = strings(lang)
 
-  const firstDivision = (DIVISIONS.find(d => d.id === divisionIn)?.id ?? DIVISIONS[0].id) as DivisionId
-  const [division, setDivision] = useState<DivisionId>(firstDivision)
-
-  const districts = useMemo(() => districtsIn(division), [division])
-  const [district, setDistrict] = useState<string>(
-    districts.some(d => d.id === districtIn) ? String(districtIn) : districts[0].id,
+  // A prefilled district decides its own division, so the two cannot disagree.
+  const given = districtIn ? districtById(districtIn) : undefined
+  const [division, setDivision] = useState<DivisionId | ''>(
+    given?.division ?? DIVISIONS.find(d => d.id === divisionIn)?.id ?? '',
   )
-  // A division change can strand the district on a list it is no longer part of.
-  const activeDistrict = districts.some(d => d.id === district) ? district : districts[0].id
+  const [district, setDistrict] = useState<string>(given?.id ?? '')
 
-  const list = useMemo(() => upazilasIn(activeDistrict), [activeDistrict])
+  const districts = useMemo(() => (division ? districtsIn(division) : DISTRICTS), [division])
+
+  const list = useMemo(() => (district ? upazilasIn(district) : []), [district])
   const upazilas = useMemo(() => list.filter(u => u.kind !== 'thana'), [list])
   const thanas = useMemo(() => list.filter(u => u.kind === 'thana'), [list])
 
@@ -91,18 +99,25 @@ export default function WherePicker({
           the same word. Each field names its own tier. */}
       <Dropdown
         name="division" value={division} className={selectClass} label={s.explore.thDivision}
+        placeholder={s.explore.thDivision}
         options={DIVISIONS.map(d => ({ value: d.id, label: pick(d, lang), keywords: `${d.bn} ${d.en}` }))}
         onChange={v => {
-          setDivision(v as DivisionId)
-          setDistrict(districtsIn(v as DivisionId)[0].id)
+          setDivision(v as DivisionId | '')
+          setDistrict('')
           setPlace('')
         }}
       />
 
       <Dropdown
-        name="district" value={activeDistrict} className={selectClass} label={s.explore.thDistrict}
+        name="district" value={district} className={selectClass} label={s.explore.thDistrict}
+        placeholder={s.explore.thDistrict}
         options={districts.map(d => ({ value: d.id, label: pick(d, lang), keywords: `${d.bn} ${d.en}` }))}
-        onChange={v => { setDistrict(v); setPlace('') }}
+        onChange={v => {
+          setDistrict(v)
+          const d = districtById(v)
+          if (d) setDivision(d.division)
+          setPlace('')
+        }}
       />
 
       {/* One hidden field, because the database stores one place. Whichever of

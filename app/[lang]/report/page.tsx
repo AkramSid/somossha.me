@@ -121,6 +121,10 @@ export default function ReportPage() {
       setFormError(s.form.formIncomplete)
       return false
     }
+    if (!formRef.current?.querySelector<HTMLInputElement>('input[name="district"]')?.value) {
+      setFormError(s.form.pickDistrict)
+      return false
+    }
     const controls = formRef.current?.querySelectorAll<HTMLInputElement>('input, textarea, select') ?? []
     for (const c of Array.from(controls)) {
       if (!c.checkValidity()) {

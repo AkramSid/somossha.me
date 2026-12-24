@@ -7,17 +7,19 @@ is finished, delete the line and put it in the changelog.
 
 ---
 
-## The place field still opens on Dhaka, added 2026-12-23
-
-`WherePicker` preselects the first division and district, so a reporter who does
-not touch it files against Dhaka. The office field had the same default and lost
-it for this reason.
-
 ## The source watcher cannot see passport fees, added 2026-12-23
 
 `npm run watch:sources` reads raw HTML, and the e-Passport fees page fills in its
 table with JavaScript, so its fingerprint is empty and a fee change will not be
 reported. Open the page in a browser and compare by hand until this is fixed.
+
+## A draft birth registration bill may change our fees, added 2026-12-23
+
+The birth registration office's site links a draft 2026 bill. It would lengthen
+the free window from 45 to 90 days and make some corrections free. The fee
+notice our page cites is unchanged, so the published fees stand. We have not
+found an official source saying the bill has passed. Check before editing
+`lib/registry/charter.ts`.
 
 ## Apply migration 0034 to production, added 2026-09-23
 

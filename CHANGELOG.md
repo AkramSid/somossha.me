@@ -21,6 +21,15 @@ failure, so a citizen's submission vanished silently" belongs here.
 - `traffic_daily` is no longer readable with the public key (migration 0036, applied).
 - Migration 0035 is applied, so short-form opens are counted.
 
+### Reports from outside Dhaka, and passport fees
+
+- **The place field no longer opens on Dhaka.** Anyone who scrolled past it filed
+  against Dhaka without knowing. It now starts empty, a district is required on
+  all four forms, and all sixty-four districts can be searched without choosing a
+  division first.
+- **Passport fees come from the current official page.** The old source was from
+  2020, and four 64-page fees were missing.
+
 **The site had been asking search engines to ignore it, and one published fee
 was wrong.**
 

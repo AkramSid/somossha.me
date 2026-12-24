@@ -124,6 +124,10 @@ export default function QuickReportPage() {
 
   function formValid(): boolean {
     if (!office) { setFormError(s.quick.errOffice); return false }
+    if (!formRef.current?.querySelector<HTMLInputElement>('input[name="district"]')?.value) {
+      setFormError(s.form.pickDistrict)
+      return false
+    }
     if (scenario === 'paid') {
       const n = asNumber(amount)
       if (n === undefined || n <= 0) { setFormError(s.quick.errAmount); return false }

@@ -179,6 +179,7 @@ const bn = {
     back: 'আগের ধাপ',
     stepIncomplete: 'এই ধাপের কিছু ঘর এখনো পূরণ হয়নি।',
     pickKindToGo: 'এগোনোর আগে অন্তত একটি ধরন বেছে নিন।',
+    pickDistrict: 'কোন জেলার ঘটনা, তা বেছে নিন।',
     // The short form. Everything the schema does not require sits behind the
     // toggle, so the page asks eleven questions instead of showing twenty-seven.
     moreDetail: 'আরও তথ্য যোগ করুন',
@@ -1011,6 +1012,7 @@ const en: typeof bn = {
     back: 'Back',
     stepIncomplete: 'Some fields in this step are not filled in yet.',
     pickKindToGo: 'Choose at least one kind before moving on.',
+    pickDistrict: 'Choose the district where this happened.',
     moreDetail: 'Add more detail',
     moreDetailHint: 'All optional. The report submits fine without any of it.',
     optional: 'optional',

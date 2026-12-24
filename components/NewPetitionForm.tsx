@@ -44,6 +44,7 @@ export default function NewPetitionForm({
   const [body, setBody] = useState('')
   const [threshold, setThreshold] = useState('25')
   const [custom, setCustom] = useState('')
+  const [whereError, setWhereError] = useState(false)
 
   const to = useMemo(() => nextAuthority(officeId), [officeId])
 
@@ -93,7 +94,17 @@ export default function NewPetitionForm({
         </p>
       </div>
 
-      <form action={action} className="mt-10 space-y-12">
+      {/* The district leaves in a hidden input, which browsers exempt from
+          `required`, so an unanswered one is stopped here. */}
+      <form
+        action={action}
+        onSubmit={e => {
+          const missing = !new FormData(e.currentTarget).get('district')
+          setWhereError(missing)
+          if (missing) e.preventDefault()
+        }}
+        className="mt-10 space-y-12"
+      >
         <Field label={s.petition.fromReport} hint={s.petition.fromReportHint}>
           {/* Searchable, because the one thing a petitioner actually holds is
               the complaint number, and a native select cannot be searched by
@@ -197,7 +208,10 @@ export default function NewPetitionForm({
           )}
         </Field>
 
-        {res && !res.ok && (
+        {whereError && (
+          <p className="border border-brand bg-brand-tint px-4 py-3 text-sm">{s.form.pickDistrict}</p>
+        )}
+        {!whereError && res && !res.ok && (
           <p className="border border-brand bg-brand-tint px-4 py-3 text-sm">{res.message}</p>
         )}
 

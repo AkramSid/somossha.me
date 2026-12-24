@@ -96,6 +96,10 @@ export default function ServedPage() {
       setStepError(s.form.stepIncomplete)
       return false
     }
+    if (i === 0 && !formRef.current?.querySelector<HTMLInputElement>('input[name="district"]')?.value) {
+      setStepError(s.form.pickDistrict)
+      return false
+    }
     const panel = formRef.current?.querySelector<HTMLElement>(`[data-step="${i}"]`)
     const controls = panel?.querySelectorAll<HTMLInputElement>('input, textarea, select') ?? []
     for (const c of Array.from(controls)) {
