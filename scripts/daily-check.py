@@ -32,7 +32,7 @@ TIKTOK = '@somossha.me'
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/153.0.0.0 Safari/537.36'
 BN = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
 TOPIC = {'নামজারি': 'mutation', 'ড্রাইভিং': 'driving', 'পাসপোর্ট': 'passport',
-         'জন্ম': 'birth', 'পুলিশ': 'police-clearance', 'ট্রেড': 'trade-licence', 'হোল্ডিং': 'holding-tax'}
+         'খতিয়ান': 'mutation', 'জন্ম': 'birth', 'মৃত্যু': 'birth', 'পুলিশ': 'police-clearance', 'ট্রেড': 'trade-licence', 'হোল্ডিং': 'holding-tax'}
 
 MACHINES = ('zoho.com', 'zohocorp.com', 'zeptomail.com', 'zohocrm.in', 'vercel.com')
 
@@ -95,7 +95,9 @@ def amounts(text):
 
 
 def wrong_amounts(title, description, fees):
-    sid = next((s for word, s in TOPIC.items() if word in title), None)
+    # The subject is the word that comes first: a police clearance text also says passport.
+    named = [(title.index(word), s) for word, s in TOPIC.items() if word in title]
+    sid = min(named)[1] if named else None
     if not sid or sid not in fees:
         return None
     return sorted(amounts(title + '\n' + description) - fees[sid][1])
@@ -398,10 +400,12 @@ def fee_sources(open_items):
     # The watcher reports a change once. It stays open here until someone reads it.
     for c in r['changed']:
         open_items[f"fee-{re.sub(r'[^a-z0-9]+', '-', c['url'].split('//')[1].lower()).strip('-')[:40]}"] = \
-            f"{c['url']} changed on {r['ranAt'][:10]}. Re-check our fee against it."
+            f"{c['url']} changed on {r['ranAt'][:10]}. Re-check our fee against it. Amounts were {c['fromAmounts']}, now {c['amounts']}."
     for f in r['failed']:
         add(UNKNOWN, 'Government fee page', f"{f['url']} did not answer")
-    same = r['total'] - len(r['changed']) - len(r['failed']) - len(r['new'])
+    for u in r['unreadable']:
+        add(UNKNOWN, 'Government fee page', f"{u['url']} shows a script no amount and no notice, so open it in a browser and compare")
+    same = r['total'] - len(r['changed']) - len(r['failed']) - len(r['new']) - len(r['unreadable'])
     add(OK, 'Government fee pages', f"{same} of {r['total']} read and unchanged" +
         (f", {len(r['new'])} read for the first time" if r['new'] else ''))
 
@@ -434,6 +438,8 @@ def selftest():
         'wrong total caught': wrong_amounts('নামজারি ১,২৭০ টাকা', good, fees) == [1270],
         'wrong part caught': wrong_amounts('নামজারি', good.replace('৫০', '৬০'), fees) == [60],
         'unknown topic not passed': wrong_amounts('অন্য কিছু ৫ টাকা', '', fees) is None,
+        'first subject named wins': wrong_amounts('পুলিশ ক্লিয়ারেন্সে পাসপোর্ট লাগে, ফি ১,৭২৫ টাকা', '', real) == [],
+        'old police total caught': wrong_amounts('পুলিশ ক্লিয়ারেন্স মোট ১,৬০০ টাকা', '', real) == [1600],
         'new comment caught': len(unanswered([[them]], False)) == 1,
         'answer back caught': len(unanswered([[them, us, them]], False)) == 1,
         'answered left alone': unanswered([[them, us]], False) == [],

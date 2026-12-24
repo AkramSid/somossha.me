@@ -31,9 +31,30 @@ export const dynamic = 'force-dynamic'
 
 type Check = { waiting: number; pulled: number; bounced24h: number; reports: number }
 
-/** null means the question could not be asked, which is never the same as 0. */
-const counted = (r: { count: number | null; error: unknown }): number | null =>
-  r.error ? null : Number(r.count ?? 0)
+type Answer = { count: number | null; error: { message?: string } | null; status: number }
+
+/**
+ * Ask, and ask again before calling it unreadable. A null means the question
+ * could not be asked, which is never the same as 0.
+ *
+ * Forty of the hundred runs up to 23 December 2026 failed. Each one looked at
+ * had a read that did not come back, not always the same one, and nothing had
+ * recorded which or why.
+ *
+ * `failed` is a name and a status code and no more: the caller prints this
+ * answer into a public GitHub log. The database's own words go to the server log.
+ */
+async function count(name: string, ask: () => PromiseLike<Answer>): Promise<{ n: number | null; failed: string[] }> {
+  const failed: string[] = []
+  for (const wait of [0, 1000, 3000]) {
+    if (wait) await new Promise(done => setTimeout(done, wait))
+    const r = await ask()
+    if (!r.error && r.count !== null) return { n: r.count, failed }
+    failed.push(`${name} ${r.status}`)
+    console.error('heartbeat read failed', name, r.status, r.error?.message)
+  }
+  return { n: null, failed }
+}
 
 export async function GET(req: Request) {
   const key = process.env.SOMOSSHA_WEBHOOK_KEY ?? ''
@@ -48,7 +69,8 @@ export async function GET(req: Request) {
   const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
 
   const head = { count: 'exact' as const, head: true }
-  const [waiting, pulled, bounced24h, reports] = (await Promise.all([
+  const db = admin
+  const answers = await Promise.all([
     // MATCHES mail_inbound_waiting_idx, and must keep matching it. This counted
     // every unhandled row regardless of kind, so the daily mail said "27
     // repl(y/ies) are unanswered" when all 27 were this project's own outreach
@@ -56,11 +78,13 @@ export async function GET(req: Request) {
     // the alert nobody reads, which is the one thing this heartbeat exists not
     // to be. Null is included because a pre-0026 row was forwarded as human mail
     // and never classified, so it is still someone's to answer.
-    admin.from('mail_inbound').select('*', head).is('handled_at', null).or('kind.is.null,kind.eq.reply'),
-    admin.from('reports').select('*', head).eq('state', 'hidden'),
-    admin.from('mail_events').select('*', head).eq('event', 'bounced').gte('occurred_at', dayAgo),
-    admin.from('reports').select('*', head),
-  ])).map(counted)
+    count('waiting', () => db.from('mail_inbound').select('*', head).is('handled_at', null).or('kind.is.null,kind.eq.reply')),
+    count('pulled', () => db.from('reports').select('*', head).eq('state', 'hidden')),
+    count('bounced', () => db.from('mail_events').select('*', head).eq('event', 'bounced').gte('occurred_at', dayAgo)),
+    count('reports', () => db.from('reports').select('*', head)),
+  ])
+  const [waiting, pulled, bounced24h, reports] = answers.map(a => a.n)
+  const failedReads = answers.flatMap(a => a.failed)
 
   // A null is a failed query, which is itself the finding. It must not read as
   // a zero, for the same reason `opened` is never rendered as 0 on the dashboard.
@@ -73,7 +97,7 @@ export async function GET(req: Request) {
   // A pulled report is the urgent one: it is off the public ledger right now,
   // with no timer and no page, until a person looks at it.
   const notes: string[] = []
-  if (unreadable) notes.push('One or more checks could not be read. That is a failure, not a zero.')
+  if (unreadable) notes.push(`Could not be read after three tries: ${answers.filter(a => a.n === null).map(a => a.failed.at(-1)).join(', ')}. That is a failure, not a zero.`)
   if (c.pulled > 0) notes.push(`${c.pulled} report(s) are hidden by the flag threshold and awaiting review: npm run flags`)
   if (c.waiting > 0) notes.push(`${c.waiting} repl(y/ies) are unanswered: https://xtx.somossha.me/replies`)
 
@@ -104,6 +128,7 @@ export async function GET(req: Request) {
     ok: !unreadable,
     at: new Date().toISOString(),
     ...c,
+    failedReads,
     needsAttention: notes.length,
     notes,
   })

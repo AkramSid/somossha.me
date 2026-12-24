@@ -44,3 +44,6 @@ next-env.d.ts
 # operator data exports: reporter identities can be in here
 /exports/
 supabase/.temp
+
+# python
+__pycache__/

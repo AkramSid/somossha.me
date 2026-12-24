@@ -70,6 +70,25 @@ at about one page each. The September reading that the form is the binding
 constraint rested on totals that included these, so it is unproven rather than
 wrong. Read the country split before reading the funnel.
 
+### Watching the fee pages properly
+
+- **The watcher missed the police fee going from 1,500 to 1,725 taka.** It was
+  fingerprinting a redirect stub, and it never looked at amounts. It now follows
+  the redirect and keeps every sum of taka on the page. With the old 1,500 put
+  back in its memory, it reports the change.
+- **Three official pages show a script nothing**: the passport fee page and both
+  Dhaka North pages. They used to count as "unchanged". The daily check now says
+  COULD NOT CHECK for each, and someone has to open them in a browser.
+- The daily check follows all twenty TikTok videos. A caption's subject is the
+  word that comes first, so a police clearance text that mentions a passport is
+  checked against the police fee.
+
+### The health check that failed four days in ten
+
+- Forty of the last hundred runs failed on a database read that did not come
+  back. A hundred reads by hand all worked, so the cause is still unknown. Each
+  read is now tried three times, and a failure names the read and its status.
+
 ## Session 35, 2026-09-23
 
 **The US surface is removed. The product is Bangladesh only — an operator
