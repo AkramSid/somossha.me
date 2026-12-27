@@ -2,7 +2,7 @@
 
 **The goal is real people in Bangladesh using the site. We are not there.** In 7
 days the site recorded 0 visits from Bangladesh. YouTube has 6 subscribers and
-two videos that did well. Twelve new videos are finished and not uploaded.
+two videos that did well. Ten new videos are scheduled, two are left to upload.
 
 **This repository is public.** Commenters' names and anything about the operator
 stay out of this file. That detail is in `~/second-brain/somossha/Outreach.md`.
@@ -10,26 +10,31 @@ The previous handoff is `docs/handoffs/SESSION_CONTEXT_36.md`.
 
 ## 1. First thing to do
 
-**Upload the 12 videos to YouTube.** The upload that was set for 24 December at
-23:41 lived only inside the closed session, so it will **not** run. The daily
-limit should lift about 24 hours after it was hit, so after about 23:45 EST on 24
-December.
+**Update, 27 December. Ten of the 12 videos are on YouTube and scheduled. Do not
+upload them again.** Two are left: `licence-card` and `child-marriage`. YouTube
+stopped at "Daily upload limit reached" after ten, at about 18:05 EST.
+
+Scheduled, New York time: 27 Dec 22:00 `shop-overcharge`. 28 Dec 02:00
+`wages-late`, 07:00 `overtime`, 10:00 `legal-aid`, 22:00 `short-weight`. 29 Dec
+02:00 `job-ended`, 07:00 `rent-advance`, 10:00 `maternity`, 22:00 `paid-leave`.
+30 Dec 02:00 `rent-receipt`. All ten are in `scheduled` in the daily check config.
+
+**After 21:00 EST on 28 December, upload the last two:**
 
 1. `cd ~/second-brain/raw/"Somossha Outreach"/video/tools && python3 rights.py check`
-   It must end `missing: 0`. All 12 passed at 08:20 EST on 24 December. Later that
-   morning `bdlaws.minlaw.gov.bd` was too slow to read, four times running. If it
-   only times out, retry; the rule text has not changed since the pass.
-2. In YouTube Studio, on the Somossha channel, upload the 12 mp4 files in
-   `~/second-brain/raw/Somossha Outreach/video/rights-2026-12-24/`. Titles and
-   descriptions are in `DESCRIPTIONS.txt` there. Not made for kids. **Never post
-   anything from `superseded/`.**
-3. **Schedule them, about four a day**: 09:00, 13:00, 18:00 and 21:00 Dhaka,
-   which is 22:00, 02:00, 07:00 and 10:00 in New York. Order: `licence-card`,
-   `shop-overcharge`, `wages-late`, then the rest.
-4. If "Daily upload limit reached" shows, stop and carry on the next day. It
-   allowed about nine. There is nothing to verify (section 5).
-5. Add each one to `scheduled` in `~/.somossha/daily/config.json`, or the daily
-   check will not follow it.
+   It must end `missing: 0`. On 27 December 11 of 12 passed. `licence-card`
+   failed only because BRTA's service portal is closed from 22:00 to 08:00 in
+   Dhaka (11:00 to 21:00 in New York), so run it outside those hours.
+2. Upload both from `~/second-brain/raw/Somossha Outreach/video/rights-2026-12-24/`.
+   Titles and descriptions are in `DESCRIPTIONS.txt` there. Not made for kids.
+   **Never post anything from `superseded/`.** Open slots: 30 Dec 07:00 and 10:00.
+3. Add both to `scheduled` in `~/.somossha/daily/config.json`.
+
+**Police clearance fee is open.** The police portal took down the VAT notice and
+its page says only 1,500. Our page and videos say 1,725, which Prothom Alo
+reported from that notice on 20 December. No news of a reversal was found. Ask
+the helpdesk, 01320001824, Sunday to Thursday, 09:00 to 17:00 Dhaka, before
+changing anything. The item stays open in the daily check until then.
 
 Then the 11 older fee videos in
 `~/second-brain/raw/Somossha Outreach/YOUTUBE-LEFT-2026-12-24.txt`. Never post
@@ -105,7 +110,7 @@ Then the 11 older fee videos in
 
 ## 6. Next steps, in order
 
-1. Upload and schedule the 12 videos (section 1).
+1. Upload the last two videos (section 1).
 2. Run `npm run check` and answer anyone waiting. Look at each reply signed out.
 3. The 11 older fee videos.
 4. Three days after the first ones go out, compare views and watch time. Make
