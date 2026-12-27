@@ -39,6 +39,16 @@ changing anything. The item stays open in the daily check until then.
 Then the 11 older fee videos in
 `~/second-brain/raw/Somossha Outreach/YOUTUBE-LEFT-2026-12-24.txt`. Never post
 `newborn-papers.mp4` or `police-papers.mp4`; the `-full` versions replace them.
+Hold `police-papers-full.mp4` until the police fee is settled, it says 1,725.
+
+**No duplicate videos.** The operator's rule, 27 December: one video per topic.
+Check live, scheduled and waiting titles before making or uploading one.
+
+**Cartoon Shorts.** The operator approved the inked cartoon style on 27 December,
+for Shorts. Files and build steps: `~/second-brain/raw/Somossha Outreach/video/story/`
+(`README.md`). Episode 1 is finished and not uploaded. Its fee, land mutation at
+1,170, is already a live video, so ask the operator before posting it. A cartoon
+on a topic from the 11 waiting videos replaces that slide video. Do not post both.
 
 ## 2. What got done
 
@@ -112,7 +122,7 @@ Then the 11 older fee videos in
 
 1. Upload the last two videos (section 1).
 2. Run `npm run check` and answer anyone waiting. Look at each reply signed out.
-3. The 11 older fee videos.
+3. The 11 older fee videos, or cartoon versions in their place (section 1).
 4. Three days after the first ones go out, compare views and watch time. Make
    land office and BRTA problems into series, since those two did best. First
    target is 100 subscribers. At the present rate (6 from about 1,400 views, a
