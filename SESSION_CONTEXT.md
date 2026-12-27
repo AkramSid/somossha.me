@@ -46,9 +46,13 @@ Check live, scheduled and waiting titles before making or uploading one.
 
 **Cartoon Shorts.** The operator approved the inked cartoon style on 27 December,
 for Shorts. Files and build steps: `~/second-brain/raw/Somossha Outreach/video/story/`
-(`README.md`). Episode 1 is finished and not uploaded. Its fee, land mutation at
-1,170, is already a live video, so ask the operator before posting it. A cartoon
-on a topic from the 11 waiting videos replaces that slide video. Do not post both.
+(`README.md`).
+- **Upload first on 28 December after 21:00 EST:** `ep2-khatian-100.mp4` (khatian,
+  100 taka online), text in `ep2-UPLOAD.txt`, public at once. The operator said yes.
+  Then the last two videos above.
+- It replaces `khatian-map.mp4`, number 1 of the 11 waiting. Never post that one.
+- **Never post** `ep1-namjari-1170-v2.mp4`. Its topic is already a live video.
+- The next cartoons take topics from the other waiting videos and replace them.
 
 ## 2. What got done
 
