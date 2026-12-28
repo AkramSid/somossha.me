@@ -15,24 +15,25 @@ content.
 
 | # | Started | Span | Active | Turns | Commits | Source +/- | Docs + | Code at end |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 12/23 19:29 | 15.1 h | 9.1 h | 863 | 14 | +486 / -182 | +196 | 26,521 |
+| 1 | 12/23 19:29 | 15.1 h | 9.2 h | 866 | 16 | +486 / -182 | +683 | 26,521 |
+| 2 | 12/27 17:31 | 1.9 h | 1.9 h | 201 | 4 | +0 / -0 | +334 | 26,521 |
 
 ## Totals
 
 | | |
 |---|---|
-| Sessions | 1 |
-| **Active, overlaps counted once** | **9.1 h** |
-| Sum of per-session active | 9.1 h |
-| Turns | 863 |
-| Commits | 14 of 302 in the repository |
+| Sessions | 2 |
+| **Active, overlaps counted once** | **11.0 h** |
+| Sum of per-session active | 11.0 h |
+| Turns | 1,067 |
+| Commits | 20 of 308 in the repository |
 | Outside a tracked session | 288 commit(s) |
 | Lines of code | 26,521 |
 | Lines of comment | 10,026 (27%) |
 | Of that code, registry data | 1,459 |
 | Blank | 3,614 |
 | Source files | 257 |
-| Documentation | 7,732 lines |
+| Documentation | 8,166 lines |
 
 ## What the two time figures mean
 
