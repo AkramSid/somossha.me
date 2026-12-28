@@ -13,6 +13,20 @@ failure, so a citizen's submission vanished silently" belongs here.
 
 ---
 
+## Session 39, 2026-12-27
+
+- **The videos change from text slides to a cartoon story.** 73.7% of viewers swiped
+  past the slides. One recurring man now meets a broker who asks for too much, and
+  the official fee is the punchline. The story is invented and says so on screen.
+- **One video per topic, from now on.** The first cartoon was finished on land
+  mutation before anyone noticed that topic was already our most watched video. It
+  is not being posted. Titles are compared before a video is made, not after.
+- **Ten of the 12 rights videos are scheduled**, 27 to 30 December. YouTube's daily
+  limit stopped the last two.
+- **The police clearance fee is in doubt.** The police portal removed its VAT notice
+  and shows 1,500. We still say 1,725, on a news report of that notice, until the
+  helpdesk answers.
+
 ## Session 38, 2026-12-24
 
 - **The daily check said nobody was waiting when somebody was.** Someone had

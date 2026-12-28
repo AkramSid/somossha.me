@@ -13,9 +13,14 @@ YouTube stops us with "Daily upload limit reached" after about nine a day. There
 is nothing to verify: on 24 December, Studio listed channel history as the only
 requirement left. So upload what it takes each day and let the history build.
 
-- [ ] Upload the 12 rights videos (they now end with a subscribe line) and schedule them about 4 a day (09:00, 13:00,
-      18:00, 21:00 Dhaka), late licence cards first. Run `rights.py check` first.
-- [ ] Then the 11 older fee videos that YouTube does not have yet.
+- [ ] After 21:00 New York time on 28 December: the khatian cartoon Short, then
+      `licence-card` and `child-marriage`. Ten of the 12 rights videos are up and
+      scheduled. The steps are in `SESSION_CONTEXT.md` section 1.
+- [ ] Then the older fee videos that YouTube does not have yet, or a cartoon in
+      place of each. One video per topic, never both. Change `driving-professional`
+      first, it repeats a fee from the live renewal video.
+- [ ] Settle the police clearance fee, 1,500 or 1,725, with the police helpdesk.
+      `police-papers-full` waits for that.
 - [ ] Three days after the first ones go out, compare views and watch time, and
       make more of what worked. The average so far is about 4 seconds a view.
 - [ ] Make 2 or 3 longer videos (2 to 3 minutes) on land mutation and driving
