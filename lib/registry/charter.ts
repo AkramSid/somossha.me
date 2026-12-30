@@ -248,8 +248,8 @@ export const SERVICES: readonly Service[] = [
     rows: [
       { bn: 'নির্ধারিত ফি', en: 'The prescribed fee', feeBn: 'দপ্তরের পাতায় অঙ্কটি লেখা নেই', feeEn: 'Not stated on the office’s own page' },
     ],
-    daysBn: 'ইস্যু ও নবায়নে ৩ কর্মদিবস',
-    daysEn: '3 working days to issue or renew',
+    daysBn: 'ইস্যু ৩ কর্মদিবস, নবায়ন ২ কর্মদিবস',
+    daysEn: '3 working days to issue, 2 working days to renew',
     daysNoteBn: 'অটো জেনারেটেড ট্রেড লাইসেন্স, অর্থাৎ ঝুঁকিপূর্ণ বা জনসংবেদনশীল ব্যবসা ছাড়া বাকি সব, আবেদন দাখিলের পর পেমেন্টের সঙ্গে সঙ্গেই পাওয়া যায়। লাইসেন্স ডাকে বা কুরিয়ারে আসে, আর নিজের ইউজারে লগইন করে প্রিন্টও করা যায়।',
     daysNoteEn: 'An auto-generated trade licence, meaning anything other than a risky or publicly sensitive business, issues as soon as payment goes through. It arrives by post or courier, and you can also log into your own account and print it.',
     source: {

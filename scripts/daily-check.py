@@ -33,8 +33,9 @@ UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/
 BN = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
 TOPIC = {'নামজারি': 'mutation', 'ড্রাইভিং': 'driving', 'পাসপোর্ট': 'passport',
          'খতিয়ান': 'mutation', 'জন্ম': 'birth', 'মৃত্যু': 'birth', 'পুলিশ': 'police-clearance', 'ট্রেড': 'trade-licence', 'হোল্ডিং': 'holding-tax'}
+NON_FEE = ('ছুটি', 'বেতন', 'বাড়িভাড়া', 'অগ্রিম', 'ওজন', 'মামলা', 'ওভারটাইম', 'দাম', 'রসিদ')
 
-MACHINES = ('zoho.com', 'zohocorp.com', 'zeptomail.com', 'zohocrm.in', 'vercel.com')
+MACHINES = ('zoho.com', 'zohocorp.com', 'zeptomail.com', 'zohocrm.in', 'vercel.com', 'tiktok.com')
 
 OK, NEEDS, UNKNOWN = 'OK', 'NEEDS YOU', 'COULD NOT CHECK'
 results = []          # (status, name, detail)
@@ -98,6 +99,8 @@ def wrong_amounts(title, description, fees):
     # The subject is the word that comes first: a police clearance text also says passport.
     named = [(title.index(word), s) for word, s in TOPIC.items() if word in title]
     sid = min(named)[1] if named else None
+    if sid is None and any(w in title for w in NON_FEE):
+        return []
     if not sid or sid not in fees:
         return None
     return sorted(amounts(title + '\n' + description) - fees[sid][1])
@@ -117,64 +120,290 @@ def unanswered(threads, ours_only):
     return out
 
 
-READ_THREADS = """() => [...document.querySelectorAll('ytd-comment-thread-renderer')]
-  .filter(e => !e.parentElement.closest('ytd-comment-thread-renderer'))
-  .map(e => [...e.querySelectorAll('ytd-comment-view-model')].map(c => ({
-    who: c.querySelector('#author-text')?.innerText.trim() || '',
-    text: c.querySelector('#content-text')?.textContent.trim() || '',
-    when: c.querySelector('#published-time-text')?.innerText.trim() || '',
-    link: 'https://www.youtube.com' + (c.querySelector('#published-time-text a')?.getAttribute('href') || '') })))"""
+# Comments are read through youtubei/next by fetch() inside a Chromium page on
+# youtube.com. Never by scrolling the page: on a Shorts URL a wheel swipe changes
+# which creator's Short is on screen, and other people's comments get filed under
+# our title.
+READ_COMMENTS_JS = r"""
+async ({vid, key, ctx, maxTopPages}) => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const extractJson = (html, name) => {
+    const re = name === 'ytInitialPlayerResponse' ? /var ytInitialPlayerResponse = (\{)/ : /var ytInitialData = (\{)/;
+    const m = html.match(re);
+    if (!m) return null;
+    const start = m.index + m[0].length - 1;
+    let depth = 0, inStr = false, esc = false;
+    for (let i = start; i < html.length; i++) {
+      const c = html[i];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (c === '\\') esc = true;
+        else if (c === '"') inStr = false;
+      } else {
+        if (c === '"') inStr = true;
+        else if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) return JSON.parse(html.slice(start, i + 1)); }
+      }
+    }
+    return null;
+  };
+  const findAll = (o, k, acc = []) => {
+    if (o && typeof o === 'object') {
+      if (Array.isArray(o)) o.forEach(v => findAll(v, k, acc));
+      else {
+        if (Object.prototype.hasOwnProperty.call(o, k)) acc.push(o[k]);
+        Object.values(o).forEach(v => findAll(v, k, acc));
+      }
+    }
+    return acc;
+  };
+  const postNext = async (tok) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const r = await fetch('https://www.youtube.com/youtubei/v1/next?key=' + key + '&prettyPrint=false', {
+          method: 'POST', credentials: 'include', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({context: ctx, continuation: tok})
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.json();
+      } catch (e) {
+        await sleep(800 * (attempt + 1));
+      }
+    }
+    return null;
+  };
+
+  let pr = null, yd = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const html = await (await fetch('https://www.youtube.com/watch?v=' + vid + '&hl=en', {credentials: 'include'})).text();
+      pr = extractJson(html, 'ytInitialPlayerResponse');
+      yd = extractJson(html, 'ytInitialData');
+      const vd = (pr && pr.videoDetails) || {};
+      if (pr && pr.playabilityStatus && pr.playabilityStatus.status === 'OK' && vd.videoId === vid && vd.viewCount && yd) break;
+    } catch (e) {}
+    await sleep(1200 * (attempt + 1));
+  }
+  const vd = (pr && pr.videoDetails) || {};
+  if (vd.videoId && vd.videoId !== vid) throw new Error('asked for ' + vid + ' but got ' + vd.videoId);
+  const fmts = (pr && pr.streamingData && pr.streamingData.adaptiveFormats) || [];
+  const base = {
+    status: (pr && pr.playabilityStatus && pr.playabilityStatus.status) || 'UNKNOWN',
+    title: vd.title || null, description: vd.shortDescription || '',
+    views: vd.viewCount !== undefined ? Number(vd.viewCount) : null, channel: vd.channelId || null,
+    sharp: Math.max(0, ...fmts.map(f => Math.min(f.width || 0, f.height || 0))),
+    sound: fmts.some(f => (f.mimeType || '').startsWith('audio')),
+  };
+
+  let initTok = null, sortTok = null;
+  for (const p of ((yd && yd.engagementPanels) || [])) {
+    const r = p.engagementPanelSectionListRenderer || {};
+    const pid = (r.panelIdentifier || '') + (r.targetId || '');
+    if (pid.toLowerCase().includes('comment')) {
+      for (const c of (((r.content && r.content.sectionListRenderer) || {}).contents || [])) {
+        for (const x of findAll(c, 'continuationItemRenderer')) {
+          const t = x.continuationEndpoint && x.continuationEndpoint.continuationCommand && x.continuationEndpoint.continuationCommand.token;
+          if (t && !initTok) initTok = t;
+        }
+      }
+      for (const sm of findAll(r.header || {}, 'sortFilterSubMenuRenderer')) {
+        for (const item of (sm.subMenuItems || [])) {
+          const title = item.title && (typeof item.title === 'string' ? item.title : (item.title.simpleText || (item.title.runs || []).map(x => x.text).join('')));
+          if ((title || '').includes('Newest')) {
+            const t = item.serviceEndpoint && item.serviceEndpoint.continuationCommand && item.serviceEndpoint.continuationCommand.token;
+            if (t) sortTok = t;
+          }
+        }
+      }
+    }
+  }
+  if (!initTok) return {...base, ok: false, count: null, threads: []};
+
+  const parseListResp = (resp) => {
+    const comments = {};
+    for (const cep of findAll(resp, 'commentEntityPayload')) {
+      const p = cep.properties || {}, a = cep.author || {}, tb = cep.toolbar || {};
+      const cid = p.commentId;
+      if (cid) comments[cid] = {
+        cid,
+        who: a.displayName || '',
+        authorId: a.channelId || null,
+        text: (p.content && p.content.content) || '',
+        when: p.publishedTime || '',
+        level: p.replyLevel || 0,
+        exp: parseInt(((tb.replyCount || '0') + '').replace(/,/g, '')) || 0,
+      };
+    }
+    for (const cr of findAll(resp, 'commentRenderer')) {
+      const cid = cr.commentId;
+      if (cid && !comments[cid]) comments[cid] = {
+        cid,
+        who: cr.authorText ? ((cr.authorText.runs || []).map(r => r.text).join('') || cr.authorText.simpleText || '') : '',
+        authorId: (cr.authorEndpoint && cr.authorEndpoint.browseEndpoint && cr.authorEndpoint.browseEndpoint.browseId) || null,
+        text: cr.contentText ? ((cr.contentText.runs || []).map(r => r.text).join('') || cr.contentText.simpleText || '') : '',
+        when: cr.publishedTimeText ? ((cr.publishedTimeText.runs || []).map(r => r.text).join('') || cr.publishedTimeText.simpleText || '') : '',
+        level: cr.parentCommentId ? 1 : 0,
+        exp: 0,
+      };
+    }
+    const tids = [], inline = {}, rts = {}, nexts = [];
+    const handleItems = (items) => {
+      for (const it of items) {
+        if (it.commentThreadRenderer) {
+          const th = it.commentThreadRenderer;
+          let cid = null;
+          for (const cvm of findAll(th.commentViewModel || {}, 'commentViewModel')) if (cvm.commentId) cid = cvm.commentId;
+          if (!cid) { const crs = findAll(th.comment || {}, 'commentRenderer'); if (crs[0]) cid = crs[0].commentId; }
+          if (cid) {
+            tids.push(cid);
+            const repIds = [];
+            for (const cvm of findAll(th.replies || {}, 'commentViewModel')) {
+              if (cvm.commentId && cvm.commentId !== cid && !repIds.includes(cvm.commentId)) repIds.push(cvm.commentId);
+            }
+            for (const cr of findAll(th.replies || {}, 'commentRenderer')) {
+              if (cr.commentId && cr.commentId !== cid && !repIds.includes(cr.commentId)) repIds.push(cr.commentId);
+            }
+            inline[cid] = repIds.map(id => comments[id]).filter(Boolean);
+            const toks = [];
+            for (const t of findAll(th.replies || {}, 'continuationCommand')) {
+              if (t.token && !toks.includes(t.token)) toks.push(t.token);
+            }
+            if (toks.length) rts[cid] = toks;
+          }
+        } else if (it.continuationItemRenderer || it.buttonRenderer || it.commandRenderer) {
+          for (const cc of findAll(it, 'continuationCommand')) if (cc.token) nexts.push(cc.token);
+        }
+      }
+    };
+    for (const ep of (resp.onResponseReceivedEndpoints || [])) {
+      for (const k of ['appendContinuationItemsAction', 'reloadContinuationItemsCommand']) {
+        for (const act of findAll(ep, k)) {
+          if (Array.isArray(act.continuationItems)) handleItems(act.continuationItems);
+        }
+      }
+    }
+    if (!nexts.length) {
+      for (const nc of findAll(resp, 'nextContinuationData')) if (nc.continuation) nexts.push(nc.continuation);
+    }
+    return {comments, tids, inline, rts, nexts};
+  };
+
+  const mergedOrder = [], merged = {};
+  let moreTop = false;
+  const tokens = sortTok && sortTok !== initTok ? [initTok, sortTok] : [initTok];
+  for (const first of tokens) {
+    const seenTop = new Set();
+    let nextTok = first, pages = 0;
+    while (nextTok && !seenTop.has(nextTok)) {
+      if (pages >= maxTopPages) { moreTop = true; break; }
+      seenTop.add(nextTok);
+      pages++;
+      const resp = await postNext(nextTok);
+      if (!resp) { moreTop = true; break; }
+      const parsed = parseListResp(resp);
+      for (const tid of parsed.tids) {
+        if (!merged[tid]) {
+          merged[tid] = {root: parsed.comments[tid] || null, inline: [], rts: []};
+          mergedOrder.push(tid);
+        }
+        const m = merged[tid];
+        if (!m.root && parsed.comments[tid]) m.root = parsed.comments[tid];
+        for (const id of (parsed.inline[tid] || [])) if (!m.inline.includes(id)) m.inline.push(id);
+        for (const t of (parsed.rts[tid] || [])) if (!m.rts.includes(t)) m.rts.push(t);
+      }
+      // Only top-level page continuations belong in nextTok (not per-thread reply continuations).
+      const nextOnly = [];
+      for (const ep of (resp.onResponseReceivedEndpoints || [])) {
+        for (const k of ['appendContinuationItemsAction', 'reloadContinuationItemsCommand']) {
+          for (const act of findAll(ep, k)) {
+            for (const it of (act.continuationItems || [])) {
+              if (!it.commentThreadRenderer) {
+                for (const cc of findAll(it, 'continuationCommand')) if (cc.token) nextOnly.push(cc.token);
+              }
+            }
+          }
+        }
+      }
+      if (!nextOnly.length) for (const nc of findAll(resp, 'nextContinuationData')) if (nc.continuation) nextOnly.push(nc.continuation);
+      nextTok = nextOnly.find(t => !seenTop.has(t)) || null;
+      if (!nextTok && nextOnly.length) moreTop = false;
+    }
+  }
+
+  const fetchedReplies = {};
+  let failedReplyPages = 0;
+  for (let i = 0; i < mergedOrder.length; i += 4) {
+    const batch = mergedOrder.slice(i, i + 4);
+    const results = await Promise.all(batch.map(async (tid) => {
+      const got = {};
+      const q = (merged[tid].rts || []).slice(), seenRt = new Set();
+      let pn = 0;
+      while (q.length && pn < 20) {
+        const rt = q.shift();
+        if (seenRt.has(rt)) continue;
+        seenRt.add(rt);
+        pn++;
+        const r = await postNext(rt);
+        if (!r) { failedReplyPages++; continue; }
+        const parsed = parseListResp(r);
+        for (const [cid, c] of Object.entries(parsed.comments)) {
+          if (cid !== tid && (c.level !== 0 || !(cid in merged))) got[cid] = c;
+        }
+        // More replies under this thread only (never another top-level page).
+        for (const cr of findAll(r, 'commentRepliesRenderer')) {
+          for (const cc of findAll(cr, 'continuationCommand')) if (cc.token && !seenRt.has(cc.token) && !q.includes(cc.token)) q.push(cc.token);
+        }
+      }
+      return [tid, Object.values(got)];
+    }));
+    for (const [tid, arr] of results) fetchedReplies[tid] = arr;
+  }
+
+  const threads = [];
+  let expectedTotal = 0, readTotal = 0;
+  for (const tid of mergedOrder) {
+    const root = merged[tid].root;
+    if (!root) continue;
+    const all = [root], used = new Set([tid]);
+    const combined = [...(merged[tid].inline || []), ...(fetchedReplies[tid] || [])];
+    for (const c of combined) {
+      if (c && c.cid && !used.has(c.cid)) { used.add(c.cid); all.push(c); }
+    }
+    expectedTotal += 1 + (root.exp || 0);
+    readTotal += all.length;
+    threads.push(all.map(c => ({who: c.who, text: c.text, when: c.when,
+      link: 'https://www.youtube.com/watch?v=' + vid + '&lc=' + c.cid})));
+  }
+  const count = Math.max(expectedTotal, readTotal);
+  const incomplete = moreTop || failedReplyPages > 0 || readTotal < expectedTotal;
+  return {...base, ok: true, count, read: readTotal, incomplete, threads};
+}
+"""
 
 
-async def read_video(browser, vid):
+async def read_video(browser, vid, yt_cfg, sem):
     """Up to three reads if a page came back incomplete, and keep the fuller one."""
-    v = None
-    for _ in range(3):
-        try:
-            got = await read_video_once(browser, vid)
-        except Exception:
-            if v is None and _ == 2:
-                raise
-            continue
-        if v is None or (got['views'] is not None, got['count'] is not None, got['read']) > (v['views'] is not None, v['count'] is not None, v['read']):
-            v = got
-        if v['views'] is not None and v['count'] is not None and v['read'] == v['count']:
-            break
-    return v
-
-
-async def read_video_once(browser, vid):
-    pg = await browser.new_page(locale='en-US', viewport={'width': 1300, 'height': 900})
-    try:
-        await pg.goto(f'https://www.youtube.com/watch?v={vid}', wait_until='domcontentloaded', timeout=30000)
-        await pg.wait_for_timeout(2500)
-        v = await pg.evaluate("""() => { const r = window.ytInitialPlayerResponse || {}, d = r.videoDetails || {}
-          return { status: r.playabilityStatus?.status, title: d.title, description: d.shortDescription,
-            views: d.viewCount === undefined ? null : Number(d.viewCount), channel: d.channelId,
-            sharp: Math.max(0, ...(r.streamingData?.adaptiveFormats || []).map(f => Math.min(f.width || 0, f.height || 0))),
-            sound: (r.streamingData?.adaptiveFormats || []).some(f => f.mimeType.startsWith('audio')) } }""")
-        count = None
-        for _ in range(14):
-            await pg.mouse.wheel(0, 900)
-            await pg.wait_for_timeout(500)
-            head = pg.locator('ytd-comments-header-renderer #count')
-            if await head.count():
-                m = re.search(r'[\d,]+', await head.first.inner_text())
-                count = int(m[0].replace(',', '')) if m else None
-        for _ in range(3):
-            clicked = False
-            for b in await pg.locator('#more-replies-sub-thread button, #more-replies button').all():
-                if await b.is_visible():
-                    await b.click(timeout=2000)
-                    clicked = True
-            if not clicked:
+    async with sem:
+        v = None
+        for attempt in range(3):
+            try:
+                # A tiny static file on youtube.com gives a youtube.com origin
+                # without opening the Shorts feed, where a swipe changes videos.
+                wpg = await browser.new_page(locale='en-US')
+                try:
+                    await wpg.goto('https://www.youtube.com/robots.txt', wait_until='domcontentloaded', timeout=20000)
+                    got = await wpg.evaluate(READ_COMMENTS_JS, {'vid': vid, 'key': yt_cfg['key'], 'ctx': yt_cfg['ctx'], 'maxTopPages': 50})
+                finally:
+                    await wpg.close()
+            except Exception:
+                if v is None and attempt == 2:
+                    raise
+                continue
+            if v is None or (not got.get('incomplete'), got['count'] is not None, got.get('read') or 0) > (not v.get('incomplete'), v['count'] is not None, v.get('read') or 0):
+                v = got
+            if v.get('views') is not None and not v.get('incomplete') and v.get('count') is not None:
                 break
-            await pg.wait_for_timeout(2500)
-        v['threads'] = await pg.evaluate(READ_THREADS)
-        v['count'], v['read'] = count, sum(len(t) for t in v['threads'])
         return v
-    finally:
-        await pg.close()
 
 
 async def youtube(fees, config, before):
@@ -186,12 +415,14 @@ async def youtube(fees, config, before):
             await pg.goto(f'https://www.youtube.com/{HANDLE}/shorts', wait_until='domcontentloaded', timeout=30000)
             await pg.wait_for_timeout(3500)
             hrefs = await pg.evaluate("""[...document.querySelectorAll('a[href*="/shorts/"]')].map(a => a.getAttribute('href'))""")
+            yt_cfg = await pg.evaluate("({key: ytcfg.get('INNERTUBE_API_KEY'), ctx: ytcfg.get('INNERTUBE_CONTEXT')})")
             await pg.close()
             mine = list(dict.fromkeys(m[1] for h in hrefs if (m := re.search(r'/shorts/([\w-]{11})', h))))
             # A video we know of and cannot see listed is still checked by its id.
             mine = list(dict.fromkeys(mine + list(before.get('videos', {}))))
             others = [v for v in config.get('replied_on', []) if v not in mine]
-            got = await asyncio.gather(*[read_video(b, v) for v in mine + others], return_exceptions=True)
+            sem = asyncio.Semaphore(3)
+            got = await asyncio.gather(*[read_video(b, v, yt_cfg, sem) for v in mine + others], return_exceptions=True)
         finally:
             await b.close()
     if not mine:
@@ -232,8 +463,8 @@ async def youtube(fees, config, before):
         if v['count'] is None:
             add(UNKNOWN, name, 'comments did not load')
             unread += 1
-        elif own and v['read'] != v['count']:
-            add(UNKNOWN, name, f"read {v['read']} of {v['count']} comments, so one may be missing here")
+        elif v.get('incomplete') or (own and v['read'] != v['count']):
+            add(UNKNOWN, name, f"read {v.get('read') or 0} of {v['count']} comments, so a reply may be missing here")
             unread += 1
         elif not own and not any(c['who'].lower() == HANDLE.lower() for t in v['threads'] for c in t):
             # Our own thread is what we came to read. Without it, silence proves nothing.
@@ -330,7 +561,11 @@ def machine_mail(sender, subject):
     """Only what is certain. Anything unsure is shown as a person waiting."""
     host = (sender or '').lower().rstrip('>').split('@')[-1]
     ours = any(host == d or host.endswith('.' + d) for d in MACHINES)
-    return ours or bool(re.match(r'(\[Preview\] )?Report Domain: \S+ Submitter: ', plain(subject)))
+    subj = plain(subject).strip()
+    # TikTok sends its people-you-may-know and login alerts through SparkPost.
+    tiktok_spark = host == 'sparkpostmail1.com' and (
+        subj.endswith(' is someone who you may know') or subj == 'Security alert: New login detected')
+    return ours or tiktok_spark or bool(re.match(r'(\[Preview\] )?Report Domain: \S+ Submitter: ', subj))
 
 
 def database():
@@ -403,8 +638,9 @@ def fee_sources(open_items):
     evidence['fee_sources'] = r
     # The watcher reports a change once. It stays open here until someone reads it.
     for c in r['changed']:
+        rates = f" Rates were {c.get('fromPercents', [])}%, now {c.get('percents', [])}%." if c.get('percents') or c.get('fromPercents') else ''
         open_items[f"fee-{re.sub(r'[^a-z0-9]+', '-', c['url'].split('//')[1].lower()).strip('-')[:40]}"] = \
-            f"{c['url']} changed on {r['ranAt'][:10]}. Re-check our fee against it. Amounts were {c['fromAmounts']}, now {c['amounts']}."
+            f"{c['url']} changed on {r['ranAt'][:10]}. Re-check our fee against it. Amounts were {c['fromAmounts']}, now {c['amounts']}.{rates}"
     for f in r['failed']:
         add(UNKNOWN, 'Government fee page', f"{f['url']} did not answer")
     for u in r['unreadable']:
@@ -452,6 +688,11 @@ def selftest():
         'a person\'s email shown': not machine_mail('a@gmail.com', 'Re: Zoho'),
         'lookalike sender shown': not machine_mail('a@notzoho.com', 'hello'),
         'advert set aside': machine_mail('x@mail.zoho.com', 'REGISTER NOW'),
+        'TikTok suggestion set aside': machine_mail('msprvs1=1=bounces-2@sparkpostmail1.com', 'Mahmoud Hammad is someone who you may know'),
+        'TikTok login alert set aside': machine_mail('msprvs1=1=bounces-2@sparkpostmail1.com', 'Security alert: New login detected'),
+        'person via SparkPost still shown': not machine_mail('msprvs1=1@sparkpostmail1.com', 'Question about a fee'),
+        'non-fee topic needs no fee entry': wrong_amounts('চাকরিতে বছরে কত দিন বেতনসহ ছুটি?', '', real) == [],
+        'fee topic still beats non-fee word': wrong_amounts('ড্রাইভিং লাইসেন্স বেতন ফি ৯,৯৯৯ টাকা', '', real) == [9999],
         'fee file readable': len(real) >= 7 and all(rows for rows, _ in real.values()),
         'passport fees readable': {4025, 6325, 8625, 5750} <= real['passport'][1],
     }

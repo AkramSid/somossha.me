@@ -10,13 +10,21 @@
  *   npm run watch:sources -- --json            for scripts/daily-check.py
  *
  * State (outreach/source-watch.json) stores, per registry URL, a fingerprint
- * of the page's PDF/notice links, the date-like strings and the taka amounts
- * in its text. Any difference from the previous run is an authority-side change.
+ * of the page's PDF/notice links, date strings, taka amounts, percentage rates
+ * and a hash of its rich-text body. Any difference from the previous run is an
+ * authority-side change.
  *
- * A page is only "read" if it gave us an amount or a notice of its own. Some of
- * these pages answer 200 with an empty shell, and the police one answers with a
- * script redirect: on 21 December 2026 the fee rose there and this reported the
- * page unchanged, because the redirect stub had not changed.
+ * Two gov.bd habits have to be undone before reading:
+ *   - Rich text lives base64-encoded in <rt-renderer encoded-content="...">, not
+ *     in the visible tags, so a plain tag-stripper sees an empty page.
+ *   - The passport fee page is an Angular shell whose fees are served as JSON
+ *     from /api/v1/landing/instruction/passportFees (curl --http1.1).
+ *
+ * A page is only "read" if it gave us a taka amount, a percentage rate, rich-text
+ * body content or a notice of its own. Some pages answer 200 with an empty shell,
+ * and the police one answers with a script redirect: on 21 December 2026 the fee
+ * rose there and this reported the page unchanged, because the redirect stub had
+ * not changed.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -28,11 +36,18 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const CHARTER = `${ROOT}/lib/registry/charter.ts`
 const STATE = process.env.SOURCE_WATCH_STATE || `${ROOT}/outreach/source-watch.json`
 
+const STATE_V = 2
+const PASSPORT_PAGE = 'https://www.epassport.gov.bd/instructions/passport-fees'
+const PASSPORT_API = 'https://www.epassport.gov.bd/api/v1/landing/instruction/passportFees'
+
 const serviceLabels = {
+  'https://www.epassport.gov.bd': 'passport',
   'https://dip.gov.bd': 'passport',
   'https://orgbdr.gov.bd': 'birth-registration',
   'https://land.gov.bd': 'mutation',
   'https://brta.barisaldiv.gov.bd': 'driving-licence',
+  'https://dncc.gov.bd/pages/static-pages/6922de25933eb65569e188c5': 'holding-tax',
+  'https://dncc.gov.bd/pages/static-pages/6922e06d933eb65569e27049': 'trade-licence',
   'https://dncc.gov.bd': 'holding-tax',
   'https://pcc.police.gov.bd': 'police-clearance',
 }
@@ -80,24 +95,80 @@ async function fetchOnce(url) {
   }
 }
 
+function plainText(html) {
+  return html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;|&mdash;/g, m => (m === '&mdash;' ? '-' : ' ')).replace(/\s+/g, ' ')
+    .replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim()
+}
+
+/** gov.bd puts rich text in <rt-renderer encoded-content="base64"> tags, with the same HTML as inner fallback. */
+function rtBodyHtml(html) {
+  const out = []
+  for (const m of html.matchAll(/<rt-renderer\b([^>]*?)(?:\/>|>([\s\S]*?)<\/rt-renderer>)/gi)) {
+    const b64 = m[1].match(/encoded-content="([^"]+)"/)?.[1]
+    let decoded = ''
+    if (b64) {
+      try { decoded = Buffer.from(b64, 'base64').toString('utf8') } catch { decoded = '' }
+    }
+    out.push(`${m[2] ?? ''}\n${decoded}`)
+  }
+  return out
+}
+
+function expandRt(html) {
+  return html.replace(/<rt-renderer\b([^>]*?)(?:\/>|>([\s\S]*?)<\/rt-renderer>)/gi, (all, attrs, inner) => {
+    const b64 = attrs.match(/encoded-content="([^"]+)"/)?.[1]
+    if (!b64) return inner ?? ''
+    try { return `${inner ?? ''}\n${Buffer.from(b64, 'base64').toString('utf8')}` } catch { return inner ?? '' }
+  })
+}
+
 /** Every sum of taka in the page's words, in Bangla or English digits. */
 function takaAmounts(html) {
-  const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;|&#160;|\s+/g, ' ').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
+  const text = plainText(html)
   const found = [...text.matchAll(/(\d[\d,]*)\s*(?:\/-|\/=)?\s*(?:\([^)]{0,40}\)\s*)?(?:টাকা|taka\b|tk\b|bdt\b)|(?:\btk\.?|\bbdt|৳)\s*(\d[\d,]*)/gi)]
   return [...new Set(found.map(m => Number((m[1] ?? m[2]).replaceAll(',', ''))))].sort((a, b) => a - b)
 }
 
-function fingerprint(html, title) {
-  const pdfs = [...new Set([...html.matchAll(PDF_LINK_RE)].map(m => m[1]))].map(u =>
+function percentRates(html) {
+  const found = [...plainText(html).matchAll(/(\d[\d,]*(?:\.\d+)?)\s*%/g)]
+  return [...new Set(found.map(m => Number(m[1].replaceAll(',', ''))))].sort((a, b) => a - b)
+}
+
+async function passportExtraHtml() {
+  let lastErr
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const { stdout } = await promisify(execFile)('curl', [
+        '-fsSL', '--http1.1', '--max-time', '20', '-b', '', '-A', UA,
+        '-H', 'Accept: application/json, text/plain, */*', '-H', `Referer: ${PASSPORT_PAGE}`, PASSPORT_API,
+      ], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 })
+      const c = JSON.parse(stdout)?.content?.content ?? {}
+      const html = [c.bgd?.data, c.eng?.data].filter(Boolean).join('\n')
+      if (html.length > 500) return html
+      lastErr = new Error('passport fee API returned empty content')
+    } catch (e) { lastErr = e }
+  }
+  throw lastErr
+}
+
+function fingerprint(html, title, extraHtml = '') {
+  const expanded = expandRt(html)
+  const pdfs = [...new Set([...expanded.matchAll(PDF_LINK_RE)].map(m => m[1]))].map(u =>
     new URL(u, 'https://x').pathname.split('/').filter(Boolean).slice(-1)[0]).filter(Boolean)
-  const dates = [...new Set([...html.matchAll(DATE_RE)].map(m => m[0]))]
+  const dates = [...new Set([...plainText(expanded).matchAll(DATE_RE)].map(m => m[0]))]
+  const allFeeText = `${expanded}\n${extraHtml}`
+  const bodyText = plainText([...rtBodyHtml(html), extraHtml].join('\n'))
   const t = title.replace(/\s+/g, ' ').trim()
-  return { t, pdfs: pdfs.sort(), dates: dates.sort(), amounts: takaAmounts(html) }
+  const bodyHash = createHash('sha256').update(bodyText).digest('hex').slice(0, 16)
+  return {
+    t, pdfs: pdfs.sort(), dates: dates.sort(), amounts: takaAmounts(allFeeText),
+    percents: percentRates(allFeeText), bodyHash, hasBody: bodyText.length >= 120,
+  }
 }
 
 function sig(f) {
-  return createHash('sha256').update(JSON.stringify([f.t, f.pdfs, f.dates, f.amounts])).digest('hex').slice(0, 24)
+  return createHash('sha256').update(JSON.stringify([f.t, f.pdfs, f.dates, f.amounts, f.percents, f.bodyHash])).digest('hex').slice(0, 24)
 }
 
 async function watch() {
@@ -107,8 +178,13 @@ async function watch() {
 
   // Together rather than in turn: the hosts are different and some are slow.
   const pages = await Promise.all(registryUrls().map(async ({ url, dateEn }) => {
-    const name = Object.entries(serviceLabels).find(([u]) => url.startsWith(u))?.[1] ?? url
+    const name = Object.entries(serviceLabels).filter(([u]) => url.startsWith(u)).sort((a, b) => b[0].length - a[0].length)[0]?.[1] ?? url
     try {
+      if (url === PASSPORT_PAGE) {
+        const [html, extra] = await Promise.all([fetchOk(url).catch(() => ''), passportExtraHtml()])
+        const title = html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? 'E-Passport Online Registration Portal'
+        return { url, dateEn, name, f: fingerprint(html, title, extra) }
+      }
       const html = await fetchOk(url)
       return { url, dateEn, name, f: fingerprint(html, html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? '') }
     } catch (e) {
@@ -125,17 +201,17 @@ async function watch() {
       if (!s.sig) prev[url] = { ...s, lastFail: error, seenAt: now }
       continue
     }
-    if (!f.amounts.length && !f.pdfs.some(p => /\.pdf$/i.test(p) && linkedFrom(p) === 1)) {
+    if (!f.amounts.length && !f.percents.length && !f.hasBody && !f.pdfs.some(p => /\.pdf$/i.test(p) && linkedFrom(p) === 1)) {
       report.unreadable.push({ name, url })
       continue
     }
     const sigNow = sig(f)
-    // A fingerprint from before amounts were kept cannot be compared with this one.
-    if (!s.sig || !s.amounts) report.new.push({ name, url, amounts: f.amounts })
+    // A fingerprint from an older schema (v, amounts, percents, bodyHash) is re-baselined, not a fee change.
+    if (!s.sig || s.v !== STATE_V) report.new.push({ name, url, amounts: f.amounts })
     else if (s.sig !== sigNow) {
-      report.changed.push({ name, url, fromPdfs: s.pdfs ?? [], pdfs: f.pdfs, dates: f.dates, fromAmounts: s.amounts, amounts: f.amounts })
+      report.changed.push({ name, url, fromPdfs: s.pdfs ?? [], pdfs: f.pdfs, dates: f.dates, fromAmounts: s.amounts, amounts: f.amounts, fromPercents: s.percents ?? [], percents: f.percents })
     }
-    prev[url] = { sig: sigNow, pdfs: f.pdfs, dates: f.dates, amounts: f.amounts, title: f.t, dateEn, seenAt: now, firstSeen: s.firstSeen ?? now }
+    prev[url] = { v: STATE_V, sig: sigNow, pdfs: f.pdfs, dates: f.dates, amounts: f.amounts, percents: f.percents, title: f.t, dateEn, seenAt: now, firstSeen: s.firstSeen ?? now }
   }
 
   mkdirSync(path.dirname(STATE), { recursive: true })
@@ -152,7 +228,7 @@ async function watch() {
   if (report.new.length) buf.push(`NEW (first sighting): ${report.new.map(x => `${x.name} ${x.url}`).join('; ')}`)
   if (report.changed.length) {
     buf.push(`CHANGED (authority updated the page — re-check fee figures):`)
-    for (const c of report.changed) buf.push(`  • ${c.name} ${c.url}\n    removed PDFs: ${c.fromPdfs.join(', ')}\n    now on page:  ${c.pdfs.join(', ')}\n    dates seen:   ${c.dates.join(', ')}\n    amounts:      ${c.fromAmounts.join(', ')} -> ${c.amounts.join(', ')}`)
+    for (const c of report.changed) buf.push(`  • ${c.name} ${c.url}\n    removed PDFs: ${c.fromPdfs.join(', ')}\n    now on page:  ${c.pdfs.join(', ')}\n    dates seen:   ${c.dates.join(', ')}\n    amounts:      ${c.fromAmounts.join(', ')} -> ${c.amounts.join(', ')}` + (c.percents.length || c.fromPercents.length ? `\n    rates (%):    ${c.fromPercents.join(', ')} -> ${c.percents.join(', ')}` : ''))
   } else if (onlyChanged) {
     buf.push('no changes')
   }
