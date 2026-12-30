@@ -1289,12 +1289,14 @@ read, and the registry's rule (rule F2 in `lib/registry/charter.ts`) is that a
 fee is never a memory, a blog or a news link. But a cited page goes stale the
 moment the authority edits it, and nothing re-checks. `scripts/watch-sources.mjs`
 (`npm run watch:sources`) is that re-check: it re-fetches every `SERVICES[].source.url`,
-fingerprints each page's taka amounts, PDF/notice links and date-like strings, and diffs
+fingerprints each page's title, taka amounts, percentage rates, PDF/notice links,
+date-like strings and a hash of its rich text, and diffs
 against `outreach/source-watch.json`. A difference means the authority updated
 its own page — the exact moment "auto re-update" has to happen — and the printed
-retrieval dates stop claiming to be true by assuming it. The signature is
-content-based so an a2i template change (a new nav item, a version stamp) does
-not trip it; only amounts, links and dates do. The first run takes a baseline
+retrieval dates stop claiming to be true by assuming it. The signature is meant to
+ignore the a2i template around the content, but it can still report a change where
+the figures are the same: the Dhaka North holding tax page did on 30 December
+2026, and reading it showed our figures still matched. The first run takes a baseline
 (`NEW`, recorded), later runs report only `CHANGED` or `FAILED`; `--only-changed`
 prints the deviations alone for a cron or a hand check. Some `.gov.bd` hosts
 reject Node's `fetch` (undici) with an empty reply, so the fetcher falls back to
@@ -1305,10 +1307,12 @@ clearance fee went from 1,500 to 1,725 taka and the watcher called the page
 unchanged. It was fingerprinting a script redirect, and it never looked at
 amounts. It now follows the redirect and keeps every sum of taka on the page.
 
-**A page is only read if it gave up an amount or a notice of its own.** The
-passport fee page and both Dhaka North pages answer 200 and fill themselves in
-with JavaScript, so a script sees an empty shell. They used to count as
-unchanged. They are now listed as unreadable, and a person has to open them.
+**A page is only read if it gave up something of its own.** Some pages answer 200
+and fill themselves in with JavaScript, so a plain fetch sees an empty shell.
+Those used to count as unchanged. Now the watcher reads the Dhaka North text out
+of the `<rt-renderer encoded-content>` blocks, and the passport fees from the
+portal's JSON API (`curl --http1.1`). A page that still yields no amount, rate,
+body text or notice is listed as unreadable, and a person has to open it.
 
 ## The evidence watermark needs a font, and the runtime has none
 
